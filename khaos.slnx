@@ -49,6 +49,7 @@
     <File Path="tests/Directory.Build.props" />
     <File Path="tests/Directory.Packages.props" />
     <Project Path="tests/Khaos.Analyzers.Tests/Khaos.Analyzers.Tests.csproj" />
+    <Project Path="tests/Khaos.Tests/Khaos.Tests.csproj" />
     <Project Path="tests/Khaos.Tools.Tests/Khaos.Tools.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
