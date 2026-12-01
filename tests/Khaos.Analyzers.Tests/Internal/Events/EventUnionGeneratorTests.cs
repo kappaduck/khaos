@@ -112,7 +112,7 @@ internal sealed class EventUnionGeneratorTests
     {
         GeneratorResult result = GeneratorRunner<EventUnionGenerator>.Run(EventSources.Framework, EventSources.Event);
 
-        await result.GeneratedFiles.Count.Should().BeEqualTo(0);
+        await result.GeneratedFiles.Count.Should().BeZero();
     }
 
     [Test]

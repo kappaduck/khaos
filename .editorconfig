@@ -32,3 +32,9 @@ trim_trailing_whitespace = false
 indent_size = unset
 indent_style = unset
 tab_width = unset
+
+# CA2007: Consider calling ConfigureAwait on the awaited task
+# On for the library: every await says where the code resumes; rules/disabled.editorconfig turns it off elsewhere
+# https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca2007
+[src/**.cs]
+dotnet_diagnostic.CA2007.severity = warning

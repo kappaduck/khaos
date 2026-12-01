@@ -216,7 +216,7 @@ internal sealed class CustomEventsGeneratorTests
         GeneratorResult result = GeneratorRunner<CustomEventsGenerator>.Run(CustomEventSources.Framework, group);
 
         await result.Ids.Should().BeEmpty();
-        await result.GeneratedFiles.Count.Should().BeEqualTo(0);
+        await result.GeneratedFiles.Count.Should().BeZero();
     }
 
     [Test]
