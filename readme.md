@@ -225,7 +225,7 @@ The `source` row tracks the main branch and every other row lists the native ver
 
 |  Khaos   | Native  |   SDL3   | SDL_image | SDL_ttf | SDL_mixer |
 | :------: | :-----: | :------: | :-------: | :-----: | :-------: |
-| `source` | `1.2.2` | `3.4.20` |  `3.4.8`  | `3.2.2` |  `3.2.4`  |
+| `source` | `1.2.3` | `3.4.22` | `3.4.10`  | `3.2.2` |  `3.2.6`  |
 
 ## Development & Sandbox
 

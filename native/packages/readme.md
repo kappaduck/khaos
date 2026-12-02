@@ -32,10 +32,10 @@ static libraries under `wasm/<tfm>/deps/`, linked into the game with the four.
 
 | Library   | Version  |
 | :-------- | :------: |
-| SDL3      | `3.4.20` |
-| SDL_image | `3.4.8`  |
+| SDL3      | `3.4.22` |
+| SDL_image | `3.4.10` |
 | SDL_ttf   | `3.2.2`  |
-| SDL_mixer | `3.2.4`  |
+| SDL_mixer | `3.2.6`  |
 
 The same version on every platform. For the versions bundled in other releases and which Khaos release uses them,
 see the [SDL compatibility table](https://github.com/kappaduck/khaos#sdl-compatibility).
