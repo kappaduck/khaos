@@ -30,4 +30,6 @@
   <ItemGroup Label="Configure analyzer rules">
     <GlobalAnalyzerConfigFiles Include="$(KhaosRoot)rules/*.editorconfig" />
   </ItemGroup>
+
+  <Import Project="$(KhaosRoot)build/Games.props" Condition="'$(IsKhaosGame)' == 'true'" />
 </Project>

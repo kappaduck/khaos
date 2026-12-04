@@ -1,0 +1,111 @@
+<Project>
+  <ItemGroup Label="Global usings" Condition="('$(ImplicitUsings)' == 'enable' or '$(ImplicitUsings)' == 'true') and '$(KhaosImplicitUsings)' != 'false'">
+    <Using Include="KappaDuck.Khaos" />
+  </ItemGroup>
+
+  <PropertyGroup Label="Environment">
+    <KhaosEnvironment Condition="'$(KhaosEnvironment)' == '' and '$(Configuration)' == 'Debug'">Development</KhaosEnvironment>
+    <KhaosEnvironment Condition="'$(KhaosEnvironment)' == ''">Production</KhaosEnvironment>
+
+    <KhaosDiagnostics Condition="'$(KhaosDiagnostics)' == '' and '$(KhaosEnvironment)' == 'Production'">false</KhaosDiagnostics>
+    <KhaosDiagnostics Condition="'$(KhaosDiagnostics)' == ''">true</KhaosDiagnostics>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <_KhaosIsApp Condition="'$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe'">true</_KhaosIsApp>
+    <_KhaosIsDesktopApp Condition="'$(_KhaosIsApp)' == 'true' and '$(UsingMicrosoftNETSdkWebAssembly)' != 'true'">true</_KhaosIsDesktopApp>
+  </PropertyGroup>
+
+  <ItemGroup Label="Environment" Condition="'$(_KhaosIsApp)' == 'true'">
+    <RuntimeHostConfigurationOption Include="KappaDuck.Khaos.Environment" Value="$(KhaosEnvironment)" />
+    <RuntimeHostConfigurationOption Include="KappaDuck.Khaos.Diagnostics.IsSupported" Value="$(KhaosDiagnostics)" Trim="true" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <_KhaosAssetsDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(KhaosAssetsDirectory)'))</_KhaosAssetsDirectory>
+  </PropertyGroup>
+
+  <ItemGroup Label="Assets" Condition="Exists('$(_KhaosAssetsDirectory)')">
+    <KhaosAsset Include="$(_KhaosAssetsDirectory)**/*"
+                Exclude="$(_KhaosAssetsDirectory)**/.*;$(_KhaosAssetsDirectory)**/.*/**;$(_KhaosAssetsDirectory)**/Thumbs.db;$(_KhaosAssetsDirectory)**/desktop.ini"
+                KhaosRelativePath="%(RecursiveDir)%(Filename)%(Extension)"
+                KhaosPagePath="assets/%(RecursiveDir)%(Filename)%(Extension)" KhaosPageRoot="$(_KhaosAssetsDirectory)" />
+    <None Remove="@(KhaosAsset)" />
+    <Content Include="@(KhaosAsset)" Link="assets/%(KhaosRelativePath)" CopyToOutputDirectory="PreserveNewest"
+             Condition="'$(UsingMicrosoftNETSdkWebAssembly)' != 'true'" />
+
+    <AdditionalFiles Include="@(KhaosAsset)" Link="assets/%(KhaosRelativePath)" />
+  </ItemGroup>
+
+  <ItemGroup Label="Hot reload" Condition="'$(Configuration)' == 'Debug' and Exists('$(_KhaosAssetsDirectory)')">
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>KhaosAssetsSource</_Parameter1>
+      <_Parameter2>$(_KhaosAssetsDirectory)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup Label="Settings">
+    <KhaosSettingsFile Include="$(MSBuildProjectDirectory)/appsettings*.json" KhaosSettings="true"
+                       KhaosPagePath="%(Filename)%(Extension)" KhaosPageRoot="$(MSBuildProjectDirectory)/" />
+    <None Remove="@(KhaosSettingsFile)" />
+    <Content Remove="@(KhaosSettingsFile)" />
+    <Content Include="@(KhaosSettingsFile)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+             Condition="'$(UsingMicrosoftNETSdkWebAssembly)' != 'true'" />
+  </ItemGroup>
+
+  <Target Name="KhaosPublishEnvironmentSettings" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(_KhaosIsApp)' == 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(ResolvedFileToPublish.RelativePath)', '(?i)^appsettings\.[^\\/]+\.json$')) and '%(ResolvedFileToPublish.RelativePath)' != 'appsettings.$(KhaosEnvironment).json'" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="GetKhaosPageFiles" Returns="@(KhaosAsset);@(KhaosSettingsFile)" />
+
+  <PropertyGroup Label="Game name" Condition="'$(_KhaosIsApp)' == 'true'">
+    <KhaosGameName Condition="'$(KhaosGameName)' == ''">$([System.Text.RegularExpressions.Regex]::Replace('$(MSBuildProjectName)', '\.(Desktop|Web)$', ''))</KhaosGameName>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Game metadata" Condition="'$(_KhaosIsApp)' == 'true'">
+    <_KhaosGameTitle>$(Product)</_KhaosGameTitle>
+    <_KhaosGameTitle Condition="'$(Product)' == '' or '$(Product)' == '$(AssemblyName)'">$(KhaosGameName)</_KhaosGameTitle>
+    <_KhaosGameCreator Condition="'$(Company)' != '$(AssemblyName)'">$(Company)</_KhaosGameCreator>
+  </PropertyGroup>
+
+  <ItemGroup Label="Game metadata" Condition="'$(_KhaosIsApp)' == 'true'">
+    <RuntimeHostConfigurationOption Include="KappaDuck.Khaos.Game.Name" Value="$(_KhaosGameTitle)" Condition="'$(_KhaosGameTitle)' != ''" />
+    <RuntimeHostConfigurationOption Include="KappaDuck.Khaos.Game.Version" Value="$(Version)" Condition="'$(Version)' != ''" />
+    <RuntimeHostConfigurationOption Include="KappaDuck.Khaos.Game.Creator" Value="$(_KhaosGameCreator)" Condition="'$(_KhaosGameCreator)' != ''" />
+    <RuntimeHostConfigurationOption Include="KappaDuck.Khaos.Game.Copyright" Value="$(Copyright)" Condition="'$(Copyright)' != ''" />
+    <RuntimeHostConfigurationOption Include="KappaDuck.Khaos.Game.Identifier" Value="$(KhaosGameIdentifier)" Condition="'$(KhaosGameIdentifier)' != ''" />
+    <RuntimeHostConfigurationOption Include="KappaDuck.Khaos.Game.Url" Value="$(KhaosGameUrl)" Condition="'$(KhaosGameUrl)' != ''" />
+  </ItemGroup>
+
+  <Target Name="KhaosRenamePublishedExecutable" AfterTargets="Publish"
+            Condition="'$(UsingMicrosoftNETSdkWebAssembly)' != 'true' and '$(KhaosGameName)' != '' and '$(KhaosGameName)' != '$(TargetName)'">
+    <PropertyGroup>
+      <_KhaosPublishDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(PublishDir)'))</_KhaosPublishDir>
+      <_KhaosPublishedExecutable>$(_KhaosPublishDir)$(TargetName)$(_NativeExecutableExtension)</_KhaosPublishedExecutable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <_KhaosPublishedBinary Include="$(_KhaosPublishedExecutable)" Condition="Exists('$(_KhaosPublishedExecutable)')" />
+      <_KhaosPublishedBinary Include="$(_KhaosPublishDir)$(TargetName)*.pdb;$(_KhaosPublishDir)$(TargetName)*.dbg" Condition="'$(PublishAot)' == 'true'" />
+      <_KhaosPublishedBinary KhaosRenamed="$(_KhaosPublishDir)$(KhaosGameName)$([System.String]::Copy('%(Filename)%(Extension)').Substring($(TargetName.Length)))" />
+    </ItemGroup>
+
+    <Move SourceFiles="@(_KhaosPublishedBinary)" DestinationFiles="@(_KhaosPublishedBinary->'%(KhaosRenamed)')" />
+    <Message Importance="high" Text="$(MSBuildProjectName) -> $(_KhaosPublishDir)$(KhaosGameName)$(_NativeExecutableExtension)"
+             Condition="Exists('$(_KhaosPublishDir)$(KhaosGameName)$(_NativeExecutableExtension)')" />
+  </Target>
+
+  <PropertyGroup Label="Desktop" Condition="'$(_KhaosIsDesktopApp)' == 'true' and '$(ApplicationIcon)' == ''">
+    <ApplicationIcon>$(MSBuildThisFileDirectory)khaos.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup Label="Window icon" Condition="'$(_KhaosIsDesktopApp)' == 'true' and '$(KhaosWindowIcon)' != ''">
+    <EmbeddedResource Include="$(KhaosWindowIcon)" LogicalName="KappaDuck.Khaos.WindowIcon.png" />
+  </ItemGroup>
+
+  <Import Project="$(MSBuildThisFileDirectory)KappaDuck.Khaos.WebAssembly.targets" Condition="'$(UsingMicrosoftNETSdkWebAssembly)' == 'true'" />
+</Project>
