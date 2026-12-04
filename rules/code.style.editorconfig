@@ -108,3 +108,9 @@ dotnet_code_quality.CA1711.allowed_suffixes = Queue
 # ApplicationDirectory (512).
 # https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca5393
 dotnet_code_quality.CA5393.unsafe_DllImportSearchPath_bits = 768
+
+# SYSLIB1054: Use LibraryImportAttribute instead of DllImportAttribute
+# An error: the KHI interop rules read [LibraryImport] only, so a hand-written DllImport would reach native code with
+# no rule checking it (docs/rules/khi009.md). The DllImport the generator writes for a LibraryImport is not reported.
+# https://learn.microsoft.com/dotnet/fundamentals/syslib-diagnostics/syslib1054
+dotnet_diagnostic.SYSLIB1054.severity = error

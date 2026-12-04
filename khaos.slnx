@@ -48,6 +48,7 @@
     <File Path="tests/.editorconfig" />
     <File Path="tests/Directory.Build.props" />
     <File Path="tests/Directory.Packages.props" />
+    <Project Path="tests/Khaos.Allocations.Tests/Khaos.Allocations.Tests.csproj" Id="32f60934-e033-4da3-bc8d-0de58a0dc22f" />
     <Project Path="tests/Khaos.Analyzers.Tests/Khaos.Analyzers.Tests.csproj" />
     <Project Path="tests/Khaos.Tests/Khaos.Tests.csproj" />
     <Project Path="tests/Khaos.Tools.Tests/Khaos.Tools.Tests.csproj" />
