@@ -1,0 +1,95 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dotnet/docfx/main/schemas/docfx.schema.json",
+  "metadata": [
+    {
+      "src": [
+        {
+          "src": "../artifacts/bin",
+          "files": [
+            "Khaos/release/KappaDuck.Khaos.dll",
+            "Khaos.Toolkit/release/KappaDuck.Khaos.Toolkit.dll"
+          ]
+        }
+      ],
+      "output": "api",
+      "namespaceLayout": "nested",
+      "memberLayout": "samePage",
+      "enumSortOrder": "declaringOrder"
+    }
+  ],
+  "build": {
+    "content": [
+      {
+        "files": [
+          "**/*.{md,yml}"
+        ],
+        "exclude": [
+          "_site/**",
+          "api/**",
+          "design/**",
+          "explorations/**",
+          "templates/**",
+          "adr/**",
+          "rules/khi*.md"
+        ]
+      },
+      {
+        "files": [
+          "api/**/*.yml",
+          "api/index.md"
+        ]
+      },
+      {
+        "src": "../demo",
+        "dest": "demo",
+        "files": [
+          "readme.md",
+          "*/readme.md",
+          "toc.yml"
+        ]
+      }
+    ],
+    "resource": [
+      {
+        "files": [
+          "images/**"
+        ]
+      },
+      {
+        "src": "../assets",
+        "dest": "images",
+        "files": [
+          "logo/khaos-mark.svg",
+          "logo/khaos-mark-light.svg",
+          "logo/favicon.ico",
+          "logo/apple-touch-icon.png",
+          "github/khaos-lockup-dark.svg",
+          "github/khaos-lockup-light.svg"
+        ]
+      }
+    ],
+    "output": "_site",
+    "template": [
+      "default",
+      "modern",
+      "templates/kappaduck"
+    ],
+    "sitemap": {
+      "baseUrl": "https://khaos.kappaduck.com",
+      "changefreq": "weekly"
+    },
+    "globalMetadata": {
+      "_appName": "Khaos",
+      "_appTitle": "Khaos",
+      "_description": "Make chaos. Khaos keeps the order. A .NET game framework in plain C# for Windows, Linux and the browser.",
+      "_lang": "en",
+      "_appLogoPath": "images/logo/khaos-mark.svg",
+      "_appFaviconPath": "images/logo/favicon.ico",
+      "_enableSearch": true,
+      "_gitContribute": {
+        "repo": "https://github.com/kappaduck/khaos",
+        "branch": "main"
+      }
+    }
+  }
+}
