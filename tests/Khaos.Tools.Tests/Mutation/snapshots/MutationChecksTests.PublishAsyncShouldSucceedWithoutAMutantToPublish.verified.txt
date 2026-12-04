@@ -1,0 +1,11 @@
+﻿{
+  "name": "Surviving mutants",
+  "head_sha": "4d5e6f",
+  "status": "completed",
+  "conclusion": "success",
+  "output": {
+    "title": "No surviving mutant",
+    "summary": "The mutants of the changed code that no test detected, on their lines in Files changed. They never fail the pull request.",
+    "annotations": []
+  }
+}

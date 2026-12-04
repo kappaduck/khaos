@@ -1,0 +1,124 @@
+name: Mutation
+
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: A branch, tag or commit to mutate only what changed since (main); empty to mutate every file
+        type: string
+        default: ''
+  pull_request:
+    branches: [main, 'release/**']
+    paths:
+      - analyzers/**
+      - tests/Khaos.Analyzers.Tests/**
+      - tests/stryker-config.json
+      - tools/Khaos.Tools/**
+      - tools/mutation/**
+      - .config/dotnet-tools.json
+      - .github/workflows/mutation.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  mutate:
+    name: Mutate ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: analyzers
+            project: Khaos.Analyzers
+            tests: tests/Khaos.Analyzers.Tests
+          - name: internal-analyzers
+            project: Khaos.Internal.Analyzers
+            tests: tests/Khaos.Analyzers.Tests
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: ./.github/actions/setup-dotnet
+
+      - name: Run Stryker.NET
+        working-directory: ${{ matrix.tests }}
+        env:
+          Output: ${{ runner.temp }}/stryker
+          Project: ${{ matrix.project }}
+          Since: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || inputs.since }}
+        run: |
+          mkdir -p "$Output"
+          args=(--config-file ../stryker-config.json --project "$Project.csproj" --output "$Output")
+          [[ -n "$Since" ]] && args+=("--since:$Since")
+          dotnet tool exec dotnet-stryker --yes --allow-roll-forward -- "${args[@]}"
+
+      - name: Sum up the run
+        env:
+          Output: ${{ runner.temp }}/stryker
+        run: dotnet tools/mutation/report.cs summary "$Output"
+
+      - name: Upload the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-${{ matrix.name }}
+          path: ${{ runner.temp }}/stryker/reports
+          if-no-files-found: ignore
+          retention-days: 14
+
+  report:
+    name: Report
+    needs: mutate
+    if: >
+      !cancelled()
+      && github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: ./.github/actions/setup-dotnet
+
+      - name: Download the reports
+        uses: actions/download-artifact@v8
+        with:
+          path: artifacts/mutation
+          pattern: mutation-*
+
+      - name: Annotate the surviving mutants
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          HeadSha: ${{ github.event.pull_request.head.sha }}
+        run: dotnet tools/mutation/report.cs checks artifacts/mutation
+
+      - name: Comment on the pull request
+        if: ${{ !cancelled() && hashFiles('artifacts/mutation/comment.md') != '' }}
+        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+        with:
+          header: mutation
+          path: artifacts/mutation/comment.md

@@ -1,8 +1,8 @@
 # Tools
 
-The scripts that prepare a release, update SDL, compare the benchmarks, publish the games of the site and pack Khaos
-locally. Each one is a [file-based app](https://learn.microsoft.com/dotnet/core/sdk/file-based-apps), run from the
-repository root:
+The scripts that prepare a release, update SDL, compare the benchmarks, report the mutation testing, publish the games
+of the site and pack Khaos locally. Each one is a
+[file-based app](https://learn.microsoft.com/dotnet/core/sdk/file-based-apps), run from the repository root:
 
 ```bash
 dotnet tools/release/prepare.cs
@@ -21,13 +21,19 @@ A script called with the wrong arguments prints its usage.
 | `release/check.cs latest`    | Says whether the tag is the highest stable version, and which one comes before it.                                                                      |
 | `release/resolve-version.cs` | Gives the version to pack, with the next `beta.N` nuget.org does not have yet for a pre-release.                                                        |
 | `native/update-sdl.cs`       | Looks for newer stable SDL releases, updates `native/sdl.env`, bumps the Native package and writes the body of the pull request.                        |
+| `native/smoke-test.cs`       | Loads the four SDL libraries of the folder it is given, and checks each image format, HarfBuzz and the SDL_mixer decoders.                              |
 | `benchmarks/compare.cs`      | Compares two benchmark runs and writes what changed beyond the threshold. `--strict` fails when an allocation went up.                                  |
 | `benchmarks/add-results.cs`  | Adds the comparison and the reports of `artifacts/benchmarks` to `docs/performance/index.md`.                                                           |
 | `site/publish-games.cs`      | Publishes each demo and example for the browser into the built site, or the coming soon page when it has no code yet.                                   |
 | `packages/pack-local.cs`     | Packs every package under a local version into `artifacts/local-feed` and installs the template from it.                                                |
 | `packages/check-template.cs` | Creates and builds a game of each platform from the template, then the samples under "Usage" in the readmes.                                            |
+| `mutation/report.cs summary` | Sums up a run of Stryker.NET in the step summary, from the report in the `--output` folder it is given. Fails without a report.                         |
+| `mutation/report.cs checks`  | Writes the pull request comment of the reports of a folder, and publishes their surviving mutants as the check run of the commit.                       |
 
 `release/check.cs` reads `Tag`, `Prefix`, `Channel` and `GITHUB_SHA` from the environment.
+
+`mutation/report.cs checks` reads `GITHUB_TOKEN`, `HeadSha`, `GITHUB_REPOSITORY`, `GITHUB_WORKSPACE`,
+`GITHUB_SERVER_URL` and `GITHUB_RUN_ID` from the environment.
 
 ## Testing
 

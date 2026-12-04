@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "2",
+  "thresholds": { "high": 80, "low": 60 },
+  "projectRoot": "/work/duck/analyzers/Khaos.Internal.Analyzers",
+  "files": {
+    "/work/duck/analyzers/Khaos.Internal.Analyzers/Interop/InteropBoolMarshallingAnalyzer.cs": {
+      "language": "cs",
+      "source": "",
+      "mutants": [
+        {
+          "id": "0",
+          "mutatorName": "Statement mutation",
+          "replacement": ";",
+          "location": { "start": { "line": 20, "column": 9 }, "end": { "line": 20, "column": 45 } },
+          "status": "Survived",
+          "static": false,
+          "coveredBy": ["InteropBoolMarshallingAnalyzerTests.BoolParameterShouldReportKHI001"],
+          "killedBy": []
+        },
+        {
+          "id": "1",
+          "mutatorName": "Equality mutation",
+          "replacement": "kind != UnmanagedType.U1",
+          "location": { "start": { "line": 41, "column": 16 }, "end": { "line": 41, "column": 40 } },
+          "status": "Killed",
+          "static": false,
+          "coveredBy": ["InteropBoolMarshallingAnalyzerTests.BoolParameterShouldReportKHI001"],
+          "killedBy": ["InteropBoolMarshallingAnalyzerTests.BoolParameterShouldReportKHI001"]
+        },
+        {
+          "id": "2",
+          "mutatorName": "Boolean mutation",
+          "replacement": "true",
+          "location": { "start": { "line": 52, "column": 20 }, "end": { "line": 52, "column": 25 } },
+          "status": "Killed",
+          "static": false
+        },
+        {
+          "id": "3",
+          "mutatorName": "Block removal mutation",
+          "replacement": "{}",
+          "location": { "start": { "line": 60, "column": 5 }, "end": { "line": 64, "column": 6 } },
+          "status": "Timeout",
+          "static": false
+        },
+        {
+          "id": "4",
+          "mutatorName": "String mutation",
+          "replacement": "\"\"",
+          "location": { "start": { "line": 70, "column": 30 }, "end": { "line": 70, "column": 37 } },
+          "status": "CompileError",
+          "static": false
+        }
+      ]
+    },
+    "/work/duck/analyzers/Khaos.Internal.Analyzers/Events/EventCaseRules.cs": {
+      "language": "cs",
+      "source": "",
+      "mutants": [
+        {
+          "id": "5",
+          "mutatorName": "Logical mutation",
+          "replacement": "a || b",
+          "location": { "start": { "line": 33, "column": 13 }, "end": { "line": 33, "column": 19 } },
+          "status": "Killed",
+          "static": false
+        },
+        {
+          "id": "6",
+          "mutatorName": "Linq method mutation",
+          "replacement": "First()",
+          "location": { "start": { "line": 88, "column": 21 }, "end": { "line": 88, "column": 37 } },
+          "status": "NoCoverage",
+          "static": false
+        }
+      ]
+    },
+    "/work/duck/analyzers/Khaos.Internal.Analyzers/Descriptors.cs": {
+      "language": "cs",
+      "source": "",
+      "mutants": [
+        {
+          "id": "7",
+          "mutatorName": "String mutation",
+          "replacement": "\"\"",
+          "location": { "start": { "line": 27, "column": 9 }, "end": { "line": 27, "column": 19 } },
+          "status": "Ignored",
+          "statusReason": "Removed by since filter",
+          "static": true
+        }
+      ]
+    }
+  }
+}

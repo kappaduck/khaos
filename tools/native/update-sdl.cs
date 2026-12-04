@@ -16,10 +16,9 @@ if (!Script.RunsFromRoot([.. SDLUpdater.Files]))
 
 return await Script.RunAsync(static async () =>
 {
-    using HttpClient http = new() { Timeout = TimeSpan.FromSeconds(30) };
-    string? token = Environment.GetEnvironmentVariable("GITHUB_TOKEN");
+    using HttpClient http = GitHubApi.Create("khaos-sdl-updater", Environment.GetEnvironmentVariable("GITHUB_TOKEN"));
 
-    SDLUpdateResult result = await SDLUpdater.UpdateAsync(Environment.CurrentDirectory, library => SDLReleases.LatestStableAsync(http, library, token));
+    SDLUpdateResult result = await SDLUpdater.UpdateAsync(Environment.CurrentDirectory, library => SDLReleases.LatestStableAsync(http, library));
 
     if (!result.Updated)
     {
