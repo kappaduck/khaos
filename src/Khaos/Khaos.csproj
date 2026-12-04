@@ -30,6 +30,10 @@
     <EmbeddedResource Include="Branding/*.png" LogicalName="KappaDuck.Khaos.Branding.%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
 
+  <ItemGroup Label="Package content">
+    <None Include="buildTransitive/**" Pack="true" PackagePath="buildTransitive/" />
+  </ItemGroup>
+
   <Target Name="PackAnalyzers" DependsOnTargets="ResolveReferences" BeforeTargets="_GetPackageFiles">
     <ItemGroup>
       <None Include="@(Analyzer)" Condition="'%(Filename)' == 'KappaDuck.Khaos.Analyzers'" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />

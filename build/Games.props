@@ -1,0 +1,28 @@
+<Project>
+  <PropertyGroup>
+    <IsKhaosDesktop>$(MSBuildProjectName.EndsWith('.Desktop'))</IsKhaosDesktop>
+    <IsKhaosDesktop Condition="'$(FileBasedProgram)' == 'true'">true</IsKhaosDesktop>
+    <IsKhaosWeb>$(MSBuildProjectName.EndsWith('.Web'))</IsKhaosWeb>
+
+    <AssemblyName>$(MSBuildProjectName)</AssemblyName>
+    <RootNamespace>$(MSBuildProjectName)</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(IsKhaosDesktop)' == 'true' or '$(IsKhaosWeb)' == 'true'">
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(IsKhaosDesktop)' == 'true'">
+    <PublishAot>true</PublishAot>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <UseKhaosAnalyzers>true</UseKhaosAnalyzers>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);CA1062</NoWarn>
+  </PropertyGroup>
+
+  <Import Project="$(KhaosRoot)src/Khaos/buildTransitive/KappaDuck.Khaos.props" />
+</Project>

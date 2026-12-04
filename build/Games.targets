@@ -1,0 +1,7 @@
+<Project>
+  <Import Project="$(KhaosRoot)src/Khaos/buildTransitive/KappaDuck.Khaos.targets" />
+
+  <ItemGroup>
+    <ProjectReference Include="$(KhaosRoot)src/Khaos/Khaos.csproj" />
+  </ItemGroup>
+</Project>

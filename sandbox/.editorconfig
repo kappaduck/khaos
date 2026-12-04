@@ -1,0 +1,7 @@
+[*.cs]
+
+# CA1812: Avoid uninstantiated internal classes
+# Reason: the games and the logger are created by Khaos (Run<TGame>) and by dependency injection, which the rule does
+# not see
+# https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1812
+dotnet_diagnostic.CA1812.severity = none

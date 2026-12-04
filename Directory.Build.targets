@@ -4,6 +4,8 @@
     <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
   </PropertyGroup>
 
+  <Import Project="$(KhaosRoot)build/Games.targets" Condition="'$(IsKhaosGame)' == 'true'" />
+
   <ItemGroup Label="Khaos analyzers and source generators" Condition="'$(UseKhaosAnalyzers)' == 'true'">
     <ProjectReference Include="$(KhaosRoot)analyzers/Khaos.Analyzers/Khaos.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false">
       <PrivateAssets Condition="'$(IsPackable)' == 'true'">all</PrivateAssets>
