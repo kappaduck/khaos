@@ -6,12 +6,12 @@ namespace KappaDuck.Khaos;
 /// <summary>
 /// The base of the exceptions Khaos defines, such as <see cref="PlatformException"/>.
 /// </summary>
-public class KhaosException : Exception
+public closed class KhaosException : Exception
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="KhaosException"/> class.
     /// </summary>
-    public KhaosException()
+    protected KhaosException()
     {
     }
 
@@ -19,7 +19,7 @@ public class KhaosException : Exception
     /// Initializes a new instance of the <see cref="KhaosException"/> class with a message that describes the error.
     /// </summary>
     /// <param name="message">The message that describes the error.</param>
-    public KhaosException(string? message) : base(message)
+    protected KhaosException(string? message) : base(message)
     {
     }
 
@@ -29,7 +29,7 @@ public class KhaosException : Exception
     /// </summary>
     /// <param name="message">The message that describes the error.</param>
     /// <param name="innerException">The exception that caused this one, or <see langword="null"/>.</param>
-    public KhaosException(string? message, Exception? innerException) : base(message, innerException)
+    protected KhaosException(string? message, Exception? innerException) : base(message, innerException)
     {
     }
 }
