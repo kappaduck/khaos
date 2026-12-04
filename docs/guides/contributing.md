@@ -33,12 +33,12 @@ on your machine, add `--coverage`.
 dotnet test --solution tests.slnf -- --coverage --coverage-output-format cobertura
 ```
 
-A pull request that touches `analyzers/` also runs [Stryker.NET] on the code it changes. It makes small changes to
-that code, called mutants, and runs the tests against each one. A mutant that every test still passes on shows a line
-the tests run without checking it: either a test is missing, or the change makes no difference a test can see. Each
-surviving mutant shows on its line in *Files changed*, a comment on the pull request sums up the score, and the full
-report is in the run's `mutation-*` artifacts. The run never fails the pull request. To run it on your machine, from
-the test project, with `tests/stryker-config.json` for the settings and `-p` for the project to mutate:
+A pull request that touches `analyzers/` or `src/Khaos/` also runs [Stryker.NET] on the code it changes. It makes
+small changes to that code, called mutants, and runs the tests against each one. A mutant that every test still passes
+on shows a line the tests run without checking it: either a test is missing, or the change makes no difference a test
+can see. Each surviving mutant shows on its line in *Files changed*, a comment on the pull request sums up the score,
+and the full report is in the run's `mutation-*` artifacts. The run never fails the pull request. To run it on your
+machine, from the test project, with `tests/stryker-config.json` for the settings and `-p` for the project to mutate:
 
 ```bash
 dotnet tool restore
@@ -47,8 +47,8 @@ dotnet stryker -f ../stryker-config.json -p Khaos.Internal.Analyzers.csproj     
 dotnet stryker -f ../stryker-config.json -p Khaos.Internal.Analyzers.csproj --since:main   # what changed since main
 ```
 
-The report is in `StrykerOutput/`. `src/Khaos` is not mutated yet: the Roslyn that Stryker.NET 5.1.0 carries is older
-than the .NET 11 SDK's, and cannot compile the engine.
+The report is in `StrykerOutput/`. `src/Khaos` is not mutated yet, because the code that Stryker.NET 5.2.0 adds to
+the mutated assembly calls a member that the updated memory safety rules of the engine mark `unsafe`.
 
 [Stryker.NET]: https://stryker-mutator.io/docs/stryker-net/introduction/
 
@@ -170,7 +170,7 @@ obvious (several ways to write it, several platforms), a design in `docs/design/
 | :--- | :--- |
 | No warning | The build on CI (a warning fails it) |
 | Line coverage of 85% | The coverage job of the pull request |
-| Mutants that survive in the changed code of the analyzers | The mutation workflow, without failing; by you, with `dotnet stryker` |
+| Mutants that survive in the changed code of the analyzers and the engine | The mutation workflow, without failing; by you, with `dotnet stryker` |
 | The template and the readme samples build | The template job |
 | The desktop and the browser | By you |
 | A real video driver, for windowing and input | By you, with `--test-parameter video-driver=default` |
