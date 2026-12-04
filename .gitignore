@@ -11,6 +11,9 @@ docs/_site/
 docs/api/*
 !docs/api/index.md
 
+# Mutation outputs
+StrykerOutput/
+
 # Test outputs
 [Tt]est[Rr]esults/
 

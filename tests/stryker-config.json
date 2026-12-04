@@ -1,0 +1,8 @@
+{
+  "stryker-config": {
+    "test-runner": "mtp",
+    "configuration": "Release",
+    "mutation-level": "Complete",
+    "reporters": ["html", "json", "progress"]
+  }
+}

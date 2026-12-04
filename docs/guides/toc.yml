@@ -1,0 +1,4 @@
+- name: The project
+  items:
+    - name: Contributing
+      href: contributing.md

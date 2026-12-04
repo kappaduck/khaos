@@ -1,0 +1,40 @@
+﻿{
+  "name": "Surviving mutants",
+  "head_sha": "4d5e6f",
+  "status": "completed",
+  "conclusion": "neutral",
+  "output": {
+    "title": "2 surviving, 1 not covered",
+    "summary": "The mutants of the changed code that no test detected, on their lines in Files changed. They never fail the pull request.",
+    "annotations": [
+      {
+        "path": "analyzers/Khaos.Internal.Analyzers/Events/EventCaseRules.cs",
+        "start_line": 88,
+        "end_line": 88,
+        "start_column": 21,
+        "end_column": 37,
+        "annotation_level": "notice",
+        "title": "Mutant not covered",
+        "message": "Linq method mutation: no test runs this code."
+      },
+      {
+        "path": "analyzers/Khaos.Internal.Analyzers/Interop/InteropBoolMarshallingAnalyzer.cs",
+        "start_line": 20,
+        "end_line": 20,
+        "start_column": 9,
+        "end_column": 45,
+        "annotation_level": "warning",
+        "title": "Mutant survived",
+        "message": "Statement mutation: replaced with ;, and every test still passed."
+      },
+      {
+        "path": "analyzers/Khaos.Analyzers/Rule.cs",
+        "start_line": 10,
+        "end_line": 11,
+        "annotation_level": "warning",
+        "title": "Mutant survived",
+        "message": "Block removal mutation, and every test still passed."
+      }
+    ]
+  }
+}

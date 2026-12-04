@@ -28,7 +28,7 @@ internal sealed class SdlReleasesTests : IDisposable
         ]
         """);
 
-        Version? latest = await SDLReleases.LatestStableAsync(_http, _sdl, null);
+        Version? latest = await SDLReleases.LatestStableAsync(_http, _sdl);
 
         await latest.Should().BeNull();
     }
@@ -46,7 +46,7 @@ internal sealed class SdlReleasesTests : IDisposable
             ]
             """);
 
-        Version? latest = await SDLReleases.LatestStableAsync(_http, _sdl, null);
+        Version? latest = await SDLReleases.LatestStableAsync(_http, _sdl);
 
         await latest.Should().BeEqualTo(new Version(3, 4, 10));
     }
@@ -56,7 +56,7 @@ internal sealed class SdlReleasesTests : IDisposable
     {
         _http.Handler.OnGet(ReleasesRoute).RespondWithJson("""[{ "tag_name": "release-3.5.0", "draft": false, "prerelease": true }]""");
 
-        Version? latest = await SDLReleases.LatestStableAsync(_http, _sdl, null);
+        Version? latest = await SDLReleases.LatestStableAsync(_http, _sdl);
 
         await latest.Should().BeNull();
     }
@@ -66,21 +66,10 @@ internal sealed class SdlReleasesTests : IDisposable
     {
         _http.Handler.OnGet(ReleasesRoute).RespondWithJson("[]");
 
-        await SDLReleases.LatestStableAsync(_http, _sdl, null);
+        await SDLReleases.LatestStableAsync(_http, _sdl);
 
         string? requested = _http.Handler.Requests[0].RequestUri?.AbsoluteUri;
         await requested.Should().BeEqualTo("https://api.github.com/repos/libsdl-org/SDL/releases?per_page=100");
-    }
-
-    [Test]
-    public async Task LatestStableAsyncShouldSendTheToken()
-    {
-        _http.Handler.OnRequest(static r => r.Header("Authorization", "Bearer secret"))
-                     .RespondWithJson("""[{ "tag_name": "release-3.4.8", "draft": false, "prerelease": false }]""");
-
-        Version? latest = await SDLReleases.LatestStableAsync(_http, _sdl, "secret");
-
-        await latest.Should().BeEqualTo(new Version(3, 4, 8));
     }
 
     [Test]
@@ -88,7 +77,7 @@ internal sealed class SdlReleasesTests : IDisposable
     {
         _http.Handler.OnGet(ReleasesRoute).Respond(HttpStatusCode.Forbidden);
 
-        await Assert.That(async () => await SDLReleases.LatestStableAsync(_http, _sdl, null))
+        await Assert.That(async () => await SDLReleases.LatestStableAsync(_http, _sdl))
                     .ThrowsExactly<HttpRequestException>();
     }
 }

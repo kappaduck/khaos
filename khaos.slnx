@@ -85,6 +85,7 @@
     <File Path=".github/workflows/docs.yml" />
     <File Path=".github/workflows/khaos.yml" />
     <File Path=".github/workflows/labels.yml" />
+    <File Path=".github/workflows/mutation.yml" />
     <File Path=".github/workflows/native.yml" />
     <File Path=".github/workflows/pull-request.yml" />
     <File Path=".github/workflows/update-sdl.yml" />
