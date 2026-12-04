@@ -1,0 +1,12 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup Label="Native interop in the helpers">
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseKhaosAnalyzers>true</UseKhaosAnalyzers>
+    <UseKhaosNativeSearchPaths>true</UseKhaosNativeSearchPaths>
+    <UseEngineHelpers>true</UseEngineHelpers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(KhaosRoot)src/Khaos/Khaos.csproj" />
+  </ItemGroup>
+</Project>

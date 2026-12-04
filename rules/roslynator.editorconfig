@@ -15,6 +15,12 @@ dotnet_diagnostic.RCS1110.severity = none
 # https://josefpihrt.github.io/docs/roslynator/analyzers/RCS1135/
 dotnet_diagnostic.RCS1135.severity = none
 
+# RCS1139: Add summary element to documentation comment
+# An unsafe member that is not public carries only its <safety> contract (.claude/rules/xml-docs.md); a public member
+# always has its <summary>, since the reference docs are written from it
+# https://josefpihrt.github.io/docs/roslynator/analyzers/RCS1139/
+dotnet_diagnostic.RCS1139.severity = none
+
 # RCS1216: Unnecessary unsafe context
 # Under the updated memory safety rules, the body of an unsafe member is not an unsafe context, so the inner block is required
 # https://learn.microsoft.com/dotnet/csharp/language-reference/unsafe-code#requires-unsafe-members

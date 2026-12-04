@@ -11,6 +11,9 @@ internal static class LibraryImports
 {
     private const string EntryPoint = "EntryPoint";
 
+    internal static bool IsGeneratedHalf(ISymbol symbol, INamedTypeSymbol libraryImport)
+        => symbol is IMethodSymbol { PartialDefinitionPart: { } definition } && TryGetAttributeData(definition, libraryImport, out _);
+
     internal static bool TryGetAttribute(Compilation compilation, [NotNullWhen(true)] out INamedTypeSymbol? attribute)
     {
         attribute = compilation.GetTypeByMetadataName("System.Runtime.InteropServices.LibraryImportAttribute");

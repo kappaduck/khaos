@@ -1,6 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Internal.Analyzers.Interop.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
@@ -28,16 +29,18 @@ public sealed class InteropNonCopyableAnalyzer : DiagnosticAnalyzer
             if (start.Compilation.GetTypeByMetadataName("KappaDuck.Khaos.Interop.NonCopyableAttribute") is not { } nonCopyable)
                 return;
 
-            start.RegisterOperationAction(ctx => AnalyzeCreation(ctx, nonCopyable), OperationKind.Invocation, OperationKind.ObjectCreation);
-            start.RegisterOperationAction(ctx => AnalyzeReference(ctx, nonCopyable), OperationKind.LocalReference, OperationKind.ParameterReference);
+            LibraryImports.TryGetAttribute(start.Compilation, out INamedTypeSymbol? libraryImport);
+
+            start.RegisterOperationAction(ctx => AnalyzeCreation(ctx, nonCopyable, libraryImport), OperationKind.Invocation, OperationKind.ObjectCreation);
+            start.RegisterOperationAction(ctx => AnalyzeReference(ctx, nonCopyable, libraryImport), OperationKind.LocalReference, OperationKind.ParameterReference);
         });
     }
 
-    private static void AnalyzeCreation(OperationAnalysisContext context, INamedTypeSymbol nonCopyable)
+    private static void AnalyzeCreation(OperationAnalysisContext context, INamedTypeSymbol nonCopyable, INamedTypeSymbol? libraryImport)
     {
         IOperation creation = context.Operation;
 
-        if (!IsNonCopyable(creation.Type, nonCopyable))
+        if (!IsNonCopyable(creation.Type, nonCopyable) || IsInGeneratedHalf(context, libraryImport))
             return;
 
         IOperation owner = OutermostOf(creation);
@@ -49,11 +52,11 @@ public sealed class InteropNonCopyableAnalyzer : DiagnosticAnalyzer
         context.ReportDiagnostic(Diagnostic.Create(Descriptors.InteropNonCopyableOutsideUsing, creation.Syntax.GetLocation(), type));
     }
 
-    private static void AnalyzeReference(OperationAnalysisContext context, INamedTypeSymbol nonCopyable)
+    private static void AnalyzeReference(OperationAnalysisContext context, INamedTypeSymbol nonCopyable, INamedTypeSymbol? libraryImport)
     {
         IOperation reference = context.Operation;
 
-        if (!IsNonCopyable(reference.Type, nonCopyable))
+        if (!IsNonCopyable(reference.Type, nonCopyable) || IsInGeneratedHalf(context, libraryImport))
             return;
 
         IOperation value = OutermostOf(reference);
@@ -96,6 +99,9 @@ public sealed class InteropNonCopyableAnalyzer : DiagnosticAnalyzer
         IBinaryPatternOperation binary => Binds(binary.LeftPattern) || Binds(binary.RightPattern),
         _ => false
     };
+
+    private static bool IsInGeneratedHalf(OperationAnalysisContext context, INamedTypeSymbol? libraryImport)
+        => libraryImport is not null && LibraryImports.IsGeneratedHalf(context.ContainingSymbol, libraryImport);
 
     private static bool IsNonCopyable(ITypeSymbol? type, INamedTypeSymbol nonCopyable)
     {

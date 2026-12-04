@@ -27,7 +27,7 @@ internal sealed class EquatableArrayTests
 
         int length = uninitialized.AsSpan().Length;
 
-        await length.Should().BeEqualTo(0);
+        await length.Should().BeZero();
     }
 
     [Test]

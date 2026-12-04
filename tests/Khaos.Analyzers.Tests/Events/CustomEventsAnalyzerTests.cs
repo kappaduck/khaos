@@ -143,7 +143,7 @@ internal sealed class CustomEventsAnalyzerTests
 
         await reported.CompilationErrors.Should().BeEmpty();
         await reported.Located.Should().BeEqualTo(source.Expected);
-        await generated.GeneratedFiles.Count.Should().BeEqualTo(0);
+        await generated.GeneratedFiles.Count.Should().BeZero();
     }
 
     [Test]
@@ -194,7 +194,7 @@ internal sealed class CustomEventsAnalyzerTests
 
         await reported.CompilationErrors.Should().BeEmpty();
         await reported.Located.Should().BeEqualTo(source.Expected);
-        await generated.GeneratedFiles.Count.Should().BeEqualTo(0);
+        await generated.GeneratedFiles.Count.Should().BeZero();
     }
 
     [Test]
@@ -217,7 +217,7 @@ internal sealed class CustomEventsAnalyzerTests
 
         await reported.CompilationErrors.Should().BeEmpty();
         await reported.Located.Should().BeEqualTo(source.Expected);
-        await generated.GeneratedFiles.Count.Should().BeEqualTo(0);
+        await generated.GeneratedFiles.Count.Should().BeZero();
     }
 
     [Test]
@@ -254,7 +254,7 @@ internal sealed class CustomEventsAnalyzerTests
         GeneratorResult generated = GeneratorRunner<CustomEventsGenerator>.Run(source.Sources.AsSpan());
 
         await reported.Located.Should().BeEqualTo(source.Expected);
-        await generated.GeneratedFiles.Count.Should().BeEqualTo(0);
+        await generated.GeneratedFiles.Count.Should().BeZero();
     }
 
     [Test]
@@ -276,7 +276,7 @@ internal sealed class CustomEventsAnalyzerTests
         await reported.CompilationErrors.Should().BeEmpty();
         await reported.Located.Should().BeEqualTo(source.Expected);
         await reported.Reported.Should().Contain(reason);
-        await generated.GeneratedFiles.Count.Should().BeEqualTo(0);
+        await generated.GeneratedFiles.Count.Should().BeZero();
     }
 
     [Test]
@@ -352,7 +352,7 @@ internal sealed class CustomEventsAnalyzerTests
         await reported.CompilationErrors.Should().BeEmpty();
         await reported.Located.Should().BeEqualTo(source.Expected);
         await reported.Reported.Should().Contain("is not a non-generic readonly record struct");
-        await generated.GeneratedFiles.Count.Should().BeEqualTo(0);
+        await generated.GeneratedFiles.Count.Should().BeZero();
     }
 
     [Test]
@@ -375,7 +375,7 @@ internal sealed class CustomEventsAnalyzerTests
         await reported.CompilationErrors.Should().BeEmpty();
         await reported.Located.Should().BeEqualTo(source.Expected);
         await reported.Reported.Should().Contain("is less accessible than the group");
-        await generated.GeneratedFiles.Count.Should().BeEqualTo(0);
+        await generated.GeneratedFiles.Count.Should().BeZero();
     }
 
     [Test]
@@ -455,7 +455,7 @@ internal sealed class CustomEventsAnalyzerTests
 
         await reported.CompilationErrors.Should().BeEmpty();
         await reported.Located.Should().BeEqualTo(source.Expected);
-        await generated.GeneratedFiles.Count.Should().BeEqualTo(0);
+        await generated.GeneratedFiles.Count.Should().BeZero();
     }
 
     [Test]

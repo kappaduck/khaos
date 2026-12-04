@@ -21,6 +21,7 @@
     <PackageReference Include="TUnit" />
     <PackageReference Include="TUnit.Mocks" />
     <PackageReference Include="TUnit.Mocks.Assertions" />
+    <PackageReference Include="TUnit.Mocks.Logging" />
     <PackageReference Include="TUnit.Assertions.Should" />
   </ItemGroup>
 
@@ -34,6 +35,15 @@
     <Verify_SponsorshipExemption>OpenSource</Verify_SponsorshipExemption>
     <Verify_SponsorshipExemptionUntil>2027-08</Verify_SponsorshipExemptionUntil>
   </PropertyGroup>
+
+  <ItemGroup Label="Engine test helpers" Condition="'$(UseEngineHelpers)' == 'true'">
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/Engine/**/*.cs" LinkBase="Engine" />
+    <Content Include="$(MSBuildThisFileDirectory)Shared/Engine/assets/**" Link="assets/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/Headless/**/*.cs" LinkBase="Headless" />
+
+    <Using Include="KappaDuck.Khaos.Testing.Engine" />
+    <Using Include="KappaDuck.Khaos.Testing.Engine.Native" />
+  </ItemGroup>
 
   <ItemGroup Label="Exclude Test projects from code coverage">
     <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage" />
