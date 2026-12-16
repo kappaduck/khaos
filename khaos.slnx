@@ -36,6 +36,10 @@
     <File Path="native/scripts/mingw.cmake" />
     <File Path="native/scripts/options.sh" />
   </Folder>
+  <Folder Name="/performance/">
+    <File Path="performance/readme.md" />
+    <Project Path="performance/benchmarks/Benchmarks.csproj" />
+  </Folder>
   <Folder Name="/rules/">
     <File Path="rules/code.style.editorconfig" />
     <File Path="rules/disabled.editorconfig" />
@@ -47,6 +51,9 @@
     <File Path="sandbox/Directory.Build.props" />
     <File Path="sandbox/Program.cs.template" />
     <Project Path="sandbox/Desktop/Sandbox.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <File Path="src/Directory.Build.props" />
   </Folder>
   <Folder Name="/tests/">
     <File Path="tests/.editorconfig" />
@@ -68,6 +75,9 @@
   <Folder Name="/tools/native/">
     <File Path="tools/native/smoke-test.cs" />
     <File Path="tools/native/update-sdl.cs" />
+  </Folder>
+  <Folder Name="/tools/mutation/">
+    <File Path="tools/mutation/report.cs" />
   </Folder>
   <Folder Name="/tools/packages/">
     <File Path="tools/packages/check-template.cs" />

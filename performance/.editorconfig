@@ -1,0 +1,17 @@
+[*.cs]
+
+# CA1515: Consider making public types internal
+# Reason: BenchmarkDotNet derives a public class from each benchmark class, so a benchmark class must stay public
+# https://github.com/dotnet/BenchmarkDotNet/blob/master/src/BenchmarkDotNet/Templates/BenchmarkType.txt
+# https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1515
+dotnet_diagnostic.CA1515.severity = none
+
+# CA2000: Dispose objects before losing scope
+# Reason: a benchmark lives for one run; what it opens in its setup is released with the process
+# https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca2000
+dotnet_diagnostic.CA2000.severity = none
+
+# CA5394: Do not use insecure randomness
+# Reason: Random makes the input data of a benchmark, never a secret
+# https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca5394
+dotnet_diagnostic.CA5394.severity = none
