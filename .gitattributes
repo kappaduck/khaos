@@ -39,3 +39,6 @@ codeowners text
 *.verified.nuspec text eol=lf working-tree-encoding=UTF-8
 *.verified.props text eol=lf working-tree-encoding=UTF-8
 *.verified.txt text eol=lf working-tree-encoding=UTF-8
+
+# Dependabot commits global.json with CRLF: no conversion, or every pull shows a line-ending diff
+/global.json -text
