@@ -31,9 +31,8 @@ public class Vector2ExtensionsBenchmarks
         for (int i = 0; i < Count; i++)
         {
             _positions[i] = new Vector2(random.NextSingle() * 1280f, random.NextSingle() * 720f);
-            _velocities[i] = i % 16 == 0
-                ? Vector2.Zero
-                : new Vector2((random.NextSingle() * 1000f) - 500f, (random.NextSingle() * 1000f) - 500f);
+
+            _velocities[i] = i % 16 == 0 ? Vector2.Zero : new Vector2((random.NextSingle() * 1000f) - 500f, (random.NextSingle() * 1000f) - 500f);
         }
     }
 

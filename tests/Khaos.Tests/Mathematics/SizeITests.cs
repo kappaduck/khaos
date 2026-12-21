@@ -20,7 +20,9 @@ internal sealed partial class SizeITests
     [Arguments(-1, 5, true)]
     public async Task IsEmptyShouldReturnTrueForAZeroOrNegativeDimension(int width, int height, bool expected)
     {
-        await new SizeI(width, height).IsEmpty.Should().BeEqualTo(expected);
+        SizeI size = new(width, height);
+
+        await size.IsEmpty.Should().BeEqualTo(expected);
     }
 
     [Test]

@@ -28,7 +28,9 @@ internal sealed partial class TransformTests
     {
         Transform unset = default;
 
-        await unset.TransformPoint(new Point(3f, -7f)).Should().BeEqualTo(Point.Zero);
+        Point point = unset.TransformPoint(new Point(3f, -7f));
+
+        await point.Should().BeEqualTo(Point.Zero);
     }
 
     [Test]
