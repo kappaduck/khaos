@@ -1,0 +1,39 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup Label="Assembly">
+    <AssemblyName>$(MSBuildProjectName)</AssemblyName>
+    <RootNamespace>KappaDuck.Khaos.Benchmarks</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <PublishAot>true</PublishAot>
+    <IsPublishable>true</IsPublishable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseKhaosAnalyzers>true</UseKhaosAnalyzers>
+    <UseKhaosNativeSearchPaths>true</UseKhaosNativeSearchPaths>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(KhaosRoot)src/Khaos/Khaos.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup Label="Artifacts">
+    <BenchmarkArtifactsPath>$(KhaosRoot)artifacts/benchmarks</BenchmarkArtifactsPath>
+  </PropertyGroup>
+
+  <ItemGroup Label="Tell the benchmark host where to write its reports">
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>ArtifactsPath</_Parameter1>
+      <_Parameter2>$(BenchmarkArtifactsPath)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" />
+  </ItemGroup>
+
+  <ItemGroup Label="Helpers shared with the tests, to start and drive an engine without a screen">
+    <Compile Include="$(KhaosRoot)tests/Shared/Headless/**/*.cs" LinkBase="Headless" />
+  </ItemGroup>
+
+  <ItemGroup Label="Images the frame benchmarks load from assets/ next to the executable">
+    <Content Include="assets/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
