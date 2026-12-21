@@ -16,6 +16,11 @@
     <File Path="Directory.Packages.props" />
     <File Path="global.json" />
   </Folder>
+  <Folder Name="/demo/">
+    <File Path="demo/Directory.Build.props" />
+    <File Path="demo/readme.md" />
+    <File Path="demo/toc.yml" />
+  </Folder>
   <Folder Name="/native/">
     <File Path="native/emscripten.env" />
     <File Path="native/readme.md" />
