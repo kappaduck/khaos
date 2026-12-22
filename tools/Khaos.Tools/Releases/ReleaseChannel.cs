@@ -1,4 +1,4 @@
-﻿// Copyright (c) KappaDuck.
+// Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
 namespace KappaDuck.Khaos.Tools.Releases;

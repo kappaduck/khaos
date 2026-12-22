@@ -63,9 +63,6 @@
 - name: "package:templates"
   color: "5319E7"
   description: "Bugs/features related to the dotnet new template"
-- name: "package:toolkit"
-  color: "5319E7"
-  description: "Bugs/features related to the toolkit package"
 
 # Platforms
 - name: "platform:windows"

@@ -4,8 +4,8 @@
 namespace KappaDuck.Khaos;
 
 /// <summary>
-/// The exception that is thrown when the system under the game refuses an operation, such as the operating system,
-/// the graphics driver or a file the game reads.
+/// The exception that is thrown when the system under the game refuses an operation, such as the operating system or
+/// the graphics driver.
 /// </summary>
 /// <remarks>
 /// The message names the operation that failed and the reason the system gave.

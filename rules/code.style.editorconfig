@@ -14,7 +14,7 @@ csharp_prefer_braces = when_multiline:warning
 
 # IDE0200: Remove unnecessary lambda expression
 # Always remove unnecessary lambda expression
-# https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/ide0020
+# https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/ide0200
 dotnet_diagnostic.IDE0200.severity = suggestion
 
 # IDE0021: Use expression body for constructors

@@ -192,8 +192,6 @@ The first goal is a 2D game made with Khaos that runs on desktop and in the brow
 | `0.4.0` | Late Feb. 2027  | Jam comfort: splash and loading screens, the full debug overlay, particles, simple UI, render targets                                                                                                          |
 | `0.5.0` | Mar. 31, 2027   | The jam release: fixes only, then the engine freezes                                                                                                                                                           |
 
-Scenes, cameras, tilemaps, collisions and tweens will ship in a separate `KappaDuck.Khaos.Toolkit` package.
-
 After the jam: `Game3D` on [SDL_GPU], .NET 12, 2D shader effects, Android, rebindable controls saved between
 launches, networking and more. 1.0.0 follows at the end of 2027 on .NET 12 alone, with a stable API until 2.0,
 complete 2D and a first `Game3D` on Windows, Linux and the browser. Dates and scope can move, the jam comes first.

@@ -31,7 +31,8 @@ internal static unsafe void Free<T>(T* memory) where T : unmanaged
 ```
 
 - No `// SAFETY:` comment in the `unsafe { }` block that discharges the contract: the `<safety>` block is enough.
-- RCS1139 (missing `<summary>`) is off for `src/Khaos/Interop/` in `.editorconfig`, where these members live.
+- RCS1139 (missing `<summary>`) is off everywhere in `rules/roslynator.editorconfig`: a member that is not public
+  carries only its `<safety>`, and a public member always has its `<summary>`.
 - IDE0380 keeps the `unsafe` modifier only when the `<safety>` block is there ([dotnet/roslyn#85842]); without it,
   the modifier shows as unnecessary.
 - Claude writes these contracts in a design or in the conversation, not in the code (rule 2 of `CLAUDE.md`).
