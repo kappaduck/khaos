@@ -22,7 +22,9 @@
     <PackageTags>$(PackageTags);desktop;windows;linux;browser;wasm</PackageTags>
   </PropertyGroup>
 
-  <ItemGroup>
+  <ItemGroup Label="Packages">
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.CommandLine" />
     <PackageReference Include="KappaDuck.Khaos.Native" />
   </ItemGroup>
 
