@@ -30,6 +30,17 @@
         "kind": "test",
         "isDefault": true
       }
+    },
+    {
+      "label": "build sandbox desktop",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "sandbox/Desktop/Sandbox.Desktop.csproj",
+        "-property:GenerateFullPaths=true"
+      ],
+      "problemMatcher": "$msCompile"
     }
   ]
 }

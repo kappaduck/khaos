@@ -9,7 +9,7 @@ using KappaDuck.Khaos.Tools.Actions;
 using KappaDuck.Khaos.Tools.Releases;
 
 if (args is not [string packageId, string version, string channelName, .. string[] rest] || rest.Length > 1)
-    return Script.Usage("dotnet tools/release/resolve-version.cs <package-id> <version> <channel> [<tag>]");
+    return Script.Usage("dotnet tools/release/resolve.cs <package-id> <version> <channel> [<tag>]");
 
 string tag = rest is [string given] ? given : string.Empty;
 ReleaseChannel channel = TagRelease.ChannelOf(channelName);
