@@ -15,13 +15,18 @@
     <GlobalPackageReference Include="DotNet.ReproducibleBuilds" Version="2.0.5" />
   </ItemGroup>
 
+  <ItemGroup Label="Benchmarks">
+    <PackageVersion Include="BenchmarkDotNet" Version="0.16.0-preview.2" />
+    <PackageVersion Include="Perfolizer" Version="0.7.5" />
+  </ItemGroup>
+
   <ItemGroup Label="Build">
     <PackageVersion Include="PolySharp" Version="1.17.1" />
   </ItemGroup>
 
-  <ItemGroup Label="Benchmarks">
-    <PackageVersion Include="BenchmarkDotNet" Version="0.16.0-preview.2" />
-    <PackageVersion Include="Perfolizer" Version="0.7.5" />
+  <ItemGroup Label="Hosting">
+    <PackageVersion Include="Microsoft.Extensions.Configuration.CommandLine" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup Label="Native">

@@ -34,7 +34,7 @@ public sealed class EventUnionGenerator : IIncrementalGenerator
 
         IncrementalValueProvider<EquatableArray<EventCase>> union = cases
             .Collect()
-            .Select(static (all, _) => EventUnion.Resolve(all))
+            .Select(static (all, _) => EventUnion.Resolve(all).Cases)
             .WithTrackingName(UnionTracking);
 
         context.RegisterSourceOutput(union, static (context, all) => Emit(context, all));

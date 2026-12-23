@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Analyzers.Events.Helpers;
+using KappaDuck.Khaos.Analyzers.Shared.Results;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using System.Collections.Immutable;
@@ -44,10 +45,9 @@ public sealed class CustomEventsAnalyzer : DiagnosticAnalyzer
         if (!type.GetAttributes().Any(data => SymbolEqualityComparer.Default.Equals(data.AttributeClass, attribute)))
             return;
 
-        List<Diagnostic> problems = [];
-        _ = CustomEventRules.Check(type, context.Compilation, problems, context.CancellationToken);
+        Checked<CustomEventGroup> result = CustomEventRules.Check(type, context.Compilation, context.CancellationToken);
 
-        foreach (Diagnostic problem in problems)
+        foreach (Diagnostic problem in result.Diagnostics)
             context.ReportDiagnostic(problem);
     }
 }

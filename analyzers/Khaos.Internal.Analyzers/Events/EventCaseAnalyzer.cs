@@ -1,6 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Analyzers.Shared.Results;
 using KappaDuck.Khaos.Internal.Analyzers.Events.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -48,14 +49,13 @@ public sealed class EventCaseAnalyzer : DiagnosticAnalyzer
         if (marker is null)
             return;
 
-        List<Diagnostic> problems = [];
-        EventCase? @case = EventCaseRules.Check(type, marker, context.Compilation, problems, context.CancellationToken);
+        Checked<EventCase> result = EventCaseRules.Check(type, marker, context.Compilation, context.CancellationToken);
 
-        foreach (Diagnostic problem in problems)
+        foreach (Diagnostic problem in result.Diagnostics)
             context.ReportDiagnostic(problem);
 
-        if (@case is not null)
-            cases.Add((@case, EventCaseRules.GetLocation(type, marker, context.CancellationToken)));
+        if (result is Valid<EventCase> valid)
+            cases.Add((valid.Value, EventCaseRules.GetLocation(type, marker, context.CancellationToken)));
     }
 
     private static void ReportConflicts(CompilationAnalysisContext context, ConcurrentBag<(EventCase Case, Location Location)> cases)
@@ -65,8 +65,7 @@ public sealed class EventCaseAnalyzer : DiagnosticAnalyzer
         foreach ((EventCase @case, Location location) in cases)
             locations[@case.Union.TypeName] = location;
 
-        List<(EventCase Dropped, EventCase Kept)> conflicts = [];
-        _ = EventUnion.Resolve(cases.Select(static entry => entry.Case), conflicts);
+        (_, ImmutableArray<(EventCase Dropped, EventCase Kept)> conflicts) = EventUnion.Resolve(cases.Select(static entry => entry.Case));
 
         foreach ((EventCase dropped, EventCase kept) in conflicts)
             context.ReportDiagnostic(EventCaseRules.Duplicate(dropped, kept, locations[dropped.Union.TypeName]));

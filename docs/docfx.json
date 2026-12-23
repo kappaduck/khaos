@@ -6,8 +6,7 @@
         {
           "src": "../artifacts/bin",
           "files": [
-            "Khaos/release/KappaDuck.Khaos.dll",
-            "Khaos.Toolkit/release/KappaDuck.Khaos.Toolkit.dll"
+            "Khaos/release/KappaDuck.Khaos.dll"
           ]
         }
       ],

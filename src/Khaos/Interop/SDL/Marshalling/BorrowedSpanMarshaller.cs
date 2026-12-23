@@ -7,7 +7,11 @@ namespace KappaDuck.Khaos.Interop.SDL.Marshalling;
 [CustomMarshaller(typeof(ReadOnlySpan<>), MarshalMode.ManagedToUnmanagedOut, typeof(BorrowedSpanMarshaller<,>))]
 internal static class BorrowedSpanMarshaller<T, TUnmanagedElement> where T : unmanaged where TUnmanagedElement : unmanaged
 {
-    public static ReadOnlySpan<T> AllocateContainerForManagedElements(TUnmanagedElement* unmanaged, int numElements)
+    /// <safety>
+    /// <paramref name="unmanaged"/> must be null, or <paramref name="numElements"/> elements SDL keeps valid for as
+    /// long as the span is read.
+    /// </safety>
+    public static unsafe ReadOnlySpan<T> AllocateContainerForManagedElements(TUnmanagedElement* unmanaged, int numElements)
     {
         if (sizeof(T) != sizeof(TUnmanagedElement))
             throw new InvalidOperationException($"A borrowed span reads the native memory as it is, so {typeof(T).Name} must have the size of {typeof(TUnmanagedElement).Name}.");

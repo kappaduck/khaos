@@ -190,8 +190,9 @@ Each rule says where it is checked. A rule the build checks needs no reviewer.
 - Members in this order, checked in review: constants and fields, constructors, properties, operators, methods, then
   nested types. Within each, public first and private last, static before instance. In a struct, the properties
   that hold its data keep their declaration order, since it sets the layout. Members are not sorted A–Z.
-- Internal and private code has no comments. Two exceptions: a `// SAFETY:` comment above each `unsafe` block says
-  why it is safe, and the XML documentation of a test attribute that names an environment says what it offers.
+- Internal and private code has no comments. Two exceptions: the `/// <safety>` contract of an `unsafe` member says
+  what its caller must guarantee, and the XML documentation of a test attribute that names an environment says what it
+  offers. A member that uses a pointer it receives without being able to check it is `unsafe`.
 
 ### Warnings and suggestions
 

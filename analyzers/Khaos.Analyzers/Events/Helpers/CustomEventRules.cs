@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Analyzers.Shared;
+using KappaDuck.Khaos.Analyzers.Shared.Results;
 using KappaDuck.Khaos.Analyzers.Shared.Unions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -18,28 +19,28 @@ internal static class CustomEventRules
     private const int MaxEvents = 255;
     private const string StorageName = "Cases";
 
-    internal static CustomEventGroup? Check(INamedTypeSymbol type, Compilation compilation, List<Diagnostic> problems, CancellationToken cancellationToken)
+    internal static Checked<CustomEventGroup> Check(INamedTypeSymbol type, Compilation compilation, CancellationToken cancellationToken)
     {
         AttributeData? attribute = FindAttribute(type);
         AttributeSyntax? syntax = attribute?.ApplicationSyntaxReference?.GetSyntax(cancellationToken) as AttributeSyntax;
         Location location = syntax?.FirstAncestorOrSelf<TypeDeclarationSyntax>()?.Identifier.GetLocation() ?? type.Locations[0];
 
         if (!IsReadOnlyPartialStruct(type, cancellationToken))
-        {
-            problems.Add(Diagnostic.Create(Descriptors.EventGroupShape, location, type.Name));
-            return null;
-        }
+            return new Invalid([Diagnostic.Create(Descriptors.EventGroupShape, location, type.Name)]);
 
         if (attribute is not { AttributeConstructor: not null })
-            return null;
+            return new Invalid([]);
 
         ImmutableArray<TypedConstant> listed = ListedEvents(attribute);
         AttributeArgumentListSyntax? arguments = syntax?.ArgumentList;
         bool oneArgumentPerEvent = arguments is not null && arguments.Arguments.Count == listed.Length;
 
+        List<Diagnostic> problems = [];
         List<UnionCase> cases = [];
+
         HashSet<ISymbol> seen = [with(SymbolEqualityComparer.Default)];
         Dictionary<string, string> names = [with(StringComparer.Ordinal)];
+
         int rejected = 0;
 
         for (int i = 0; i < listed.Length; i++)
@@ -89,23 +90,19 @@ internal static class CustomEventRules
         if (IsNamedLikeACustomEventMember(type.Name, compilation))
             problems.Add(Diagnostic.Create(Descriptors.EventGroupName, location, type.Name));
 
+        if (cases.Count == 0)
+            return new Invalid([.. problems]);
+
         string? @namespace = type.ContainingNamespace is { IsGlobalNamespace: false } containing ? containing.ToDisplayString() : null;
         string typeName = type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
         string accessibility = type.DeclaredAccessibility == Accessibility.Public ? "public" : "internal";
 
-        return new CustomEventGroup(type.Name, @namespace, typeName, accessibility, cases.ToEquatableArray());
+        CustomEventGroup group = new(type.Name, @namespace, typeName, accessibility, cases.ToEquatableArray());
+        return Checked<CustomEventGroup>.From(group, [.. problems]);
     }
 
     internal static CustomEventGroup? Read(INamedTypeSymbol type, Compilation compilation, CancellationToken cancellationToken)
-    {
-        List<Diagnostic> problems = [];
-        CustomEventGroup? group = Check(type, compilation, problems, cancellationToken);
-
-        if (group is not { Cases.IsEmpty: false })
-            return null;
-
-        return problems.Exists(static problem => problem.Descriptor.DefaultSeverity == DiagnosticSeverity.Error) ? null : group;
-    }
+        => Check(type, compilation, cancellationToken) is Valid<CustomEventGroup> valid ? valid.Value : null;
 
     private static string? CheckEvent(ITypeSymbol listed, Accessibility group)
     {

@@ -1,4 +1,4 @@
-﻿// Copyright (c) KappaDuck.
+// Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Interop.SDL;
@@ -17,7 +17,7 @@ internal sealed partial class BorrowedUtf8StringMarshallerTests
         string? text;
 
         fixed (byte* ptr = bytes)
-            text = BorrowedUtf8StringMarshaller.ConvertToManaged(ptr);
+            text = unsafe (BorrowedUtf8StringMarshaller.ConvertToManaged(ptr));
 
         await text.Should().BeEqualTo("Khaos é");
     }
@@ -25,7 +25,7 @@ internal sealed partial class BorrowedUtf8StringMarshallerTests
     [Test]
     public async Task ConvertToManagedShouldReturnNullWhenThePointerIsNull()
     {
-        string? text = BorrowedUtf8StringMarshaller.ConvertToManaged(null);
+        string? text = unsafe (BorrowedUtf8StringMarshaller.ConvertToManaged(null));
 
         await text.Should().BeNull();
     }

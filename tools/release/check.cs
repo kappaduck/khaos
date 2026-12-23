@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env -S dotnet --
+#!/usr/bin/env -S dotnet --
 
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.

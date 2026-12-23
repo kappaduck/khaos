@@ -1,7 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup Label="Assembly">
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
     <UseKhaosAnalyzers>true</UseKhaosAnalyzers>
     <UseKhaosNativeSearchPaths>true</UseKhaosNativeSearchPaths>
   </PropertyGroup>
@@ -22,8 +21,10 @@
     <PackageTags>$(PackageTags);desktop;windows;linux;browser;wasm</PackageTags>
   </PropertyGroup>
 
-  <ItemGroup>
+  <ItemGroup Label="Packages">
     <PackageReference Include="KappaDuck.Khaos.Native" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.CommandLine" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
   </ItemGroup>
 
   <ItemGroup Label="Branding">
