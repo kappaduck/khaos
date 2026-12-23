@@ -9,6 +9,12 @@ namespace KappaDuck.Khaos.Interop.SDL;
 
 internal static partial class SDL3
 {
+    internal static bool Failed(bool succeeded, [NotNullWhen(true)] out string? reason)
+    {
+        reason = succeeded ? null : GetError() ?? string.Empty;
+        return reason is not null;
+    }
+
     internal static void ThrowIfFailed([DoesNotReturnIf(false)] bool succeeded, [CallerArgumentExpression(nameof(succeeded))] string call = "")
     {
         if (!succeeded)

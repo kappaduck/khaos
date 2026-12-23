@@ -9,6 +9,26 @@ namespace KappaDuck.Khaos.Tests.Interop.SDL;
 internal sealed partial class SDL3ErrorTests
 {
     [Test]
+    public async Task FailedShouldGiveTheErrorOfTheSystemWhenTheCallFailed()
+    {
+        bool failed = SDL3.Failed(GetWindowIdOfNoWindow() != 0, out string? reason);
+
+        await failed.Should().BeTrue();
+        await reason.Should().NotBeEmpty();
+    }
+
+    [Test]
+    public async Task FailedShouldGiveNoReasonWhenTheCallSucceededAfterAnError()
+    {
+        _ = GetWindowIdOfNoWindow();
+
+        bool failed = SDL3.Failed(true, out string? reason);
+
+        await failed.Should().BeFalse();
+        await reason.Should().BeNull();
+    }
+
+    [Test]
     public async Task ThrowIfFailedShouldNotThrowWhenTheCallSucceeded()
     {
         await Assert.That(static () => SDL3.ThrowIfFailed(true))
