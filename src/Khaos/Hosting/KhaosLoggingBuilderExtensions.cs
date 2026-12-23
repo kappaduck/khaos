@@ -25,7 +25,7 @@ public static class KhaosLoggingBuilderExtensions
             ArgumentNullException.ThrowIfNull(logging);
             ArgumentNullException.ThrowIfNull(configure);
 
-            logging.Services.Configure(configure);
+            _ = logging.Services.Configure(configure);
             return logging;
         }
     }

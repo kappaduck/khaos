@@ -1,13 +1,17 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Hosting.Engine;
+using KappaDuck.Khaos.Interop.SDL;
 using KappaDuck.Khaos.Interop.SDL.Marshalling;
 using KappaDuck.Khaos.Tests.Helpers.Assertions;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.Marshalling;
 using TUnit.Assertions.Enums;
 
 namespace KappaDuck.Khaos.Tests.Interop.SDL.Marshalling;
 
-internal sealed class OwnedBufferMarshallerTests
+internal sealed partial class OwnedBufferMarshallerTests
 {
     [Test]
     public async Task AllocateContainerForManagedElementsShouldOwnTheNativeElements()
@@ -76,4 +80,19 @@ internal sealed class OwnedBufferMarshallerTests
 
         await source.IsEmpty.Should().BeTrue();
     }
+
+    [Test]
+    [NotInParallel(Sequential.Engine)]
+    public async Task ReturnShouldHandOverTheArrayThatSDLAllocated()
+    {
+        using NativeSession session = TestEngine.StartSession(new AppMetadata { Name = "OwnedBufferMarshaller" });
+        using OwnedBuffer<uint> screens = GetDisplays(out int count);
+
+        await count.Should().BeGreaterThan(0);
+        await screens.Length.Should().BeEqualTo(count);
+    }
+
+    [LibraryImport(nameof(SDL3), EntryPoint = "SDL_GetDisplays")]
+    [return: MarshalUsing(typeof(OwnedBufferMarshaller<,>), CountElementName = nameof(count))]
+    private static safe partial OwnedBuffer<uint> GetDisplays(out int count);
 }

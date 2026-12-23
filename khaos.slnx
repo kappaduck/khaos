@@ -92,7 +92,7 @@
     <File Path="tools/release/check.cs" />
     <File Path="tools/release/next.cs" />
     <File Path="tools/release/prepare.cs" />
-    <File Path="tools/release/resolve-version.cs" />
+    <File Path="tools/release/resolve.cs" />
   </Folder>
   <Folder Name="/tools/site/">
     <File Path="tools/site/publish-games.cs" />

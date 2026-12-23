@@ -9,6 +9,9 @@
 [Oo]bj/
 *.binlog
 
+# Benchmark outputs
+.bdn/
+
 # Claude files
 CLAUDE.local.md
 

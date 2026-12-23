@@ -19,7 +19,7 @@ A script called with the wrong arguments prints its usage.
 | `release/check.cs tag`       | Checks that the release tag fits `VersionPrefix` and its channel (`v0.1.0`, or `v0.1.0-beta.N` for a pre-release).                                      |
 | `release/check.cs branch`    | Checks that the release commit is on `main`, or on `release/x.y` for a patch.                                                                           |
 | `release/check.cs latest`    | Says whether the tag is the highest stable version, and which one comes before it.                                                                      |
-| `release/resolve-version.cs` | Gives the version to pack, with the next `beta.N` nuget.org does not have yet for a pre-release.                                                        |
+| `release/resolve.cs`         | Gives the version to pack, with the next `beta.N` nuget.org does not have yet for a pre-release.                                                        |
 | `native/update-sdl.cs`       | Looks for newer stable SDL releases, updates `native/sdl.env`, bumps the Native package and writes the body of the pull request.                        |
 | `native/smoke-test.cs`       | Loads the four SDL libraries of the folder it is given, and checks each image format, HarfBuzz and the SDL_mixer decoders.                              |
 | `benchmarks/compare.cs`      | Compares two benchmark runs and writes what changed beyond the threshold. `--strict` fails when an allocation went up.                                  |

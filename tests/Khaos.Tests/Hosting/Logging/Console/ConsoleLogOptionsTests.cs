@@ -67,7 +67,9 @@ internal sealed class ConsoleLogOptionsTests
     [Arguments("logging:console:timestampFormat", "x")]
     public async Task BindShouldRefuseAnInvalidSetting(string key, string value)
     {
-        await Assert.That(() => Bind(new() { [key] = value })).ThrowsExactly<OptionsValidationException>().WithMessageContaining(key);
+        await Assert.That(() => Bind(new() { [key] = value }))
+                    .ThrowsExactly<OptionsValidationException>()
+                    .WithMessageContaining(key);
     }
 
     [Test]
@@ -75,7 +77,9 @@ internal sealed class ConsoleLogOptionsTests
     {
         _services.AddLogging(static logging => logging.ConfigureConsole(static console => console.MaxQueueLength = 0));
 
-        await Assert.That(() => Bind([])).ThrowsExactly<OptionsValidationException>().WithMessageContaining("logging:console:maxQueueLength");
+        await Assert.That(() => Bind([]))
+                    .ThrowsExactly<OptionsValidationException>()
+                    .WithMessageContaining("logging:console:maxQueueLength");
     }
 
     private ConsoleLogOptions Bind(Dictionary<string, string?> settings)

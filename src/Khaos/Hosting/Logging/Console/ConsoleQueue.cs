@@ -73,7 +73,7 @@ internal sealed class ConsoleQueue : IDisposable
         }
         catch (Exception exception)
         {
-            LogFailure.TryReport("Logs could not be written to the console", exception);
+            _ = LogFailure.TryReport("Logs could not be written to the console", exception);
         }
     }
 
@@ -98,7 +98,7 @@ internal sealed class ConsoleQueue : IDisposable
         lock (_entries)
         {
             while (_entries.Count == 0 && !_completed)
-                Monitor.Wait(_entries);
+                _ = Monitor.Wait(_entries);
 
             bool wasFull = _entries.Count >= _capacity;
             int count = 0;
@@ -128,7 +128,7 @@ internal sealed class ConsoleQueue : IDisposable
                     return true;
                 }
 
-                Monitor.Wait(_entries);
+                _ = Monitor.Wait(_entries);
             }
 
             if (_completed)

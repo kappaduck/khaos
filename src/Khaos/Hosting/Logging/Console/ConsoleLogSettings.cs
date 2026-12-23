@@ -12,7 +12,7 @@ internal sealed class ConsoleLogSettings(IConfigurationSection section) : Settin
     internal static void Register(IServiceCollection services, IConfiguration configuration)
     {
         IConfigurationSection section = configuration.GetSection(ConsoleLogOptions.Section);
-        services.PostConfigure<ConsoleLogOptions>(options => new ConsoleLogSettings(section).ApplyTo(options));
+        _ = services.PostConfigure<ConsoleLogOptions>(options => new ConsoleLogSettings(section).ApplyTo(options));
     }
 
     protected override void Bind(ConsoleLogOptions options)
