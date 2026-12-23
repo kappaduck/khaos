@@ -6,7 +6,7 @@ namespace KappaDuck.Khaos.Hosting.Logging.Console;
 /// <summary>
 /// How each log looks in the terminal, and in the browser's console.
 /// </summary>
-public class ConsoleLogOptions
+public sealed class ConsoleLogOptions
 {
     internal const string Section = "logging:console";
 
