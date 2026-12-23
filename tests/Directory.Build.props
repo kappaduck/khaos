@@ -43,6 +43,7 @@
 
     <Using Include="KappaDuck.Khaos.Testing.Engine" />
     <Using Include="KappaDuck.Khaos.Testing.Engine.Native" />
+    <Using Include="KappaDuck.Khaos.Testing.Headless" />
   </ItemGroup>
 
   <ItemGroup Label="Exclude Test projects from code coverage">
