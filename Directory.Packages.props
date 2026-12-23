@@ -26,6 +26,7 @@
 
   <ItemGroup Label="Hosting">
     <PackageVersion Include="Microsoft.Extensions.Configuration.CommandLine" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup Label="Native">
