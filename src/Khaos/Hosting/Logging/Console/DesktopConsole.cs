@@ -8,7 +8,7 @@ using System.Runtime.Versioning;
 namespace KappaDuck.Khaos.Hosting.Logging.Console;
 
 [UnsupportedOSPlatform("browser")]
-internal sealed class DesktopConsole : IConsole
+internal sealed class DesktopConsole : IConsole, IDisposable
 {
     private const int BatchLength = 4096;
     private const string NoColor = "NO_COLOR";

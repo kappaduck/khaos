@@ -3,7 +3,7 @@
 
 namespace KappaDuck.Khaos.Hosting.Logging.Console;
 
-internal interface IConsole : IDisposable
+internal interface IConsole
 {
     void Write(in ConsoleEntry entry);
 }
