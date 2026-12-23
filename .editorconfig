@@ -38,3 +38,8 @@ tab_width = unset
 # https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca2007
 [src/**.cs]
 dotnet_diagnostic.CA2007.severity = warning
+
+# IDE0058: Remove unnecessary expression value
+# On for the library: _ = says that a result is ignored on purpose; rules/code.style.editorconfig turns it off elsewhere
+# https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/ide0058
+dotnet_diagnostic.IDE0058.severity = warning

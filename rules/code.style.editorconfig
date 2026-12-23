@@ -73,7 +73,7 @@ dotnet_diagnostic.IDE0046.severity = none
 csharp_style_expression_bodied_lambdas = when_on_single_line:warning
 
 # IDE0058: Remove unnecessary expression value
-# Can ignore unused expression values
+# Off for the builders, which return themselves to chain their calls; .editorconfig turns it on for src/
 # https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/ide0058
 dotnet_diagnostic.IDE0058.severity = none
 
