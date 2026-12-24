@@ -9,6 +9,8 @@ namespace KappaDuck.Khaos.Analyzers.Tests.Internal.Events;
 
 internal sealed class EventCaseAnalyzerTests
 {
+    private const string Union = "KappaDuck.Khaos.Events.Event.g.cs";
+
     private const string Usings = """
         using System.Collections.Generic;
         using KappaDuck.Khaos.Interop.SDL.Primitives;
@@ -93,7 +95,7 @@ internal sealed class EventCaseAnalyzerTests
 
         await reported.CompilationErrors.Should().BeEmpty();
         await reported.Located.Should().BeEqualTo(source.Expected);
-        await generated.Source(EventUnionGenerator.EventHintName).Should().NotContain("Backwards");
+        await generated.Source(Union).Should().NotContain("Backwards");
     }
 
     [Test]
@@ -136,7 +138,7 @@ internal sealed class EventCaseAnalyzerTests
         Markup source = Markup.Parse(EventSources.Framework, EventSources.Event, Usings + declarations);
 
         AnalyzerResult reported = await AnalyzerRunner<EventCaseAnalyzer>.RunAsync(source);
-        string union = GeneratorRunner<EventUnionGenerator>.Run(source.Sources.AsSpan()).Source(EventUnionGenerator.EventHintName);
+        string union = GeneratorRunner<EventUnionGenerator>.Run(source.Sources.AsSpan()).Source(Union);
 
         await reported.CompilationErrors.Should().BeEmpty();
         await reported.Located.Should().BeEqualTo(source.Expected);
@@ -198,7 +200,7 @@ internal sealed class EventCaseAnalyzerTests
 
         await reported.CompilationErrors.Should().BeEmpty();
         await reported.Located.Should().BeEqualTo(source.Expected);
-        await generated.Source(EventUnionGenerator.EventHintName).Should().NotContain("KeyReleased");
+        await generated.Source(Union).Should().NotContain("KeyReleased");
     }
 
     [Test]
@@ -229,7 +231,7 @@ internal sealed class EventCaseAnalyzerTests
 
         await reported.CompilationErrors.Should().BeEmpty();
         await reported.Located.Should().BeEqualTo(source.Expected);
-        await generated.Source(EventUnionGenerator.EventHintName).Should().NotContain("KeyReleased");
+        await generated.Source(Union).Should().NotContain("KeyReleased");
     }
 
     [Test]
@@ -259,7 +261,7 @@ internal sealed class EventCaseAnalyzerTests
 
         await reported.CompilationErrors.Should().BeEmpty();
         await reported.Ids.Should().BeEmpty();
-        await generated.Source(EventUnionGenerator.EventHintName).Should().Contain("KeyReleased");
+        await generated.Source(Union).Should().Contain("KeyReleased");
     }
 
     [Test]
@@ -337,7 +339,7 @@ internal sealed class EventCaseAnalyzerTests
         await reported.CompilationErrors.Should().BeEmpty();
         await reported.Located.Should().BeEqualTo(source.Expected);
         await reported.Reported.Should().Contain("holds 'Codes' of type");
-        await generated.Source(EventUnionGenerator.EventHintName).Should().NotContain("KeyReleased");
+        await generated.Source(Union).Should().NotContain("KeyReleased");
     }
 
     [Test]
@@ -372,7 +374,7 @@ internal sealed class EventCaseAnalyzerTests
 
         await reported.CompilationErrors.Should().BeEmpty();
         await reported.Ids.Should().BeEmpty();
-        await generated.Source(EventUnionGenerator.EventHintName).Should().Contain("KeyReleased");
+        await generated.Source(Union).Should().Contain("KeyReleased");
     }
 
     [Test]
@@ -439,7 +441,7 @@ internal sealed class EventCaseAnalyzerTests
 
         await reported.CompilationErrors.Should().BeEmpty();
         await reported.Located.Should().BeEqualTo(source.Expected);
-        await generated.Source(EventUnionGenerator.EventHintName).Should().NotContain("KeyReleased");
+        await generated.Source(Union).Should().NotContain("KeyReleased");
     }
 
     [Test]
@@ -568,7 +570,7 @@ internal sealed class EventCaseAnalyzerTests
 
         await reported.CompilationErrors.Should().Contain(": error CS");
         await reported.Ids.Should().BeEmpty();
-        await generated.Source(EventUnionGenerator.EventHintName).Should().NotContain("KeyReleased");
+        await generated.Source(Union).Should().NotContain("KeyReleased");
     }
 
     [Test]

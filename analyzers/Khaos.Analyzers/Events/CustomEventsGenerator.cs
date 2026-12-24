@@ -14,10 +14,9 @@ namespace KappaDuck.Khaos.Analyzers.Events;
 public sealed class CustomEventsGenerator : IIncrementalGenerator
 {
     private const string CustomEventType = "global::KappaDuck.Khaos.Events.CustomEvent";
+    private const string GroupsTracking = "CustomEventGroups";
     private const string MemorySafetyFeature = "updated-memory-safety-rules";
-
-    internal const string GroupsTracking = "CustomEventGroups";
-    internal const string SourcesTracking = "CustomEventSources";
+    private const string SourcesTracking = "CustomEventSources";
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {

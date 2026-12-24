@@ -20,8 +20,6 @@ public readonly struct Display : IEqualityOperators<Display, Display, bool>, IEq
 {
     private const int MaxScreens = 16;
 
-    internal const string NotRunning = "The screens are read only while the game runs. Use them from Initialize until it exits.";
-
     private static readonly ConcurrentDictionary<uint, string> _names = [];
 
     internal Display(uint id) => Id = id;
@@ -334,6 +332,6 @@ public readonly struct Display : IEqualityOperators<Display, Display, bool>, IEq
         GameThread.ThrowIfElsewhere();
 
         if (!NativeSession.Started)
-            throw new InvalidOperationException(NotRunning);
+            throw new InvalidOperationException("The screens are read only while the game runs. Use them from Initialize until it exits.");
     }
 }

@@ -16,12 +16,12 @@ internal sealed class NativeSessionTests
 
     private static readonly AppMetadata _metadata = new()
     {
-        Name = "Rubber duck!",
+        Name = "Rubber Duck!",
         Version = "1.0.0",
         Identifier = "com.kappaduck.rubber.duck",
         Creator = "KappaDuck",
         Copyright = "Copyright (c) KappaDuck",
-        Url = new Uri("https://github.com/kappaduck/duck-quest")
+        Url = new Uri("https://github.com/kappaduck/rubber-duck")
     };
 
     private readonly EngineOptions _options = new();
@@ -150,7 +150,7 @@ internal sealed class NativeSessionTests
         await identifier.Should().BeEqualTo(_metadata.Identifier);
         await creator.Should().BeEqualTo(_metadata.Creator);
         await copyright.Should().BeEqualTo(_metadata.Copyright);
-        await url.Should().BeEqualTo("https://github.com/kappaduck/duck-quest");
+        await url.Should().BeEqualTo("https://github.com/kappaduck/rubber-duck");
         await type.Should().BeEqualTo("game");
     }
 

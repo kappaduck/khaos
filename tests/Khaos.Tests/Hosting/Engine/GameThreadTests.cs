@@ -39,7 +39,7 @@ internal sealed class GameThreadTests
     {
         await Assert.That(static () => OtherThread.Call(GameThread.ThrowIfElsewhere))
                     .Throws<InvalidOperationException>()
-                    .WithMessage(GameThread.Elsewhere);
+                    .WithMessage("Khaos runs the game on one thread. Call this from the methods of your game, such as Initialize, Update or Draw, not from Task.Run or after an await that left the game's thread.");
     }
 
     [Test]
