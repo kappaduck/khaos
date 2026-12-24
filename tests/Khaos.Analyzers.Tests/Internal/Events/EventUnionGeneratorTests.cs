@@ -9,15 +9,17 @@ namespace KappaDuck.Khaos.Analyzers.Tests.Internal.Events;
 
 internal sealed class EventUnionGeneratorTests
 {
-    private const string Converter = EventUnionGenerator.ConverterHintName;
-    private const string Union = EventUnionGenerator.EventHintName;
+    private const string CasesTracking = "EventCases";
+    private const string Converter = "KappaDuck.Khaos.Events.EventConverter.g.cs";
+    private const string Union = "KappaDuck.Khaos.Events.Event.g.cs";
+    private const string UnionTracking = "EventUnion";
 
     [Test]
     public async Task EditOfACaseConstructorBodyShouldReuseEveryStep()
     {
         string[] sources = [EventSources.Framework, EventSources.Event, EventSources.Cases];
         string[] edited = [EventSources.Framework, EventSources.Event, EventSources.Cases.Replace("native.Scancode", "native.Scancode + 0", StringComparison.Ordinal)];
-        string[] reused = [EventUnionGenerator.CasesTracking, EventUnionGenerator.UnionTracking];
+        string[] reused = [CasesTracking, UnionTracking];
 
         string failures = IncrementalChecks.Edit<EventUnionGenerator>(sources, edited, reused, []);
 
@@ -29,7 +31,7 @@ internal sealed class EventUnionGeneratorTests
     {
         string[] sources = [EventSources.Framework, EventSources.Event, EventSources.Cases, "public static class Score;"];
         string[] edited = [EventSources.Framework, EventSources.Event, EventSources.Cases, "public static class Score { public const int Best = 3; }"];
-        string[] reused = [EventUnionGenerator.CasesTracking, EventUnionGenerator.UnionTracking];
+        string[] reused = [CasesTracking, UnionTracking];
 
         string failures = IncrementalChecks.Edit<EventUnionGenerator>(sources, edited, reused, []);
 
@@ -50,7 +52,7 @@ internal sealed class EventUnionGeneratorTests
 
         string[] sources = [EventSources.Framework, EventSources.Event, EventSources.Cases, "namespace KappaDuck.Khaos.Events;"];
         string[] edited = [EventSources.Framework, EventSources.Event, EventSources.Cases, released];
-        string[] recomputed = [EventUnionGenerator.UnionTracking];
+        string[] recomputed = [UnionTracking];
 
         string failures = IncrementalChecks.Edit<EventUnionGenerator>(sources, edited, [], recomputed);
 
@@ -62,7 +64,7 @@ internal sealed class EventUnionGeneratorTests
     {
         string[] sources = [EventSources.Framework, EventSources.Event, EventSources.Cases];
 
-        string failures = IncrementalChecks.Rerun<EventUnionGenerator>(sources, EventUnionGenerator.CasesTracking, EventUnionGenerator.UnionTracking);
+        string failures = IncrementalChecks.Rerun<EventUnionGenerator>(sources, CasesTracking, UnionTracking);
 
         await failures.Should().BeEmpty();
     }

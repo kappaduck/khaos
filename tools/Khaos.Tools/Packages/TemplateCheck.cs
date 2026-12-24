@@ -8,7 +8,7 @@ namespace KappaDuck.Khaos.Tools.Packages;
 
 public static partial class TemplateCheck
 {
-    private const string GameName = "DuckQuest";
+    private const string GameName = "KhaosTemplate";
 
     public static IReadOnlyList<string> Platforms { get; } = ["both", "desktop", "browser"];
 

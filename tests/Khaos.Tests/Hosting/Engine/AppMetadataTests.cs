@@ -14,11 +14,11 @@ internal sealed class AppMetadataTests
     [Test]
     public async Task FromAppContextShouldReadTheName()
     {
-        AppContext.SetData(GameMetadata.Name, "Duck Quest");
+        AppContext.SetData(GameMetadata.Name, "Rubber Duck!");
 
         AppMetadata metadata = AppMetadata.FromAppContext();
 
-        await metadata.Name.Should().BeEqualTo("Duck Quest");
+        await metadata.Name.Should().BeEqualTo("Rubber Duck!");
     }
 
     [Test]
@@ -54,21 +54,21 @@ internal sealed class AppMetadataTests
     [Test]
     public async Task FromAppContextShouldReadTheIdentifier()
     {
-        AppContext.SetData(GameMetadata.Identifier, "com.kappaduck.duckquest");
+        AppContext.SetData(GameMetadata.Identifier, "com.kappaduck.rubber.duck");
 
         AppMetadata metadata = AppMetadata.FromAppContext();
 
-        await metadata.Identifier.Should().BeEqualTo("com.kappaduck.duckquest");
+        await metadata.Identifier.Should().BeEqualTo("com.kappaduck.rubber.duck");
     }
 
     [Test]
     public async Task FromAppContextShouldReadTheUrl()
     {
-        AppContext.SetData(GameMetadata.Url, "https://kappaduck.itch.io/duck-quest");
+        AppContext.SetData(GameMetadata.Url, "https://kappaduck.itch.io/rubber-duck");
 
         AppMetadata metadata = AppMetadata.FromAppContext();
 
-        await metadata.Url.Should().BeEqualTo(new Uri("https://kappaduck.itch.io/duck-quest"));
+        await metadata.Url.Should().BeEqualTo(new Uri("https://kappaduck.itch.io/rubber-duck"));
     }
 
     [Test]
@@ -92,7 +92,7 @@ internal sealed class AppMetadataTests
     [Test]
     public async Task FromAppContextShouldLeaveTheUrlNullWhenItIsNotAbsolute()
     {
-        AppContext.SetData(GameMetadata.Url, "duck-quest");
+        AppContext.SetData(GameMetadata.Url, "rubber-duck");
 
         AppMetadata metadata = AppMetadata.FromAppContext();
 

@@ -13,11 +13,9 @@ internal sealed class ConsoleQueueAllocationTests : IDisposable
     private static readonly ConsoleEntry Scored = new(DateTimeOffset.UnixEpoch, LogLevel.Debug, "Score is now 10.", null);
 
     private readonly BusyConsole _console = new();
+    private readonly ConsoleQueue _queue;
 
-    private ConsoleQueue _queue = null!;
-
-    [Before(Test)]
-    public void StartAQueueWhoseConsoleIsBusy()
+    public ConsoleQueueAllocationTests()
     {
         _queue = new ConsoleQueue(_console.Write, static () => { }, Capacity, ConsoleQueueFullMode.Wait);
         _queue.Enqueue(in Scored);

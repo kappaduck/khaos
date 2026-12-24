@@ -12,14 +12,13 @@ namespace KappaDuck.Khaos.Internal.Analyzers.Events;
 [Generator(LanguageNames.CSharp)]
 public sealed class EventUnionGenerator : IIncrementalGenerator
 {
+    private const string CasesTracking = "EventCases";
     private const string ContextType = "global::KappaDuck.Khaos.Events.Internals.EventContext";
+    private const string ConverterHintName = "KappaDuck.Khaos.Events.EventConverter.g.cs";
+    private const string EventHintName = "KappaDuck.Khaos.Events.Event.g.cs";
     private const string Namespace = "KappaDuck.Khaos.Events";
     private const string NativeEventType = "global::KappaDuck.Khaos.Interop.SDL.Primitives.SDL_Event";
-
-    internal const string CasesTracking = "EventCases";
-    internal const string ConverterHintName = "KappaDuck.Khaos.Events.EventConverter.g.cs";
-    internal const string EventHintName = "KappaDuck.Khaos.Events.Event.g.cs";
-    internal const string UnionTracking = "EventUnion";
+    private const string UnionTracking = "EventUnion";
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {

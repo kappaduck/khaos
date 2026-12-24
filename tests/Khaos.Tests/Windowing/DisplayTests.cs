@@ -8,18 +8,14 @@ using KappaDuck.Khaos.Windowing;
 namespace KappaDuck.Khaos.Tests.Windowing;
 
 [NotInParallel(Sequential.Engine)]
-internal sealed class DisplayTests
+internal sealed class DisplayTests : IDisposable
 {
     private const int OffscreenHeight = 768;
     private const int OffscreenWidth = 1024;
 
-    private NativeSession _session = null!;
+    private readonly NativeSession _session = TestEngine.StartSession(new AppMetadata { Name = "Display" });
 
-    [Before(Test)]
-    public void StartEngine() => _session = TestEngine.StartSession(new AppMetadata { Name = "Display" });
-
-    [After(Test)]
-    public void StopEngine() => _session.Dispose();
+    public void Dispose() => _session.Dispose();
 
     [Test]
     public async Task ConnectedShouldReturnFalseForAScreenThatIsNotConnected()
@@ -149,7 +145,9 @@ internal sealed class DisplayTests
     {
         _session.Dispose();
 
-        await Assert.That(static () => Display.Primary).ThrowsExactly<InvalidOperationException>().WithMessage(Display.NotRunning);
+        await Assert.That(static () => Display.Primary)
+                    .ThrowsExactly<InvalidOperationException>()
+                    .WithMessage("The screens are read only while the game runs. Use them from Initialize until it exits.");
     }
 
     [Test]
@@ -157,7 +155,9 @@ internal sealed class DisplayTests
     {
         _session.Dispose();
 
-        await Assert.That(static () => Display.GetAll()).ThrowsExactly<InvalidOperationException>().WithMessage(Display.NotRunning);
+        await Assert.That(static () => Display.GetAll())
+                    .ThrowsExactly<InvalidOperationException>()
+                    .WithMessage("The screens are read only while the game runs. Use them from Initialize until it exits.");
     }
 
     [Test]
@@ -166,7 +166,9 @@ internal sealed class DisplayTests
         Display primary = Display.Primary;
         _session.Dispose();
 
-        await Assert.That(() => primary.Connected).ThrowsExactly<InvalidOperationException>().WithMessage(Display.NotRunning);
+        await Assert.That(() => primary.Connected)
+                    .ThrowsExactly<InvalidOperationException>()
+                    .WithMessage("The screens are read only while the game runs. Use them from Initialize until it exits.");
     }
 
     [Test]
@@ -175,7 +177,9 @@ internal sealed class DisplayTests
         Display primary = Display.Primary;
         _session.Dispose();
 
-        await Assert.That(() => primary.Name).ThrowsExactly<InvalidOperationException>().WithMessage(Display.NotRunning);
+        await Assert.That(() => primary.Name)
+                    .ThrowsExactly<InvalidOperationException>()
+                    .WithMessage("The screens are read only while the game runs. Use them from Initialize until it exits.");
     }
 
     [Test]
@@ -381,7 +385,9 @@ internal sealed class DisplayTests
     {
         Display primary = Display.Primary;
 
-        await Assert.That(() => OtherThread.Call(() => _ = primary.Name)).Throws<InvalidOperationException>().WithMessage(GameThread.Elsewhere);
+        await Assert.That(() => OtherThread.Call(() => _ = primary.Name))
+                    .Throws<InvalidOperationException>()
+                    .WithMessageContaining("one thread");
     }
 
     [Test]
@@ -398,7 +404,6 @@ internal sealed class DisplayTests
     public async Task ToStringShouldGiveTheNameAlreadyReadFromAnotherThread()
     {
         Display primary = Display.Primary;
-
         string name = primary.Name;
         string text = string.Empty;
 

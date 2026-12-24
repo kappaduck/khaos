@@ -7,14 +7,16 @@ namespace KappaDuck.Khaos.Analyzers.Tests.Events;
 
 internal sealed class CustomEventsGeneratorTests
 {
+    private const string GroupsTracking = "CustomEventGroups";
     private const string HintName = "Launcher.LauncherEvents.CustomEvents.g.cs";
+    private const string SourcesTracking = "CustomEventSources";
 
     [Test]
     public async Task EditOfAnEventFieldShouldRecomputeTheGroup()
     {
         string[] sources = [CustomEventSources.Framework, CustomEventSources.Group];
         string[] edited = [CustomEventSources.Framework, CustomEventSources.Group.Replace("PlayerRenamed(string Name)", "PlayerRenamed(int Name)", StringComparison.Ordinal)];
-        string[] recomputed = [CustomEventsGenerator.GroupsTracking];
+        string[] recomputed = [GroupsTracking];
 
         string failures = IncrementalChecks.Edit<CustomEventsGenerator>(sources, edited, [], recomputed);
 
@@ -26,7 +28,7 @@ internal sealed class CustomEventsGeneratorTests
     {
         string[] sources = [CustomEventSources.Framework, CustomEventSources.Events, CustomEventSources.GroupOnly];
         string[] edited = [CustomEventSources.Framework, CustomEventSources.Events.Replace("PlayerRenamed(string Name)", "PlayerRenamed(int Name)", StringComparison.Ordinal), CustomEventSources.GroupOnly];
-        string[] recomputed = [CustomEventsGenerator.GroupsTracking];
+        string[] recomputed = [GroupsTracking];
 
         string failures = IncrementalChecks.Edit<CustomEventsGenerator>(sources, edited, [], recomputed);
 
@@ -38,7 +40,7 @@ internal sealed class CustomEventsGeneratorTests
     {
         string[] sources = [CustomEventSources.Framework, CustomEventSources.Group, "public static class Score;"];
         string[] edited = [CustomEventSources.Framework, CustomEventSources.Group, "public static class Score { public const int Best = 3; }"];
-        string[] reused = [CustomEventsGenerator.GroupsTracking, CustomEventsGenerator.SourcesTracking];
+        string[] reused = [GroupsTracking, SourcesTracking];
 
         string failures = IncrementalChecks.Edit<CustomEventsGenerator>(sources, edited, reused, []);
 
@@ -99,7 +101,7 @@ internal sealed class CustomEventsGeneratorTests
     {
         string[] sources = [CustomEventSources.Framework, CustomEventSources.Group];
 
-        string failures = IncrementalChecks.Rerun<CustomEventsGenerator>(sources, CustomEventsGenerator.GroupsTracking, CustomEventsGenerator.SourcesTracking);
+        string failures = IncrementalChecks.Rerun<CustomEventsGenerator>(sources, GroupsTracking, SourcesTracking);
 
         await failures.Should().BeEmpty();
     }
