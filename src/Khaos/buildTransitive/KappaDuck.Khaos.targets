@@ -3,6 +3,7 @@
     <Using Include="KappaDuck.Khaos" />
     <Using Include="KappaDuck.Khaos.Hosting" />
     <Using Include="KappaDuck.Khaos.Mathematics" />
+    <Using Include="KappaDuck.Khaos.Windowing" />
     <Using Include="System.Numerics" />
   </ItemGroup>
 

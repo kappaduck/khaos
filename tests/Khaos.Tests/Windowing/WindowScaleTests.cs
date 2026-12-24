@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Mathematics;
+using KappaDuck.Khaos.Windowing;
 
 namespace KappaDuck.Khaos.Tests.Windowing;
 
