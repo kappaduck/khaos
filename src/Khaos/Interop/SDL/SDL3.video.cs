@@ -75,20 +75,6 @@ internal static partial class SDL3
     /// <safety>
     /// <paramref name="window"/> must be a window SDL created that is not destroyed yet.
     /// </safety>
-    [LibraryImport(nameof(SDL3), EntryPoint = "SDL_GetWindowMaximumSize")]
-    [return: MarshalAs(UnmanagedType.U1)]
-    internal static unsafe partial bool GetWindowMaximumSize(SDL_Window* window, out int width, out int height);
-
-    /// <safety>
-    /// <paramref name="window"/> must be a window SDL created that is not destroyed yet.
-    /// </safety>
-    [LibraryImport(nameof(SDL3), EntryPoint = "SDL_GetWindowMinimumSize")]
-    [return: MarshalAs(UnmanagedType.U1)]
-    internal static unsafe partial bool GetWindowMinimumSize(SDL_Window* window, out int width, out int height);
-
-    /// <safety>
-    /// <paramref name="window"/> must be a window SDL created that is not destroyed yet.
-    /// </safety>
     [LibraryImport(nameof(SDL3), EntryPoint = "SDL_GetWindowOpacity")]
     internal static unsafe partial float GetWindowOpacity(SDL_Window* window);
 
