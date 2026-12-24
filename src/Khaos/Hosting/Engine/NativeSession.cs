@@ -1,6 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.Logging;
 
 namespace KappaDuck.Khaos.Hosting.Engine;
@@ -52,6 +53,9 @@ internal sealed partial class NativeSession : IDisposable
     private static void Stop()
     {
         SDL3.Quit();
+
+        Display.ForgetAll();
+
         _ = Interlocked.Exchange(ref _started, false);
     }
 
