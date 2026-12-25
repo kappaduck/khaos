@@ -2,7 +2,7 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Packages.props', '$(MSBuildThisFileDirectory)../'))" />
 
   <PropertyGroup>
-    <TUnitVersion>1.95.2</TUnitVersion>
+    <TUnitVersion>1.95.10</TUnitVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Test packages">
