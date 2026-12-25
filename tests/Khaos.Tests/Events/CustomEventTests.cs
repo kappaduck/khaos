@@ -3,6 +3,7 @@
 
 using KappaDuck.Khaos.Events;
 using KappaDuck.Khaos.Events.Internals;
+using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Interop.SDL.Primitives;
 
 namespace KappaDuck.Khaos.Tests.Events;
@@ -46,6 +47,24 @@ internal sealed class CustomEventTests
         CustomEvent e = Waiting(new BossDefeated(7));
 
         bool read = e.TryGet(out CoinCollected _);
+
+        await read.Should().BeFalse();
+    }
+
+    [Test]
+    public async Task TryGetShouldReturnFalseForAnEventKeptAfterOnEvent()
+    {
+        Mock<Game2D> game = Game2D.Mock(1280, 720);
+        CustomEvent kept = default;
+
+        game.OnEvent(Any()).Callback(received => kept = received.TryGetValue(out CustomEvent e) ? e : default);
+
+        using KhaosEngine engine = TestEngine.Start(game);
+
+        _ = EventQueue.TryPush(new ChestOpened(1));
+        _ = SDLEvents.DispatchCustomEvents(engine);
+
+        bool read = kept.TryGet(out ChestOpened _);
 
         await read.Should().BeFalse();
     }
@@ -100,6 +119,8 @@ internal sealed class CustomEventTests
     }
 
     private readonly record struct BossDefeated(int Level);
+
+    private readonly record struct ChestOpened(int Gold);
 
     private readonly record struct CoinCollected(int Value);
 

@@ -11,9 +11,9 @@ namespace KappaDuck.Khaos.Allocations.Tests.Events;
 [NotInParallel(Sequential.Engine)]
 internal sealed class CustomEventAllocationTests : IDisposable
 {
-    private readonly NativeSession _session = TestEngine.StartSession(new AppMetadata { Name = "Rubber Duck!" });
+    private readonly KhaosEngine _engine = TestEngine.Start(new SpyGame());
 
-    public void Dispose() => _session.Dispose();
+    public void Dispose() => _engine.Dispose();
 
     [Test]
     public async Task PropertyPatternThroughAGroupShouldNotAllocate()
@@ -33,6 +33,16 @@ internal sealed class CustomEventAllocationTests : IDisposable
         Event e = new(new CustomEvent(in native.User));
 
         long allocated = Allocated.By(e, static e => e is CustomEvent { HarborEvents: CaptainNamed { Name.Length: > 0 } });
+
+        await allocated.Should().BeZero();
+    }
+
+    [Test]
+    public async Task ReceiveShouldNotAllocateForACustomEvent()
+    {
+        SDL_Event native = Waiting(new GemFound(3));
+
+        long allocated = Allocated.By((_engine, native), static state => state._engine.Receive(in state.native));
 
         await allocated.Should().BeZero();
     }
@@ -63,6 +73,8 @@ internal sealed class CustomEventAllocationTests : IDisposable
 
         return new SDL_Event(new SDL_UserEvent(slots.Type, code));
     }
+
+    private readonly record struct GemFound(int Count);
 
     private readonly record struct KeyFound(int Door);
 

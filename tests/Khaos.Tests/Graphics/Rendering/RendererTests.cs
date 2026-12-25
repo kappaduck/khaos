@@ -166,7 +166,7 @@ internal sealed class RendererTests : IDisposable
     [OffscreenOnly]
     public void CreateShouldWarnWhenTheRenderDriverIsMissing()
     {
-        MockLogger<Window> drivers = Mock.Logger<Window>();
+        MockLogger<KhaosEngine> drivers = Mock.Logger<KhaosEngine>();
         _spare.Open(null, _options);
 
         using Renderer renderer = Renderer.Create(_spare, VSync.Disabled, RenderDriver.Direct3D11, _logger, drivers);
