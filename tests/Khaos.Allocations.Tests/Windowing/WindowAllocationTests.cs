@@ -13,8 +13,10 @@ internal sealed class WindowAllocationTests : IDisposable
     private readonly NativeSession _session = TestEngine.StartSession(new AppMetadata { Name = "Rubber Duck!" });
     private readonly Window _window = new();
 
-    [Before(Test)]
-    public void OpenTheWindow() => _window.Open(null, _options);
+    public WindowAllocationTests()
+    {
+        _window.Open(null, _options);
+    }
 
     public void Dispose()
     {

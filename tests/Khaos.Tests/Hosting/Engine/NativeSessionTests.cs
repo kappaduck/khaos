@@ -9,7 +9,7 @@ using TUnit.Core.Enums;
 namespace KappaDuck.Khaos.Tests.Hosting.Engine;
 
 [NotInParallel(Sequential.Engine)]
-internal sealed class NativeSessionTests
+internal sealed class NativeSessionTests : IDisposable
 {
     private const SDL_InitFlags InitializedSubsystems = SDL_InitFlags.Video | SDL_InitFlags.Events;
     private const string MissingDriver = "khaos-missing";
@@ -26,8 +26,7 @@ internal sealed class NativeSessionTests
 
     private readonly EngineOptions _options = new();
 
-    [After(Test)]
-    public void ForgetEnvironment()
+    public void Dispose()
     {
         SDLEnvironment.Unset(NativeNames.AllowScreenSaver);
         SDLEnvironment.Unset(NativeNames.JoystickDirectInput);
