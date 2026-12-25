@@ -22,6 +22,21 @@ internal static class VideoDriverSetup
         }
 
         SDLEnvironment.Set(NativeNames.VideoDriver, Driver);
+
+        if (!Offscreen)
+            return;
+
+        SDLEnvironment.Set(NativeNames.FramebufferAcceleration, "0");
+        SDLEnvironment.Set(NativeNames.VulkanLibrary, "none");
+        RestoreRenderDriver();
+    }
+
+    internal static void RestoreRenderDriver()
+    {
+        if (Offscreen)
+            SDLEnvironment.Set(NativeNames.RenderDriver, NativeNames.SoftwareRenderer);
+        else
+            SDLEnvironment.Unset(NativeNames.RenderDriver);
     }
 
     private static string? GetDriver()
