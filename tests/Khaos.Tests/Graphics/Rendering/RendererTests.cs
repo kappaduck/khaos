@@ -195,6 +195,50 @@ internal sealed class RendererTests : IDisposable
     }
 
     [Test]
+    public async Task ToDrawUnitsShouldDivideAMousePositionByTheScale()
+    {
+        _renderer.FollowTheWindow(2f);
+        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_window), 200f, 100f));
+
+        _renderer.ToDrawUnits(ref native);
+
+        await new Point(native.Motion.X, native.Motion.Y).Should().BeEqualTo(new Point(100f, 50f));
+    }
+
+    [Test]
+    public async Task ToDrawUnitsShouldKeepAMousePositionAtAScaleOfOne()
+    {
+        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_window), 200f, 100f));
+
+        _renderer.ToDrawUnits(ref native);
+
+        await new Point(native.Motion.X, native.Motion.Y).Should().BeEqualTo(new Point(200f, 100f));
+    }
+
+    [Test]
+    public async Task ToDrawUnitsShouldLeaveAnEventWithoutAPositionAsItIs()
+    {
+        _renderer.FollowTheWindow(2f);
+        SDL_Event native = new(new SDL_WindowEvent(SDL_EventType.WindowResized, 200, 100));
+
+        _renderer.ToDrawUnits(ref native);
+
+        await new SizeI(native.Window.Data1, native.Window.Data2).Should().BeEqualTo(new SizeI(200, 100));
+    }
+
+    [Test]
+    public async Task ToDrawUnitsShouldThrowOnceTheRendererIsDisposed()
+    {
+        _spare.Open(null, _options);
+        Renderer renderer = Renderer.Create(_spare, VSync.Disabled, RenderDriver.Auto, _logger, NullLogger.Instance);
+        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_spare), 200f, 100f));
+
+        renderer.Dispose();
+
+        await Assert.That(() => renderer.ToDrawUnits(ref native)).Throws<InvalidOperationException>().WithMessage("The game has exited, so it cannot draw anymore.");
+    }
+
+    [Test]
     public async Task PixelsPerUnitShouldBeOneAtFirst()
     {
         float pixels = _renderer.PixelsPerUnit;
@@ -429,5 +473,43 @@ internal sealed class RendererTests : IDisposable
         _renderer.FollowTheWindow(1f);
 
         await _renderer.PixelsPerUnit.Should().BeEqualTo(4f);
+    }
+
+    [Test]
+    [OffscreenOnly]
+    public async Task ToDrawUnitsShouldGiveAMousePositionInTheSizeOfTheGame()
+    {
+        _renderer.UseGameSize(_gameSize, Scaling.Letterbox, Color.Black);
+        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_window), 320f, 180f));
+
+        _renderer.ToDrawUnits(ref native);
+
+        await new Point(native.Motion.X, native.Motion.Y).Should().BeEqualTo(new Point(160f, 90f));
+    }
+
+    [Test]
+    [OffscreenOnly]
+    public async Task ToDrawUnitsShouldCountAMousePositionFromTheCornerOfTheGame()
+    {
+        _window.Size = new SizeI(640, 480);
+        _renderer.UseGameSize(_gameSize, Scaling.Letterbox, Color.Black);
+        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_window), 0f, 60f));
+
+        _renderer.ToDrawUnits(ref native);
+
+        await new Point(native.Motion.X, native.Motion.Y).Should().BeEqualTo(new Point(0f, 0f));
+    }
+
+    [Test]
+    [OffscreenOnly]
+    public async Task ToDrawUnitsShouldGiveANegativePositionOverABar()
+    {
+        _window.Size = new SizeI(640, 480);
+        _renderer.UseGameSize(_gameSize, Scaling.Letterbox, Color.Black);
+        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_window), 0f, 0f));
+
+        _renderer.ToDrawUnits(ref native);
+
+        await new Point(native.Motion.X, native.Motion.Y).Should().BeEqualTo(new Point(0f, -30f));
     }
 }

@@ -1,0 +1,76 @@
+// Copyright (c) KappaDuck.
+// Licensed under the MIT license.
+
+using KappaDuck.Khaos.Graphics.Rendering;
+using KappaDuck.Khaos.Windowing;
+
+namespace KappaDuck.Khaos.Events.Internals;
+
+internal sealed class NativeEventReader
+{
+    private readonly Renderer _renderer;
+    private readonly Window _window;
+
+    private EventContext _context;
+
+    internal NativeEventReader(Window window, Renderer renderer)
+    {
+        _window = window;
+        _renderer = renderer;
+
+        FollowTheWindow();
+    }
+
+    internal bool TryRead(in SDL_Event native, out Event e)
+    {
+        if (ChangesContentScale(native.Type))
+            FollowTheWindow();
+
+        if (IsKeyRepeat(in native))
+        {
+            e = default;
+            return false;
+        }
+
+        if (ComesFromAGamepad(native.Type))
+        {
+            e = default;
+            return false;
+        }
+
+        if (!CarriesAPosition(native.Type))
+            return EventConverter.TryConvert(in native, in _context, out e);
+
+        SDL_Event inGameUnits = ToGameUnits(in native);
+        return EventConverter.TryConvert(in inGameUnits, in _context, out e);
+    }
+
+    private static bool CarriesAPosition(SDL_EventType type) => type
+        is (>= SDL_EventType.MouseMotion and <= SDL_EventType.MouseWheel)
+        or (>= SDL_EventType.FingerDown and <= SDL_EventType.FingerCanceled)
+        or (>= SDL_EventType.DropFile and <= SDL_EventType.DropPosition)
+        or (>= SDL_EventType.PenDown and <= SDL_EventType.PenAxis);
+
+    private static bool ChangesContentScale(SDL_EventType type)
+        => type is SDL_EventType.WindowResized or SDL_EventType.WindowPixelSizeChanged or SDL_EventType.WindowDisplayScaleChanged;
+
+    private static bool ComesFromAGamepad(SDL_EventType type) => type is >= SDL_EventType.GamepadAxisMotion and <= SDL_EventType.GamepadRemoved;
+
+    private static bool IsKeyRepeat(in SDL_Event native) => native.Type == SDL_EventType.KeyDown && native.Key.Repeat != 0;
+
+    private void FollowTheWindow()
+    {
+        float pixelDensity = _window.PixelDensity;
+
+        _renderer.FollowTheWindow(pixelDensity);
+        _context = new EventContext(_window.ContentScale, pixelDensity);
+    }
+
+    private SDL_Event ToGameUnits(in SDL_Event native)
+    {
+        SDL_Event converted = native;
+        _renderer.ToDrawUnits(ref converted);
+
+        return converted;
+    }
+}
