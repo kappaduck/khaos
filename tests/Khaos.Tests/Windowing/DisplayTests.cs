@@ -1,6 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Events;
 using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Mathematics;
 using KappaDuck.Khaos.Windowing;
@@ -420,5 +421,15 @@ internal sealed class DisplayTests : IDisposable
         string text = unplugged.ToString();
 
         await text.Should().BeEqualTo($"Display {SDLVideo.UnpluggedDisplayId}");
+    }
+
+    [Test]
+    public async Task ToStringShouldNameTheScreenInTheEventsAboutIt()
+    {
+        Display primary = Display.Primary;
+
+        string text = new DisplayAdded(primary).ToString();
+
+        await text.Should().BeEqualTo($"DisplayAdded {{ Display = {primary.Name} }}");
     }
 }
