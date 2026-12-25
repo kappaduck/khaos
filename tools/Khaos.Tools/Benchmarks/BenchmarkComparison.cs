@@ -158,9 +158,13 @@ public static class BenchmarkComparison
                 : $"{Bytes(change.Baseline.Allocated)} → {Bytes(change.Current.Allocated)}";
 
             if (showRuntime)
+            {
                 table.Insert(table.RowCount, name, change.Current.Job, baseTime, diffTime, ratio, change.Verdict, allocated);
+            }
             else
+            {
                 table.Insert(table.RowCount, name, baseTime, diffTime, ratio, change.Verdict, allocated);
+            }
         }
 
         return table.Render();

@@ -187,6 +187,8 @@ Each rule says where it is checked. A rule the build checks needs no reviewer.
   Explicit types rather than `var`, file-scoped namespaces, and the copyright header on every `.cs` file.
 - Modifiers in .NET's default order, with the accessibility always written: `private static readonly`. Checked by
   IDE0036 and IDE0040.
+- An `if` with an `else` or an `else if` has braces on every branch. An `if` alone, with one line, has none. Checked by
+  RCS1126 and IDE0011.
 - Members in this order, checked in review: constants and fields, constructors, properties, operators, methods, then
   nested types. Within each, public first and private last, static before instance. In a struct, the properties
   that hold its data keep their declaration order, since it sets the layout. Members are not sorted A–Z.

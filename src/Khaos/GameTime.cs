@@ -8,7 +8,7 @@ namespace KappaDuck.Khaos;
 /// </summary>
 public readonly record struct GameTime
 {
-    private readonly bool _fromTheLoop;
+    private readonly bool _fromLoop;
     private readonly float _realDelta;
     private readonly double _realTotal;
 
@@ -22,7 +22,7 @@ public readonly record struct GameTime
         Total = total;
         Tick = tick;
 
-        _fromTheLoop = true;
+        _fromLoop = true;
         _realDelta = realDelta;
         _realTotal = realTotal;
     }
@@ -35,7 +35,7 @@ public readonly record struct GameTime
     /// <summary>
     /// Gets the same tick in real time, which does not slow down or freeze.
     /// </summary>
-    public GameTime Real => _fromTheLoop ? new GameTime(_realDelta, _realTotal, Tick) : this;
+    public GameTime Real => _fromLoop ? new GameTime(_realDelta, _realTotal, Tick) : this;
 
     /// <summary>
     /// Gets the time this clock has counted since the game started, in seconds.
@@ -47,9 +47,9 @@ public readonly record struct GameTime
     /// </summary>
     public long Tick { get; init; }
 
-    private float RealDelta => _fromTheLoop ? _realDelta : Delta;
+    private float RealDelta => _fromLoop ? _realDelta : Delta;
 
-    private double RealTotal => _fromTheLoop ? _realTotal : Total;
+    private double RealTotal => _fromLoop ? _realTotal : Total;
 
     /// <inheritdoc/>
     public bool Equals(GameTime other)

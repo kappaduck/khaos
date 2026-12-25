@@ -37,7 +37,7 @@ internal sealed class RendererAllocationTests : IDisposable
     {
         _renderer.UseGameSize(new SizeI(320, 240), Scaling.Letterbox, Color.Black);
 
-        long allocated = Allocated.By(_renderer, static renderer => renderer.FollowTheWindow(1f));
+        long allocated = Allocated.By(_renderer, static renderer => renderer.UpdateScale(1f));
 
         await allocated.Should().BeZero();
     }

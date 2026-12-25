@@ -18,13 +18,13 @@ internal sealed class NativeEventReader
         _window = window;
         _renderer = renderer;
 
-        FollowTheWindow();
+        UpdateContext();
     }
 
     internal bool TryRead(in SDL_Event native, out Event e)
     {
         if (ChangesContentScale(native.Type))
-            FollowTheWindow();
+            UpdateContext();
 
         if (IsKeyRepeat(in native))
         {
@@ -58,11 +58,11 @@ internal sealed class NativeEventReader
 
     private static bool IsKeyRepeat(in SDL_Event native) => native.Type == SDL_EventType.KeyDown && native.Key.Repeat != 0;
 
-    private void FollowTheWindow()
+    private void UpdateContext()
     {
         float pixelDensity = _window.PixelDensity;
 
-        _renderer.FollowTheWindow(pixelDensity);
+        _renderer.UpdateScale(pixelDensity);
         _context = new EventContext(_window.ContentScale, pixelDensity);
     }
 

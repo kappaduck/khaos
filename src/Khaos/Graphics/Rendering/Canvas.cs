@@ -29,20 +29,20 @@ public sealed partial class Canvas
     {
         if (!_renderer.HasBars)
         {
-            ClearTheWindow(color);
+            ClearWindow(color);
             return;
         }
 
-        ClearTheWindow(_renderer.LetterboxColor);
+        ClearWindow(_renderer.LetterboxColor);
 
         if (_cameraDepth == 0)
         {
-            FillTheGame(color);
+            FillGame(color);
             return;
         }
 
         SetViewport(null);
-        FillTheGame(color);
+        FillGame(color);
         SetViewport(_cameraViewport);
     }
 
@@ -57,13 +57,13 @@ public sealed partial class Canvas
         drawable.Draw(this);
     }
 
-    private void ClearTheWindow(Color color)
+    private void ClearWindow(Color color)
     {
         SDL3.ThrowIfFailed(unsafe (SDL3.SetRenderDrawColor(_renderer.Handle, color.R, color.G, color.B, color.A)));
         SDL3.ThrowIfFailed(unsafe (SDL3.RenderClear(_renderer.Handle)));
     }
 
-    private void FillTheGame(Color color)
+    private void FillGame(Color color)
     {
         SDL_Renderer* handle = _renderer.Handle;
 

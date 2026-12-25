@@ -134,9 +134,13 @@ internal static partial class SDLAllocations
         }
 
         if (memory is null)
+        {
             Own(resized);
+        }
         else if (owner is not null)
+        {
             _owners[(nint)resized] = owner;
+        }
 
         return resized;
     }

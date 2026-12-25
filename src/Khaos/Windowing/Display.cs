@@ -201,7 +201,7 @@ public readonly struct Display : IEqualityOperators<Display, Display, bool>, IEq
         ArgumentNullException.ThrowIfNull(key);
 
         (string name, int rank) = DisplayKey.Parse(key);
-        return FromTheLeft(name, rank) ?? (rank > 1 ? FromTheLeft(key, 1) : null);
+        return FromLeft(name, rank) ?? (rank > 1 ? FromLeft(key, 1) : null);
     }
 
     /// <summary>
@@ -277,7 +277,7 @@ public readonly struct Display : IEqualityOperators<Display, Display, bool>, IEq
         return new RectI(usable.X - bounds.X, usable.Y - bounds.Y, usable.Width, usable.Height);
     }
 
-    private static Display? FromTheLeft(string name, int rank)
+    private static Display? FromLeft(string name, int rank)
     {
         using OwnedBuffer<uint> screens = GetScreens();
 

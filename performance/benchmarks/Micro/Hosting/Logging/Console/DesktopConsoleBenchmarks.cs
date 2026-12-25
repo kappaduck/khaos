@@ -23,7 +23,7 @@ public class DesktopConsoleBenchmarks
     private CountingWriter _sink = null!;
 
     [GlobalSetup]
-    public void OpenTheNullDevice()
+    public void OpenNullDevice()
     {
         FileStream device = new(OperatingSystem.IsWindows() ? "NUL" : "/dev/null", FileMode.Open, FileAccess.Write);
         _sink = new CountingWriter(new StreamWriter(device) { AutoFlush = true });
@@ -33,7 +33,7 @@ public class DesktopConsoleBenchmarks
     }
 
     [GlobalCleanup]
-    public void CloseTheNullDevice()
+    public void CloseNullDevice()
     {
         _console.Dispose();
         _sink.Dispose();
@@ -59,7 +59,7 @@ public class DesktopConsoleBenchmarks
     }
 
     [IterationCleanup]
-    public void WaitForTheConsole()
+    public void WaitForConsole()
     {
         if (!SpinWait.SpinUntil(() => _sink.Lines >= _enqueued, ConsoleTimeout))
             throw new TimeoutException($"The console wrote {_sink.Lines} of {_enqueued} logs in {ConsoleTimeout} ms.");

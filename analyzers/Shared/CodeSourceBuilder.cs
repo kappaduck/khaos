@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 using System.Buffers;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 namespace KappaDuck.Khaos.Analyzers.Shared;
@@ -196,9 +197,8 @@ internal sealed class CodeSourceBuilder : IDisposable
     {
         private readonly CodeSourceBuilder _builder;
 
-#pragma warning disable IDE0290 // Use primary constructor
+        [SuppressMessage("Style", "IDE0290:Use primary constructor", Justification = "The compiler passes the two lengths, which the handler does not read.")]
         public LineHandler(int _, int _1, CodeSourceBuilder builder) => _builder = builder;
-#pragma warning restore IDE0290 // Use primary constructor
 
         public readonly void AppendLiteral(string value) => _builder.Write(value.AsSpan());
 

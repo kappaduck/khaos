@@ -145,9 +145,13 @@ internal static class SmokeTest
         Ttf.GetHarfBuzzVersion(out int major, out int minor, out int patch);
 
         if (major == 0)
+        {
             errors.Add("SDL_ttf was built without HarfBuzz");
+        }
         else
+        {
             Console.WriteLine($"HarfBuzz {major}.{minor}.{patch}");
+        }
     }
 
     private static void CheckMixer(List<string> errors)

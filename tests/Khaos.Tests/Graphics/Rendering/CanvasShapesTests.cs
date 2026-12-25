@@ -79,7 +79,7 @@ internal sealed class CanvasShapesTests : IDisposable
     [Test]
     public async Task FillRectShouldCoverTwiceAsManyPixelsAtAScaleOfTwo()
     {
-        _renderer.FollowTheWindow(2f);
+        _renderer.UpdateScale(2f);
 
         _canvas.Fill(new Rect(10f, 10f, 10f, 10f), Color.Teal);
 
@@ -90,7 +90,7 @@ internal sealed class CanvasShapesTests : IDisposable
     [Test]
     public async Task FillRectShouldStopAtItsEdgeAtAScaleOfTwo()
     {
-        _renderer.FollowTheWindow(2f);
+        _renderer.UpdateScale(2f);
 
         _canvas.Fill(new Rect(10f, 10f, 10f, 10f), Color.Teal);
 
@@ -231,7 +231,7 @@ internal sealed class CanvasShapesTests : IDisposable
     [Test]
     public async Task FillCircleShouldCoverTwiceAsManyPixelsAtAScaleOfTwo()
     {
-        _renderer.FollowTheWindow(2f);
+        _renderer.UpdateScale(2f);
 
         _canvas.Fill(new Circle(_center, 10f), Color.Teal);
 

@@ -31,7 +31,7 @@ public sealed class InteropPublicPointerAnalyzer : DiagnosticAnalyzer
 
         if (type is { TypeKind: TypeKind.Delegate, DelegateInvokeMethod: { } invoke })
         {
-            if (Visibility.LeavesTheAssembly(type))
+            if (Visibility.LeavesAssembly(type))
                 Report(context, type, type.Name, ExposureOf(invoke));
 
             return;
@@ -39,7 +39,7 @@ public sealed class InteropPublicPointerAnalyzer : DiagnosticAnalyzer
 
         foreach (ISymbol member in type.GetMembers())
         {
-            if (!Visibility.LeavesTheAssembly(member))
+            if (!Visibility.LeavesAssembly(member))
                 continue;
 
             Exposure exposure = member switch

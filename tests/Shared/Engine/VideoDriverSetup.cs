@@ -34,9 +34,13 @@ internal static class VideoDriverSetup
     internal static void RestoreRenderDriver()
     {
         if (Offscreen)
+        {
             SDLEnvironment.Set(NativeNames.RenderDriver, NativeNames.SoftwareRenderer);
+        }
         else
+        {
             SDLEnvironment.Unset(NativeNames.RenderDriver);
+        }
     }
 
     private static string? GetDriver()

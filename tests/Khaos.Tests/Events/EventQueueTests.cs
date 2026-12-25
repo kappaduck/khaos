@@ -16,19 +16,22 @@ internal sealed class EventQueueTests
     {
         EventQueue.Register<SectorTimed>(4);
 
-        await Assert.That(static () => EventQueue.Register<SectorTimed>(4)).ThrowsNothing();
+        await Assert.That(static () => EventQueue.Register<SectorTimed>(4))
+                    .ThrowsNothing();
     }
 
     [Test]
     public async Task RegisterShouldRefuseACapacityAboveTheLimit()
     {
-        await Assert.That(static () => EventQueue.Register<RaceStarted>(65537)).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(static () => EventQueue.Register<RaceStarted>(65537))
+                    .ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]
     public async Task RegisterShouldRefuseACapacityOfZero()
     {
-        await Assert.That(static () => EventQueue.Register<RaceStarted>(0)).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(static () => EventQueue.Register<RaceStarted>(0))
+                    .ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]
@@ -36,7 +39,8 @@ internal sealed class EventQueueTests
     {
         EventQueue.Register<RaceFinished>(4);
 
-        await Assert.That(static () => EventQueue.Register<RaceFinished>(8)).ThrowsExactly<InvalidOperationException>();
+        await Assert.That(static () => EventQueue.Register<RaceFinished>(8))
+                    .ThrowsExactly<InvalidOperationException>();
     }
 
     [Test]
@@ -51,6 +55,20 @@ internal sealed class EventQueueTests
         using NativeSession session = TestEngine.StartSession(_metadata);
 
         bool pushed = EventQueue.TryPush(new CheckpointReached(2));
+
+        await pushed.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task TryPushShouldFreeTheSlotOnceTheEventIsDispatched()
+    {
+        EventQueue.Register<BoostUsed>(1);
+        using KhaosEngine engine = TestEngine.Start(Game2D.Mock(1280, 720));
+
+        _ = EventQueue.TryPush(new BoostUsed(1));
+        _ = SDLEvents.DispatchCustomEvents(engine);
+
+        bool pushed = EventQueue.TryPush(new BoostUsed(2));
 
         await pushed.Should().BeTrue();
     }
@@ -86,7 +104,11 @@ internal sealed class EventQueueTests
         await pushed.Should().BeTrue();
     }
 
+    private readonly record struct BoostUsed(int Count);
+
     private readonly record struct CheckpointReached(int Index);
+
+    private readonly record struct LapCompleted(int Number);
 
     private readonly record struct PitStop(int Lap);
 

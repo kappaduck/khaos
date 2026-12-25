@@ -18,9 +18,13 @@ internal static class EventUnion
             EventCase? clash = kept.Find(@case.Overlaps);
 
             if (clash is null)
+            {
                 kept.Add(@case);
+            }
             else
+            {
                 conflicts.Add((@case, clash));
+            }
         }
 
         return (kept.ToEquatableArray(), [.. conflicts]);
