@@ -25,7 +25,7 @@ public sealed class InteropVisibilityAnalyzer : DiagnosticAnalyzer
     {
         INamedTypeSymbol type = (INamedTypeSymbol)context.Symbol;
 
-        if (type.IsExtension || !Visibility.LeavesTheAssembly(type) || !InteropAreas.IsInInterop(type))
+        if (type.IsExtension || !Visibility.LeavesAssembly(type) || !InteropAreas.IsInInterop(type))
             return;
 
         context.ReportDiagnostic(Diagnostic.Create(Descriptors.InteropVisibility, type.Locations[0], type.Name));

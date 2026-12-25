@@ -63,7 +63,7 @@ public static class ResultsPage
         if (frames.Count + micro.Count == 0)
             return null;
 
-        StringBuilder builder = new(BeforeTheNote(page));
+        StringBuilder builder = new(BeforeNote(page));
 
         if (comparison is not null)
             builder.Append('\n').Append(comparison);
@@ -74,7 +74,7 @@ public static class ResultsPage
         return builder.ToString();
     }
 
-    private static string BeforeTheNote(string page)
+    private static string BeforeNote(string page)
     {
         int start = 0;
 

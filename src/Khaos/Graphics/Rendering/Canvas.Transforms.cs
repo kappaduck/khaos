@@ -78,7 +78,7 @@ public sealed partial class Canvas
             return;
 
         if (_cameraDepth != 0)
-            FillTheWholeGame();
+            ResetViewport();
 
         _depth = 0;
 
@@ -91,7 +91,7 @@ public sealed partial class Canvas
         if (depth == _depth && depth > 0)
         {
             if (depth == _cameraDepth)
-                FillTheWholeGame();
+                ResetViewport();
 
             _depth--;
             return;
@@ -109,7 +109,7 @@ public sealed partial class Canvas
         return MathF.Sqrt(MathF.Max(x, y));
     }
 
-    private void FillTheWholeGame()
+    private void ResetViewport()
     {
         _cameraDepth = 0;
         SetViewport(null);

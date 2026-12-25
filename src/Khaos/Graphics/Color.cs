@@ -139,8 +139,8 @@ public readonly partial struct Color(byte r, byte g, byte b, byte a = byte.MaxVa
         color = default;
         hex = hex.Trim();
 
-        if (hex is ['#', .. var afterTheHash])
-            hex = afterTheHash;
+        if (hex is ['#', .. var afterHash])
+            hex = afterHash;
 
         Span<char> digits = stackalloc char[LongHexDigits];
 

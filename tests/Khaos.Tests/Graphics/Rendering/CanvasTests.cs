@@ -141,7 +141,7 @@ internal sealed class CanvasTests : IDisposable
         _renderer.UseGameSize(_gameSize, Scaling.Letterbox, Color.Black);
         _window.Size = new SizeI(640, 480);
 
-        _renderer.FollowTheWindow(1f);
+        _renderer.UpdateScale(1f);
 
         _canvas.Clear(Color.Teal);
 

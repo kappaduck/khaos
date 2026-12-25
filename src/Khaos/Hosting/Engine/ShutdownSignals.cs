@@ -44,9 +44,9 @@ internal sealed class ShutdownSignals : IDisposable
         SDL_Event quit = new(SDL_EventType.Quit);
         context.Cancel = SDL3.PushEvent(ref quit);
 
-        if (context.Cancel && WindowsEndsTheProcess(context.Signal))
+        if (context.Cancel && WindowsEndsProcess(context.Signal))
             _ = _ended.Wait(GameEndTimeout);
     }
 
-    private static bool WindowsEndsTheProcess(PosixSignal signal) => OperatingSystem.IsWindows() && signal is PosixSignal.SIGHUP or PosixSignal.SIGTERM;
+    private static bool WindowsEndsProcess(PosixSignal signal) => OperatingSystem.IsWindows() && signal is PosixSignal.SIGHUP or PosixSignal.SIGTERM;
 }

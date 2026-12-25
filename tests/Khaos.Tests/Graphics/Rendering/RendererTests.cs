@@ -197,7 +197,7 @@ internal sealed class RendererTests : IDisposable
     [Test]
     public async Task ToDrawUnitsShouldDivideAMousePositionByTheScale()
     {
-        _renderer.FollowTheWindow(2f);
+        _renderer.UpdateScale(2f);
         SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_window), 200f, 100f));
 
         _renderer.ToDrawUnits(ref native);
@@ -218,7 +218,7 @@ internal sealed class RendererTests : IDisposable
     [Test]
     public async Task ToDrawUnitsShouldLeaveAnEventWithoutAPositionAsItIs()
     {
-        _renderer.FollowTheWindow(2f);
+        _renderer.UpdateScale(2f);
         SDL_Event native = new(new SDL_WindowEvent(SDL_EventType.WindowResized, 200, 100));
 
         _renderer.ToDrawUnits(ref native);
@@ -419,7 +419,7 @@ internal sealed class RendererTests : IDisposable
     [Test]
     public async Task FollowTheWindowShouldFollowThePixelDensityWhenTheScalingIsDisabled()
     {
-        _renderer.FollowTheWindow(2f);
+        _renderer.UpdateScale(2f);
 
         await SDLRender.ReadScale(_renderer).Should().BeEqualTo(new Vector2(2f, 2f));
     }
@@ -427,7 +427,7 @@ internal sealed class RendererTests : IDisposable
     [Test]
     public async Task FollowTheWindowShouldKeepAPixelDensityThatIsNotAWholeNumber()
     {
-        _renderer.FollowTheWindow(1.25f);
+        _renderer.UpdateScale(1.25f);
 
         await SDLRender.ReadScale(_renderer).Should().BeEqualTo(new Vector2(1.25f, 1.25f));
     }
@@ -435,7 +435,7 @@ internal sealed class RendererTests : IDisposable
     [Test]
     public async Task FollowTheWindowShouldGiveThePixelsOfOneUnitToTheShapes()
     {
-        _renderer.FollowTheWindow(1.5f);
+        _renderer.UpdateScale(1.5f);
 
         await _renderer.PixelsPerUnit.Should().BeEqualTo(1.5f);
     }
@@ -448,7 +448,7 @@ internal sealed class RendererTests : IDisposable
 
         renderer.Dispose();
 
-        await Assert.That(() => renderer.FollowTheWindow(2f))
+        await Assert.That(() => renderer.UpdateScale(2f))
                     .Throws<InvalidOperationException>()
                     .WithMessage("The game has exited, so it cannot draw anymore.");
     }
@@ -458,7 +458,7 @@ internal sealed class RendererTests : IDisposable
     {
         _renderer.UseGameSize(_gameSize, Scaling.Letterbox, Color.Black);
 
-        _renderer.FollowTheWindow(2f);
+        _renderer.UpdateScale(2f);
 
         await SDLRender.ReadScale(_renderer).Should().BeEqualTo(Vector2.One);
     }
@@ -470,7 +470,7 @@ internal sealed class RendererTests : IDisposable
         _renderer.UseGameSize(_gameSize, Scaling.Letterbox, Color.Black);
         _window.Size = new SizeI(1280, 720);
 
-        _renderer.FollowTheWindow(1f);
+        _renderer.UpdateScale(1f);
 
         await _renderer.PixelsPerUnit.Should().BeEqualTo(4f);
     }

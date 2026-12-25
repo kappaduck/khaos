@@ -7,7 +7,7 @@ namespace KappaDuck.Khaos.Internal.Analyzers.Interop.Helpers;
 
 internal static class Visibility
 {
-    internal static bool LeavesTheAssembly(ISymbol symbol)
+    internal static bool LeavesAssembly(ISymbol symbol)
     {
         ISymbol? current = symbol;
 

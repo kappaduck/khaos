@@ -81,7 +81,7 @@ internal sealed partial class Renderer : IDisposable
 
     internal static SDL_ScaleMode ScaleModeOf(bool pixelArt) => pixelArt ? SDL_ScaleMode.PixelArt : SDL_ScaleMode.Linear;
 
-    internal void FollowTheWindow(float pixelDensity)
+    internal void UpdateScale(float pixelDensity)
     {
         if (_scaling == Scaling.Disabled)
         {
@@ -91,7 +91,7 @@ internal sealed partial class Renderer : IDisposable
             return;
         }
 
-        MeasureTheGame();
+        MeasureGame();
     }
 
     internal void Present() => SDL3.ThrowIfFailed(unsafe (SDL3.RenderPresent(Handle)));
@@ -112,7 +112,7 @@ internal sealed partial class Renderer : IDisposable
         _scaling = scaling;
 
         if (scaling != Scaling.Disabled)
-            MeasureTheGame();
+            MeasureGame();
     }
 
     internal void UsePixelArt(bool pixelArt)
@@ -140,7 +140,7 @@ internal sealed partial class Renderer : IDisposable
         return SDL3.ThrowIfNull(unsafe (SDL3.CreateRenderer(handle, string.Empty)));
     }
 
-    private void MeasureTheGame()
+    private void MeasureGame()
     {
         SDL_Renderer* handle = Handle;
 

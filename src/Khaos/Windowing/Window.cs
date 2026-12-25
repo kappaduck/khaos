@@ -365,7 +365,7 @@ public sealed class Window
         }
     }
 
-    internal bool HiddenByTheGame { get; private set; }
+    internal bool HiddenByGame { get; private set; }
 
     /// <summary>
     /// Hides the window from the desktop and the taskbar. The game keeps running.
@@ -384,7 +384,7 @@ public sealed class Window
             return;
 
         SDL3.ThrowIfFailed(unsafe (SDL3.HideWindow(Handle)));
-        HiddenByTheGame = true;
+        HiddenByGame = true;
     }
 
     /// <summary>
@@ -493,7 +493,7 @@ public sealed class Window
             return;
 
         SDL3.ThrowIfFailed(unsafe (SDL3.ShowWindow(Handle)));
-        HiddenByTheGame = false;
+        HiddenByGame = false;
     }
 
     /// <summary>
@@ -523,6 +523,12 @@ public sealed class Window
         }
 
         _handle = null;
+    }
+
+    internal void ReapplyLimits()
+    {
+        if (_maximumSize != default || _minimumSize != default)
+            ApplyLimits(_maximumSize, _minimumSize);
     }
 
     internal void Open(string? gameName, WindowOptions options)
@@ -614,7 +620,7 @@ public sealed class Window
         if (Size == logical)
             return true;
 
-        FollowTheScale();
+        ReapplyLimits();
 
         Size = logical;
         return TrySetNativePosition(target, x, y);
@@ -633,12 +639,6 @@ public sealed class Window
         int nativeY = y is null ? centered : bounds.Y + offset.Y;
 
         return unsafe (SDL3.SetWindowPosition(window, nativeX, nativeY));
-    }
-
-    internal void FollowTheScale()
-    {
-        if (_maximumSize != default || _minimumSize != default)
-            ApplyLimits(_maximumSize, _minimumSize);
     }
 
     private void ApplyLimits(SizeI maximum, SizeI minimum)
