@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="$(KhaosRoot)tools/Khaos.Tools/Khaos.Tools.csproj" />
   </ItemGroup>

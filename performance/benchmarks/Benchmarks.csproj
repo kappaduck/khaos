@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup Label="Assembly">
     <AssemblyName>$(MSBuildProjectName)</AssemblyName>
     <RootNamespace>KappaDuck.Khaos.Benchmarks</RootNamespace>
