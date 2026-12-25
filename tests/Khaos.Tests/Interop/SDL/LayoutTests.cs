@@ -1,6 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Interop.SDL.Primitives;
 using KappaDuck.Khaos.Mathematics;
 using System.Buffers.Binary;
@@ -23,6 +24,9 @@ internal sealed class LayoutTests
         yield return () => (typeof(Size), 8);
         yield return () => (typeof(SizeI), 8);
         yield return () => (typeof(SDL_DisplayMode), DisplayModeFieldsBeforeInternal + nint.Size);
+        yield return () => (typeof(Color), 4);
+        yield return () => (typeof(SDL_FColor), 16);
+        yield return () => (typeof(SDL_Vertex), 32);
     }
 
     [Test]
@@ -120,5 +124,47 @@ internal sealed class LayoutTests
         int[] fields = unsafe (MemoryMarshal.Cast<SizeI, int>(value)).ToArray();
 
         await fields.Should().BeEquivalentTo(expected, EqualityComparer<int>.Default, CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task ColorShouldStoreItsRGBAInTheOrderOfSDLColor()
+    {
+        Color[] color = [new(1, 2, 3, 4)];
+
+        byte[] expected = [1, 2, 3, 4];
+
+        byte[] fields = unsafe (MemoryMarshal.Cast<Color, byte>(color)).ToArray();
+
+        await fields.Should().BeEquivalentTo(expected, EqualityComparer<byte>.Default, CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task FColorShouldStoreItsRGBAInTheOrderOfSDLFColor()
+    {
+        SDL_FColor[] color = [new(1f, 2f, 3f, 4f)];
+        float[] expected = [1f, 2f, 3f, 4f];
+
+        float[] fields = unsafe (MemoryMarshal.Cast<SDL_FColor, float>(color)).ToArray();
+
+        await fields.Should().BeEquivalentTo(expected, EqualityComparer<float>.Default, CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task FColorShouldTurnEachChannelOfAColorIntoAFractionOfOne()
+    {
+        SDL_FColor color = new(new Color(255, 0, 51, 255));
+
+        await (color.R, color.G, color.B, color.A).Should().BeEqualTo((1f, 0f, 0.2f, 1f));
+    }
+
+    [Test]
+    public async Task VertexShouldStoreThePositionThenTheColorThenTheTextureCoordinates()
+    {
+        SDL_Vertex[] vertex = [new(new Point(1f, 2f), new SDL_FColor(3f, 4f, 5f, 6f), new Point(7f, 8f))];
+        float[] expected = [1f, 2f, 3f, 4f, 5f, 6f, 7f, 8f];
+
+        float[] fields = unsafe (MemoryMarshal.Cast<SDL_Vertex, float>(vertex)).ToArray();
+
+        await fields.Should().BeEquivalentTo(expected, EqualityComparer<float>.Default, CollectionOrdering.Matching);
     }
 }

@@ -18,7 +18,7 @@ you want.
 | `KappaDuck.Khaos.Events`                  | What happened since the last frame: keys, mouse, gamepads, the window      | `Event`             |
 | `KappaDuck.Khaos.Input`                   | The keyboard, the mouse, gamepads, and actions such as "jump"              | `InputActions`      |
 | `KappaDuck.Khaos.Graphics`                | Colors, sprites, shapes, and the graphics settings (VSync)                 | `Sprite`            |
-| `KappaDuck.Khaos.Graphics.Rendering`      | Drawing on the screen: the renderer, textures, the graphics API            | `Renderer`          |
+| `KappaDuck.Khaos.Graphics.Rendering`      | Drawing on the screen: the canvas, textures, the graphics API              | `Canvas`            |
 | `KappaDuck.Khaos.Assets`                  | Loading your images                                                        | `AssetLibrary`      |
 | `KappaDuck.Khaos.Mathematics`             | Positions, sizes, rectangles, angles                                       | `Angle`             |
 

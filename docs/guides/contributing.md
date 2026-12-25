@@ -233,6 +233,9 @@ Each rule says where it is checked. A rule the build checks needs no reviewer.
 - The object under test is a field of the test class, created where it is declared or in the constructor, and each
   test changes it for its case. TUnit creates a new instance of the class for every test, so the field starts the
   same every time.
+- The constructor of the test class prepares each test, and `Dispose` cleans up after it. `[Before(Test)]` and
+  `[After(Test)]` are for an `async` setup, or for several cleanups that must all run even when one of them fails.
+  `Dispose` never runs when the constructor throws, so after a failed setup, read the first error.
 - What is costly or shared is a fixture: `[ClassDataSource<T>]` with a `Shared` scope. A test never changes a shared
   fixture, since tests run at the same time.
 - A test double the test asserts on is a mock; one that only feeds the code is a stub. Its name says which.

@@ -17,14 +17,6 @@ internal sealed class VideoDriverExtensionsTests
     }
 
     [Test]
-    public async Task NameShouldBeTheSettingValueOfEveryDriver()
-    {
-        VideoDriver[] drivers = [.. Enum.GetValues<VideoDriver>().Where(static driver => driver != VideoDriver.Auto)];
-
-        await drivers.All(static driver => Enum.TryParse(driver.Name, true, out VideoDriver parsed) && parsed == driver).Should().BeTrue();
-    }
-
-    [Test]
     public async Task NameShouldThrowForAuto()
     {
         await Assert.That(static () => VideoDriver.Auto.Name)

@@ -6,10 +6,9 @@ using KappaDuck.Khaos.Hosting.Engine;
 namespace KappaDuck.Khaos.Tests.Hosting.Engine;
 
 [NotInParallel(Sequential.Engine)]
-internal sealed class AppMetadataTests
+internal sealed class AppMetadataTests : IDisposable
 {
-    [After(Test)]
-    public void ClearAppContext() => GameMetadata.Clear();
+    public void Dispose() => GameMetadata.Clear();
 
     [Test]
     public async Task FromAppContextShouldReadTheName()
