@@ -7,6 +7,7 @@ using KappaDuck.Khaos.Interop.SDL.Primitives;
 
 namespace KappaDuck.Khaos.Tests.Events;
 
+[NotInParallel(Sequential.Engine)]
 internal sealed class CustomEventTests
 {
     [Test]
