@@ -9,8 +9,9 @@ namespace KappaDuck.Khaos.Hosting.Logging.Console;
 [UnsupportedOSPlatform("browser")]
 internal sealed class ConsoleQueue : IDisposable
 {
-    private const int DrainTimeout = 1500;
     private const int LogsPerTake = 64;
+
+    private static readonly TimeSpan DrainTimeout = TimeSpan.FromSeconds(1.5);
 
     private readonly int _capacity;
     private readonly Queue<ConsoleEntry> _entries = new();
