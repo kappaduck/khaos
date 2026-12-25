@@ -11,7 +11,7 @@ public sealed class LoopOptions
     internal const string Section = "loop";
 
     /// <summary>
-    /// Gets or sets how many times per second runs, from 1 to 1000. 60 by default.
+    /// Gets or sets how many fixed steps the game takes per second, from 1 to 1000. 60 by default.
     /// </summary>
     /// <remarks>
     /// Only the code sets it, since it changes how the game plays: the settings cannot replace it.

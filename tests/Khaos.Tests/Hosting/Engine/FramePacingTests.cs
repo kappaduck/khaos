@@ -1,4 +1,4 @@
-﻿// Copyright (c) KappaDuck.
+// Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Graphics;
@@ -144,9 +144,9 @@ internal sealed class FramePacingTests : IDisposable
     {
         FramePacing pacing = new(_graphics, _loop, NullLogger.Instance);
 
-        bool paused = pacing.Resume(PauseCause.Minimized);
+        bool resumed = pacing.Resume(PauseCause.Minimized);
 
-        await paused.Should().BeFalse();
+        await resumed.Should().BeFalse();
     }
 
     [Test]
@@ -209,9 +209,9 @@ internal sealed class FramePacingTests : IDisposable
         _ = pacing.Pause(PauseCause.Minimized);
         _ = pacing.Pause(PauseCause.Hidden);
         _ = pacing.Resume(PauseCause.Minimized);
-        bool paused = pacing.Resume(PauseCause.Hidden);
+        bool resumed = pacing.Resume(PauseCause.Hidden);
 
-        await paused.Should().BeTrue();
+        await resumed.Should().BeTrue();
     }
 
     [Test]
@@ -220,8 +220,8 @@ internal sealed class FramePacingTests : IDisposable
         FramePacing pacing = new(_graphics, _loop, NullLogger.Instance);
 
         _ = pacing.Pause(PauseCause.Minimized);
-        bool paused = pacing.Resume(PauseCause.Hidden);
+        bool resumed = pacing.Resume(PauseCause.Hidden);
 
-        await paused.Should().BeFalse();
+        await resumed.Should().BeFalse();
     }
 }
