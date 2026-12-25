@@ -9,6 +9,8 @@ namespace KappaDuck.Khaos.Hosting;
 
 internal abstract class SettingReader<TOptions>(IConfigurationSection section) where TOptions : class
 {
+    protected const string Number = "a number, such as 0.5";
+
     private readonly List<string> _failures = [];
 
     protected IConfigurationSection Section { get; } = section;
@@ -62,7 +64,7 @@ internal abstract class SettingReader<TOptions>(IConfigurationSection section) w
 
         return float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float result)
             ? result
-            : Refuse(key, value, "a number, such as 0.5", current);
+            : Refuse(key, value, Number, current);
     }
 
     [return: NotNullIfNotNull(nameof(current))]

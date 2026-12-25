@@ -1,0 +1,54 @@
+// Copyright (c) KappaDuck.
+// Licensed under the MIT license.
+
+using KappaDuck.Khaos.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using System.Globalization;
+
+namespace KappaDuck.Khaos;
+
+internal sealed class LoopSettings(IConfigurationSection section) : SettingReader<LoopOptions>(section)
+{
+    private const int MostFixedRate = 1000;
+    private const double MostFrameTime = 1;
+
+    private static readonly string _frameTimeRange = $"between one fixed step and {MostFrameTime} second";
+
+    internal static void Register(IServiceCollection services, IConfiguration configuration)
+    {
+        IConfigurationSection section = configuration.GetSection(LoopOptions.Section);
+        _ = services.PostConfigure<LoopOptions>(options => new LoopSettings(section).ApplyTo(options));
+    }
+
+    protected override void Bind(LoopOptions options)
+    {
+        options.MaxFrameTime = ReadFrameTime("maxFrameTime", options.MaxFrameTime);
+        options.PauseWhenMinimized = ReadBoolean("pauseWhenMinimized", options.PauseWhenMinimized);
+
+        if (options.FixedRate is <= 0 or > MostFixedRate)
+        {
+            Fail($"{nameof(LoopOptions)}.{nameof(LoopOptions.FixedRate)} must be between 1 and {MostFixedRate}, but it is {options.FixedRate}");
+            return;
+        }
+
+        TimeSpan step = TimeSpan.FromTicks(TimeSpan.TicksPerSecond / options.FixedRate);
+
+        if (options.MaxFrameTime < step || options.MaxFrameTime > TimeSpan.FromSeconds(MostFrameTime))
+        {
+            string seconds = options.MaxFrameTime.TotalSeconds.ToString(CultureInfo.InvariantCulture);
+            Fail($"The setting {LoopOptions.Section}:maxFrameTime must be {_frameTimeRange}, but it is {seconds}");
+        }
+    }
+
+    private TimeSpan ReadFrameTime(string key, TimeSpan current)
+    {
+        if (!TryGetValue(key, out string? value))
+            return current;
+
+        if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double seconds))
+            return Refuse(key, value, Number, current);
+
+        return seconds is >= 0 and <= MostFrameTime ? TimeSpan.FromSeconds(seconds) : Refuse(key, value, _frameTimeRange, current);
+    }
+}

@@ -38,7 +38,7 @@ internal sealed class RendererTests : IDisposable
 
     public void Dispose()
     {
-        SDLEnvironment.Unset(NativeNames.RenderDriver);
+        VideoDriverSetup.RestoreRenderDriver();
 
         _renderer.Dispose();
         _spare.Close();
