@@ -62,7 +62,7 @@ public readonly record struct GameTime
     }
 
     /// <inheritdoc/>
-    public override int GetHashCode() => HashCode.Combine(Delta, Total, Tick, RealDelta, RealTotal);
+    public override int GetHashCode() => Tick.GetHashCode();
 
     /// <inheritdoc/>
     public override string ToString() => $"GameTime {{ Delta = {Delta}, Total = {Total}, Tick = {Tick} }}";
