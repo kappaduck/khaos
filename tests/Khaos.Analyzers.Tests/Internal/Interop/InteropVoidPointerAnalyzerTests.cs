@@ -476,7 +476,7 @@ internal sealed class InteropVoidPointerAnalyzerTests
     public async Task VoidPointerInAnUnlistedInteropAreaShouldReportNothing()
     {
         const string source = """
-            namespace KappaDuck.Khaos.Interop.Browser;
+            namespace KappaDuck.Khaos.Interop.Web;
 
             internal static class Canvas
             {

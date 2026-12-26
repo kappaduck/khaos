@@ -340,7 +340,7 @@ internal sealed class InteropSDLCharAnalyzerTests
     [Test]
     [Arguments("KappaDuck.Khaos.Input")]
     [Arguments("KappaDuck.Khaos.Interop")]
-    [Arguments("KappaDuck.Khaos.Interop.Browser")]
+    [Arguments("KappaDuck.Khaos.Interop.Web")]
     public async Task CharOutsideTheSDLAreaShouldReportNothing(string @namespace)
     {
         string source = $$"""

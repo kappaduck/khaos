@@ -54,7 +54,7 @@ internal sealed class InteropImportPlacementAnalyzerTests
     [Test]
     [Arguments("KappaDuck.Khaos.Windowing")]
     [Arguments("KappaDuck.Khaos.Interop")]
-    [Arguments("KappaDuck.Khaos.Interop.Browser")]
+    [Arguments("KappaDuck.Khaos.Interop.Web")]
     [Arguments("KappaDuck.Khaos.Interop.Sdl")]
     [Arguments("KappaDuck.Khaos.Windowing.Interop.SDL")]
     [Arguments("Fake.Khaos.Interop.SDL")]
