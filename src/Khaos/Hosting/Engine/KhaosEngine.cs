@@ -226,6 +226,7 @@ internal sealed class KhaosEngine : IDisposable
     {
         Frame frame = new(_loop.Alpha, in time);
 
+        _canvas.Clear(_game.Background);
         _game.Draw(_canvas, in frame);
 
         _renderer.Present();

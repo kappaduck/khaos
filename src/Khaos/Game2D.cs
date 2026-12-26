@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Events;
+using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Mathematics;
 using KappaDuck.Khaos.Windowing;
@@ -42,6 +43,15 @@ public abstract class Game2D
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> or <paramref name="height"/> is less than 1.</exception>
     protected Game2D(string title, int width, int height) : this(width, height)
         => _title = title;
+
+    /// <summary>
+    /// Gets or sets the color behind everything your game draws. Khaos fills the game with it before each
+    /// <see cref="Draw"/>. The default is black.
+    /// </summary>
+    /// <remarks>
+    /// The bars around the game keep the color of <see cref="GraphicsOptions.LetterboxColor"/>.
+    /// </remarks>
+    public Color Background { get; protected set; } = Color.Black;
 
     /// <summary>
     /// Gets the clock of the game, to slow it down or freeze it. Use it from <see cref="Initialize"/> or later.

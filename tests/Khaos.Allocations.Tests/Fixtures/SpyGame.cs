@@ -2,7 +2,6 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Events;
-using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
 
 namespace KappaDuck.Khaos.Allocations.Tests.Fixtures;
@@ -22,7 +21,6 @@ internal sealed class SpyGame() : Game2D("Rubber Duck!", 320, 180)
     protected internal override void Draw(Canvas canvas, in Frame frame)
     {
         Draws++;
-        canvas.Clear(Color.Teal);
 
         OnDraw?.Invoke(this);
     }

@@ -2,7 +2,6 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Events;
-using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Mathematics;
@@ -21,7 +20,9 @@ internal sealed class FrameGame() : Game2D("Benchmarks", 1280, 720)
 
     internal SizeI WindowSize { get; private set; }
 
-    protected internal override void Draw(Canvas canvas, in Frame frame) => canvas.Clear(Color.Black);
+    protected internal override void Draw(Canvas canvas, in Frame frame)
+    {
+    }
 
     protected internal override void FixedUpdate(in GameTime time) => Height += 9.81f * time.Delta;
 

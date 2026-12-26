@@ -16,11 +16,11 @@ public sealed partial class Canvas
     internal Canvas(Renderer renderer) => _renderer = renderer;
 
     /// <summary>
-    /// Fills the whole game with one color.
+    /// Fills the whole game with one color, over what was already drawn.
     /// </summary>
     /// <remarks>
-    /// Call it first in <c>Draw</c>, even when you draw over every pixel. The bars around the game keep the color of
-    /// <see cref="GraphicsOptions.LetterboxColor"/>.
+    /// A frame already starts with the color of <see cref="Game2D.Background"/>. The bars around the game keep the color
+    /// of <see cref="GraphicsOptions.LetterboxColor"/>.
     /// </remarks>
     /// <param name="color">The color to fill the game with.</param>
     /// <exception cref="InvalidOperationException">The game has exited.</exception>
