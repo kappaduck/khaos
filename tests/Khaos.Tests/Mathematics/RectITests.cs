@@ -588,6 +588,30 @@ internal sealed partial class RectITests
     }
 
     [Test]
+    public async Task TryFormatShouldWriteTheSameTextAsToString()
+    {
+        RectI value = new(1, -2, 3, 4);
+        CultureInfo culture = CultureInfo.GetCultureInfo("fr-CA");
+        char[] buffer = new char[64];
+
+        value.TryFormat(buffer, out int written, default, culture);
+
+        await new string(buffer, 0, written).Should().BeEqualTo(value.ToString(null, culture));
+    }
+
+    [Test]
+    public async Task TryFormatShouldReturnFalseWhenTheDestinationIsTooSmall()
+    {
+        RectI value = new(1, -2, 3, 4);
+        char[] buffer = new char[4];
+
+        bool result = value.TryFormat(buffer, out int written, default, CultureInfo.InvariantCulture);
+
+        await result.Should().BeFalse();
+        await written.Should().BeZero();
+    }
+
+    [Test]
     public async Task TryFormatUtf8ShouldWriteTheSameTextAsToString()
     {
         RectI value = new(1, -2, 3, 4);
@@ -657,6 +681,14 @@ internal sealed partial class RectITests
         RectI area = new(0, 0, 10, 10);
 
         await area.ContainsAny(Lazily(new PointI(20, 20), new PointI(9, 9))).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task ContainsAnyShouldReturnFalseForASequenceOutside()
+    {
+        RectI area = new(0, 0, 10, 10);
+
+        await area.ContainsAny(Lazily(new PointI(20, 20), new PointI(10, 5))).Should().BeFalse();
     }
 
     [Test]

@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 using System.Numerics;
+using System.Text.Json.Serialization;
 
 namespace KappaDuck.Khaos.Mathematics;
 
@@ -16,6 +17,12 @@ public readonly struct Circle(Point center, float radius) :
     ISpanFormattable,
     IUtf8SpanFormattable
 {
+    /// <summary>
+    /// Gets the smallest rectangle around the circle.
+    /// </summary>
+    [JsonIgnore]
+    public Rect Bounds => new(Center.X - Radius, Center.Y - Radius, Radius * 2f, Radius * 2f);
+
     /// <summary>
     /// Gets the center.
     /// </summary>
@@ -41,6 +48,41 @@ public readonly struct Circle(Point center, float radius) :
     /// <param name="right">The second circle.</param>
     /// <returns><see langword="true"/> if the circles differ; otherwise, <see langword="false"/>.</returns>
     public static bool operator !=(Circle left, Circle right) => !left.Equals(right);
+
+    /// <summary>
+    /// Determines whether a point is inside the circle.
+    /// </summary>
+    /// <remarks>
+    /// The edge is outside.
+    /// </remarks>
+    /// <param name="point">The point to test.</param>
+    /// <returns><see langword="true"/> if the point is inside; otherwise, <see langword="false"/>.</returns>
+    public bool Contains(Point point) => Radius > 0f && Point.DistanceSquared(Center, point) < Radius * Radius;
+
+    /// <summary>
+    /// Determines whether this circle and another overlap.
+    /// </summary>
+    /// <remarks>
+    /// Circles that only touch do not intersect.
+    /// </remarks>
+    /// <param name="other">The other circle.</param>
+    /// <returns><see langword="true"/> if the circles intersect; otherwise, <see langword="false"/>.</returns>
+    public bool Intersects(Circle other)
+    {
+        float reach = Radius + other.Radius;
+
+        return Radius > 0f && other.Radius > 0f && Point.DistanceSquared(Center, other.Center) < reach * reach;
+    }
+
+    /// <summary>
+    /// Determines whether the circle and a rectangle overlap.
+    /// </summary>
+    /// <remarks>
+    /// A circle that only touches a side or a corner does not intersect.
+    /// </remarks>
+    /// <param name="rectangle">The rectangle.</param>
+    /// <returns><see langword="true"/> if the circle and the rectangle intersect; otherwise, <see langword="false"/>.</returns>
+    public bool Intersects(Rect rectangle) => rectangle.Width > 0f && rectangle.Height > 0f && Contains(Center.Clamp(rectangle));
 
     /// <inheritdoc/>
     /// <remarks>

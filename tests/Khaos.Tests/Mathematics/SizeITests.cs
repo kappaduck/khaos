@@ -205,6 +205,30 @@ internal sealed partial class SizeITests
     }
 
     [Test]
+    public async Task TryFormatShouldWriteTheSameTextAsToString()
+    {
+        SizeI value = new(1280, 720);
+        CultureInfo culture = CultureInfo.GetCultureInfo("fr-CA");
+        char[] buffer = new char[64];
+
+        value.TryFormat(buffer, out int written, default, culture);
+
+        await new string(buffer, 0, written).Should().BeEqualTo(value.ToString(null, culture));
+    }
+
+    [Test]
+    public async Task TryFormatShouldReturnFalseWhenTheDestinationIsTooSmall()
+    {
+        SizeI value = new(1280, 720);
+        char[] buffer = new char[4];
+
+        bool result = value.TryFormat(buffer, out int written, default, CultureInfo.InvariantCulture);
+
+        await result.Should().BeFalse();
+        await written.Should().BeZero();
+    }
+
+    [Test]
     public async Task TryFormatUtf8ShouldWriteTheSameTextAsToString()
     {
         SizeI value = new(1280, 720);

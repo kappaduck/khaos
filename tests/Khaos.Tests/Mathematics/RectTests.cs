@@ -729,6 +729,30 @@ internal sealed partial class RectTests
     }
 
     [Test]
+    public async Task TryFormatShouldWriteTheSameTextAsToString()
+    {
+        Rect value = new(1.5f, 2.5f, 3f, 4f);
+        CultureInfo culture = CultureInfo.GetCultureInfo("fr-CA");
+        char[] buffer = new char[64];
+
+        value.TryFormat(buffer, out int written, default, culture);
+
+        await new string(buffer, 0, written).Should().BeEqualTo(value.ToString(null, culture));
+    }
+
+    [Test]
+    public async Task TryFormatShouldReturnFalseWhenTheDestinationIsTooSmall()
+    {
+        Rect value = new(1.5f, 2.5f, 3f, 4f);
+        char[] buffer = new char[4];
+
+        bool result = value.TryFormat(buffer, out int written, default, CultureInfo.InvariantCulture);
+
+        await result.Should().BeFalse();
+        await written.Should().BeZero();
+    }
+
+    [Test]
     public async Task TryFormatUtf8ShouldWriteTheSameTextAsToString()
     {
         Rect value = new(1.5f, 2.5f, 3f, 4f);
@@ -798,6 +822,14 @@ internal sealed partial class RectTests
         Rect area = new(0f, 0f, 10f, 10f);
 
         await area.ContainsAny(Lazily(new Point(20f, 20f), new Point(9f, 9f))).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task ContainsAnyShouldReturnFalseForASequenceOutside()
+    {
+        Rect area = new(0f, 0f, 10f, 10f);
+
+        await area.ContainsAny(Lazily(new Point(20f, 20f), new Point(-1f, 5f))).Should().BeFalse();
     }
 
     [Test]

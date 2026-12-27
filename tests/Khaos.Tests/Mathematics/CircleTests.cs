@@ -24,6 +24,110 @@ internal sealed partial class CircleTests
     }
 
     [Test]
+    public async Task BoundsShouldEncloseTheCircle()
+    {
+        Rect bounds = _circle.Bounds;
+
+        await bounds.Should().BeEqualTo(new Rect(-20f, -10f, 60f, 60f));
+    }
+
+    [Test]
+    [Arguments(10f, 20f)]
+    [Arguments(39f, 20f)]
+    [Arguments(31f, 41f)]
+    public async Task ContainsShouldReturnTrueForAPointInside(float x, float y)
+    {
+        bool result = _circle.Contains(new Point(x, y));
+
+        await result.Should().BeTrue();
+    }
+
+    [Test]
+    [Arguments(40f, 20f)]
+    [Arguments(41f, 20f)]
+    [Arguments(39f, 49f)]
+    [Arguments(float.NaN, 20f)]
+    public async Task ContainsShouldReturnFalseForAPointOnTheEdgeOrOutside(float x, float y)
+    {
+        bool result = _circle.Contains(new Point(x, y));
+
+        await result.Should().BeFalse();
+    }
+
+    [Test]
+    [Arguments(0f)]
+    [Arguments(-30f)]
+    [Arguments(float.NaN)]
+    public async Task ContainsShouldReturnFalseWithoutARadius(float radius)
+    {
+        Circle circle = new(new Point(10f, 20f), radius);
+
+        await circle.Contains(new Point(10f, 20f)).Should().BeFalse();
+    }
+
+    [Test]
+    [Arguments(10f, 20f)]
+    [Arguments(49f, 20f)]
+    public async Task IntersectsShouldReturnTrueForCirclesThatOverlap(float x, float y)
+    {
+        Circle other = new(new Point(x, y), 10f);
+
+        await _circle.Intersects(other).Should().BeTrue();
+        await other.Intersects(_circle).Should().BeTrue();
+    }
+
+    [Test]
+    [Arguments(50f, 20f)]
+    [Arguments(60f, 20f)]
+    [Arguments(39f, 49f)]
+    public async Task IntersectsShouldReturnFalseForCirclesThatOnlyTouchOrAreApart(float x, float y)
+    {
+        Circle other = new(new Point(x, y), 10f);
+
+        await _circle.Intersects(other).Should().BeFalse();
+    }
+
+    [Test]
+    [Arguments(0f)]
+    [Arguments(-5f)]
+    [Arguments(float.NaN)]
+    public async Task IntersectsShouldReturnFalseForACircleWithoutARadius(float radius)
+    {
+        Circle other = new(new Point(10f, 20f), radius);
+
+        await _circle.Intersects(other).Should().BeFalse();
+        await other.Intersects(_circle).Should().BeFalse();
+    }
+
+    [Test]
+    [Arguments(5f, 15f, 10f, 10f)]
+    [Arguments(-100f, -100f, 200f, 200f)]
+    [Arguments(39f, 0f, 20f, 40f)]
+    [Arguments(30f, 40f, 20f, 20f)]
+    public async Task IntersectsShouldReturnTrueForARectThatOverlaps(float x, float y, float width, float height)
+    {
+        Rect rectangle = new(x, y, width, height);
+
+        await _circle.Intersects(rectangle).Should().BeTrue();
+        await rectangle.Intersects(_circle).Should().BeTrue();
+    }
+
+    [Test]
+    [Arguments(40f, 0f, 20f, 40f)]
+    [Arguments(60f, 0f, 20f, 40f)]
+    [Arguments(35f, 45f, 20f, 20f)]
+    [Arguments(5f, 15f, 0f, 10f)]
+    [Arguments(5f, 15f, 10f, -10f)]
+    [Arguments(5f, 15f, float.NaN, 10f)]
+    public async Task IntersectsShouldReturnFalseForARectThatOnlyTouchesIsApartOrHasNoSize(float x, float y, float width, float height)
+    {
+        Rect rectangle = new(x, y, width, height);
+
+        await _circle.Intersects(rectangle).Should().BeFalse();
+        await rectangle.Intersects(_circle).Should().BeFalse();
+    }
+
+    [Test]
     public async Task EqualsShouldReturnTrueForACircleWithTheSameComponents()
     {
         bool result = _circle.Equals(new Circle(new Point(10f, 20f), 30f));
@@ -103,6 +207,28 @@ internal sealed partial class CircleTests
         string result = new Circle(new Point(1.5f, 2.5f), 3f).ToString();
 
         await result.Should().BeEqualTo("(1,5; 2,5; 3)");
+    }
+
+    [Test]
+    public async Task TryFormatShouldWriteTheSameTextAsToString()
+    {
+        CultureInfo culture = CultureInfo.GetCultureInfo("fr-CA");
+        char[] buffer = new char[64];
+
+        _circle.TryFormat(buffer, out int written, default, culture);
+
+        await new string(buffer, 0, written).Should().BeEqualTo(_circle.ToString(null, culture));
+    }
+
+    [Test]
+    public async Task TryFormatShouldReturnFalseWhenTheDestinationIsTooSmall()
+    {
+        char[] buffer = new char[4];
+
+        bool result = _circle.TryFormat(buffer, out int written, default, CultureInfo.InvariantCulture);
+
+        await result.Should().BeFalse();
+        await written.Should().BeZero();
     }
 
     [Test]

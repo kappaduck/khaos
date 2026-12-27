@@ -460,6 +460,16 @@ public readonly struct Rect(float x, float y, float width, float height) :
     }
 
     /// <summary>
+    /// Determines whether the rectangle and a circle overlap.
+    /// </summary>
+    /// <remarks>
+    /// A circle that only touches a side or a corner does not intersect.
+    /// </remarks>
+    /// <param name="circle">The circle.</param>
+    /// <returns><see langword="true"/> if the rectangle and the circle intersect; otherwise, <see langword="false"/>.</returns>
+    public bool Intersects(Circle circle) => circle.Intersects(this);
+
+    /// <summary>
     /// Determines whether this rectangle is within <paramref name="tolerance"/> of another on every component.
     /// </summary>
     /// <param name="other">The rectangle to compare with.</param>
