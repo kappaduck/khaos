@@ -4,6 +4,7 @@
 using KappaDuck.Khaos.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace KappaDuck.Khaos.Graphics;
 
@@ -13,6 +14,7 @@ internal sealed class GraphicsSettings(IConfigurationSection section) : SettingR
     {
         IConfigurationSection section = configuration.GetSection(GraphicsOptions.Section);
 
+        _ = services.AddSingleton(static provider => provider.GetRequiredService<IOptions<GraphicsOptions>>().Value);
         _ = services.AddOptions<GraphicsOptions>()
                     .PostConfigure(options => new GraphicsSettings(section).ApplyTo(options))
                     .ValidateOnStart();

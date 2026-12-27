@@ -3,6 +3,7 @@
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using System.Collections.Frozen;
 
 namespace KappaDuck.Khaos.Hosting.Engine;
@@ -24,6 +25,7 @@ internal sealed class EngineSettings(IConfigurationSection section) : SettingRea
     {
         IConfigurationSection section = configuration.GetSection(EngineOptions.Section);
 
+        _ = services.AddSingleton(static provider => provider.GetRequiredService<IOptions<EngineOptions>>().Value);
         _ = services.AddOptions<EngineOptions>()
                     .PostConfigure(options => new EngineSettings(section).ApplyTo(options))
                     .ValidateOnStart();
