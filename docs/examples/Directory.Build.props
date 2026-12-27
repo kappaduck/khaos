@@ -25,7 +25,7 @@
   </ItemGroup>
 
   <Target Name="KhaosCheckExample" BeforeTargets="BeforeBuild" Condition="'$(FileBasedProgram)' != 'true'">
-    <Error Condition="'$(Example)' == ''" Text="Name the example to build: -p:Example=rendering/clear" />
+    <Error Condition="'$(Example)' == ''" Text="Name the example to build: -p:Example=rendering/background" />
     <Error Condition="'$(Example)' != '' and !Exists('$(_KhaosExampleFile)')"
            Text="There is no example '$(Example)': '$(_KhaosExampleFile)' does not exist." />
   </Target>

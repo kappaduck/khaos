@@ -4,8 +4,6 @@
   items:
     - name: The background
       href: rendering/background/readme.md
-    - name: A sprite
-      href: rendering/sprite/readme.md
     - name: Scaling
       href: rendering/scaling/readme.md
 - name: Events

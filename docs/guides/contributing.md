@@ -71,8 +71,8 @@ package's own build files (`IsKhaosGame=true`, set by their `Directory.Build.pro
 shows in them without packing anything:
 
 ```bash
-dotnet docs/examples/rendering/clear/clear.cs
-dotnet run --project docs/examples/Web -p:Example=rendering/clear
+dotnet docs/examples/rendering/background/background.cs
+dotnet run --project docs/examples/Web -p:Example=rendering/background
 dotnet run --project demo/Brickfall/Brickfall.Web
 ```
 
