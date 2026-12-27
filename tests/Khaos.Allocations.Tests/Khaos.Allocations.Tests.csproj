@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <!--
     A test counts the bytes of one call, so every method must run optimized from its first call: the tier 0 JIT keeps
     allocations the optimized JIT removes (a box behind `value is IFormattable` in a generic over one of our structs,

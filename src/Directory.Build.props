@@ -5,6 +5,7 @@
     <IsPackable>true</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsAotCompatible>true</IsAotCompatible>
+    <UseKhaosInternalAnalyzers>true</UseKhaosInternalAnalyzers>
   </PropertyGroup>
 
   <PropertyGroup Label="Packaging">
@@ -38,7 +39,7 @@
     <InternalsVisibleTo Include="Benchmarks" />
   </ItemGroup>
 
-  <ItemGroup Label="Framework analyzers" Condition="'$(MSBuildProjectName)' != 'Khaos.Templates'">
+  <ItemGroup Label="Internal analyzers" Condition="'$(UseKhaosInternalAnalyzers)' == 'true'">
     <ProjectReference Include="$(KhaosRoot)analyzers/Khaos.Internal.Analyzers/Khaos.Internal.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
   </ItemGroup>
 </Project>
