@@ -1,5 +1,5 @@
 import { dotnet } from '../_framework/dotnet.js';
-import type { DotnetHostBuilder, DotnetModuleConfig, RuntimeAPI } from '../_framework/dotnet.js';
+import type { DotnetHostBuilder, DotnetModuleConfig, LoadBootResourceCallback, RuntimeAPI } from '../_framework/dotnet.js';
 import { brotliLoader } from './brotli.js';
 import { connectScreens } from './screens.js';
 import type { Screens } from './screens.js';
@@ -44,9 +44,6 @@ declare global {
     Khaos: KhaosGlobal;
   }
 }
-
-/** Set by the build: true in khaos.js, false in khaos.debug.js. */
-declare const KHAOS_BROTLI: boolean;
 
 /** The runtime has withModuleConfig, which its types leave out. */
 type LoadingBuilder = DotnetHostBuilder & { withModuleConfig(config: DotnetModuleConfig): DotnetHostBuilder };
@@ -115,28 +112,28 @@ async function createRuntime(screens: Screens, args: string[]): Promise<RuntimeA
   const queryArgs = new URLSearchParams(window.location.search).getAll('arg');
 
   const { canvas } = screens;
+  let loader: LoadBootResourceCallback | undefined;
 
-  const builder = (dotnet as LoadingBuilder)
+  const runtime = await (dotnet as LoadingBuilder)
     .withModuleConfig({
-      onConfigLoaded: (config) => {
-        const title = config.runtimeConfig?.runtimeOptions?.configProperties?.['KappaDuck.Khaos.Game.Name'];
+      onConfigLoaded: async (config) => {
+        const properties = config.runtimeConfig?.runtimeOptions?.configProperties;
+        const title = properties?.['KappaDuck.Khaos.Game.Name'];
 
         if (typeof title === 'string') {
           screens.setTitle(title);
+        }
+
+        if (properties?.['KappaDuck.Khaos.Page.Brotli'] === true) {
+          loader = await brotliLoader();
         }
       },
       onDownloadResourceProgress: (loaded, total) => screens.setProgress(loaded / total),
     })
     .withApplicationArguments(...queryArgs, ...args)
-    .withEnvironmentVariable('SDL_EMSCRIPTEN_CANVAS_SELECTOR', `#${canvas.id}`);
-
-  const loader = KHAOS_BROTLI ? await brotliLoader() : undefined;
-
-  if (loader) {
-    builder.withResourceLoader(loader);
-  }
-
-  const runtime = await builder.create();
+    .withEnvironmentVariable('SDL_EMSCRIPTEN_CANVAS_SELECTOR', `#${canvas.id}`)
+    .withResourceLoader((...resource) => loader?.(...resource))
+    .create();
 
   // SDL changes the mouse cursor through Module.canvas, which the types of .NET leave out.
   Object.assign(runtime.Module, { canvas });

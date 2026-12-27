@@ -65,6 +65,7 @@ export function connectScreens(target?: string | HTMLCanvasElement): Screens {
 
     setTitle(title) {
       document.title = title;
+      canvas.ariaLabel = title;
 
       for (const element of findAll(game, 'title')) {
         element.textContent ||= title;
@@ -75,6 +76,11 @@ export function connectScreens(target?: string | HTMLCanvasElement): Screens {
       progress = Math.max(progress, next);
 
       game.style.setProperty('--khaos-progress', `${progress}`);
+
+      if (loading?.role === 'progressbar') {
+        loading.ariaValueNow = `${Math.round(progress * 100)}`;
+      }
+
       splash?.setProgress(progress);
     },
 
@@ -105,7 +111,7 @@ export function connectScreens(target?: string | HTMLCanvasElement): Screens {
 
       leaveFullscreen();
       show('ended');
-      takeFocus(game.querySelector<HTMLElement>('[data-khaos="ended"] [data-khaos="play-again"]'));
+      takeFocus(find(game, 'ended')?.querySelector<HTMLElement>('[data-khaos="play-again"]') ?? null);
     },
 
     showFailed(message, details = '') {
@@ -117,6 +123,7 @@ export function connectScreens(target?: string | HTMLCanvasElement): Screens {
       setText(game, 'error', message);
       setText(game, 'error-details', details);
       show('failed');
+      takeFocus(find(game, 'failed')?.querySelector<HTMLElement>('[data-khaos="play-again"]') ?? null);
     },
   };
 }
@@ -153,7 +160,7 @@ function findGame(canvas: HTMLCanvasElement | null): HTMLElement {
 }
 
 function createGame(): HTMLElement {
-  const game = document.createElement('div');
+  const game = document.createElement('main');
   game.dataset.khaos = 'game';
 
   document.body.append(game);
@@ -185,6 +192,10 @@ function connectFullscreen(game: HTMLElement, canvas: HTMLCanvasElement): void {
     }
 
     takeFocus(canvas);
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    button.ariaPressed = `${document.fullscreenElement !== null}`;
   });
 }
 

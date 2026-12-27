@@ -5,8 +5,9 @@
 
 # Written by the Khaos build: khaos.js compiled from scripts/, dotnet.d.ts from the runtime pack
 src/Khaos/web/_khaos/*.js
-src/Khaos/web/_khaos/*.js.map
+src/Khaos/web/_khaos/*.map
 src/Khaos/web/_khaos/*.d.ts
+src/Khaos/web/_khaos/*.min.css
 src/Khaos/types/
 
 # Build outputs

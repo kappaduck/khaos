@@ -7,9 +7,8 @@ const compressed = /\.(wasm|json|txt|csv|xml|svg|bmp|wav|ttf|otf)$/;
  * Asks for the Brotli copy of each file, when the host sends them back decoded.
  *
  * @remarks
- * The build puts it inside khaos.js. A Debug build and a game with `KhaosBrotli` set to `false` have no copies, so they
- * get khaos.debug.js, which leaves it out.
- * A host that does not know the `.br` files sends the raw bytes, so one small copy is read first.
+ * A game published with `KhaosBrotli` has the copies. A host that does not know them sends the raw bytes, so one small copy is
+ * read first.
  */
 export async function brotliLoader(): Promise<LoadBootResourceCallback | undefined> {
   try {

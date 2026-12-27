@@ -34,7 +34,11 @@
   </ItemGroup>
 
   <ItemGroup Label="Package content">
+    <_KhaosCompiledScript Include="web/_khaos/khaos.js;web/_khaos/khaos.js.map;web/_khaos/khaos.d.ts" />
+    <_KhaosCompiledScript Include="web/_khaos/khaos.min.js;web/_khaos/khaos.min.js.map;web/_khaos/khaos.min.css;web/_khaos/khaos.min.css.map" />
     <None Include="buildTransitive/**" Pack="true" PackagePath="buildTransitive/" />
+    <None Include="web/**" Exclude="web/_khaos/*.js;web/_khaos/*.map;web/_khaos/*.d.ts;web/_khaos/*.min.css" Pack="true" PackagePath="web/" />
+    <None Include="@(_KhaosCompiledScript)" Pack="true" PackagePath="web/_khaos/" />
   </ItemGroup>
 
   <Target Name="PackAnalyzers" DependsOnTargets="ResolveReferences" BeforeTargets="_GetPackageFiles">
@@ -71,15 +75,17 @@
   </ItemGroup>
 
   <Target Name="KhaosBundleScripts" AfterTargets="RunTscCompile" Condition="'$(TypeScriptCompileBlocked)' != 'true'"
-          Inputs="@(_KhaosScript);tsconfig.json" Outputs="web/_khaos/khaos.js;web/_khaos/khaos.debug.js">
+          Inputs="@(_KhaosScript);tsconfig.json;web/_khaos/khaos.css" Outputs="web/_khaos/khaos.js;web/_khaos/khaos.min.js;web/_khaos/khaos.min.css">
     <PropertyGroup>
       <_EsbuildPlatform>$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant())</_EsbuildPlatform>
       <_Esbuild Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(PkgESBuild_MSBuild)/tools/win-$(_EsbuildPlatform)/esbuild.exe</_Esbuild>
       <_Esbuild Condition="$([MSBuild]::IsOSPlatform('Linux'))">$(PkgESBuild_MSBuild)/tools/linux-$(_EsbuildPlatform)/esbuild</_Esbuild>
-      <_EsbuildCommand>&quot;$(_Esbuild)&quot; scripts/_khaos/khaos.ts --bundle --format=esm --external:../_framework/dotnet.js --minify --sourcemap --log-level=warning</_EsbuildCommand>
+      <_EsbuildCommand>&quot;$(_Esbuild)&quot; --sourcemap --log-level=warning</_EsbuildCommand>
+      <_EsbuildScript>scripts/_khaos/khaos.ts --bundle --format=esm --external:../_framework/dotnet.js</_EsbuildScript>
     </PropertyGroup>
 
-    <Exec Command="$(_EsbuildCommand) --define:KHAOS_BROTLI=true --outfile=web/_khaos/khaos.js" />
-    <Exec Command="$(_EsbuildCommand) --define:KHAOS_BROTLI=false --outfile=web/_khaos/khaos.debug.js" />
+    <Exec Command="$(_EsbuildCommand) $(_EsbuildScript) --outfile=web/_khaos/khaos.js" />
+    <Exec Command="$(_EsbuildCommand) $(_EsbuildScript) --minify --outfile=web/_khaos/khaos.min.js" />
+    <Exec Command="$(_EsbuildCommand) web/_khaos/khaos.css --minify --outfile=web/_khaos/khaos.min.css" />
   </Target>
 </Project>
