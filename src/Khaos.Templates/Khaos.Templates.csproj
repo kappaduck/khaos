@@ -20,6 +20,7 @@
 
   <ItemGroup Label="Package content">
     <Content Include="content/**/*" Exclude="content/**/bin/**;content/**/obj/**;content/**/.vs/**;content/**/template.json" PackagePath="content" />
+    <None Include="content/**/.template.config/template.json" />
   </ItemGroup>
 
   <PropertyGroup Label="Version of the template">
