@@ -126,7 +126,8 @@ public sealed partial class Canvas
         if (indices.IsEmpty)
             return;
 
-        ReadOnlySpan<SDL_Vertex> placed = Place(vertices);
-        SDL3.ThrowIfFailed(unsafe (SDL3.RenderGeometry(handle, null, in placed[0], placed.Length, in indices[0], indices.Length)));
+        ReadOnlySpan<SDL_Vertex> transformed = ApplyTransform(vertices);
+
+        SDL3.ThrowIfFailed(unsafe (SDL3.RenderGeometry(handle, null, in transformed[0], transformed.Length, in indices[0], indices.Length)));
     }
 }
