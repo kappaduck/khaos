@@ -54,6 +54,12 @@ public abstract class Game2D
     public Color Background { get; protected set; } = Color.Black;
 
     /// <summary>
+    /// Gets the rectangle of the whole game, from (0, 0) to the size its constructor gives, in units. It stays the same
+    /// when the window changes size.
+    /// </summary>
+    public Rect Bounds => new(0f, 0f, Size.Width, Size.Height);
+
+    /// <summary>
     /// Gets the clock of the game, to slow it down or freeze it. Use it from <see cref="Initialize"/> or later.
     /// </summary>
     /// <exception cref="InvalidOperationException">The clock is not ready yet: the game is still being created.</exception>
