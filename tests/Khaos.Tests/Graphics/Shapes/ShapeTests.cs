@@ -262,6 +262,8 @@ internal sealed class ShapeTests : IDisposable
 
         internal float PixelsPerUnit { get; private set; }
 
+        private protected override Rect Bounds => new(0f, 0f, 1f, 1f);
+
         private protected override void BuildFill(TriangleBuffer triangles, float pixelsPerUnit)
         {
             Builds++;

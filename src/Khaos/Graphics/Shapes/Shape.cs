@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Graphics.Rendering;
+using KappaDuck.Khaos.Mathematics;
 
 namespace KappaDuck.Khaos.Graphics.Shapes;
 
@@ -49,6 +50,8 @@ public abstract class Shape : Transformable, IDrawable
         get;
         set => Reshape(ref field, value);
     }
+
+    private protected abstract Rect Bounds { get; }
 
     private protected float Outline => OutlineThickness > 0f ? OutlineThickness : 0f;
 
