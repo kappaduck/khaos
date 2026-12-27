@@ -39,6 +39,9 @@ export interface KhaosGlobal {
 }
 
 declare global {
+  /** Set by the debugger of .NET, and read by its runtime. */
+  var dotnetDebugger: boolean | undefined;
+
   interface Window {
     /** Starts a Khaos game in the screens. */
     Khaos: KhaosGlobal;
@@ -127,6 +130,10 @@ async function createRuntime(screens: Screens, args: string[]): Promise<RuntimeA
 
         if (environment && properties?.['KappaDuck.Khaos.Environment'] === 'Development') {
           config.applicationEnvironment = environment;
+        }
+
+        if (config.debugLevel === -1 && !globalThis.dotnetDebugger) {
+          config.debugLevel = 0;
         }
 
         if (properties?.['KappaDuck.Khaos.Page.Brotli'] === true) {
