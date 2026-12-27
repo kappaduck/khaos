@@ -26,6 +26,7 @@ they are fixed.
 | [`KHAOS003`](khaos003.md) | An event in a `[CustomEvents]` group has the wrong shape |
 | [`KHAOS005`](khaos005.md) | An event in a `[CustomEvents]` group is listed twice or shares a name |
 | [`KHAOS006`](khaos006.md) | A `[CustomEvents]` group has more than 255 events |
+| [`KHAOS007`](khaos007.md) | A game takes in its constructor what `Game2D` already gives it |
 
 ## Code warnings
 
