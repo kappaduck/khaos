@@ -142,6 +142,30 @@ internal sealed class ShapeTests : IDisposable
     }
 
     [Test]
+    public async Task DrawShouldReuseTheTrianglesWhenTheImageAndItsRegionStayTheSame()
+    {
+        _shape.Region = new RectI(0, 0, 2, 2);
+        _shape.Draw(_canvas);
+
+        _shape.Region = new RectI(0, 0, 2, 2);
+        _shape.Texture = null;
+        _shape.Draw(_canvas);
+
+        await _shape.Builds.Should().BeEqualTo(1);
+    }
+
+    [Test]
+    public async Task DrawShouldBuildAgainAfterTheRegionChanges()
+    {
+        _shape.Draw(_canvas);
+
+        _shape.Region = new RectI(0, 0, 2, 2);
+        _shape.Draw(_canvas);
+
+        await _shape.Builds.Should().BeEqualTo(2);
+    }
+
+    [Test]
     public async Task DrawShouldReuseTheTrianglesAfterThePositionChanges()
     {
         _shape.Draw(_canvas);
