@@ -10,6 +10,7 @@
     <Using Include="KappaDuck.Khaos.Events" />
     <Using Include="KappaDuck.Khaos.Graphics" />
     <Using Include="KappaDuck.Khaos.Graphics.Rendering" />
+    <Using Include="KappaDuck.Khaos.Graphics.Shapes" />
     <Using Include="KappaDuck.Khaos.Hosting" />
     <Using Include="KappaDuck.Khaos.Input" />
     <Using Include="KappaDuck.Khaos.Mathematics" />

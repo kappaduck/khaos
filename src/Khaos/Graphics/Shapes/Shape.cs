@@ -1,0 +1,111 @@
+// Copyright (c) KappaDuck.
+// Licensed under the MIT license.
+
+using KappaDuck.Khaos.Graphics.Rendering;
+
+namespace KappaDuck.Khaos.Graphics.Shapes;
+
+/// <summary>
+/// The base of the shapes your game keeps and draws, <see cref="RectangleShape"/>, <see cref="CircleShape"/> and
+/// <see cref="PolygonShape"/>.
+/// </summary>
+/// <remarks>
+/// A shape has a fill color and an optional outline, drawn inside it.
+/// </remarks>
+public abstract class Shape : Transformable, IDrawable
+{
+    private readonly TriangleBuffer _triangles = new();
+
+    private float _builtForPixelsPerUnit;
+    private bool _mustBuild = true;
+
+    private protected Shape()
+    {
+    }
+
+    /// <summary>
+    /// Gets or sets the color inside the shape. White by default.
+    /// </summary>
+    public Color FillColor
+    {
+        get;
+        set => Reshape(ref field, value);
+    } = Color.White;
+
+    /// <summary>
+    /// Gets or sets the color of the outline. Black by default.
+    /// </summary>
+    public Color OutlineColor
+    {
+        get;
+        set => Reshape(ref field, value);
+    } = Color.Black;
+
+    /// <summary>
+    /// Gets or sets how thick the outline is, in units. 0 by default, which draws no outline.
+    /// </summary>
+    public float OutlineThickness
+    {
+        get;
+        set => Reshape(ref field, value);
+    }
+
+    private protected float Outline => OutlineThickness > 0f ? OutlineThickness : 0f;
+
+    /// <summary>
+    /// Draws the shape on the canvas.
+    /// </summary>
+    /// <param name="canvas">The canvas your <c>Draw</c> method received.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="canvas"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The game has exited.</exception>
+    /// <exception cref="PlatformException">The graphics driver could not draw the shape.</exception>
+    public void Draw(Canvas canvas)
+    {
+        ArgumentNullException.ThrowIfNull(canvas);
+
+        float pixelsPerUnit = canvas.PixelsPerUnit * MathF.Max(MathF.Abs(Scale.X), MathF.Abs(Scale.Y));
+
+        if (_mustBuild || pixelsPerUnit != _builtForPixelsPerUnit)
+            Rebuild(pixelsPerUnit);
+
+        if (HasChanged)
+            ApplyTransform();
+
+        canvas.DrawTriangles(_triangles.Transformed, _triangles.Indices);
+    }
+
+    private protected abstract void BuildFill(TriangleBuffer triangles, float pixelsPerUnit);
+
+    private protected abstract void BuildOutline(TriangleBuffer triangles, float pixelsPerUnit);
+
+    private protected void Reshape<T>(ref T current, T value) where T : IEquatable<T>
+    {
+        if (current.Equals(value))
+            return;
+
+        current = value;
+        Reshape();
+    }
+
+    private protected void Reshape() => _mustBuild = true;
+
+    private void Rebuild(float pixelsPerUnit)
+    {
+        _triangles.Clear();
+
+        BuildFill(_triangles, pixelsPerUnit);
+
+        if (Outline > 0f)
+            BuildOutline(_triangles, pixelsPerUnit);
+
+        _builtForPixelsPerUnit = pixelsPerUnit;
+        _mustBuild = false;
+        HasChanged = true;
+    }
+
+    private void ApplyTransform()
+    {
+        _triangles.Transform(Transform.Matrix);
+        HasChanged = false;
+    }
+}
