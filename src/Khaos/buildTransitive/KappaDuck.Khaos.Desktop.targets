@@ -1,0 +1,28 @@
+<Project>
+  <!-- What only the desktop app of a game receives. KappaDuck.Khaos.targets imports this file. -->
+  <PropertyGroup Label="Desktop" Condition="'$(ApplicationIcon)' == ''">
+    <ApplicationIcon>$(MSBuildThisFileDirectory)khaos.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup Label="Window icon" Condition="'$(KhaosWindowIcon)' != ''">
+    <EmbeddedResource Include="$(KhaosWindowIcon)" LogicalName="KappaDuck.Khaos.WindowIcon.png" />
+  </ItemGroup>
+
+  <Target Name="KhaosRenamePublishedExecutable" AfterTargets="Publish"
+            Condition="'$(KhaosGameName)' != '' and '$(KhaosGameName)' != '$(TargetName)'">
+    <PropertyGroup>
+      <_KhaosPublishDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(PublishDir)'))</_KhaosPublishDir>
+      <_KhaosPublishedExecutable>$(_KhaosPublishDir)$(TargetName)$(_NativeExecutableExtension)</_KhaosPublishedExecutable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <_KhaosPublishedBinary Include="$(_KhaosPublishedExecutable)" Condition="Exists('$(_KhaosPublishedExecutable)')" />
+      <_KhaosPublishedBinary Include="$(_KhaosPublishDir)$(TargetName)*.pdb;$(_KhaosPublishDir)$(TargetName)*.dbg" Condition="'$(PublishAot)' == 'true'" />
+      <_KhaosPublishedBinary KhaosRenamed="$(_KhaosPublishDir)$(KhaosGameName)$([System.String]::Copy('%(Filename)%(Extension)').Substring($(TargetName.Length)))" />
+    </ItemGroup>
+
+    <Move SourceFiles="@(_KhaosPublishedBinary)" DestinationFiles="@(_KhaosPublishedBinary->'%(KhaosRenamed)')" />
+    <Message Importance="high" Text="$(MSBuildProjectName) -> $(_KhaosPublishDir)$(KhaosGameName)$(_NativeExecutableExtension)"
+             Condition="Exists('$(_KhaosPublishDir)$(KhaosGameName)$(_NativeExecutableExtension)')" />
+  </Target>
+</Project>

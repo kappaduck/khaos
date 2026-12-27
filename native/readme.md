@@ -59,7 +59,7 @@ The package holds every license under `licenses/` (`SDL3_image/optional/LICENSE.
 `dotnet publish` copies them next to the game under `licenses/sdl/` (`packages/KappaDuck.Khaos.Native.targets`;
 `KhaosPublishNativeLicenses=false` turns it off). The FreeType License also asks the documentation of a binary
 to say that the software "is based in part of the work of the FreeType Team" (its section 2, [FTL]). The credit it
-suggests, "Portions of this software are copyright © <year> The FreeType Project (<www.freetype.org>). All rights
+suggests, "Portions of this software are copyright © <year> The FreeType Project (www.freetype.org). All rights
 reserved.", needs the year of the FreeType version SDL_ttf pins, so the docs use the disclaimer: `docs/about.md`
 carries it for Khaos and tells a game to carry it too.
 
@@ -71,7 +71,7 @@ carries it for Khaos and tells a game to carry it too.
 Two things differ from the desktop build:
 
 - **The vendored libraries stay separate archives.** A static library is not linked, so `libSDL3_image.a` only
-  references libwebp. Every vendored archive goes to `wasm/<tfm>/deps/`, and `KappaDuck.Khaos.WebAssembly.targets`
+  references libwebp. Every vendored archive goes to `wasm/<tfm>/deps/`, and `KappaDuck.Khaos.Web.targets`
   links `deps/*.a` with the four libraries.
 - **HarfBuzz needs `-DHB_NO_PRAGMA_GCC_DIAGNOSTIC_ERROR`.** Pragmas in `hb.hh` turn `-Wunused` into an error, and
   Emscripten's clang reports unused templates under it.

@@ -1,4 +1,10 @@
 <Project>
+  <!--
+    Like the implicit usings of each .NET SDK: the namespaces a game names in its everyday code. A namespace of fine
+    settings, touched once in Program.cs (KappaDuck.Khaos.Hosting.Engine, KappaDuck.Khaos.Hosting.Logging.Console),
+    takes a using. Audio and Fonts join once they have a public type: a using of a missing namespace is CS0246.
+    System.Numerics brings Vector2, the vector of every Khaos API, as Godot, Unity and MonoGame bring theirs.
+  -->
   <ItemGroup Label="Global usings" Condition="('$(ImplicitUsings)' == 'enable' or '$(ImplicitUsings)' == 'true') and '$(KhaosImplicitUsings)' != 'false'">
     <Using Include="KappaDuck.Khaos" />
     <Using Include="KappaDuck.Khaos.Events" />
@@ -14,6 +20,22 @@
     <Using Include="System.Numerics" />
   </ItemGroup>
 
+  <!--
+    Environments, like every .NET app: Development, Staging, Production, or any name the game uses.
+    The game reads the active one from IHostEnvironment. At runtime the "environment" switch of the
+    command line (or of the page's query string), KHAOS_ENVIRONMENT and DOTNET_ENVIRONMENT (what
+    launch profiles set) win over these defaults.
+
+      KhaosEnvironment   The environment when nothing else names one. Default: Development in a
+                         Debug build, Production otherwise (dotnet publish is Release).
+      KhaosDiagnostics   The in-game tools (overlay, time control, console) and the checks that
+                         catch a call from the wrong thread, in the build.
+                         Default: true unless KhaosEnvironment is Production, where the trimmer
+                         removes them from what players download.
+
+    Both go through the runtime configuration (runtimeconfig.json on the desktop, the boot config
+    in the browser): launch profiles cannot reach the .NET runtime inside a page, a build can.
+  -->
   <PropertyGroup Label="Environment">
     <KhaosEnvironment Condition="'$(KhaosEnvironment)' == '' and '$(Configuration)' == 'Debug'">Development</KhaosEnvironment>
     <KhaosEnvironment Condition="'$(KhaosEnvironment)' == ''">Production</KhaosEnvironment>
@@ -24,7 +46,6 @@
 
   <PropertyGroup>
     <_KhaosIsApp Condition="'$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe'">true</_KhaosIsApp>
-    <_KhaosIsDesktopApp Condition="'$(_KhaosIsApp)' == 'true' and '$(UsingMicrosoftNETSdkWebAssembly)' != 'true'">true</_KhaosIsDesktopApp>
   </PropertyGroup>
 
   <ItemGroup Label="Environment" Condition="'$(_KhaosIsApp)' == 'true'">
@@ -42,10 +63,18 @@
                 KhaosRelativePath="%(RecursiveDir)%(Filename)%(Extension)"
                 KhaosPagePath="assets/%(RecursiveDir)%(Filename)%(Extension)" KhaosPageRoot="$(_KhaosAssetsDirectory)" />
     <None Remove="@(KhaosAsset)" />
-    <Content Include="@(KhaosAsset)" Link="assets/%(KhaosRelativePath)" CopyToOutputDirectory="PreserveNewest"
-             Condition="'$(UsingMicrosoftNETSdkWebAssembly)' != 'true'" />
+    <Content Include="@(KhaosAsset)" Link="assets/%(KhaosRelativePath)" CopyToOutputDirectory="PreserveNewest" />
 
     <AdditionalFiles Include="@(KhaosAsset)" Link="assets/%(KhaosRelativePath)" />
+  </ItemGroup>
+
+  <!--
+    What [AssetCatalog] reads, without a path in the attribute: KhaosRelativePath marks an additional file as an
+    asset and gives its path under assets/, which is where the game loads it from whatever KhaosAssetsDirectory
+    says. The generator reads build_metadata.AdditionalFiles.KhaosRelativePath.
+  -->
+  <ItemGroup Label="Asset catalog">
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="KhaosRelativePath" />
   </ItemGroup>
 
   <ItemGroup Label="Hot reload" Condition="'$(Configuration)' == 'Debug' and Exists('$(_KhaosAssetsDirectory)')">
@@ -55,13 +84,17 @@
     </AssemblyAttribute>
   </ItemGroup>
 
+  <!--
+    Settings. A build carries every appsettings*.json, so the launch profiles can switch environments; a publish is
+    one environment and carries appsettings.json and that environment's file only. The app decides, with its own
+    KhaosEnvironment: a game project it references publishes every file, since it may not agree on the environment.
+  -->
   <ItemGroup Label="Settings">
     <KhaosSettingsFile Include="$(MSBuildProjectDirectory)/appsettings*.json" KhaosSettings="true"
                        KhaosPagePath="%(Filename)%(Extension)" KhaosPageRoot="$(MSBuildProjectDirectory)/" />
     <None Remove="@(KhaosSettingsFile)" />
     <Content Remove="@(KhaosSettingsFile)" />
-    <Content Include="@(KhaosSettingsFile)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
-             Condition="'$(UsingMicrosoftNETSdkWebAssembly)' != 'true'" />
+    <Content Include="@(KhaosSettingsFile)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <Target Name="KhaosPublishEnvironmentSettings" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(_KhaosIsApp)' == 'true'">
@@ -77,6 +110,21 @@
     <KhaosGameName Condition="'$(KhaosGameName)' == ''">$([System.Text.RegularExpressions.Regex]::Replace('$(MSBuildProjectName)', '\.(Desktop|Web)$', ''))</KhaosGameName>
   </PropertyGroup>
 
+  <!--
+    The game's identity, which the system shows apart from the window (the volume mixer, the window grouping of a
+    Linux desktop). It comes from the usual .NET properties:
+
+      Product               The name. The window title too, when the game gives none.
+      Version               The version.
+      Company               The creator (Authors when Company is not set).
+      Copyright             One line, such as "Copyright (c) 2027 KappaDuck".
+      KhaosGameIdentifier   A reverse-domain name, such as com.kappaduck.rubber.duck.
+      KhaosGameUrl          The game's page: a store, itch.io or a repository.
+
+    The SDK fills Product, Authors and Company with the assembly name when the game sets none
+    (Microsoft.NET.DefaultAssemblyInfo.targets): the name is then KhaosGameName, and the creator is left out.
+    The values go through the runtime configuration, like the environment, and the settings never change them.
+  -->
   <PropertyGroup Label="Game metadata" Condition="'$(_KhaosIsApp)' == 'true'">
     <_KhaosGameTitle>$(Product)</_KhaosGameTitle>
     <_KhaosGameTitle Condition="'$(Product)' == '' or '$(Product)' == '$(AssemblyName)'">$(KhaosGameName)</_KhaosGameTitle>
@@ -92,31 +140,6 @@
     <RuntimeHostConfigurationOption Include="KappaDuck.Khaos.Game.Url" Value="$(KhaosGameUrl)" Condition="'$(KhaosGameUrl)' != ''" />
   </ItemGroup>
 
-  <Target Name="KhaosRenamePublishedExecutable" AfterTargets="Publish"
-            Condition="'$(UsingMicrosoftNETSdkWebAssembly)' != 'true' and '$(KhaosGameName)' != '' and '$(KhaosGameName)' != '$(TargetName)'">
-    <PropertyGroup>
-      <_KhaosPublishDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(PublishDir)'))</_KhaosPublishDir>
-      <_KhaosPublishedExecutable>$(_KhaosPublishDir)$(TargetName)$(_NativeExecutableExtension)</_KhaosPublishedExecutable>
-    </PropertyGroup>
-
-    <ItemGroup>
-      <_KhaosPublishedBinary Include="$(_KhaosPublishedExecutable)" Condition="Exists('$(_KhaosPublishedExecutable)')" />
-      <_KhaosPublishedBinary Include="$(_KhaosPublishDir)$(TargetName)*.pdb;$(_KhaosPublishDir)$(TargetName)*.dbg" Condition="'$(PublishAot)' == 'true'" />
-      <_KhaosPublishedBinary KhaosRenamed="$(_KhaosPublishDir)$(KhaosGameName)$([System.String]::Copy('%(Filename)%(Extension)').Substring($(TargetName.Length)))" />
-    </ItemGroup>
-
-    <Move SourceFiles="@(_KhaosPublishedBinary)" DestinationFiles="@(_KhaosPublishedBinary->'%(KhaosRenamed)')" />
-    <Message Importance="high" Text="$(MSBuildProjectName) -> $(_KhaosPublishDir)$(KhaosGameName)$(_NativeExecutableExtension)"
-             Condition="Exists('$(_KhaosPublishDir)$(KhaosGameName)$(_NativeExecutableExtension)')" />
-  </Target>
-
-  <PropertyGroup Label="Desktop" Condition="'$(_KhaosIsDesktopApp)' == 'true' and '$(ApplicationIcon)' == ''">
-    <ApplicationIcon>$(MSBuildThisFileDirectory)khaos.ico</ApplicationIcon>
-  </PropertyGroup>
-
-  <ItemGroup Label="Window icon" Condition="'$(_KhaosIsDesktopApp)' == 'true' and '$(KhaosWindowIcon)' != ''">
-    <EmbeddedResource Include="$(KhaosWindowIcon)" LogicalName="KappaDuck.Khaos.WindowIcon.png" />
-  </ItemGroup>
-
-  <Import Project="$(MSBuildThisFileDirectory)KappaDuck.Khaos.WebAssembly.targets" Condition="'$(UsingMicrosoftNETSdkWebAssembly)' == 'true'" />
+  <Import Project="KappaDuck.Khaos.Web.targets" Condition="'$(UsingMicrosoftNETSdkWebAssembly)' == 'true'" />
+  <Import Project="KappaDuck.Khaos.Desktop.targets" Condition="'$(_KhaosIsApp)' == 'true' and '$(UsingMicrosoftNETSdkWebAssembly)' != 'true'" />
 </Project>
