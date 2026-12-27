@@ -35,6 +35,11 @@
     <PackageVersion Include="KappaDuck.Khaos.Native" Version="$(KhaosNativeVersion)" />
   </ItemGroup>
 
+  <ItemGroup Label="TypeScript">
+    <PackageVersion Include="ESBuild.MSBuild" Version="0.28.1" />
+    <PackageVersion Include="Microsoft.TypeScript.MSBuild" Version="7.0.1" />
+  </ItemGroup>
+
   <!--
     Roslyn: shared by the analyzer projects and their tests, so the tests compile like the SDK does.
     Pinned to the compiler of the minimum supported SDK (.NET 11.0.100 ships 5.12): a newer minor version fails to

@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": [ "es2023", "DOM", "DOM.Iterable" ],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+
+    "rootDirs": [ "scripts", "types" ],
+    "rootDir": "scripts",
+    "outDir": "web",
+
+    "declaration": true,
+    "emitDeclarationOnly": true,
+
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmitOnError": true,
+
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": [ "scripts/**/*.ts" ]
+}

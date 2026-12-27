@@ -42,4 +42,44 @@
       <None Include="@(Analyzer)" Condition="'%(Filename)' == 'KappaDuck.Khaos.Analyzers'" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
     </ItemGroup>
   </Target>
+
+  <PropertyGroup Label="TypeScript">
+    <KhaosDotnetTypesVersion Condition="'$(KhaosDotnetTypesVersion)' == ''">$(BundledNETCoreAppPackageVersion)</KhaosDotnetTypesVersion>
+
+    <TypeScriptTarget />
+    <TypeScriptSourceMap>false</TypeScriptSourceMap>
+  </PropertyGroup>
+
+  <ItemGroup Label="TypeScript">
+    <PackageReference Include="ESBuild.MSBuild" PrivateAssets="all" ExcludeAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="Microsoft.TypeScript.MSBuild" PrivateAssets="all" />
+    <PackageDownload Include="Microsoft.NETCore.App.Runtime.Mono.browser-wasm" Version="[$(KhaosDotnetTypesVersion)]" />
+  </ItemGroup>
+
+  <Target Name="KhaosCopyDotnetTypes" BeforeTargets="RunTscCompile">
+    <PropertyGroup>
+      <_KhaosDotnetTypes>$([MSBuild]::EnsureTrailingSlash('$(NuGetPackageRoot)'))microsoft.netcore.app.runtime.mono.browser-wasm/$(KhaosDotnetTypesVersion.ToLowerInvariant())/runtimes/browser-wasm/native/dotnet.d.ts</_KhaosDotnetTypes>
+    </PropertyGroup>
+
+    <Error Condition="!Exists('$(_KhaosDotnetTypes)')" Text="dotnet.d.ts was not found at $(_KhaosDotnetTypes). Restore the project: the runtime pack Microsoft.NETCore.App.Runtime.Mono.browser-wasm $(KhaosDotnetTypesVersion) carries it." />
+
+    <Copy SourceFiles="$(_KhaosDotnetTypes)" DestinationFolder="$(MSBuildProjectDirectory)/types/_framework/" SkipUnchangedFiles="true" />
+  </Target>
+
+  <ItemGroup Label="Scripts">
+    <_KhaosScript Include="scripts/_khaos/*.ts" />
+  </ItemGroup>
+
+  <Target Name="KhaosBundleScripts" AfterTargets="RunTscCompile" Condition="'$(TypeScriptCompileBlocked)' != 'true'"
+          Inputs="@(_KhaosScript);tsconfig.json" Outputs="web/_khaos/khaos.js;web/_khaos/khaos.debug.js">
+    <PropertyGroup>
+      <_EsbuildPlatform>$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant())</_EsbuildPlatform>
+      <_Esbuild Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(PkgESBuild_MSBuild)/tools/win-$(_EsbuildPlatform)/esbuild.exe</_Esbuild>
+      <_Esbuild Condition="$([MSBuild]::IsOSPlatform('Linux'))">$(PkgESBuild_MSBuild)/tools/linux-$(_EsbuildPlatform)/esbuild</_Esbuild>
+      <_EsbuildCommand>&quot;$(_Esbuild)&quot; scripts/_khaos/khaos.ts --bundle --format=esm --external:../_framework/dotnet.js --minify --sourcemap --log-level=warning</_EsbuildCommand>
+    </PropertyGroup>
+
+    <Exec Command="$(_EsbuildCommand) --define:KHAOS_BROTLI=true --outfile=web/_khaos/khaos.js" />
+    <Exec Command="$(_EsbuildCommand) --define:KHAOS_BROTLI=false --outfile=web/_khaos/khaos.debug.js" />
+  </Target>
 </Project>
