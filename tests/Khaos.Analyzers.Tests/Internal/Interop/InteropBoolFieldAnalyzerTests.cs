@@ -411,7 +411,7 @@ internal sealed class InteropBoolFieldAnalyzerTests
     public async Task BoolFieldInAnUnlistedInteropAreaShouldReportNothing()
     {
         const string source = """
-            namespace KappaDuck.Khaos.Interop.Browser;
+            namespace KappaDuck.Khaos.Interop.Web;
 
             internal struct KeyState
             {

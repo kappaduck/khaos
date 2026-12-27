@@ -15,4 +15,6 @@ internal sealed class PaintingGame() : Game2D("Painting", 320, 180)
         canvas.Clear(Color.Teal);
         Corner = SDLRender.ReadPixel(Window, 0, 0);
     }
+
+    protected internal override void Initialize() => Background = Color.Teal;
 }

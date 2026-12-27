@@ -26,7 +26,9 @@
 
   <ItemGroup Label="Hosting">
     <PackageVersion Include="Microsoft.Extensions.Configuration.CommandLine" Version="11.0.1" />
-    <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Configuration" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup Label="Native">
@@ -36,7 +38,7 @@
   <!--
     Roslyn: shared by the analyzer projects and their tests, so the tests compile like the SDK does.
     Pinned to the compiler of the minimum supported SDK (.NET 11.0.100 ships 5.12): a newer minor version fails to
-    load for users (CS8032). A patch keeps the assembly version of its minor (5.12.x is 5.12.0.0), so 5.12.x is fine.
+    load for users (CS9057). A patch keeps the assembly version of its minor (5.12.x is 5.12.0.0), so 5.12.x is fine.
   -->
   <ItemGroup Label="Roslyn">
     <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.12.0" />

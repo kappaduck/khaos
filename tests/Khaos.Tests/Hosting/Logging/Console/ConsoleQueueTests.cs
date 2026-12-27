@@ -159,6 +159,8 @@ internal sealed class ConsoleQueueTests : IDisposable
 
         queue.Enqueue(in Fell);
         queue.Enqueue(in Saved);
+
+        _writer.WaitFor(1);
         queue.Dispose();
 
         await _writer.Written.Single().Should().BeEqualTo(Saved);

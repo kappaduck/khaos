@@ -33,7 +33,7 @@ updates:
       prefix: 'NuGet:'
     ignore:
       # Pinned to the compiler of the minimum supported SDK (.NET 11.0.100 ships Roslyn 5.12): a newer minor
-      # version fails to load for users (CS8032). A patch keeps the assembly version of its minor, so 5.12.x is fine.
+      # version fails to load for users (CS9057). A patch keeps the assembly version of its minor, so 5.12.x is fine.
       - dependency-name: 'Microsoft.CodeAnalysis.*'
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
     groups:

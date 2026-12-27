@@ -4,6 +4,7 @@
 using KappaDuck.Khaos.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using System.Globalization;
 
 namespace KappaDuck.Khaos;
@@ -18,7 +19,11 @@ internal sealed class LoopSettings(IConfigurationSection section) : SettingReade
     internal static void Register(IServiceCollection services, IConfiguration configuration)
     {
         IConfigurationSection section = configuration.GetSection(LoopOptions.Section);
-        _ = services.PostConfigure<LoopOptions>(options => new LoopSettings(section).ApplyTo(options));
+
+        _ = services.AddSingleton(static provider => provider.GetRequiredService<IOptions<LoopOptions>>().Value);
+        _ = services.AddOptions<LoopOptions>()
+                    .PostConfigure(options => new LoopSettings(section).ApplyTo(options))
+                    .ValidateOnStart();
     }
 
     protected override void Bind(LoopOptions options)

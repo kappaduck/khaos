@@ -3,6 +3,7 @@
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using System.Globalization;
 
 namespace KappaDuck.Khaos.Hosting.Logging.Console;
@@ -12,7 +13,11 @@ internal sealed class ConsoleLogSettings(IConfigurationSection section) : Settin
     internal static void Register(IServiceCollection services, IConfiguration configuration)
     {
         IConfigurationSection section = configuration.GetSection(ConsoleLogOptions.Section);
-        _ = services.PostConfigure<ConsoleLogOptions>(options => new ConsoleLogSettings(section).ApplyTo(options));
+
+        _ = services.AddSingleton(static provider => provider.GetRequiredService<IOptions<ConsoleLogOptions>>().Value);
+        _ = services.AddOptions<ConsoleLogOptions>()
+                    .PostConfigure(options => new ConsoleLogSettings(section).ApplyTo(options))
+                    .ValidateOnStart();
     }
 
     protected override void Bind(ConsoleLogOptions options)

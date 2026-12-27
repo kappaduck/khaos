@@ -433,7 +433,7 @@ internal sealed class InteropLibraryAnalyzerTests
         const string browser = """
             using System.Runtime.InteropServices;
 
-            namespace KappaDuck.Khaos.Interop.Browser;
+            namespace KappaDuck.Khaos.Interop.Web;
 
             internal static partial class Native
             {

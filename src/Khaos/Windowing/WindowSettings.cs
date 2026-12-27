@@ -12,7 +12,10 @@ internal sealed class WindowSettings(IConfigurationSection section) : SettingRea
     internal static void Register(IServiceCollection services, IConfiguration configuration)
     {
         IConfigurationSection section = configuration.GetSection(WindowOptions.Section);
-        _ = services.PostConfigure<WindowOptions>(options => new WindowSettings(section).ApplyTo(options));
+
+        _ = services.AddOptions<WindowOptions>()
+                    .PostConfigure(options => new WindowSettings(section).ApplyTo(options))
+                    .ValidateOnStart();
     }
 
     protected override void Bind(WindowOptions options)

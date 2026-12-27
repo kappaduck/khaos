@@ -741,6 +741,20 @@ internal sealed class KhaosEngineTests : IDisposable
 
     [Test]
     [OffscreenOnly]
+    public async Task IterateShouldFillTheGameWithTheBackgroundBeforeItDraws()
+    {
+        PaintingGame game = new();
+        GraphicsOptions graphics = new() { VSync = VSync.Disabled };
+
+        using KhaosEngine engine = TestEngine.Start(game, graphics: graphics);
+
+        engine.Iterate();
+
+        await game.Corner.Should().BeEqualTo(Color.Teal);
+    }
+
+    [Test]
+    [OffscreenOnly]
     public async Task IterateShouldPaintTheBarsWithTheLetterboxColor()
     {
         PaintingGame game = new();

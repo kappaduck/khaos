@@ -196,7 +196,7 @@ internal sealed class InteropVisibilityAnalyzerTests
     public async Task PublicTypeInAnUnlistedInteropAreaShouldReportKHI005()
     {
         Markup source = Markup.Parse("""
-            namespace KappaDuck.Khaos.Interop.Browser;
+            namespace KappaDuck.Khaos.Interop.Web;
 
             public static partial class {|KHI005:KhaosScript|};
             """);

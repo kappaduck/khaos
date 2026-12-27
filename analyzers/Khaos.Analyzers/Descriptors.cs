@@ -16,6 +16,9 @@ internal static class Descriptors
     private const string EventGroupTooLargeDescription = "A group keeps which of its events it holds in one byte, where 0 means it holds none, so a group holds at most 255 events. Events that belong together can go in a second group.";
     private const string EventShapeDescription = "Each event of a group is copied into the group and read from OnEvent, so it has to be an immutable value: a non-generic readonly record struct, at least as accessible as the group, that holds values and strings, not other objects.";
 
+    private const string Hosting = "Hosting";
+    private const string RedundantServiceDescription = "Game2D already gives a game its window, its keyboard, its assets and the rest through its properties, usable from Initialize on. A parameter of the same type on the game's constructor receives the same instance, so it is a second way to reach it, and it is there before it is ready, such as a window that opens later.";
+
     internal static readonly DiagnosticDescriptor EventGroupShape = new(
         "KHAOS001",
         "[CustomEvents] is not on a readonly partial struct",
@@ -80,4 +83,14 @@ internal static class Descriptors
         EventGroupTooLargeDescription,
         $"{Documentation}khaos006.html",
         WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor RedundantService = new(
+        "KHAOS007",
+        "a game takes in its constructor what Game2D already gives it",
+        "'{0}' takes '{1}' in its constructor, but Game2D already gives it as {2}; use {2} from Initialize on",
+        Hosting,
+        DiagnosticSeverity.Warning,
+        true,
+        RedundantServiceDescription,
+        $"{Documentation}khaos007.html");
 }
