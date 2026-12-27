@@ -18,7 +18,7 @@
     <PackageIcon>icon.png</PackageIcon>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
     <PackageReleaseNotes>https://github.com/kappaduck/khaos/blob/main/changelog.md</PackageReleaseNotes>
-    <PackageTags>dotnet;csharp;sdl;sdl3;gamedev;game-framework;2d;webassembly</PackageTags>
+    <PackageTags>dotnet;csharp;sdl;sdl3;gamedev;game-engine;2d;webassembly</PackageTags>
   </PropertyGroup>
 
   <ItemGroup Label="Packaging">

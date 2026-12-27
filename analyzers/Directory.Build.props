@@ -19,6 +19,6 @@
   <ItemGroup Label="Packages">
     <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" ExcludeAssets="runtime" />
-    <PackageReference Include="PolySharp" PrivateAssets="all" IncludeAssets="$(DevAssets)" />
+    <PackageReference Include="PolySharp" PrivateAssets="all" />
   </ItemGroup>
 </Project>

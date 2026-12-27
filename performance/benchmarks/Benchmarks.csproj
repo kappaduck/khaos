@@ -4,7 +4,6 @@
     <RootNamespace>KappaDuck.Khaos.Benchmarks</RootNamespace>
     <OutputType>Exe</OutputType>
     <PublishAot>true</PublishAot>
-    <IsPublishable>true</IsPublishable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <UseKhaosAnalyzers>true</UseKhaosAnalyzers>
     <UseKhaosNativeSearchPaths>true</UseKhaosNativeSearchPaths>
