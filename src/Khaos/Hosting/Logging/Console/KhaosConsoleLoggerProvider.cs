@@ -1,7 +1,9 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace KappaDuck.Khaos.Hosting.Logging.Console;
 
@@ -13,6 +15,17 @@ internal sealed class KhaosConsoleLoggerProvider(ConsoleLogOptions options, Time
     public ILogger CreateLogger(string categoryName) => _logger;
 
     public void Dispose() => (console as IDisposable)?.Dispose();
+
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The provider owns the console and disposes it in Dispose.")]
+    internal static KhaosConsoleLoggerProvider Create(IServiceProvider services)
+    {
+        ConsoleLogOptions options = services.GetRequiredService<IOptions<ConsoleLogOptions>>().Value;
+        IConsole console = OperatingSystem.IsBrowser() ? new BrowserConsole(options.TimestampFormat) : DesktopConsole.Create(options);
+
+        TimeProvider time = services.GetService<TimeProvider>() ?? TimeProvider.System;
+
+        return new KhaosConsoleLoggerProvider(options, time, console);
+    }
 
     private sealed class KhaosConsoleLogger(ConsoleLogOptions options, TimeProvider time, IConsole console) : ILogger
     {
