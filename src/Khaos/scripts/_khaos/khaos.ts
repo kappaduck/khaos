@@ -172,7 +172,11 @@ function failToStart(screens: Screens, exitCode: number): void {
 }
 
 function describe(error: unknown): string {
-  return error instanceof Error ? error.stack ?? error.message : String(error);
+  const text = String(error);
+  const stack = error instanceof Error ? error.stack ?? '' : '';
+
+  // The stack of a .NET exception has its message at the end.
+  return stack.startsWith(text) ? stack : `${text}\n${stack}`.trimEnd();
 }
 
 /** What the runtime throws when the game calls exit(), which is not an Error. */
