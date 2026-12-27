@@ -146,6 +146,8 @@ internal sealed class RendererTests : IDisposable
     [Test]
     public async Task CreateShouldUseTheRenderDriver()
     {
+        SDLEnvironment.Unset(NativeNames.RenderDriver);
+
         _spare.Open(null, _options);
         using Renderer renderer = Renderer.Create(_spare, VSync.Disabled, RenderDriver.Software, _logger, NullLogger.Instance);
 
@@ -156,6 +158,8 @@ internal sealed class RendererTests : IDisposable
     [OffscreenOnly]
     public async Task CreateShouldFallBackWhenTheRenderDriverIsMissing()
     {
+        SDLEnvironment.Unset(NativeNames.RenderDriver);
+
         _spare.Open(null, _options);
         using Renderer renderer = Renderer.Create(_spare, VSync.Disabled, RenderDriver.Direct3D11, _logger, NullLogger.Instance);
 
@@ -166,6 +170,8 @@ internal sealed class RendererTests : IDisposable
     [OffscreenOnly]
     public void CreateShouldWarnWhenTheRenderDriverIsMissing()
     {
+        SDLEnvironment.Unset(NativeNames.RenderDriver);
+
         MockLogger<KhaosEngine> drivers = Mock.Logger<KhaosEngine>();
         _spare.Open(null, _options);
 

@@ -11,7 +11,7 @@ namespace KappaDuck.Khaos.Graphics.Shapes;
 /// <see cref="PolygonShape"/>.
 /// </summary>
 /// <remarks>
-/// A shape has a fill color and an optional outline, drawn inside it.
+/// A shape has a fill color, or an image, and an optional outline, drawn inside it.
 /// </remarks>
 public abstract class Shape : Transformable, IDrawable
 {
