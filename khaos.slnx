@@ -59,6 +59,7 @@
   </Folder>
   <Folder Name="/src/">
     <File Path="src/Directory.Build.props" />
+    <Project Path="src/Khaos.Templates/Khaos.Templates.csproj" Id="56a38b39-dc8a-4a80-9a36-2559ea6d9962" />
   </Folder>
   <Folder Name="/tests/">
     <File Path="tests/.editorconfig" />

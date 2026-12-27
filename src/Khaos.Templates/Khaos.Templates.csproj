@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <UseKhaosInternalAnalyzers>false</UseKhaosInternalAnalyzers>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Package">
+    <PackageType>Template</PackageType>
+    <Title>Khaos templates</Title>
+    <Description>dotnet new khaos creates a Khaos game for the desktop, the browser, or both from the same code. It starts with Kosmos the duck bouncing in its pond, or an empty window with --empty.</Description>
+    <PackageTags>$(PackageTags);dotnet-new;templates</PackageTags>
+
+    <IncludeContentInPack>true</IncludeContentInPack>
+
+    <!-- .gitignore and .template.config/ start with a dot: NuGet leaves them out unless told otherwise. -->
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+  </PropertyGroup>
+
+  <ItemGroup Label="Package content">
+    <Content Include="content/**/*" Exclude="content/**/bin/**;content/**/obj/**;content/**/.vs/**;content/**/template.json" PackagePath="content" />
+  </ItemGroup>
+
+  <PropertyGroup Label="Version of the template">
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);KhaosStampTemplateVersion</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
+  <Target Name="KhaosStampTemplateVersion">
+    <ItemGroup>
+      <_KhaosTemplateJson Include="content/**/.template.config/template.json" />
+    </ItemGroup>
+
+    <PropertyGroup>
+      <_KhaosStampedDirectory>$(IntermediateOutputPath)templates/</_KhaosStampedDirectory>
+    </PropertyGroup>
+
+    <Error Condition="$([System.IO.File]::ReadAllText('%(_KhaosTemplateJson.FullPath)').Contains('\')) or $([System.IO.File]::ReadAllText('%(_KhaosTemplateJson.FullPath)').Contains(';'))"
+           Text="%(_KhaosTemplateJson.Identity) contains a backslash or a semicolon, which WriteLinesToFile would change. Quote with ' in conditions." />
+
+    <WriteLinesToFile File="$(_KhaosStampedDirectory)%(_KhaosTemplateJson.RecursiveDir)template.json"
+                      Lines="$([System.IO.File]::ReadAllText('%(_KhaosTemplateJson.FullPath)').Replace('KHAOS_PACKAGE_VERSION', '$(Version)'))"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" />
+
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(_KhaosStampedDirectory)%(_KhaosTemplateJson.RecursiveDir)template.json"
+                              PackagePath="content/%(_KhaosTemplateJson.RecursiveDir)" />
+    </ItemGroup>
+  </Target>
+</Project>
