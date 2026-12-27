@@ -23,6 +23,11 @@
     <None Include="content/**/.template.config/template.json" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="content\khaos\MyGame.1.Desktop\Properties\" />
+    <Folder Include="content\khaos\MyGame.1.Web\Properties\" />
+  </ItemGroup>
+
   <PropertyGroup Label="Version of the template">
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);KhaosStampTemplateVersion</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>

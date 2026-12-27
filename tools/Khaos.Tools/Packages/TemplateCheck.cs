@@ -8,11 +8,19 @@ namespace KappaDuck.Khaos.Tools.Packages;
 
 public static partial class TemplateCheck
 {
+    private const string DashedName = "my-pond";
     private const string GameName = "KhaosTemplate";
 
     public static IReadOnlyList<string> Platforms { get; } = ["both", "desktop", "browser"];
 
     public static IReadOnlyList<string> Readmes { get; } = ["readme.md", "assets/nuget/readme.md"];
+
+    private static IReadOnlyList<GameVariant> Variants { get; } =
+    [
+        new(DashedName, "both", "--title", "Ducks & \"Geese\" <3"),
+        new("Quiet", "both", "--empty"),
+        new("Native", "desktop", "--aot")
+    ];
 
     public static async Task<int> RunAsync(IReadOnlyList<string> platforms)
     {
@@ -62,6 +70,32 @@ public static partial class TemplateCheck
             }
         }
 
+        if (platforms.Count == Platforms.Count)
+        {
+            foreach (GameVariant variant in Variants)
+            {
+                string game = Path.Combine(work, "variants", variant.Name);
+
+                exitCode = await CreateGameAsync(variant.Name, game, variant.Platform, template.Version, hive, feed, variant.Options);
+
+                if (exitCode != 0)
+                    return exitCode;
+
+                exitCode = await Processes.RunAsync(packages, "dotnet", "build", game);
+
+                if (exitCode != 0)
+                {
+                    GitHubActions.Error($"The game '{variant.Name}' of the template, with {string.Join(' ', variant.Options)}, does not build.");
+                    return exitCode;
+                }
+            }
+
+            exitCode = await PublishAsync(Path.Combine(work, "variants", DashedName), DashedName, packages);
+
+            if (exitCode != 0)
+                return exitCode;
+        }
+
         foreach (string readme in Readmes)
         {
             IReadOnlyList<UsageSample>? samples = UsageSamples.Parse(await File.ReadAllTextAsync(readme));
@@ -96,9 +130,10 @@ public static partial class TemplateCheck
         return 0;
     }
 
-    private static async Task<int> CreateGameAsync(string name, string game, string platform, string version, string hive, string feed)
+    private static async Task<int> CreateGameAsync(string name, string game, string platform, string version, string hive, string feed, params string[] options)
     {
-        int exitCode = await Processes.RunAsync("dotnet", "new", "khaos", "--name", name, "--output", game, "--platform", platform, "--khaos-version", version, "--debug:custom-hive", hive);
+        string[] arguments = ["new", "khaos", "--name", name, "--output", game, "--platform", platform, "--khaos-version", version, "--debug:custom-hive", hive, .. options];
+        int exitCode = await Processes.RunAsync("dotnet", arguments);
 
         if (exitCode == 0)
             await File.WriteAllTextAsync(Path.Combine(game, "nuget.config"), LocalFeed.NuGetConfig(feed));
@@ -106,9 +141,37 @@ public static partial class TemplateCheck
         return exitCode;
     }
 
+    private static async Task<int> PublishAsync(string game, string name, Dictionary<string, string> packages)
+    {
+        int exitCode = await Processes.RunAsync(packages, "dotnet", "publish", game, "--configuration", "Release");
+
+        if (exitCode != 0)
+        {
+            GitHubActions.Error($"The game '{name}' of the template does not publish.");
+            return exitCode;
+        }
+
+        string executable = OperatingSystem.IsWindows() ? $"{name}.exe" : name;
+
+        foreach ((string app, string file) in new[] { ($"{name}.Desktop", executable), ($"{name}.Web", $"{name}.zip") })
+        {
+            string release = Path.Combine(game, app, "bin", "Release");
+
+            if (Directory.EnumerateFiles(release, file, SearchOption.AllDirectories).Any())
+                continue;
+
+            GitHubActions.Error($"Publishing '{app}' made no '{file}'.");
+            return Script.Failed;
+        }
+
+        return 0;
+    }
+
     private static bool HasNoHelloWorld(string game)
         => Directory.EnumerateFiles(game, "Program.cs", SearchOption.AllDirectories).All(static file => !HelloWorld.IsMatch(File.ReadAllText(file)));
 
     [GeneratedRegex("Hello, Khaos!", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex HelloWorld { get; }
+
+    private sealed record GameVariant(string Name, string Platform, params string[] Options);
 }

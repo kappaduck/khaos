@@ -44,12 +44,16 @@ namespace Pong;
 
 public sealed class PongGame() : Game2D("Pong!", 1280, 720)
 {
-    private Sprite _ball = null!;
-    private Point _previous = new(640f, 360f);
-    private Point _position = new(640f, 360f);
+    private Point _previous;
+    private Point _position;
     private Vector2 _velocity = new(240f, 180f);
+    private float _radius;
 
-    protected override void Initialize() => _ball = new Sprite(Assets.LoadTexture("assets/sprites/ball.png"));
+    protected override void Initialize()
+    {
+        Background = Color.Teal;
+        _previous = _position = Bounds.Center;
+    }
 
     protected override void OnEvent(in Event e)
     {
@@ -66,15 +70,14 @@ public sealed class PongGame() : Game2D("Pong!", 1280, 720)
     protected override void Update(in GameTime time)
     {
         // Cosmetic only, so it follows the real clock and stays smooth whatever the simulation rate.
-        _ball.Rotation += Angle.FromDegrees(180f * time.Delta);
+        _radius = 32f + (4f * MathF.Sin((float)time.Total * 6f));
     }
 
-    protected override void Draw(Renderer renderer, in Frame frame)
+    protected override void Draw(Canvas canvas, in Frame frame)
     {
-        _ball.Position = Point.Lerp(_previous, _position, frame.Alpha);
+        Point ball = Point.Lerp(_previous, _position, frame.Alpha);
 
-        renderer.Clear(Color.Teal);
-        renderer.Draw(_ball);
+        canvas.Fill(new Circle(ball, _radius), Color.White);
     }
 }
 ```
@@ -90,7 +93,7 @@ return KhaosApplication.CreateBuilder(args)
 
 `FixedUpdate` runs on the simulation clock and `Update` on the real one. `Draw` gets neither: `frame.Alpha` is
 how far the frame sits between two simulation steps, so the ball is drawn between its last two positions instead of
-jumping from one to the next. The renderer is handed to `Draw` and nowhere else, so nothing can draw outside of it.
+jumping from one to the next. The canvas is handed to `Draw` and nowhere else, so nothing can draw outside of it.
 
 More samples and documentation can be found at [Documentation](#documentation).
 
