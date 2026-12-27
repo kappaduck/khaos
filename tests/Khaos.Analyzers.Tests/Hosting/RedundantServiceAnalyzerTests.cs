@@ -117,7 +117,7 @@ internal sealed class RedundantServiceAnalyzerTests
         await result.Reported.Should().BeEqualTo("""
             Source1.cs(8,42): warning KHAOS007: 'PinballGame' takes 'keyboard' in its constructor, but Game2D already gives it as Keyboard; use Keyboard from Initialize on
             Source1.cs(8,74): warning KHAOS007: 'PinballGame' takes 'window' in its constructor, but Game2D already gives it as Window; use Window from Initialize on
-            """);
+            """.ReplaceLineEndings());
     }
 
     [Test]
