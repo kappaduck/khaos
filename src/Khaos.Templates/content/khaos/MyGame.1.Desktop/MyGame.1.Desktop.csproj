@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!--#if (aot) -->
+    <PublishAot>true</PublishAot>
+    <!--#else -->
+    <SelfContained>true</SelfContained>
+    <PublishTrimmed>true</PublishTrimmed>
+    <!--#endif -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../MyGame.1/MyGame.1.csproj" />
+  </ItemGroup>
+</Project>

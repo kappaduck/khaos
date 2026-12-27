@@ -15,6 +15,7 @@
       "type": "blazorwasm",
       "request": "launch",
       "browser": "edge",
+      "url": "http://localhost:59253/?debug",
       "cwd": "${workspaceFolder}/sandbox/Web"
     }
   ]

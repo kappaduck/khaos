@@ -1,0 +1,16 @@
+/*
+  The look of your game on its page. This file loads after the one of Khaos, so what you write here wins.
+  Remove the comments of a line to change it.
+*/
+
+:root {
+  /* --khaos-background: #0b2321; */
+  /* --khaos-text: #e6f4f1; */
+  /* --khaos-accent: #2cc1af; */
+  /* --khaos-on-accent: #0b2321; */
+  /* --khaos-error: #ff8d9c; */
+  /* --khaos-font: system-ui, sans-serif; */
+}
+
+/* A picture of your game behind Play and the end, from a file beside this one. */
+/* [data-khaos="ready"], [data-khaos="ended"] { background: url("cover.png") center / cover; } */

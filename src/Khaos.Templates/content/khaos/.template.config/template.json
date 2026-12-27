@@ -1,0 +1,191 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "KappaDuck",
+  "classifications": [
+    "Game",
+    "Desktop",
+    "Web",
+    "WebAssembly"
+  ],
+  "identity": "KappaDuck.Khaos.Templates.Game",
+  "name": "Khaos game",
+  "description": "A KappaDuck.Khaos game for the desktop, the browser, or both from the same code.",
+  "shortName": "khaos",
+  "sourceName": "MyGame.1",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "solution"
+  },
+  "symbols": {
+    "hostIdentifier": {
+      "type": "bind",
+      "binding": "HostIdentifier"
+    },
+    "platform": {
+      "type": "parameter",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "both",
+          "description": "Desktop and browser from the same code: the game, a desktop app and a browser app."
+        },
+        {
+          "choice": "desktop",
+          "description": "Desktop only, one project."
+        },
+        {
+          "choice": "browser",
+          "description": "Browser only, one project. Made for game jams."
+        }
+      ],
+      "defaultValue": "both",
+      "description": "Where the game runs."
+    },
+    "aot": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Publish the desktop game as one native executable (NativeAOT). Needs the C++ build tools, and each system builds its own version."
+    },
+    "empty": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Start from an empty window instead of the bouncing ducks."
+    },
+    "title": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The game's title: the readme's heading and the page's title until the game sets its own. Defaults to the name."
+    },
+    "titleOrName": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "title",
+        "fallbackVariableName": "name"
+      },
+      "replaces": "KHAOS_TITLE"
+    },
+    "titleInXml": {
+      "type": "derived",
+      "valueSource": "titleOrName",
+      "valueTransform": "encode",
+      "replaces": "KHAOS_XML_TITLE",
+      "description": "The title for the files where & and < have a meaning, the project and the page."
+    },
+    "khaosVersion": {
+      "type": "parameter",
+      "datatype": "text",
+      "defaultValue": "KHAOS_PACKAGE_VERSION",
+      "replaces": "KHAOS_VERSION",
+      "description": "Version of the Khaos packages. Defaults to the version of this template."
+    },
+    "httpPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 5000,
+        "high": 5300
+      },
+      "replaces": "KHAOS_HTTP_PORT",
+      "description": "The port of the browser launch profiles, picked once per game."
+    }
+  },
+  "forms": {
+    "encode": {
+      "identifier": "xmlEncode"
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "exclude": [
+            "**/bin/**",
+            "**/obj/**",
+            "**/.vs/**",
+            "wwwroot/**"
+          ]
+        },
+        {
+          "condition": "(platform == 'both')",
+          "exclude": [
+            "MyGame.1.single.slnx",
+            "readme.desktop.md",
+            "readme.browser.md",
+            "MyGame.1/Properties/**",
+            "MyGame.1/Program.cs"
+          ],
+          "rename": {
+            "readme.both.md": "readme.md"
+          }
+        },
+        {
+          "condition": "(platform == 'desktop')",
+          "exclude": [
+            "MyGame.1.Desktop/**",
+            "MyGame.1.Web/**",
+            "MyGame.1.slnx",
+            "readme.both.md",
+            "readme.browser.md"
+          ],
+          "rename": {
+            "MyGame.1.single.slnx": "MyGame.1.slnx",
+            "readme.desktop.md": "readme.md"
+          }
+        },
+        {
+          "condition": "(platform == 'browser')",
+          "exclude": [
+            "MyGame.1.Desktop/**",
+            "MyGame.1.Web/**",
+            "MyGame.1.slnx",
+            "readme.both.md",
+            "readme.desktop.md"
+          ],
+          "rename": {
+            "MyGame.1.single.slnx": "MyGame.1.slnx",
+            "readme.browser.md": "readme.md"
+          }
+        }
+      ]
+    },
+    {
+      "condition": "(platform == 'both')",
+      "source": "./wwwroot/",
+      "target": "./MyGame.1.Web/wwwroot/"
+    },
+    {
+      "condition": "(platform == 'browser')",
+      "source": "./wwwroot/",
+      "target": "./MyGame.1/wwwroot/"
+    }
+  ],
+  "primaryOutputs": [
+    {
+      "condition": "(platform == 'both')",
+      "path": "MyGame.1.Desktop/MyGame.1.Desktop.csproj"
+    },
+    {
+      "condition": "(platform == 'both')",
+      "path": "MyGame.1.Web/MyGame.1.Web.csproj"
+    },
+    {
+      "path": "MyGame.1/MyGame.1.csproj"
+    }
+  ],
+  "postActions": [
+    {
+      "condition": "(hostIdentifier == 'vs')",
+      "description": "Starts the first project of primaryOutputs in Visual Studio, which writes its own solution.",
+      "manualInstructions": [],
+      "actionId": "5BECCC32-4D5A-4476-A0F9-BD2E81AF0689",
+      "args": {
+        "projects": "0"
+      },
+      "continueOnError": true
+    }
+  ]
+}

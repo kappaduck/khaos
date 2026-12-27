@@ -29,6 +29,9 @@
 
   <PropertyGroup Condition="'$(IsKhaosGame)' == 'true'">
     <UseKhaosAnalyzers>true</UseKhaosAnalyzers>
+
+    <!-- The default of .NET. DotNet.ReproducibleBuilds embeds the symbols, and the debugger of the browser needs a .pdb file. -->
+    <DebugType>portable</DebugType>
   </PropertyGroup>
 
   <Import Project="$(KhaosRoot)src/Khaos/buildTransitive/KappaDuck.Khaos.props" Condition="'$(IsKhaosGame)' == 'true'" />

@@ -75,6 +75,7 @@ async function run({ canvas, clickToPlay = true, args = [] }: StartOptions): Pro
   try {
     screens = connectScreens(canvas);
     showCrashes(screens);
+    keepDeveloperTools();
 
     const runtime = await createRuntime(screens, args);
     listenToGame(runtime, screens);
@@ -109,7 +110,9 @@ async function run({ canvas, clickToPlay = true, args = [] }: StartOptions): Pro
 }
 
 async function createRuntime(screens: Screens, args: string[]): Promise<RuntimeAPI> {
-  const allArgs = [...new URLSearchParams(window.location.search).getAll('arg'), ...args];
+  const query = new URLSearchParams(window.location.search);
+
+  const allArgs = [...query.getAll('arg'), ...args];
   const environment = findEnvironment(allArgs);
 
   const { canvas } = screens;
@@ -127,6 +130,10 @@ async function createRuntime(screens: Screens, args: string[]): Promise<RuntimeA
 
         if (environment && properties?.['KappaDuck.Khaos.Environment'] === 'Development') {
           config.applicationEnvironment = environment;
+        }
+
+        if (config.debugLevel === -1 && !query.has('debug')) {
+          config.debugLevel = 0;
         }
 
         if (properties?.['KappaDuck.Khaos.Page.Brotli'] === true) {
@@ -181,6 +188,15 @@ function showCrashes(screens: Screens): void {
       screens.showFailed('The game crashed.', describe(e.error));
     }
   });
+}
+
+/** SDL takes every key of the page, so the browser would not open its developer tools. */
+function keepDeveloperTools(): void {
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'F12' || (e.ctrlKey && e.shiftKey && ['KeyC', 'KeyI', 'KeyJ'].includes(e.code))) {
+      e.stopImmediatePropagation();
+    }
+  }, { capture: true });
 }
 
 function failToStart(screens: Screens, exitCode: number): void {
