@@ -34,7 +34,10 @@ return await Script.RunAsync(static async () =>
     Console.WriteLine($"Packed {template.Version} into {source}");
     Console.WriteLine("Create a game from it:");
     Console.WriteLine($"  dotnet new khaos -o MyGame --khaos-version {template.Version}");
-    Console.WriteLine("  dotnet new nugetconfig -o MyGame");
-    Console.WriteLine($"  dotnet nuget add source \"{source}\" --name khaos-local --configfile MyGame/nuget.config");
+    Console.WriteLine("  cd MyGame");
+    Console.WriteLine("  dotnet new nugetconfig");
+    Console.WriteLine($"  dotnet nuget add source \"{source}\" --name khaos-local --configfile nuget.config");
+    Console.WriteLine();
+    Console.WriteLine("For a game created in Visual Studio, run the last two in the folder of its .slnx.");
     return 0;
 });

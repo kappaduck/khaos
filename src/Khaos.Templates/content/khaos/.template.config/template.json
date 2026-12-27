@@ -18,6 +18,10 @@
     "type": "solution"
   },
   "symbols": {
+    "hostIdentifier": {
+      "type": "bind",
+      "binding": "HostIdentifier"
+    },
     "platform": {
       "type": "parameter",
       "datatype": "choice",
@@ -161,15 +165,27 @@
   ],
   "primaryOutputs": [
     {
-      "path": "MyGame.1/MyGame.1.csproj"
-    },
-    {
       "condition": "(platform == 'both')",
       "path": "MyGame.1.Desktop/MyGame.1.Desktop.csproj"
     },
     {
       "condition": "(platform == 'both')",
       "path": "MyGame.1.Web/MyGame.1.Web.csproj"
+    },
+    {
+      "path": "MyGame.1/MyGame.1.csproj"
+    }
+  ],
+  "postActions": [
+    {
+      "condition": "(hostIdentifier == 'vs')",
+      "description": "Starts the first project of primaryOutputs in Visual Studio, which writes its own solution.",
+      "manualInstructions": [],
+      "actionId": "5BECCC32-4D5A-4476-A0F9-BD2E81AF0689",
+      "args": {
+        "projects": "0"
+      },
+      "continueOnError": true
     }
   ]
 }

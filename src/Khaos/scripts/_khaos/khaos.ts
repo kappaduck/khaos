@@ -39,9 +39,6 @@ export interface KhaosGlobal {
 }
 
 declare global {
-  /** Set by the debugger of .NET, and read by its runtime. */
-  var dotnetDebugger: boolean | undefined;
-
   interface Window {
     /** Starts a Khaos game in the screens. */
     Khaos: KhaosGlobal;
@@ -78,6 +75,7 @@ async function run({ canvas, clickToPlay = true, args = [] }: StartOptions): Pro
   try {
     screens = connectScreens(canvas);
     showCrashes(screens);
+    keepDeveloperTools();
 
     const runtime = await createRuntime(screens, args);
     listenToGame(runtime, screens);
@@ -112,7 +110,9 @@ async function run({ canvas, clickToPlay = true, args = [] }: StartOptions): Pro
 }
 
 async function createRuntime(screens: Screens, args: string[]): Promise<RuntimeAPI> {
-  const allArgs = [...new URLSearchParams(window.location.search).getAll('arg'), ...args];
+  const query = new URLSearchParams(window.location.search);
+
+  const allArgs = [...query.getAll('arg'), ...args];
   const environment = findEnvironment(allArgs);
 
   const { canvas } = screens;
@@ -132,7 +132,7 @@ async function createRuntime(screens: Screens, args: string[]): Promise<RuntimeA
           config.applicationEnvironment = environment;
         }
 
-        if (config.debugLevel === -1 && !globalThis.dotnetDebugger) {
+        if (config.debugLevel === -1 && !query.has('debug')) {
           config.debugLevel = 0;
         }
 
@@ -188,6 +188,15 @@ function showCrashes(screens: Screens): void {
       screens.showFailed('The game crashed.', describe(e.error));
     }
   });
+}
+
+/** SDL takes every key of the page, so the browser would not open its developer tools. */
+function keepDeveloperTools(): void {
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'F12' || (e.ctrlKey && e.shiftKey && ['KeyC', 'KeyI', 'KeyJ'].includes(e.code))) {
+      e.stopImmediatePropagation();
+    }
+  }, { capture: true });
 }
 
 function failToStart(screens: Screens, exitCode: number): void {

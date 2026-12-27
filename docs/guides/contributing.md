@@ -131,6 +131,22 @@ dotnet tools/packages/pack-local.cs
 It packs every package under a local version into `artifacts/local-feed`, installs the template from it, and prints
 the commands that create a game using that feed.
 
+A game finds these packages in one of two ways:
+
+- **For one game**, run the commands that `pack-local.cs` prints. They create a `nuget.config` beside the solution.
+- **For every game on your machine**, add the feed once to your own NuGet configuration. Games created in Visual Studio
+  then find it too.
+
+  ```bash
+  dotnet nuget add source "<path of your clone>/artifacts/local-feed" --name khaos-local
+  ```
+
+  Run it outside the clone, in a folder without a `nuget.config`. Inside the clone, it changes the `nuget.config` of
+  the repository.
+
+Once you are done, remove the feed from your machine with `dotnet nuget remove source khaos-local`, also outside the
+clone. If `artifacts/` is deleted while the feed is still there, a restore can fail in your other projects.
+
 To check the template without installing it on your machine, as the pull request does:
 
 ```bash
@@ -138,7 +154,8 @@ dotnet tools/packages/check-template.cs --platform all
 ```
 
 It packs the packages, installs the template in a folder of its own, then creates and builds a game of each kind
-(`both`, `desktop`, `browser`) in your temporary folder. The browser game needs the `wasm-tools` workload. Then it
+(`both`, `desktop`, `browser`) in your temporary folder. The browser game needs the `wasm-tools` workload. With `all`, it
+also tries a name with a dash, a title with `&` and `<`, `--empty` and `--aot`, and publishes one of these games. Then it
 builds the sample of each readme (`readme.md` and `assets/nuget/readme.md`): each `csharp` block under "Usage" starts
 with the path it belongs to (`// Pong/PongGame.cs`), and the tool writes it there in a game from the template.
 
