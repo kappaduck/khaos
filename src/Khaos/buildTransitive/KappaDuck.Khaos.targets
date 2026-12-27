@@ -5,6 +5,7 @@
     <Using Include="KappaDuck.Khaos.Graphics" />
     <Using Include="KappaDuck.Khaos.Graphics.Rendering" />
     <Using Include="KappaDuck.Khaos.Hosting" />
+    <Using Include="KappaDuck.Khaos.Input" />
     <Using Include="KappaDuck.Khaos.Mathematics" />
     <Using Include="KappaDuck.Khaos.Windowing" />
     <Using Include="Microsoft.Extensions.DependencyInjection" />

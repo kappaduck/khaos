@@ -1,2 +1,14 @@
 - name: Overview
   href: readme.md
+- name: Rendering
+  items:
+    - name: The background
+      href: rendering/background/readme.md
+    - name: Scaling
+      href: rendering/scaling/readme.md
+- name: Events
+  items:
+    - name: Keys
+      href: events/keys/readme.md
+    - name: Custom events
+      href: events/custom-events/readme.md

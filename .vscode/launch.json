@@ -9,6 +9,13 @@
       "program": "${workspaceFolder}/artifacts/bin/Sandbox.Desktop/debug/Sandbox.Desktop.dll",
       "cwd": "${workspaceFolder}/sandbox/Desktop",
       "console": "externalTerminal"
+    },
+    {
+      "name": "Sandbox (Web)",
+      "type": "blazorwasm",
+      "request": "launch",
+      "browser": "edge",
+      "cwd": "${workspaceFolder}/sandbox/Web"
     }
   ]
 }

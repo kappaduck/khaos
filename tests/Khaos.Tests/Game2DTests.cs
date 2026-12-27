@@ -1,6 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Mathematics;
 using KappaDuck.Khaos.Windowing;
 
 namespace KappaDuck.Khaos.Tests;
@@ -48,6 +49,12 @@ internal sealed class Game2DTests
         _game.ApplyTo(options);
 
         await options.Title.Should().BeEqualTo("Rubber Duck!");
+    }
+
+    [Test]
+    public async Task BoundsShouldCoverTheWholeGameBeforeItStarts()
+    {
+        await _game.Bounds.Should().BeEqualTo(new Rect(0f, 0f, 1280f, 720f));
     }
 
     [Test]

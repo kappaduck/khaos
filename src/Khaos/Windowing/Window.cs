@@ -592,12 +592,16 @@ public sealed class Window
 
         static long ToState(WindowOptions options)
         {
-            SDL_WindowFlags states = SDL_WindowFlags.Hidden | SDL_WindowFlags.HighPixelDensity;
+            SDL_WindowFlags states = SDL_WindowFlags.HighPixelDensity;
+
+            states |= OperatingSystem.IsBrowser()
+                ? SDL_WindowFlags.OpenGL | SDL_WindowFlags.Resizable
+                : SDL_WindowFlags.Hidden;
 
             if (options.Fullscreen)
                 states |= SDL_WindowFlags.Fullscreen;
 
-            if (options.Resizable || OperatingSystem.IsBrowser())
+            if (options.Resizable)
                 states |= SDL_WindowFlags.Resizable;
 
             if (options.Borderless)

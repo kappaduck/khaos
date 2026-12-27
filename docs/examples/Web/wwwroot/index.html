@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Loading...</title>
+  <link rel="icon" href="_khaos/favicon.ico" sizes="16x16 32x32 48x48" />
+  <link rel="stylesheet" href="_khaos/khaos.css" />
+</head>
+<body>
+  <main data-khaos="game" data-khaos-state="loading">
+    <canvas id="canvas" tabindex="-1" role="application" aria-label="Game"></canvas>
+
+    <div data-khaos="loading" role="progressbar" aria-label="Loading">
+      <h1 data-khaos="title"></h1>
+      <div style="width: calc(var(--khaos-progress, 0) * min(300px, 60%)); height: 4px; background: var(--khaos-accent)"></div>
+    </div>
+
+    <div data-khaos="ready">
+      <h1 data-khaos="title"></h1>
+      <button type="button" data-khaos="play">Play</button>
+    </div>
+
+    <div data-khaos="ended">
+      <h1 data-khaos="title"></h1>
+      <p>Thanks for playing!</p>
+      <button type="button" data-khaos="play-again">Play again</button>
+    </div>
+
+    <div data-khaos="failed">
+      <img src="_khaos/kosmos-worried.svg" alt="" />
+      <p data-khaos="error" role="alert"></p>
+      <pre data-khaos="error-details" role="region" aria-label="Details of the error" tabindex="0"></pre>
+      <button type="button" data-khaos="play-again">Try again</button>
+    </div>
+
+    <button type="button" data-khaos="fullscreen" title="Fullscreen" aria-label="Fullscreen" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+      </svg>
+    </button>
+  </main>
+
+  <script type="module" src="_khaos/khaos.js" data-autostart="false"></script>
+  <script type="module">
+    Khaos.start({ clickToPlay: new URLSearchParams(window.location.search).has('click') }).catch(() => { });
+  </script>
+</body>
+</html>

@@ -56,6 +56,7 @@
     <File Path="sandbox/Directory.Build.props" />
     <File Path="sandbox/Program.cs.template" />
     <Project Path="sandbox/Desktop/Sandbox.Desktop.csproj" />
+    <Project Path="sandbox/Web/Sandbox.Web.csproj" />
   </Folder>
   <Folder Name="/src/">
     <File Path="src/Directory.Build.props" />

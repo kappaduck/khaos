@@ -11,8 +11,7 @@ Reported while your game builds, before anything runs. They all concern the brow
 | :--- | :------------ |
 | [`KHAOS100`](khaos100.md) | Khaos has no browser version for your game's .NET version |
 | [`KHAOS101`](khaos101.md) | The `wasm-tools` workload and Khaos were made for different .NET releases |
-| [`KHAOS102`](khaos102.md) | `KhaosWebCompression` has a value Khaos does not know |
-| [`KHAOS103`](khaos103.md) | The `wasm-tools` workload is not installed |
+| [`KHAOS102`](khaos102.md) | The `wasm-tools` workload is not installed |
 
 ## Code errors
 
