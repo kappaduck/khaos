@@ -13,7 +13,7 @@ const compressed = /\.(wasm|json|txt|csv|xml|svg|bmp|wav|ttf|otf)$/;
  */
 export async function brotliLoader(): Promise<LoadBootResourceCallback | undefined> {
   try {
-    const response = await fetch(new URL('./khaos.svg.br', import.meta.url));
+    const response = await fetch(new URL('./khaos-name.svg.br', import.meta.url));
 
     if (!response.ok || !(await response.text()).startsWith('<svg')) {
       return undefined;

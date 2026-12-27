@@ -1,8 +1,8 @@
 import { dotnet } from '../_framework/dotnet.js';
-import type { RuntimeAPI } from '../_framework/dotnet.js';
+import type { DotnetHostBuilder, DotnetModuleConfig, RuntimeAPI } from '../_framework/dotnet.js';
 import { brotliLoader } from './brotli.js';
-import { connectPage } from './page.js';
-import type { Page } from './page.js';
+import { connectScreens } from './screens.js';
+import type { Screens } from './screens.js';
 
 /** How {@link start} runs the game. */
 export interface StartOptions {
@@ -40,13 +40,16 @@ export interface KhaosGlobal {
 
 declare global {
   interface Window {
-    /** Starts a Khaos game in the page. */
+    /** Starts a Khaos game in the screens. */
     Khaos: KhaosGlobal;
   }
 }
 
 /** Set by the build: true in khaos.js, false in khaos.debug.js. */
 declare const KHAOS_BROTLI: boolean;
+
+/** The runtime has withModuleConfig, which its types leave out. */
+type LoadingBuilder = DotnetHostBuilder & { withModuleConfig(config: DotnetModuleConfig): DotnetHostBuilder };
 
 let started: Promise<RuntimeAPI> | undefined;
 
@@ -70,46 +73,60 @@ export function start(options: StartOptions = {}): Promise<RuntimeAPI> {
 }
 
 async function run({ canvas, clickToPlay = true, args = [] }: StartOptions): Promise<RuntimeAPI> {
-  let page: Page | undefined;
+  let screens: Screens | undefined;
 
   try {
-    page = connectPage(canvas);
-    showCrashes(page);
+    screens = connectScreens(canvas);
+    showCrashes(screens);
 
-    const runtime = await createRuntime(page.canvas, args);
-    listenToGame(runtime, page);
+    const runtime = await createRuntime(screens, args);
+    listenToGame(runtime, screens);
+
+    await screens.finishLoading();
 
     if (clickToPlay) {
-      await page.waitForPlay();
+      await screens.waitForPlay();
     }
 
-    page.showPlaying();
+    screens.showPlaying();
 
     // Main returns once the first frame is scheduled, and the game keeps running.
     const exitCode = await runtime.runMain();
 
     if (exitCode !== 0) {
-      failToStart(page, exitCode);
+      failToStart(screens, exitCode);
     }
 
     return runtime;
   } catch (error) {
     console.error(error);
 
-    if (page && isExitStatus(error)) {
-      failToStart(page, error.status);
+    if (screens && isExitStatus(error)) {
+      failToStart(screens, error.status);
     } else {
-      page?.showFailed('The game could not start.', describe(error));
+      screens?.showFailed('The game could not start.', describe(error));
     }
 
     throw error;
   }
 }
 
-async function createRuntime(canvas: HTMLCanvasElement, args: string[]): Promise<RuntimeAPI> {
+async function createRuntime(screens: Screens, args: string[]): Promise<RuntimeAPI> {
   const queryArgs = new URLSearchParams(window.location.search).getAll('arg');
 
-  const builder = dotnet
+  const { canvas } = screens;
+
+  const builder = (dotnet as LoadingBuilder)
+    .withModuleConfig({
+      onConfigLoaded: (config) => {
+        const title = config.runtimeConfig?.runtimeOptions?.configProperties?.['KappaDuck.Khaos.Game.Name'];
+
+        if (typeof title === 'string') {
+          screens.setTitle(title);
+        }
+      },
+      onDownloadResourceProgress: (loaded, total) => screens.setProgress(loaded / total),
+    })
     .withApplicationArguments(...queryArgs, ...args)
     .withEnvironmentVariable('SDL_EMSCRIPTEN_CANVAS_SELECTOR', `#${canvas.id}`);
 
@@ -128,13 +145,13 @@ async function createRuntime(canvas: HTMLCanvasElement, args: string[]): Promise
 }
 
 /** The functions that Interop/Web/Browser.cs calls by name. */
-function listenToGame(runtime: RuntimeAPI, page: Page): void {
+function listenToGame(runtime: RuntimeAPI, screens: Screens): void {
   runtime.setModuleImports('khaos', {
     log,
-    ended: () => page.showEnded(),
+    ended: () => screens.showEnded(),
     failed: (exception: string) => {
       console.error(exception);
-      page.showFailed('The game stopped because of an error.', exception);
+      screens.showFailed('The game stopped because of an error.', exception);
     },
   });
 }
@@ -145,16 +162,16 @@ function log(level: number, line: string): void {
   write(line);
 }
 
-function showCrashes(page: Page): void {
+function showCrashes(screens: Screens): void {
   window.addEventListener('error', (e) => {
     if (e.error instanceof WebAssembly.RuntimeError) {
-      page.showFailed('The game crashed.', describe(e.error));
+      screens.showFailed('The game crashed.', describe(e.error));
     }
   });
 }
 
-function failToStart(page: Page, exitCode: number): void {
-  page.showFailed(`The game did not start (exit code ${exitCode}).`, 'The browser console (F12) has the details.');
+function failToStart(screens: Screens, exitCode: number): void {
+  screens.showFailed(`The game did not start (exit code ${exitCode}).`, 'The browser console (F12) has the details.');
 }
 
 function describe(error: unknown): string {
