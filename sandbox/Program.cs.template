@@ -1,4 +1,28 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
-Console.WriteLine("Hello, Khaos!");
+return KhaosApplication.CreateBuilder(args)
+                       .Build<Sandbox>()
+                       .Run();
+
+internal sealed class Sandbox() : Game2D(1280, 720)
+{
+    protected override void Initialize() => Background = new Color(0x12, 0x43, 0x3D);
+
+    protected override void Draw(Canvas canvas, in Frame frame)
+    {
+        float wave = MathF.Sin((float)frame.Time.Total * 2f);
+
+        for (int i = 0; i < 3; i++)
+            canvas.Draw(new Circle(new Point(640f, 400f), 170f + (i * 70f) + (wave * 8f)), new Color(255, 255, 255, (byte)(80 - (i * 25))), 3f);
+
+        using (canvas.Push(Transform.Create(new Point(640f, 390f + (wave * 10f)), Angle.FromDegrees(wave * 4f), Vector2.One)))
+        {
+            canvas.Fill(new Circle(new Point(-10f, 0f), 100f), Color.MediumTurquoise);
+            canvas.Fill(new Circle(new Point(-35f, 10f), 50f), Color.LightSeaGreen);
+            canvas.Fill(new Rect(110f, -105f, 55f, 22f), Color.Tomato);
+            canvas.Fill(new Circle(new Point(70f, -100f), 60f), Color.MediumTurquoise);
+            canvas.Fill(new Circle(new Point(90f, -115f), 9f), Color.Black);
+        }
+    }
+}
