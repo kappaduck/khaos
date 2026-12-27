@@ -1,10 +1,20 @@
 <Project>
+  <!--
+    A package with a known vulnerability (NU1901-NU1904) stays a warning even on CI: an advisory published for any
+    package of the graph would otherwise stop every pull request and the release. The weekly audit of codeql.yml
+    fails on them instead.
+    https://learn.microsoft.com/nuget/concepts/auditing-packages#warning-codes
+  -->
   <PropertyGroup Label="Warnings" Condition="'$(ContinuousIntegrationBuild)' == 'true'">
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
   </PropertyGroup>
 
-  <Import Project="$(KhaosRoot)build/Games.targets" Condition="'$(IsKhaosGame)' == 'true'" />
+  <Import Project="$(KhaosRoot)src/Khaos/buildTransitive/KappaDuck.Khaos.targets" Condition="'$(IsKhaosGame)' == 'true'" />
+
+  <ItemGroup Condition="'$(IsKhaosGame)' == 'true'">
+    <ProjectReference Include="$(KhaosRoot)src/Khaos/Khaos.csproj" />
+  </ItemGroup>
 
   <ItemGroup Label="Khaos analyzers and source generators" Condition="'$(UseKhaosAnalyzers)' == 'true'">
     <ProjectReference Include="$(KhaosRoot)analyzers/Khaos.Analyzers/Khaos.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false">
@@ -12,7 +22,7 @@
     </ProjectReference>
   </ItemGroup>
 
-    <!--
+  <!--
     SafeDirectories covers the application directory on Windows only. NativeAOT searches the application directory
     on Linux only with AssemblyDirectory, so the native libraries next to the assembly are found on both.
     https://learn.microsoft.com/dotnet/api/system.runtime.interopservices.dllimportsearchpath

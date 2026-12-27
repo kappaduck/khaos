@@ -107,7 +107,7 @@
   <Target Name="GetKhaosPageFiles" Returns="@(KhaosAsset);@(KhaosSettingsFile)" />
 
   <PropertyGroup Label="Game name" Condition="'$(_KhaosIsApp)' == 'true'">
-    <KhaosGameName Condition="'$(KhaosGameName)' == ''">$([System.Text.RegularExpressions.Regex]::Replace('$(MSBuildProjectName)', '\.(Desktop|Web)$', ''))</KhaosGameName>
+    <KhaosGameName Condition="'$(KhaosGameName)' == ''">$([System.Text.RegularExpressions.Regex]::Replace('$(MSBuildProjectName)', '\.(Desktop|Web|cs)$', ''))</KhaosGameName>
   </PropertyGroup>
 
   <!--
