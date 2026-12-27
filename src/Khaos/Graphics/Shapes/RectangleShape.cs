@@ -28,6 +28,28 @@ public sealed class RectangleShape : Shape
     public RectangleShape(Size size) => Size = size;
 
     /// <summary>
+    /// Creates a rectangle of the given size, at the given position.
+    /// </summary>
+    /// <param name="position">Where the top-left corner goes, in units.</param>
+    /// <param name="size">The size of the rectangle, in units.</param>
+    public RectangleShape(Point position, Size size)
+    {
+        Position = position;
+        Size = size;
+    }
+
+    /// <summary>
+    /// Creates a rectangle from its position and its size, in the order of <see cref="Rect"/>.
+    /// </summary>
+    /// <param name="x">Where the left edge goes, in units.</param>
+    /// <param name="y">Where the top edge goes, in units.</param>
+    /// <param name="width">The width of the rectangle, in units.</param>
+    /// <param name="height">The height of the rectangle, in units.</param>
+    public RectangleShape(float x, float y, float width, float height) : this(new Point(x, y), new Size(width, height))
+    {
+    }
+
+    /// <summary>
     /// Gets or sets the size of the rectangle, in units. The outline is drawn inside it.
     /// </summary>
     public Size Size

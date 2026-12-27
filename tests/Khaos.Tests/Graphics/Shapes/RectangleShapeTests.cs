@@ -58,6 +58,24 @@ internal sealed class RectangleShapeTests : IDisposable
     }
 
     [Test]
+    public async Task ConstructorShouldTakeThePositionAndTheSize()
+    {
+        RectangleShape shape = new(new Point(30f, 40f), new Size(20f, 10f));
+
+        await shape.Position.Should().BeEqualTo(new Point(30f, 40f));
+        await shape.Size.Should().BeEqualTo(new Size(20f, 10f));
+    }
+
+    [Test]
+    public async Task ConstructorShouldTakeFourNumbersInTheOrderOfARect()
+    {
+        RectangleShape shape = new(30f, 40f, 20f, 10f);
+
+        await shape.Position.Should().BeEqualTo(new Point(30f, 40f));
+        await shape.Size.Should().BeEqualTo(new Size(20f, 10f));
+    }
+
+    [Test]
     public async Task DrawShouldPutTheTopLeftCornerOnThePosition()
     {
         _shape.Draw(_canvas);
@@ -245,8 +263,6 @@ internal sealed class RectangleShapeTests : IDisposable
     {
         _renderer.Dispose();
 
-        await Assert.That(() => _shape.Draw(_canvas))
-                    .Throws<InvalidOperationException>()
-                    .WithMessage("The game has exited, so it cannot draw anymore.");
+        await Assert.That(() => _shape.Draw(_canvas)).Throws<InvalidOperationException>().WithMessage("The game has exited, so it cannot draw anymore.");
     }
 }

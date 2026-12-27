@@ -72,9 +72,10 @@ internal sealed class PolygonShapeTests : IDisposable
     }
 
     [Test]
-    public async Task RegularShouldPutTheFirstCornerAtTheTop()
+    public async Task ConstructorShouldPutACornerOfItsEqualSidesAtTheTop()
     {
-        Point[] points = PolygonShape.Regular(20f, 4).Points.ToArray();
+        PolygonShape shape = new(radius: 20f, sides: 4);
+        Point[] points = shape.Points.ToArray();
 
         await points.Length.Should().BeEqualTo(4);
         await Point.Distance(points[0], new Point(0f, -20f)).Should().BeLessThan(1e-3f);
@@ -82,10 +83,17 @@ internal sealed class PolygonShapeTests : IDisposable
     }
 
     [Test]
-    public async Task RegularShouldRejectFewerThanThreeSides()
-        => await Assert.That(static () => PolygonShape.Regular(20f, 2))
-                       .Throws<ArgumentOutOfRangeException>()
-                       .WithParameterName("sides");
+    public async Task ConstructorShouldKeepItsEqualSidesAroundThePosition()
+    {
+        PolygonShape shape = new(new Point(30f, 40f), radius: 20f, sides: 4);
+
+        await shape.Position.Should().BeEqualTo(new Point(30f, 40f));
+        await Point.Distance(shape.Points[0], new Point(0f, -20f)).Should().BeLessThan(1e-3f);
+    }
+
+    [Test]
+    public async Task ConstructorShouldRejectFewerThanThreeSides()
+        => await Assert.That(static () => new PolygonShape(20f, 2)).Throws<ArgumentOutOfRangeException>().WithParameterName("sides");
 
     [Test]
     public async Task DrawShouldFillThePolygon()

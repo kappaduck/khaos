@@ -140,6 +140,19 @@ internal sealed class TriangleBufferTests
     }
 
     [Test]
+    public async Task StretchImageShouldReachEveryVertexAdded()
+    {
+        _triangles.AddRectangle(new Rect(0f, 0f, 10f, 40f), _teal);
+        _triangles.AddRectangle(new Rect(10f, 0f, 10f, 40f), _teal);
+
+        _triangles.StretchImage(new Rect(0f, 0f, 20f, 40f), new Rect(0f, 0f, 1f, 1f));
+        _triangles.Transform(Matrix3x2.Identity);
+
+        await _triangles.Transformed[0].TextureCoordinates.Should().BeEqualTo(new Point(0f, 0f));
+        await _triangles.Transformed[6].TextureCoordinates.Should().BeEqualTo(new Point(1f, 1f));
+    }
+
+    [Test]
     public async Task TransformShouldMoveEveryVertex()
     {
         _triangles.AddRectangle(new Rect(0f, 0f, 30f, 40f), _teal);

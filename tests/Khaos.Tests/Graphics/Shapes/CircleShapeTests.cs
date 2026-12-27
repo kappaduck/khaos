@@ -58,6 +58,15 @@ internal sealed class CircleShapeTests : IDisposable
     }
 
     [Test]
+    public async Task ConstructorShouldTakeThePositionAndTheRadius()
+    {
+        CircleShape shape = new(new Point(30f, 40f), 20f);
+
+        await shape.Position.Should().BeEqualTo(new Point(30f, 40f));
+        await shape.Radius.Should().BeEqualTo(20f);
+    }
+
+    [Test]
     public async Task DrawShouldPutTheCenterOnThePosition()
     {
         _shape.Draw(_canvas);

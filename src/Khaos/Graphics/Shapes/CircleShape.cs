@@ -28,6 +28,17 @@ public sealed class CircleShape : Shape
     public CircleShape(float radius) => Radius = radius;
 
     /// <summary>
+    /// Creates a circle of the given radius, at the given position.
+    /// </summary>
+    /// <param name="position">Where the center goes, in units.</param>
+    /// <param name="radius">The radius of the circle, in units.</param>
+    public CircleShape(Point position, float radius)
+    {
+        Position = position;
+        Radius = radius;
+    }
+
+    /// <summary>
     /// Gets or sets the radius of the circle, in units. The outline is drawn inside it.
     /// </summary>
     public float Radius

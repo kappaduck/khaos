@@ -33,6 +33,23 @@ public sealed class PolygonShape : Shape
     public PolygonShape(params ReadOnlySpan<Point> points) => Points = points;
 
     /// <summary>
+    /// Creates a polygon whose sides are all the same, around (0, 0), with a corner at the top.
+    /// </summary>
+    /// <param name="radius">How far each corner is from the center, in units.</param>
+    /// <param name="sides">How many sides it has, at least 3.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="sides"/> is less than 3.</exception>
+    public PolygonShape(float radius, int sides) => Points = CornersAround(radius, sides);
+
+    /// <summary>
+    /// Creates a polygon whose sides are all the same, at the given position, with a corner at the top.
+    /// </summary>
+    /// <param name="position">Where the center goes, in units.</param>
+    /// <param name="radius">How far each corner is from the center, in units.</param>
+    /// <param name="sides">How many sides it has, at least 3.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="sides"/> is less than 3.</exception>
+    public PolygonShape(Point position, float radius, int sides) : this(radius, sides) => Position = position;
+
+    /// <summary>
     /// Gets or sets the corners of the polygon, in units, in the order they go around it. The outline is drawn inside them.
     /// </summary>
     /// <remarks>
@@ -62,28 +79,6 @@ public sealed class PolygonShape : Shape
 
     private protected override Rect Bounds => _bounds;
 
-    /// <summary>
-    /// Creates a polygon whose sides are all the same, around (0, 0), with a corner at the top.
-    /// </summary>
-    /// <param name="radius">How far each corner is from the center, in units.</param>
-    /// <param name="sides">How many sides it has, at least 3.</param>
-    /// <returns>The polygon.</returns>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="sides"/> is less than 3.</exception>
-    public static PolygonShape Regular(float radius, int sides)
-    {
-        ArgumentOutOfRangeException.ThrowIfLessThan(sides, 3);
-
-        Point[] points = new Point[sides];
-
-        for (int i = 0; i < sides; i++)
-        {
-            (float sin, float cos) = MathF.SinCos(i * MathF.Tau / sides);
-            points[i] = (Point)(new Vector2(sin, -cos) * radius);
-        }
-
-        return new PolygonShape(points);
-    }
-
     private protected override void BuildFill(TriangleBuffer triangles, float pixelsPerUnit)
     {
         if (_mustCut || Outline != _thickness)
@@ -111,5 +106,20 @@ public sealed class PolygonShape : Shape
         _bounds = PolygonGeometry.BoundsOf(_points);
         PolygonGeometry.Inset(_points, _inside, Outline, _inner);
         PolygonGeometry.Triangulate(_inner, _inside, _fill, _remaining);
+    }
+
+    private static Point[] CornersAround(float radius, int sides)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(sides, 3);
+
+        Point[] corners = new Point[sides];
+
+        for (int i = 0; i < sides; i++)
+        {
+            (float sin, float cos) = MathF.SinCos(i * MathF.Tau / sides);
+            corners[i] = (Point)(new Vector2(sin, -cos) * radius);
+        }
+
+        return corners;
     }
 }
