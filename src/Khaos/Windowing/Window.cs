@@ -597,8 +597,11 @@ public sealed class Window
             if (options.Fullscreen)
                 states |= SDL_WindowFlags.Fullscreen;
 
-            if (options.Resizable || OperatingSystem.IsBrowser())
+            if (options.Resizable)
                 states |= SDL_WindowFlags.Resizable;
+
+            if (OperatingSystem.IsBrowser())
+                states |= SDL_WindowFlags.OpenGL | SDL_WindowFlags.Resizable;
 
             if (options.Borderless)
                 states |= SDL_WindowFlags.Borderless;

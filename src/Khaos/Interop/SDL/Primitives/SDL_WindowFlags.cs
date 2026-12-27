@@ -8,6 +8,7 @@ internal enum SDL_WindowFlags : ulong
 {
     None = 0,
     Fullscreen = 0x0000000000000001,
+    OpenGL = 0x0000000000000002,
     Occluded = 0x0000000000000004,
     Hidden = 0x0000000000000008,
     Borderless = 0x0000000000000010,
