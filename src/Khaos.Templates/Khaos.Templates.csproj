@@ -35,16 +35,12 @@
       <_KhaosStampedDirectory>$(IntermediateOutputPath)templates/</_KhaosStampedDirectory>
     </PropertyGroup>
 
-    <Error Condition="$([System.IO.File]::ReadAllText('%(_KhaosTemplateJson.FullPath)').Contains('\')) or $([System.IO.File]::ReadAllText('%(_KhaosTemplateJson.FullPath)').Contains(';'))"
-           Text="%(_KhaosTemplateJson.Identity) contains a backslash or a semicolon, which WriteLinesToFile would change. Quote with ' in conditions." />
+    <Error Condition="$([System.IO.File]::ReadAllText('%(_KhaosTemplateJson.FullPath)').Contains('\')) or $([System.IO.File]::ReadAllText('%(_KhaosTemplateJson.FullPath)').Contains(';'))" Text="%(_KhaosTemplateJson.Identity) contains a backslash or a semicolon, which WriteLinesToFile would change. Quote with ' in conditions." />
 
-    <WriteLinesToFile File="$(_KhaosStampedDirectory)%(_KhaosTemplateJson.RecursiveDir)template.json"
-                      Lines="$([System.IO.File]::ReadAllText('%(_KhaosTemplateJson.FullPath)').Replace('KHAOS_PACKAGE_VERSION', '$(Version)'))"
-                      Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <WriteLinesToFile File="$(_KhaosStampedDirectory)%(_KhaosTemplateJson.RecursiveDir)template.json" Lines="$([System.IO.File]::ReadAllText('%(_KhaosTemplateJson.FullPath)').Replace('KHAOS_PACKAGE_VERSION', '$(Version)'))" Overwrite="true" WriteOnlyWhenDifferent="true" />
 
     <ItemGroup>
-      <TfmSpecificPackageFile Include="$(_KhaosStampedDirectory)%(_KhaosTemplateJson.RecursiveDir)template.json"
-                              PackagePath="content/%(_KhaosTemplateJson.RecursiveDir)" />
+      <TfmSpecificPackageFile Include="$(_KhaosStampedDirectory)%(_KhaosTemplateJson.RecursiveDir)template.json" PackagePath="content/%(_KhaosTemplateJson.RecursiveDir)" />
     </ItemGroup>
   </Target>
 </Project>
