@@ -11,6 +11,8 @@ namespace KappaDuck.Khaos.Testing.Headless;
 
 internal static class TestEngine
 {
+    internal static int Run(Game2D game) => GameRunner.Run(ArgumentsOf(game));
+
     internal static KhaosEngine Start(Game2D game) => KhaosEngine.Start(ArgumentsOf(game));
 
     internal static KhaosEngine Start(Game2D game, GraphicsOptions graphics)

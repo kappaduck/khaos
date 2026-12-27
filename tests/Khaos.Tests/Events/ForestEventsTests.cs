@@ -10,6 +10,30 @@ namespace KappaDuck.Khaos.Tests.Events;
 [NotInParallel(Sequential.Engine)]
 internal sealed class ForestEventsTests
 {
+    private const int GiveUpFrame = 10;
+
+    [Test]
+    public void ForestEventsShouldReachOnEventThroughAPropertyPattern()
+    {
+        Mock<Game2D> game = Game2D.Mock(1280, 720);
+        int draws = 0;
+
+        game.Draw(Any(), Any()).Callback(() =>
+        {
+            draws++;
+            _ = EventQueue.TryPush(new NestFound(3));
+
+            if (draws == GiveUpFrame)
+                game.Object.Exit();
+        });
+
+        game.OnEvent(static received => received is CustomEvent { ForestEvents: NestFound { Eggs: 3 } }).Callback(game.Object.Exit);
+
+        TestEngine.Run(game);
+
+        game.Draw(Any(), Any()).WasCalled(Times.Once);
+    }
+
     [Test]
     public async Task FromShouldHoldNoValueForAnEventOutsideTheGroup()
     {
