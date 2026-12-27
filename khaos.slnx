@@ -51,6 +51,7 @@
     <File Path="rules/vsthrd.editorconfig" />
   </Folder>
   <Folder Name="/sandbox/">
+    <File Path="sandbox/.editorconfig" />
     <File Path="sandbox/Directory.Build.props" />
     <File Path="sandbox/Program.cs.template" />
     <Project Path="sandbox/Desktop/Sandbox.Desktop.csproj" />

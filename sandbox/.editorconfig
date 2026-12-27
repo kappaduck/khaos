@@ -1,4 +1,5 @@
-[*.cs]
+# The first build of an empty sandbox compiles the template itself
+[{*.cs,Program.cs.template}]
 
 # CA1812: Avoid uninstantiated internal classes
 # Reason: the games and the logger are created by Khaos (Run<TGame>) and by dependency injection, which the rule does

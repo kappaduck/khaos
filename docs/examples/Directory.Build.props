@@ -3,11 +3,7 @@
     <IsKhaosGame>true</IsKhaosGame>
   </PropertyGroup>
 
-  <PropertyGroup Label="File-based app" Condition="'$(FileBasedProgram)' == 'true'">
-    <KhaosAssetsDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', 'assets'))</KhaosAssetsDirectory>
-  </PropertyGroup>
-
-  <PropertyGroup Label="Browser app" Condition="'$(FileBasedProgram)' != 'true' and '$(Example)' != ''">
+  <PropertyGroup Condition="'$(FileBasedProgram)' != 'true' and '$(Example)' != ''">
     <_KhaosExampleDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '$(Example)'))</_KhaosExampleDirectory>
     <_KhaosExampleFile>$(_KhaosExampleDirectory)$([System.IO.Path]::GetFileName($(Example.TrimEnd('/')))).cs</_KhaosExampleFile>
     <KhaosAssetsDirectory>$(_KhaosExampleDirectory)assets/</KhaosAssetsDirectory>
@@ -15,7 +11,8 @@
 
   <PropertyGroup Condition="'$(_KhaosExampleFile)' != '' and Exists('$(_KhaosExampleFile)')">
     <Features>$(Features);FileBasedProgram</Features>
-    <Product>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(_KhaosExampleFile)')), '(?m)(?&lt;=^#:property Product=")[^"]*').Value)</Product>
+    <_KhaosExampleName>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(_KhaosExampleFile)')), '(?m)(?&lt;=^#:property Product=")[^"]*').Value)</_KhaosExampleName>
+    <Product>$(_KhaosExampleName)</Product>
   </PropertyGroup>
 
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
@@ -28,5 +25,6 @@
     <Error Condition="'$(Example)' == ''" Text="Name the example to build: -p:Example=rendering/background" />
     <Error Condition="'$(Example)' != '' and !Exists('$(_KhaosExampleFile)')"
            Text="There is no example '$(Example)': '$(_KhaosExampleFile)' does not exist." />
+    <Error Condition="'$(_KhaosExampleName)' == ''" Text="'$(_KhaosExampleFile)' has no #:property Product=&quot;...&quot; line, which names its page." />
   </Target>
 </Project>

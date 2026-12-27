@@ -5,18 +5,16 @@
     <Copyright>Copyright (c) KappaDuck</Copyright>
     <KhaosGameIdentifier>com.kappaduck.khaos.sandbox</KhaosGameIdentifier>
     <KhaosAssetsDirectory>$(MSBuildThisFileDirectory)assets/</KhaosAssetsDirectory>
-
-    <_SandboxSourceExclude>$(MSBuildThisFileDirectory)Desktop/**;$(MSBuildThisFileDirectory)Web/**;$(MSBuildThisFileDirectory)assets/**;$(MSBuildThisFileDirectory)**/bin/**;$(MSBuildThisFileDirectory)**/obj/**</_SandboxSourceExclude>
   </PropertyGroup>
 
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
   <ItemGroup Label="Shared code">
-    <_SandboxSource Include="$(MSBuildThisFileDirectory)**/*.cs" Exclude="$(_SandboxSourceExclude)" />
+    <_SandboxSource Include="$(MSBuildThisFileDirectory)**/*.cs" Exclude="$(MSBuildThisFileDirectory)Desktop/**;$(MSBuildThisFileDirectory)Web/**" />
     <Compile Include="@(_SandboxSource)" Link="%(RecursiveDir)%(Filename)%(Extension)" />
 
     <Compile Include="$(MSBuildThisFileDirectory)Program.cs.template" Link="Program.cs" Condition="'@(_SandboxSource)' == ''" />
-    <None Include="$(MSBuildThisFileDirectory)Program.cs.template" Link="Program.cs.template" Condition="'@(_SandboxSource)' != ''" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)Program.cs.template" Link="Program.cs.template" Condition="'@(_SandboxSource)' != ''" />
   </ItemGroup>
 
   <Target Name="CreateEntryPoint" BeforeTargets="CoreCompile" Condition="'@(_SandboxSource)' == ''">
