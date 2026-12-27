@@ -11,13 +11,14 @@ namespace KappaDuck.Khaos.Graphics.Shapes;
 /// <see cref="PolygonShape"/>.
 /// </summary>
 /// <remarks>
-/// A shape has a fill color and an optional outline, drawn inside it.
+/// A shape has a fill color, or an image, and an optional outline, drawn inside it.
 /// </remarks>
 public abstract class Shape : Transformable, IDrawable
 {
     private readonly TriangleBuffer _triangles = new();
 
     private float _builtForPixelsPerUnit;
+    private int _fillIndices;
     private bool _mustBuild = true;
 
     private protected Shape()
@@ -51,6 +52,43 @@ public abstract class Shape : Transformable, IDrawable
         set => Reshape(ref field, value);
     }
 
+    /// <summary>
+    /// Gets or sets the part of <see cref="Texture"/> the shape shows, in pixels of the image. <see langword="null"/> by
+    /// default, which shows the whole image.
+    /// </summary>
+    public RectI? Region
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            field = value;
+            Reshape();
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the image inside the shape, stretched to its width and its height. <see langword="null"/> by default,
+    /// which leaves the fill color alone.
+    /// </summary>
+    /// <remarks>
+    /// The image is multiplied by <see cref="FillColor"/>, so white leaves it as it is. The outline goes over it.
+    /// </remarks>
+    public Texture? Texture
+    {
+        get;
+        set
+        {
+            if (ReferenceEquals(field, value))
+                return;
+
+            field = value;
+            Reshape();
+        }
+    }
+
     private protected abstract Rect Bounds { get; }
 
     private protected float Outline => OutlineThickness > 0f ? OutlineThickness : 0f;
@@ -74,7 +112,16 @@ public abstract class Shape : Transformable, IDrawable
         if (HasChanged)
             ApplyTransform();
 
-        canvas.DrawTriangles(_triangles.Transformed, _triangles.Indices);
+        if (Texture is null)
+        {
+            canvas.DrawTriangles(_triangles.Transformed, _triangles.Indices);
+            return;
+        }
+
+        if (Region is not { IsEmpty: true })
+            canvas.DrawTriangles(Texture, _triangles.Transformed, _triangles.Indices[.._fillIndices]);
+
+        canvas.DrawTriangles(_triangles.Transformed, _triangles.Indices[_fillIndices..]);
     }
 
     private protected abstract void BuildFill(TriangleBuffer triangles, float pixelsPerUnit);
@@ -97,6 +144,10 @@ public abstract class Shape : Transformable, IDrawable
         _triangles.Clear();
 
         BuildFill(_triangles, pixelsPerUnit);
+        _fillIndices = _triangles.Indices.Length;
+
+        if (Texture is not null)
+            _triangles.StretchImage(Bounds, ShapeGeometry.TextureCoordinates(Region ?? new RectI(PointI.Zero, Texture.Size), Texture.Size));
 
         if (Outline > 0f)
             BuildOutline(_triangles, pixelsPerUnit);

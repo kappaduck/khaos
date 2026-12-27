@@ -42,6 +42,17 @@ internal static partial class SDLRender
         }
     }
 
+    internal static SDL_BlendMode ReadBlendMode(Texture texture)
+    {
+        unsafe
+        {
+            if (!GetTextureBlendMode(texture.Handle, out SDL_BlendMode mode))
+                throw new InvalidOperationException("SDL_GetTextureBlendMode could not read the blend mode of the texture.");
+
+            return mode;
+        }
+    }
+
     internal static SDL_BlendMode ReadDrawBlendMode(Renderer renderer)
     {
         unsafe
@@ -59,6 +70,17 @@ internal static partial class SDLRender
         {
             if (!GetDefaultTextureScaleMode(renderer.Handle, out SDL_ScaleMode mode))
                 throw new InvalidOperationException("SDL_GetDefaultTextureScaleMode could not read the scale mode of the renderer.");
+
+            return mode;
+        }
+    }
+
+    internal static SDL_ScaleMode ReadScaleMode(Texture texture)
+    {
+        unsafe
+        {
+            if (!GetTextureScaleMode(texture.Handle, out SDL_ScaleMode mode))
+                throw new InvalidOperationException("SDL_GetTextureScaleMode could not read the scale mode of the texture.");
 
             return mode;
         }
