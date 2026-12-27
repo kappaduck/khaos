@@ -3,6 +3,12 @@
 /sandbox/assets/*
 !/sandbox/assets/.gitkeep
 
+# Written by the Khaos build: khaos.js compiled from scripts/, dotnet.d.ts from the runtime pack
+src/Khaos/web/_khaos/*.js
+src/Khaos/web/_khaos/*.js.map
+src/Khaos/web/_khaos/*.d.ts
+src/Khaos/types/
+
 # Build outputs
 [Aa]rtifacts/
 [Bb]in/
