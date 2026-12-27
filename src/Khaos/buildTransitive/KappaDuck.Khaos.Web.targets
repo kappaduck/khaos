@@ -136,13 +136,13 @@
   </ItemGroup>
 
   <!--
-    Before the static web assets are collected, which only see Content items that exist by then. The page files are
-    made before the publish starts, so the settings are picked here: _IsPublishing is what dotnet publish sets.
+    Before the static web assets are collected, which only see Content items that exist by then. The settings of another
+    environment stay in a build and are left out of a publish, however it is started.
   -->
   <Target Name="KhaosAddPageFiles" BeforeTargets="ResolveProjectStaticWebAssets" Condition="'@(KhaosPageFile)' != ''">
-    <ItemGroup Condition="'$(_IsPublishing)' == 'true'">
-      <KhaosPageFile Remove="@(KhaosPageFile)"
-                     Condition="'%(KhaosPageFile.KhaosSettings)' == 'true' and '%(KhaosPageFile.KhaosPagePath)' != 'appsettings.json' and '%(KhaosPageFile.KhaosPagePath)' != 'appsettings.$(KhaosEnvironment).json'" />
+    <ItemGroup>
+      <KhaosPageFile Condition="'%(KhaosPageFile.KhaosSettings)' == 'true' and '%(KhaosPageFile.KhaosPagePath)' != 'appsettings.json' and '%(KhaosPageFile.KhaosPagePath)' != 'appsettings.$(KhaosEnvironment).json'"
+                     CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
     </ItemGroup>
 
     <ItemGroup>
