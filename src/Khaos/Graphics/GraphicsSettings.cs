@@ -12,7 +12,10 @@ internal sealed class GraphicsSettings(IConfigurationSection section) : SettingR
     internal static void Register(IServiceCollection services, IConfiguration configuration)
     {
         IConfigurationSection section = configuration.GetSection(GraphicsOptions.Section);
-        _ = services.PostConfigure<GraphicsOptions>(options => new GraphicsSettings(section).ApplyTo(options));
+
+        _ = services.AddOptions<GraphicsOptions>()
+                    .PostConfigure(options => new GraphicsSettings(section).ApplyTo(options))
+                    .ValidateOnStart();
     }
 
     protected override void Bind(GraphicsOptions options)
