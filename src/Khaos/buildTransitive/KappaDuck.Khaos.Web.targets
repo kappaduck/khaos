@@ -1,8 +1,7 @@
 <Project>
   <!--
-    Everything a Khaos game needs to run in the browser, for a project using
-    Sdk="Microsoft.NET.Sdk.WebAssembly". KappaDuck.Khaos.targets imports this file for such a
-    project; inside the Khaos repository, build/Games.targets imports KappaDuck.Khaos.targets by path.
+    What only the browser app of a game receives, a project using Sdk="Microsoft.NET.Sdk.WebAssembly".
+    KappaDuck.Khaos.targets imports this file.
 
       1. Links SDL into dotnet.native.wasm, from the .a files KappaDuck.Khaos.Native
          carries for the game's .NET version, after checking they match the workload's Emscripten.
@@ -11,7 +10,7 @@
          page's virtual file system: the app's own, and those of the game projects it references.
          `dotnet publish` keeps appsettings.json and the file of KhaosEnvironment only.
       4. After `dotnet publish`, copies the licenses into wwwroot and zips it into <KhaosGameName>.zip.
-      5. Makes CA1416 an error and passes the Khaos environment to the runtime's boot config.
+      5. Passes the Khaos environment to the runtime's boot config.
 
     Properties a game can set:
       KhaosAssetsDirectory      The assets folder, relative to the project. Default: assets/
@@ -131,17 +130,19 @@
 
   <!-- Link assets and settings in the page's virtual file system -->
   <ItemGroup>
+    <!-- The page downloads them, so they are not copied beside the app. -->
+    <Content Remove="@(KhaosAsset);@(KhaosSettingsFile)" />
     <KhaosPageFile Include="@(KhaosAsset);@(KhaosSettingsFile)" />
   </ItemGroup>
 
   <!--
-    Before the static web assets are collected, which only see Content items that exist by then. The page files are
-    made before the publish starts, so the settings are picked here: _IsPublishing is what dotnet publish sets.
+    Before the static web assets are collected, which only see Content items that exist by then. The settings of another
+    environment stay in a build and are left out of a publish, however it is started.
   -->
   <Target Name="KhaosAddPageFiles" BeforeTargets="ResolveProjectStaticWebAssets" Condition="'@(KhaosPageFile)' != ''">
-    <ItemGroup Condition="'$(_IsPublishing)' == 'true'">
-      <KhaosPageFile Remove="@(KhaosPageFile)"
-                     Condition="'%(KhaosPageFile.KhaosSettings)' == 'true' and '%(KhaosPageFile.KhaosPagePath)' != 'appsettings.json' and '%(KhaosPageFile.KhaosPagePath)' != 'appsettings.$(KhaosEnvironment).json'" />
+    <ItemGroup>
+      <KhaosPageFile Condition="'%(KhaosPageFile.KhaosSettings)' == 'true' and '%(KhaosPageFile.KhaosPagePath)' != 'appsettings.json' and '%(KhaosPageFile.KhaosPagePath)' != 'appsettings.$(KhaosEnvironment).json'"
+                     CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
     </ItemGroup>
 
     <ItemGroup>

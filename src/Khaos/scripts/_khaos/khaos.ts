@@ -109,7 +109,8 @@ async function run({ canvas, clickToPlay = true, args = [] }: StartOptions): Pro
 }
 
 async function createRuntime(screens: Screens, args: string[]): Promise<RuntimeAPI> {
-  const queryArgs = new URLSearchParams(window.location.search).getAll('arg');
+  const allArgs = [...new URLSearchParams(window.location.search).getAll('arg'), ...args];
+  const environment = findEnvironment(allArgs);
 
   const { canvas } = screens;
   let loader: LoadBootResourceCallback | undefined;
@@ -124,13 +125,17 @@ async function createRuntime(screens: Screens, args: string[]): Promise<RuntimeA
           screens.setTitle(title);
         }
 
+        if (environment && properties?.['KappaDuck.Khaos.Environment'] === 'Development') {
+          config.applicationEnvironment = environment;
+        }
+
         if (properties?.['KappaDuck.Khaos.Page.Brotli'] === true) {
           loader = await brotliLoader();
         }
       },
       onDownloadResourceProgress: (loaded, total) => screens.setProgress(loaded / total),
     })
-    .withApplicationArguments(...queryArgs, ...args)
+    .withApplicationArguments(...allArgs)
     .withEnvironmentVariable('SDL_EMSCRIPTEN_CANVAS_SELECTOR', `#${canvas.id}`)
     .withResourceLoader((...resource) => loader?.(...resource))
     .create();
@@ -139,6 +144,17 @@ async function createRuntime(screens: Screens, args: string[]): Promise<RuntimeA
   Object.assign(runtime.Module, { canvas });
 
   return runtime;
+}
+
+/** The environment of the arguments, as `--environment Staging` or `--environment=Staging`. The last one wins, as in .NET. */
+function findEnvironment(args: string[]): string | undefined {
+  const index = args.findLastIndex((arg) => /^--environment(=|$)/i.test(arg));
+
+  if (index === -1) {
+    return undefined;
+  }
+
+  return args[index]?.includes('=') ? args[index].split('=')[1] : args[index + 1];
 }
 
 /** The functions that Interop/Web/Browser.cs calls by name. */

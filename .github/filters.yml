@@ -29,7 +29,6 @@ template:
   - khaos.slnx
   - packages.slnf
   - src/**
-  - build/**
   - assets/**
   - readme.md
   - tools/Khaos.Tools/**

@@ -16,20 +16,20 @@
     <IsPackable>false</IsPackable>
 
     <ArtifactsPath>$(KhaosRoot)artifacts</ArtifactsPath>
-    <AssemblyName Condition="'$(FileBasedProgram)' != 'true'">KappaDuck.$(MSBuildProjectName)</AssemblyName>
+    <AssemblyName Condition="'$(FileBasedProgram)' != 'true' and '$(IsKhaosGame)' != 'true'">KappaDuck.$(MSBuildProjectName)</AssemblyName>
     <RootNamespace>$(AssemblyName)</RootNamespace>
 
     <!-- Experimental feature: https://github.com/dotnet/core/blob/main/release-notes/11.0/preview/rc1/csharp.md#unsafe-evolution-refinements -->
     <Features Condition="'$(FileBasedProgram)' != 'true'">$(Features);updated-memory-safety-rules</Features>
-
-    <!-- Configure packages which are only Development dependency -->
-    <!-- https://github.com/NuGet/Home/wiki/DevelopmentDependency-support-for-PackageReference -->
-    <DevAssets>runtime;build;native;contentfiles;analyzers;buildtransitive</DevAssets>
   </PropertyGroup>
 
   <ItemGroup Label="Configure analyzer rules">
     <GlobalAnalyzerConfigFiles Include="$(KhaosRoot)rules/*.editorconfig" />
   </ItemGroup>
 
-  <Import Project="$(KhaosRoot)build/Games.props" Condition="'$(IsKhaosGame)' == 'true'" />
+  <PropertyGroup Condition="'$(IsKhaosGame)' == 'true'">
+    <UseKhaosAnalyzers>true</UseKhaosAnalyzers>
+  </PropertyGroup>
+
+  <Import Project="$(KhaosRoot)src/Khaos/buildTransitive/KappaDuck.Khaos.props" Condition="'$(IsKhaosGame)' == 'true'" />
 </Project>

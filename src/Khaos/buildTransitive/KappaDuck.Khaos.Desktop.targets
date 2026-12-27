@@ -1,0 +1,30 @@
+<Project>
+  <!-- What only the desktop app of a game receives. KappaDuck.Khaos.targets imports this file. -->
+  <PropertyGroup Label="Desktop" Condition="'$(ApplicationIcon)' == ''">
+    <ApplicationIcon>$(MSBuildThisFileDirectory)khaos.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup Label="Window icon" Condition="'$(KhaosWindowIcon)' != ''">
+    <EmbeddedResource Include="$(KhaosWindowIcon)" LogicalName="KappaDuck.Khaos.WindowIcon.png" />
+  </ItemGroup>
+
+  <!-- The executable has the name of the game. It ends with .exe on Windows only. -->
+  <Target Name="KhaosRenamePublishedExecutable" AfterTargets="Publish"
+            Condition="'$(KhaosGameName)' != '' and '$(KhaosGameName)' != '$(TargetName)'">
+    <PropertyGroup>
+      <_KhaosPublishDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(PublishDir)'))</_KhaosPublishDir>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <_KhaosPublishedExecutable Include="$(_KhaosPublishDir)$(TargetName)" Condition="Exists('$(_KhaosPublishDir)$(TargetName)')" />
+      <_KhaosPublishedExecutable Include="$(_KhaosPublishDir)$(TargetName).exe" Condition="Exists('$(_KhaosPublishDir)$(TargetName).exe')" />
+      <_KhaosPublishedBinary Include="@(_KhaosPublishedExecutable)" />
+      <_KhaosPublishedBinary Include="$(_KhaosPublishDir)$(TargetName)*.pdb;$(_KhaosPublishDir)$(TargetName)*.dbg" Condition="'$(PublishAot)' == 'true'" />
+      <_KhaosPublishedBinary KhaosRenamed="$(_KhaosPublishDir)$(KhaosGameName)$([System.String]::Copy('%(Filename)%(Extension)').Substring($(TargetName.Length)))" />
+    </ItemGroup>
+
+    <Move SourceFiles="@(_KhaosPublishedBinary)" DestinationFiles="@(_KhaosPublishedBinary->'%(KhaosRenamed)')" />
+    <Message Importance="high" Text="$(MSBuildProjectName) -> $(_KhaosPublishDir)$(KhaosGameName)$([System.String]::Copy('%(_KhaosPublishedExecutable.Filename)%(_KhaosPublishedExecutable.Extension)').Substring($(TargetName.Length)))"
+             Condition="'@(_KhaosPublishedExecutable)' != ''" />
+  </Target>
+</Project>

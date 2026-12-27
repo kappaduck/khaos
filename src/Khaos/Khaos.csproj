@@ -5,6 +5,12 @@
     <UseKhaosNativeSearchPaths>true</UseKhaosNativeSearchPaths>
   </PropertyGroup>
 
+  <PropertyGroup Label="Package">
+    <Title>Khaos</Title>
+    <Description>A .NET game engine in plain C#, on SDL3, for Windows, Linux and the browser. Make chaos. Khaos keeps the order.</Description>
+    <PackageTags>$(PackageTags);desktop;windows;linux;browser;wasm</PackageTags>
+  </PropertyGroup>
+
   <ItemGroup Label="Global usings">
     <Using Include="KappaDuck.Khaos.Interop" />
     <Using Include="KappaDuck.Khaos.Interop.SDL" />
@@ -14,12 +20,6 @@
     <Using Include="System.Runtime.InteropServices" />
     <Using Include="System.Runtime.InteropServices.Marshalling" />
   </ItemGroup>
-
-  <PropertyGroup Label="Package">
-    <Title>Khaos</Title>
-    <Description>A .NET game framework in plain C#, on SDL3, for Windows, Linux and the browser. Make chaos. Khaos keeps the order.</Description>
-    <PackageTags>$(PackageTags);desktop;windows;linux;browser;wasm</PackageTags>
-  </PropertyGroup>
 
   <ItemGroup Label="Packages">
     <PackageReference Include="KappaDuck.Khaos.Native" />
@@ -41,9 +41,14 @@
     <None Include="@(_KhaosCompiledScript)" Pack="true" PackagePath="web/_khaos/" />
   </ItemGroup>
 
-  <Target Name="PackAnalyzers" DependsOnTargets="ResolveReferences" BeforeTargets="_GetPackageFiles">
+  <!-- Once per target framework: https://learn.microsoft.com/nuget/reference/msbuild-targets -->
+  <PropertyGroup Label="Analyzers in the package">
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackAnalyzers</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
+  <Target Name="PackAnalyzers" DependsOnTargets="ResolveReferences">
     <ItemGroup>
-      <None Include="@(Analyzer)" Condition="'%(Filename)' == 'KappaDuck.Khaos.Analyzers'" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+      <TfmSpecificPackageFile Include="@(Analyzer)" Condition="'%(Filename)' == 'KappaDuck.Khaos.Analyzers'" PackagePath="analyzers/dotnet/cs" />
     </ItemGroup>
   </Target>
 
