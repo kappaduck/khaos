@@ -80,6 +80,18 @@ public sealed partial class Canvas
     }
 
     /// <summary>
+    /// Draws triangles, three vertices for each one, whose colors blend into each other.
+    /// </summary>
+    /// <remarks>
+    /// It draws them all at once, so give every triangle of a gradient, a trail or a ground to one call.
+    /// </remarks>
+    /// <param name="vertices">The corners of the triangles, three by three, in any order around each one.</param>
+    /// <exception cref="ArgumentException">The number of vertices is not a multiple of three.</exception>
+    /// <exception cref="InvalidOperationException">The game has exited.</exception>
+    /// <exception cref="PlatformException">The graphics driver could not draw the triangles.</exception>
+    public void DrawTriangles(params ReadOnlySpan<Vertex> vertices) => DrawVertices(null, new SizeI(1, 1), vertices);
+
+    /// <summary>
     /// Fills a circle with one color.
     /// </summary>
     /// <param name="circle">The circle to fill, in units.</param>
@@ -126,7 +138,33 @@ public sealed partial class Canvas
         if (indices.IsEmpty)
             return;
 
-        ReadOnlySpan<SDL_Vertex> placed = Place(vertices);
-        SDL3.ThrowIfFailed(unsafe (SDL3.RenderGeometry(handle, null, in placed[0], placed.Length, in indices[0], indices.Length)));
+        ReadOnlySpan<SDL_Vertex> transformed = ApplyTransform(vertices);
+
+        SDL3.ThrowIfFailed(unsafe (SDL3.RenderGeometry(handle, null, in transformed[0], transformed.Length, in indices[0], indices.Length)));
+    }
+
+    private void DrawVertices(SDL_Texture* texture, SizeI size, ReadOnlySpan<Vertex> vertices)
+    {
+        if (vertices.Length % 3 != 0)
+            throw new ArgumentException($"A triangle takes three vertices, so {vertices.Length} vertices leave one unfinished.", nameof(vertices));
+
+        SDL_Renderer* handle = _renderer.Handle;
+
+        if (vertices.IsEmpty)
+            return;
+
+        Span<SDL_Vertex> converted = RoomFor(vertices.Length);
+
+        for (int i = 0; i < vertices.Length; i++)
+        {
+            Point inImage = vertices[i].TextureCoordinates;
+
+            converted[i] = new SDL_Vertex(vertices[i].Position, new SDL_FColor(vertices[i].Color), new Point(inImage.X / size.Width, inImage.Y / size.Height));
+        }
+
+        if (_depth != 0)
+            ShapeGeometry.Transform(converted, Transform.Matrix, converted);
+
+        SDL3.ThrowIfFailed(unsafe (SDL3.RenderGeometry(handle, texture, in converted[0], converted.Length, null, 0)));
     }
 }

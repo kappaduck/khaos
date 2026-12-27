@@ -36,20 +36,37 @@ internal static class ShapeGeometry
         return new Rect(rectangle.X + inset, rectangle.Y + inset, rectangle.Width - (2f * inset), rectangle.Height - (2f * inset));
     }
 
-    internal static void Place(ReadOnlySpan<SDL_Vertex> vertices, Matrix3x2 matrix, Span<SDL_Vertex> placed)
+    internal static void Transform(ReadOnlySpan<SDL_Vertex> vertices, Matrix3x2 matrix, Span<SDL_Vertex> transformed)
     {
         for (int i = 0; i < vertices.Length; i++)
         {
             SDL_Vertex vertex = vertices[i];
             Point moved = (Point)Vector2.Transform((Vector2)vertex.Position, matrix);
 
-            placed[i] = new SDL_Vertex(moved, vertex.Color, vertex.TextureCoordinates);
+            transformed[i] = new SDL_Vertex(moved, vertex.Color, vertex.TextureCoordinates);
         }
     }
+
+    internal static int PolygonOutlineIndices(int points) => points * QuadIndices;
+
+    internal static int PolygonOutlineVertices(int points) => points * 2;
 
     internal static int RingIndices(int segments) => segments * QuadIndices;
 
     internal static int RingVertices(int segments) => segments * 2;
+
+    internal static void StretchImage(Span<SDL_Vertex> vertices, Rect bounds, Rect textureCoordinates)
+    {
+        for (int i = 0; i < vertices.Length; i++)
+        {
+            SDL_Vertex vertex = vertices[i];
+            float x = (vertex.Position.X - bounds.X) / bounds.Width;
+            float y = (vertex.Position.Y - bounds.Y) / bounds.Height;
+            Point inImage = new(textureCoordinates.X + (x * textureCoordinates.Width), textureCoordinates.Y + (y * textureCoordinates.Height));
+
+            vertices[i] = new SDL_Vertex(vertex.Position, vertex.Color, inImage);
+        }
+    }
 
     internal static Rect TextureCoordinates(RectI region, SizeI image)
         => new((float)region.X / image.Width, (float)region.Y / image.Height, (float)region.Width / image.Width, (float)region.Height / image.Height);
@@ -93,6 +110,30 @@ internal static class ShapeGeometry
         vertices[3] = new SDL_Vertex(from + side, color);
 
         WriteQuad(indices, firstVertex, firstVertex + 1, firstVertex + 2, firstVertex + 3);
+    }
+
+    internal static void WritePolygon(ReadOnlySpan<Point> points, ReadOnlySpan<int> triangles, SDL_FColor color, Span<SDL_Vertex> vertices, Span<int> indices, int firstVertex = 0)
+    {
+        for (int i = 0; i < points.Length; i++)
+            vertices[i] = new SDL_Vertex(points[i], color);
+
+        for (int i = 0; i < triangles.Length; i++)
+            indices[i] = firstVertex + triangles[i];
+    }
+
+    internal static void WritePolygonOutline(ReadOnlySpan<Point> outer, ReadOnlySpan<Point> inner, SDL_FColor color, Span<SDL_Vertex> vertices, Span<int> indices, int firstVertex = 0)
+    {
+        for (int corner = 0; corner < outer.Length; corner++)
+        {
+            int next = corner + 1 == outer.Length ? 0 : corner + 1;
+            int outerCorner = firstVertex + (corner * 2);
+            int nextOuterCorner = firstVertex + (next * 2);
+
+            vertices[corner * 2] = new SDL_Vertex(outer[corner], color);
+            vertices[(corner * 2) + 1] = new SDL_Vertex(inner[corner], color);
+
+            WriteQuad(indices[(corner * QuadIndices)..], outerCorner, nextOuterCorner, nextOuterCorner + 1, outerCorner + 1);
+        }
     }
 
     internal static void WriteRectangle(Rect rectangle, SDL_FColor color, Span<SDL_Vertex> vertices, Span<int> indices, int firstVertex = 0)

@@ -13,6 +13,8 @@ internal sealed class ShapeGeometryTests
 {
     private const float Tolerance = 1e-4f;
 
+    private static readonly Point[] _corners = [new(0f, 0f), new(30f, 0f), new(0f, 30f)];
+    private static readonly Point[] _innerCorners = [new(5f, 5f), new(15f, 5f), new(5f, 15f)];
     private static readonly SDL_FColor _teal = new(Color.Teal);
 
     private readonly int[] _indices = new int[64];
@@ -218,6 +220,64 @@ internal sealed class ShapeGeometryTests
     }
 
     [Test]
+    public async Task WritePolygonShouldKeepTheOrderOfThePoints()
+    {
+        ShapeGeometry.WritePolygon(_corners, [0, 1, 2], _teal, _vertices, _indices);
+
+        await _vertices[0].Position.Should().BeEqualTo(_corners[0]);
+        await _vertices[1].Position.Should().BeEqualTo(_corners[1]);
+        await _vertices[2].Position.Should().BeEqualTo(_corners[2]);
+    }
+
+    [Test]
+    public async Task WritePolygonShouldGiveTheColorToEveryPoint()
+    {
+        ShapeGeometry.WritePolygon(_corners, [0, 1, 2], _teal, _vertices, _indices);
+
+        await _vertices.Take(3).All(static vertex => (vertex.Color.R, vertex.Color.G, vertex.Color.B, vertex.Color.A) == (_teal.R, _teal.G, _teal.B, _teal.A)).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task WritePolygonShouldCountItsIndicesFromTheFirstVertex()
+    {
+        int[] expected = [10, 8, 9];
+
+        ShapeGeometry.WritePolygon(_corners, [2, 0, 1], _teal, _vertices, _indices, 8);
+
+        await _indices[..3].Should().BeEquivalentTo(expected, EqualityComparer<int>.Default, CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task WritePolygonOutlineShouldPairEachOuterCornerWithItsInnerOne()
+    {
+        ShapeGeometry.WritePolygonOutline(_corners, _innerCorners, _teal, _vertices, _indices);
+
+        for (int corner = 0; corner < 3; corner++)
+        {
+            await _vertices[corner * 2].Position.Should().BeEqualTo(_corners[corner]);
+            await _vertices[(corner * 2) + 1].Position.Should().BeEqualTo(_innerCorners[corner]);
+        }
+    }
+
+    [Test]
+    public async Task WritePolygonOutlineShouldMakeOneQuadPerSide()
+    {
+        int[] expected = [0, 2, 3, 0, 3, 1, 2, 4, 5, 2, 5, 3, 4, 0, 1, 4, 1, 5];
+
+        ShapeGeometry.WritePolygonOutline(_corners, _innerCorners, _teal, _vertices, _indices);
+
+        await _indices[..ShapeGeometry.PolygonOutlineIndices(3)].Should().BeEquivalentTo(expected, EqualityComparer<int>.Default, CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task WritePolygonOutlineShouldCountItsIndicesFromTheFirstVertex()
+    {
+        ShapeGeometry.WritePolygonOutline(_corners, _innerCorners, _teal, _vertices, _indices, 5);
+
+        await (_indices.Take(18).Min(), _indices.Take(18).Max()).Should().BeEqualTo((5, 10));
+    }
+
+    [Test]
     public async Task WriteLineShouldPutHalfTheThicknessOnEachSideOfTheSegment()
     {
         ShapeGeometry.WriteLine(new Point(10f, 50f), new Point(40f, 50f), 4f, _teal, _vertices, _indices);
@@ -263,6 +323,31 @@ internal sealed class ShapeGeometryTests
         Rect coordinates = ShapeGeometry.TextureCoordinates(new RectI(16, 8, 32, 16), new SizeI(64, 32));
 
         await coordinates.Should().BeEqualTo(new Rect(0.25f, 0.25f, 0.5f, 0.5f));
+    }
+
+    [Test]
+    public async Task StretchImageShouldGiveEachVertexItsPlaceInTheImage()
+    {
+        ShapeGeometry.WritePolygon([new Point(10f, 20f), new Point(40f, 60f), new Point(25f, 40f)], [0, 1, 2], _teal, _vertices, _indices);
+
+        ShapeGeometry.StretchImage(_vertices.AsSpan(0, 3), new Rect(10f, 20f, 30f, 40f), new Rect(0.25f, 0.5f, 0.5f, 0.5f));
+
+        await _vertices[0].TextureCoordinates.Should().BeEqualTo(new Point(0.25f, 0.5f));
+        await _vertices[1].TextureCoordinates.Should().BeEqualTo(new Point(0.75f, 1f));
+        await _vertices[2].TextureCoordinates.Should().BeEqualTo(new Point(0.5f, 0.75f));
+    }
+
+    [Test]
+    public async Task StretchImageShouldKeepThePositionAndTheColor()
+    {
+        ShapeGeometry.WritePolygon(_corners, [0, 1, 2], _teal, _vertices, _indices);
+
+        ShapeGeometry.StretchImage(_vertices.AsSpan(0, 3), new Rect(0f, 0f, 30f, 30f), new Rect(0f, 0f, 1f, 1f));
+
+        SDL_FColor color = _vertices[1].Color;
+
+        await _vertices[1].Position.Should().BeEqualTo(_corners[1]);
+        await (color.R, color.G, color.B, color.A).Should().BeEqualTo((_teal.R, _teal.G, _teal.B, _teal.A));
     }
 
     [Test]

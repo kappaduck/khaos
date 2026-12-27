@@ -92,6 +92,17 @@ internal static partial class SDL3
 
     /// <safety>
     /// <paramref name="renderer"/> must be a renderer SDL created that is not destroyed yet.
+    /// <paramref name="texture"/> must be null or a texture of <paramref name="renderer"/> that is not destroyed yet.
+    /// <paramref name="vertices"/> must start <paramref name="vertexCount"/> vertices.
+    /// <paramref name="indices"/> must be null, with an <paramref name="indexCount"/> of 0. SDL then takes the vertices three by three.
+    /// SDL copies the vertices before it returns, so they only have to live for the call.
+    /// </safety>
+    [LibraryImport(nameof(SDL3), EntryPoint = "SDL_RenderGeometry")]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static unsafe partial bool RenderGeometry(SDL_Renderer* renderer, SDL_Texture* texture, in SDL_Vertex vertices, int vertexCount, int* indices, int indexCount);
+
+    /// <safety>
+    /// <paramref name="renderer"/> must be a renderer SDL created that is not destroyed yet.
     /// </safety>
     [LibraryImport(nameof(SDL3), EntryPoint = "SDL_RenderPresent")]
     [return: MarshalAs(UnmanagedType.U1)]

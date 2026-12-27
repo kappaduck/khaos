@@ -12,7 +12,7 @@ public sealed partial class Canvas
     private int _cameraDepth;
     private RectI _cameraViewport;
     private int _depth;
-    private SDL_Vertex[] _placed = [];
+    private SDL_Vertex[] _transformed = [];
     private Transform[] _pushed = new Transform[8];
 
     /// <summary>
@@ -115,20 +115,24 @@ public sealed partial class Canvas
         SetViewport(null);
     }
 
-    private ReadOnlySpan<SDL_Vertex> Place(ReadOnlySpan<SDL_Vertex> vertices)
+    private ReadOnlySpan<SDL_Vertex> ApplyTransform(ReadOnlySpan<SDL_Vertex> vertices)
     {
         if (_depth == 0)
             return vertices;
 
-        if (_placed.Length < vertices.Length)
-            Array.Resize(ref _placed, Math.Max(vertices.Length, _placed.Length * 2));
+        Span<SDL_Vertex> transformed = RoomFor(vertices.Length);
 
-        Matrix3x2 matrix = _pushed[_depth - 1].Matrix;
-        Span<SDL_Vertex> placed = _placed.AsSpan(0, vertices.Length);
+        ShapeGeometry.Transform(vertices, Transform.Matrix, transformed);
 
-        ShapeGeometry.Place(vertices, matrix, placed);
+        return transformed;
+    }
 
-        return placed;
+    private Span<SDL_Vertex> RoomFor(int vertices)
+    {
+        if (_transformed.Length < vertices)
+            Array.Resize(ref _transformed, Math.Max(vertices, _transformed.Length * 2));
+
+        return _transformed.AsSpan(0, vertices);
     }
 
     private void SetViewport(RectI? viewport)

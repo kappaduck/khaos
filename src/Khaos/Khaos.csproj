@@ -79,13 +79,12 @@
     <_KhaosScript Include="scripts/_khaos/*.ts" />
   </ItemGroup>
 
-  <Target Name="KhaosBundleScripts" AfterTargets="RunTscCompile" Condition="'$(TypeScriptCompileBlocked)' != 'true'"
-          Inputs="@(_KhaosScript);tsconfig.json;web/_khaos/khaos.css" Outputs="web/_khaos/khaos.js;web/_khaos/khaos.min.js;web/_khaos/khaos.min.css">
+  <Target Name="KhaosBundleScripts" AfterTargets="RunTscCompile" Condition="'$(TypeScriptCompileBlocked)' != 'true'" Inputs="@(_KhaosScript);tsconfig.json;web/_khaos/khaos.css" Outputs="web/_khaos/khaos.js;web/_khaos/khaos.min.js;web/_khaos/khaos.min.css">
     <PropertyGroup>
       <_EsbuildPlatform>$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant())</_EsbuildPlatform>
       <_Esbuild Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(PkgESBuild_MSBuild)/tools/win-$(_EsbuildPlatform)/esbuild.exe</_Esbuild>
       <_Esbuild Condition="$([MSBuild]::IsOSPlatform('Linux'))">$(PkgESBuild_MSBuild)/tools/linux-$(_EsbuildPlatform)/esbuild</_Esbuild>
-      <_EsbuildCommand>&quot;$(_Esbuild)&quot; --sourcemap --log-level=warning</_EsbuildCommand>
+      <_EsbuildCommand>"$(_Esbuild)" --sourcemap --log-level=warning</_EsbuildCommand>
       <_EsbuildScript>scripts/_khaos/khaos.ts --bundle --format=esm --external:../_framework/dotnet.js</_EsbuildScript>
     </PropertyGroup>
 
