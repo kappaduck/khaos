@@ -145,6 +145,33 @@ internal sealed class CanvasTransformsTests : IDisposable
     }
 
     [Test]
+    public async Task EndFrameShouldGiveTheWholeGameBackAfterACameraNeverDisposed()
+    {
+        _ = _canvas.Push(new Camera2D(new SizeI(100, 100)) { Viewport = new RectI(0, 0, 100, 100) });
+
+        try
+        {
+            _canvas.EndFrame();
+        }
+        catch (InvalidOperationException)
+        {
+        }
+
+        _canvas.Fill(new Rect(200f, 200f, 10f, 10f), Color.Teal);
+
+        await SDLRender.ReadPixel(_renderer, 205, 205).Should().BeEqualTo(Color.Teal);
+    }
+
+    [Test]
+    public async Task PushShouldKeepEveryTransformHoweverDeep()
+    {
+        Point deepest = OriginInside(20);
+
+        await deepest.Should().BeEqualTo(new Point(20f, 0f));
+        await _canvas.Transform.Should().BeEqualTo(Transform.Identity);
+    }
+
+    [Test]
     public async Task FillRectShouldMoveWithAPush()
     {
         using (_canvas.Push(_moveRight))
@@ -323,5 +350,14 @@ internal sealed class CanvasTransformsTests : IDisposable
         }
 
         await pixelsPerUnit.Should().BeEqualTo(3f);
+    }
+
+    private Point OriginInside(int pushes)
+    {
+        if (pushes == 0)
+            return _canvas.Transform.TransformPoint(Point.Zero);
+
+        using (_canvas.Push(Transform.CreateTranslation(Vector2.UnitX)))
+            return OriginInside(pushes - 1);
     }
 }

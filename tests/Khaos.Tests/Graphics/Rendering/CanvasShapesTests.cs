@@ -7,6 +7,7 @@ using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Mathematics;
 using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.Logging.Abstractions;
+using System.Numerics;
 
 namespace KappaDuck.Khaos.Tests.Graphics.Rendering;
 
@@ -304,6 +305,87 @@ internal sealed class CanvasShapesTests : IDisposable
         _canvas.Draw(new Circle(_center, 0f), Color.Teal);
 
         await SDLRender.ReadPixel(_renderer, 50, 50).Should().BeEqualTo(Color.Black);
+    }
+
+    [Test]
+    public async Task DrawTrianglesShouldGiveEachCornerItsColor()
+    {
+        _canvas.DrawTriangles(new Vertex(new Point(100f, 10f), Color.Red), new Vertex(new Point(190f, 190f), Color.Lime), new Vertex(new Point(10f, 190f), Color.Blue));
+
+        Color top = SDLRender.ReadPixel(_renderer, 100, 14);
+        Color right = SDLRender.ReadPixel(_renderer, 186, 188);
+        Color left = SDLRender.ReadPixel(_renderer, 14, 188);
+
+        await (top.R > 230, right.G > 230, left.B > 230).Should().BeEqualTo((true, true, true));
+    }
+
+    [Test]
+    public async Task DrawTrianglesShouldBlendTheColorsInTheMiddle()
+    {
+        _canvas.DrawTriangles(new Vertex(new Point(100f, 10f), Color.Red), new Vertex(new Point(190f, 190f), Color.Lime), new Vertex(new Point(10f, 190f), Color.Blue));
+
+        Color middle = SDLRender.ReadPixel(_renderer, 100, 130);
+
+        await ((int)middle.R).Should().BeCloseTo(85, 3);
+        await ((int)middle.G).Should().BeCloseTo(85, 3);
+        await ((int)middle.B).Should().BeCloseTo(85, 3);
+    }
+
+    [Test]
+    public async Task DrawTrianglesShouldDrawEveryTriangle()
+    {
+        _canvas.DrawTriangles(
+        [
+            new Vertex(new Point(0f, 0f), Color.Teal), new Vertex(new Point(20f, 0f), Color.Teal), new Vertex(new Point(0f, 20f), Color.Teal),
+            new Vertex(new Point(100f, 0f), Color.Gold), new Vertex(new Point(120f, 0f), Color.Gold), new Vertex(new Point(100f, 20f), Color.Gold)
+        ]);
+
+        await SDLRender.ReadPixel(_renderer, 5, 5).Should().BeEqualTo(Color.Teal);
+        await SDLRender.ReadPixel(_renderer, 105, 5).Should().BeEqualTo(Color.Gold);
+        await SDLRender.ReadPixel(_renderer, 60, 5).Should().BeEqualTo(Color.Black);
+    }
+
+    [Test]
+    public async Task DrawTrianglesShouldDrawATriangleThatTurnsTheOtherWay()
+    {
+        _canvas.DrawTriangles(new Vertex(new Point(0f, 0f), Color.Teal), new Vertex(new Point(0f, 20f), Color.Teal), new Vertex(new Point(20f, 0f), Color.Teal));
+
+        await SDLRender.ReadPixel(_renderer, 5, 5).Should().BeEqualTo(Color.Teal);
+    }
+
+    [Test]
+    public async Task DrawTrianglesShouldMoveWithAPush()
+    {
+        using (_canvas.Push(Transform.CreateTranslation(new Vector2(100f, 0f))))
+            _canvas.DrawTriangles(new Vertex(new Point(0f, 0f), Color.Teal), new Vertex(new Point(20f, 0f), Color.Teal), new Vertex(new Point(0f, 20f), Color.Teal));
+
+        await SDLRender.ReadPixel(_renderer, 105, 5).Should().BeEqualTo(Color.Teal);
+        await SDLRender.ReadPixel(_renderer, 5, 5).Should().BeEqualTo(Color.Black);
+    }
+
+    [Test]
+    public async Task DrawTrianglesShouldDrawNothingWithoutVertices()
+    {
+        _canvas.DrawTriangles();
+
+        await SDLRender.ReadPixel(_renderer, 0, 0).Should().BeEqualTo(Color.Black);
+    }
+
+    [Test]
+    public async Task DrawTrianglesShouldRejectAnUnfinishedTriangle()
+    {
+        Vertex vertex = new(Point.Zero, Color.Teal);
+
+        await Assert.That(() => _canvas.DrawTriangles(vertex, vertex, vertex, vertex)).Throws<ArgumentException>().WithParameterName("vertices");
+    }
+
+    [Test]
+    public async Task DrawTrianglesShouldThrowOnceTheRendererIsDisposed()
+    {
+        Vertex vertex = new(Point.Zero, Color.Teal);
+        _renderer.Dispose();
+
+        await Assert.That(() => _canvas.DrawTriangles(vertex, vertex, vertex)).Throws<InvalidOperationException>().WithMessage("The game has exited, so it cannot draw anymore.");
     }
 
     [Test]

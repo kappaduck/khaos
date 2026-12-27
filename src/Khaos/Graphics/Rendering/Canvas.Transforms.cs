@@ -120,15 +120,19 @@ public sealed partial class Canvas
         if (_depth == 0)
             return vertices;
 
-        if (_transformed.Length < vertices.Length)
-            Array.Resize(ref _transformed, Math.Max(vertices.Length, _transformed.Length * 2));
+        Span<SDL_Vertex> transformed = RoomFor(vertices.Length);
 
-        Matrix3x2 matrix = _pushed[_depth - 1].Matrix;
-        Span<SDL_Vertex> transformed = _transformed.AsSpan(0, vertices.Length);
-
-        ShapeGeometry.Transform(vertices, matrix, transformed);
+        ShapeGeometry.Transform(vertices, Transform.Matrix, transformed);
 
         return transformed;
+    }
+
+    private Span<SDL_Vertex> RoomFor(int vertices)
+    {
+        if (_transformed.Length < vertices)
+            Array.Resize(ref _transformed, Math.Max(vertices, _transformed.Length * 2));
+
+        return _transformed.AsSpan(0, vertices);
     }
 
     private void SetViewport(RectI? viewport)

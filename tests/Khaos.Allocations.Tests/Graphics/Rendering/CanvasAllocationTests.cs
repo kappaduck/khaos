@@ -65,6 +65,15 @@ internal sealed class CanvasAllocationTests : IDisposable
     }
 
     [Test]
+    public async Task DrawTrianglesShouldNotAllocate()
+    {
+        long allocated = Allocated.By(_canvas, static canvas
+            => canvas.DrawTriangles(new Vertex(new Point(100f, 10f), Color.Red), new Vertex(new Point(190f, 190f), Color.Lime), new Vertex(new Point(10f, 190f), Color.Blue)));
+
+        await allocated.Should().BeZero();
+    }
+
+    [Test]
     public async Task DrawingInsideAPushShouldNotAllocate()
     {
         long allocated = Allocated.By(_canvas, static canvas =>
