@@ -14,7 +14,7 @@ namespace KappaDuck.Khaos.CodeFixes.Assets;
 
 [Shared]
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(RenamedAssetCodeFix))]
-internal class RenamedAssetCodeFix : CodeFixProvider
+public sealed class RenamedAssetCodeFix : CodeFixProvider
 {
     private const string AssetWithoutFile = "KHAOS013";
     private const int MaxProposals = 3;
