@@ -1,6 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Assets;
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Windowing;
@@ -11,6 +12,8 @@ namespace KappaDuck.Khaos.Hosting.Engine;
 
 internal sealed record EngineArguments
 {
+    internal AssetLibrary Assets { get; init; } = new();
+
     internal TimeProvider Clock { get; init; } = TimeProvider.System;
 
     internal EngineOptions Engine { get; init; } = new();

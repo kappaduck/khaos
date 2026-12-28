@@ -1,6 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Assets;
 using KappaDuck.Khaos.Events;
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
@@ -44,6 +45,17 @@ public abstract class Game2D
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> or <paramref name="height"/> is less than 1.</exception>
     protected Game2D(string title, int width, int height) : this(width, height)
         => _title = title;
+
+    /// <summary>
+    /// Gets the assets of the game, to load its files, such as <c>Assets.Load(Assets.Sprites.Duck)</c>. Use it from
+    /// <see cref="Initialize"/> or later.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The assets are not ready yet: the game is still being created.</exception>
+    public AssetLibrary Assets
+    {
+        get => field ?? throw NotReady();
+        internal set;
+    }
 
     /// <summary>
     /// Gets or sets the color behind everything your game draws. Khaos fills the game with it before each
