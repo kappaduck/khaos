@@ -8,6 +8,6 @@
   </ItemGroup>
 
   <ItemGroup Label="How a file gets its name, the same as in the analyzers">
-    <Compile Include="$(KhaosRoot)analyzers/Khaos.Analyzers/Assets/Helpers/AssetPaths.cs" Link="Assets/AssetPaths.cs" />
+    <Compile Include="$(KhaosRoot)analyzers/Khaos.Analyzers/Assets/Helpers/AssetPaths.cs" Link="Assets/Helpers/AssetPaths.cs" />
   </ItemGroup>
 </Project>
