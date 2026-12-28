@@ -35,6 +35,15 @@ internal static partial class Assets;
 
 For a second class, give it a folder of its own, such as `[AssetFolder("assets/sprites")]`.
 
+The path is the one your game loads, so it always starts with `assets`, whatever the folder is called in your project. To keep your files in
+a folder with another name, set it in the `.csproj` of your game, and leave `[AssetFolder("assets")]` as it is:
+
+```xml
+<PropertyGroup>
+  <KhaosAssetsDirectory>files/</KhaosAssetsDirectory>
+</PropertyGroup>
+```
+
 ## Suppressing
 
 Not possible: the class would have no names.
