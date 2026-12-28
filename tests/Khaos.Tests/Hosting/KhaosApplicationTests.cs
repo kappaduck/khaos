@@ -90,6 +90,17 @@ internal sealed class KhaosApplicationTests : IDisposable
     }
 
     [Test]
+    public async Task RunShouldGiveTheGameTheKeyboardInjectedIntoItsServices()
+    {
+        KhaosApplicationBuilder builder = _host.Create();
+        builder.Services.AddSingleton<InjectedServices>();
+
+        _ = builder.Build<HostedGame>().Run();
+
+        await _host.Game.Keyboard.Should().BeSameReferenceAs(_host.Game.Injected?.Keyboard);
+    }
+
+    [Test]
     public async Task RunShouldOpenTheWindowWithTheTitleOfTheGame()
     {
         KhaosApplication application = _host.Create().Build<HostedGame>();

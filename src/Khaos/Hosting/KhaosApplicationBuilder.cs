@@ -5,6 +5,7 @@ using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Hosting.Logging;
 using KappaDuck.Khaos.Hosting.Logging.Console;
+using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -97,6 +98,7 @@ public sealed class KhaosApplicationBuilder
 
         _ = Services.AddSingleton<IConfiguration>(Configuration);
         _ = Services.AddSingleton(new Window());
+        _ = Services.AddSingleton(new Keyboard());
         _ = Services.AddSingleton<TGame>();
 
         Services.Insert(0, ServiceDescriptor.Singleton<IConfigureOptions<WindowOptions>, WindowConfigureOptions<TGame>>());

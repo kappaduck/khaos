@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Graphics;
+using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -17,6 +18,8 @@ internal sealed record EngineArguments
     internal required Game2D Game { get; init; }
 
     internal GraphicsOptions Graphics { get; init; } = new();
+
+    internal Keyboard Keyboard { get; init; } = new();
 
     internal ILoggerFactory Loggers { get; init; } = NullLoggerFactory.Instance;
 

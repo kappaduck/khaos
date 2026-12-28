@@ -4,6 +4,7 @@
 using KappaDuck.Khaos.Events;
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
+using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Mathematics;
 using KappaDuck.Khaos.Windowing;
 
@@ -64,6 +65,16 @@ public abstract class Game2D
     /// </summary>
     /// <exception cref="InvalidOperationException">The clock is not ready yet: the game is still being created.</exception>
     public GameClock Clock
+    {
+        get => field ?? throw NotReady();
+        internal set;
+    }
+
+    /// <summary>
+    /// Gets the keyboard of the player, to read its keys. Use it from <see cref="Initialize"/> or later.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The keyboard is not ready yet: the game is still being created.</exception>
+    public Keyboard Keyboard
     {
         get => field ?? throw NotReady();
         internal set;

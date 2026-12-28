@@ -22,6 +22,8 @@ internal sealed class KhaosEngineTests : IDisposable
     private const string Category = "KappaDuck.Khaos.Hosting";
     private const byte LeftButton = 1;
 
+    private static readonly SDL_Event _spaceDown = new(new SDL_KeyboardEvent(SDL_EventType.KeyDown, (int)Scancode.Space, 0));
+    private static readonly SDL_Event _spaceUp = new(new SDL_KeyboardEvent(SDL_EventType.KeyUp, (int)Scancode.Space, 0));
     private static readonly SDL_Event _windowExposed = new(SDL_EventType.WindowExposed);
     private static readonly SDL_Event _windowOccluded = new(SDL_EventType.WindowOccluded);
 
@@ -585,6 +587,47 @@ internal sealed class KhaosEngineTests : IDisposable
     }
 
     [Test]
+    public async Task IterateShouldForgetAPressMadeBeforeTheWindowWasMinimized()
+    {
+        using KhaosEngine engine = TestEngine.Start(_game);
+
+        Event minimized = new(new WindowMinimized());
+        Event restored = new(new WindowRestored());
+
+        bool pressed = true;
+        _game.Update(Any()).Callback(() => pressed = _game.Object.Keyboard.WasPressed(Scancode.Space));
+
+        engine.Receive(in _spaceDown);
+        engine.Dispatch(in minimized);
+        engine.Dispatch(in restored);
+
+        _ = engine.Iterate();
+
+        await pressed.Should().BeFalse();
+    }
+
+    [Test]
+    public async Task IterateShouldKeepAReleaseMadeBeforeTheWindowWasMinimized()
+    {
+        using KhaosEngine engine = TestEngine.Start(_game);
+
+        Event minimized = new(new WindowMinimized());
+        Event restored = new(new WindowRestored());
+
+        bool released = false;
+        _game.Update(Any()).Callback(() => released = _game.Object.Keyboard.WasReleased(Scancode.Space));
+
+        engine.Receive(in _spaceDown);
+        engine.Receive(in _spaceUp);
+        engine.Dispatch(in minimized);
+        engine.Dispatch(in restored);
+
+        _ = engine.Iterate();
+
+        await released.Should().BeTrue();
+    }
+
+    [Test]
     public void IterateShouldNotCatchUpTheTimeSpentMinimized()
     {
         SteppedClock clock = new();
@@ -1085,6 +1128,214 @@ internal sealed class KhaosEngineTests : IDisposable
         SDL_Event native = new(SDL_EventType.RenderDeviceLost);
 
         await Assert.That(() => engine.Receive(in native)).ThrowsExactly<PlatformException>();
+    }
+
+    [Test]
+    public async Task StartShouldGiveTheKeyboardToTheGame()
+    {
+        Keyboard keyboard = new();
+
+        using KhaosEngine engine = TestEngine.Start(_game, keyboard);
+
+        await _game.Object.Keyboard.Should().BeSameReferenceAs(keyboard);
+    }
+
+    [Test]
+    public async Task DispatchShouldUpdateTheKeyboardBeforeOnEvent()
+    {
+        bool downInOnEvent = false;
+        _game.OnEvent(Any()).Callback(() => downInOnEvent = _game.Object.Keyboard.IsDown(Scancode.Space));
+
+        using KhaosEngine engine = TestEngine.Start(_game);
+        Event e = new(new KeyPressed(Scancode.Space));
+
+        engine.Dispatch(in e);
+
+        await downInOnEvent.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task ReceiveShouldLetUpdateSeeAPressShorterThanAFrame()
+    {
+        bool pressed = false;
+        _game.Update(Any()).Callback(() => pressed = _game.Object.Keyboard.WasPressed(Scancode.Space));
+
+        using KhaosEngine engine = TestEngine.Start(_game);
+
+        engine.Receive(in _spaceDown);
+        engine.Receive(in _spaceUp);
+
+        _ = engine.Iterate();
+
+        await pressed.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task ReceiveShouldLetAFixedStepSeeAPressShorterThanAFrame()
+    {
+        bool pressed = false;
+        _game.FixedUpdate(Any()).Callback(() => pressed = _game.Object.Keyboard.WasPressed(Scancode.Space));
+
+        SteppedClock clock = new();
+        using KhaosEngine engine = TestEngine.Start(_game, clock);
+
+        engine.Receive(in _spaceDown);
+        engine.Receive(in _spaceUp);
+
+        clock.Advance(SteppedClock.TicksPerStepAt60Hz);
+
+        _ = engine.Iterate();
+
+        await pressed.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task IterateShouldForgetAPressOnceItsFrameEnds()
+    {
+        bool pressed = true;
+        _game.Update(Any()).Callback(() => pressed = _game.Object.Keyboard.WasPressed(Scancode.Space));
+
+        using KhaosEngine engine = TestEngine.Start(_game);
+        Event e = new(new KeyPressed(Scancode.Space));
+
+        engine.Dispatch(in e);
+
+        _ = engine.Iterate();
+        _ = engine.Iterate();
+
+        await pressed.Should().BeFalse();
+    }
+
+    [Test]
+    public async Task IterateShouldLetOnlyOneFixedStepSeeAPress()
+    {
+        int stepsWithPress = 0;
+        _game.FixedUpdate(Any()).Callback(() => stepsWithPress += _game.Object.Keyboard.WasPressed(Scancode.Space) ? 1 : 0);
+
+        SteppedClock clock = new();
+        using KhaosEngine engine = TestEngine.Start(_game, clock);
+
+        Event e = new(new KeyPressed(Scancode.Space));
+
+        engine.Dispatch(in e);
+        clock.Advance(2 * SteppedClock.TicksPerStepAt60Hz);
+
+        _ = engine.Iterate();
+
+        await stepsWithPress.Should().BeEqualTo(1);
+    }
+
+    [Test]
+    public async Task IterateShouldKeepAPressForTheNextFixedStepThroughAFrameWithoutOne()
+    {
+        int stepsWithPress = 0;
+        _game.FixedUpdate(Any()).Callback(() => stepsWithPress += _game.Object.Keyboard.WasPressed(Scancode.Space) ? 1 : 0);
+
+        SteppedClock clock = new();
+        using KhaosEngine engine = TestEngine.Start(_game, clock);
+
+        Event e = new(new KeyPressed(Scancode.Space));
+
+        engine.Dispatch(in e);
+        _ = engine.Iterate();
+
+        clock.Advance(SteppedClock.TicksPerStepAt60Hz);
+        _ = engine.Iterate();
+
+        await stepsWithPress.Should().BeEqualTo(1);
+    }
+
+    [Test]
+    public async Task IterateShouldForgetAPressMadeWhileTheClockIsStopped()
+    {
+        int stepsWithPress = 0;
+        _game.FixedUpdate(Any()).Callback(() => stepsWithPress += _game.Object.Keyboard.WasPressed(Scancode.Space) ? 1 : 0);
+
+        SteppedClock clock = new();
+        using KhaosEngine engine = TestEngine.Start(_game, clock);
+
+        Event e = new(new KeyPressed(Scancode.Space));
+
+        _game.Object.Clock.Speed = 0f;
+        engine.Dispatch(in e);
+
+        _ = engine.Iterate();
+
+        _game.Object.Clock.Speed = 1f;
+        clock.Advance(SteppedClock.TicksPerStepAt60Hz);
+
+        _ = engine.Iterate();
+
+        await stepsWithPress.Should().BeEqualTo(0);
+    }
+
+    [Test]
+    public async Task IterateShouldForgetThePressThatLetsTheClockGo()
+    {
+        int stepsWithPress = 0;
+
+        _game.Update(Any()).Callback(() => _game.Object.Clock.Speed = 1f);
+        _game.FixedUpdate(Any()).Callback(() => stepsWithPress += _game.Object.Keyboard.WasPressed(Scancode.Space) ? 1 : 0);
+
+        SteppedClock clock = new();
+        using KhaosEngine engine = TestEngine.Start(_game, clock);
+
+        Event e = new(new KeyPressed(Scancode.Space));
+
+        _game.Object.Clock.Speed = 0f;
+        engine.Dispatch(in e);
+
+        _ = engine.Iterate();
+
+        clock.Advance(SteppedClock.TicksPerStepAt60Hz);
+        _ = engine.Iterate();
+
+        await stepsWithPress.Should().BeEqualTo(0);
+    }
+
+    [Test]
+    public async Task IterateShouldLetAFixedStepSeeAPressMadeAfterTheClockWasStopped()
+    {
+        int stepsWithPress = 0;
+        _game.FixedUpdate(Any()).Callback(() => stepsWithPress += _game.Object.Keyboard.WasPressed(Scancode.Space) ? 1 : 0);
+
+        SteppedClock clock = new();
+        using KhaosEngine engine = TestEngine.Start(_game, clock);
+
+        Event e = new(new KeyPressed(Scancode.Space));
+
+        _game.Object.Clock.Speed = 0f;
+        _ = engine.Iterate();
+
+        _game.Object.Clock.Speed = 1f;
+        engine.Dispatch(in e);
+
+        clock.Advance(SteppedClock.TicksPerStepAt60Hz);
+        _ = engine.Iterate();
+
+        await stepsWithPress.Should().BeEqualTo(1);
+    }
+
+    [Test]
+    public async Task IterateShouldKeepAPressMadeDuringAFreezeForTheNextFixedStep()
+    {
+        int stepsWithPress = 0;
+        _game.FixedUpdate(Any()).Callback(() => stepsWithPress += _game.Object.Keyboard.WasPressed(Scancode.Space) ? 1 : 0);
+
+        SteppedClock clock = new();
+        using KhaosEngine engine = TestEngine.Start(_game, clock);
+
+        Event e = new(new KeyPressed(Scancode.Space));
+
+        _game.Object.Clock.Freeze(TimeSpan.FromMilliseconds(5));
+
+        engine.Dispatch(in e);
+        _ = engine.Iterate();
+
+        clock.Advance(2 * SteppedClock.TicksPerStepAt60Hz);
+        _ = engine.Iterate();
+
+        await stepsWithPress.Should().BeEqualTo(1);
     }
 
     [Test]
