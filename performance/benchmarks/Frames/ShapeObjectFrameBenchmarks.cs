@@ -2,13 +2,13 @@
 // Licensed under the MIT license.
 
 using BenchmarkDotNet.Attributes;
-using KappaDuck.Khaos.Hosting.Engine;
+using KappaDuck.Khaos.Testing.Headless;
 
 namespace KappaDuck.Khaos.Benchmarks.Frames;
 
 public class ShapeObjectFrameBenchmarks
 {
-    private KhaosEngine _engine = null!;
+    private RunningLoop _loop = null!;
     private ShapeGame _game = null!;
 
     [Params(100, 1_000)]
@@ -18,30 +18,30 @@ public class ShapeObjectFrameBenchmarks
     public void StartEngine()
     {
         _game = new ShapeGame(Shapes);
-        _engine = Headless.Start(_game);
+        _loop = Headless.Start(_game);
     }
 
     [GlobalCleanup]
-    public void StopEngine() => _engine.Dispose();
+    public void StopEngine() => _loop.Dispose();
 
     [Benchmark(Baseline = true)]
     public void FrameWithOutlinedCirclesFromMethods()
     {
         _game.Draws = ShapeDraw.OutlinedCircles;
-        _engine.Iterate();
+        _loop.Iterate();
     }
 
     [Benchmark]
     public void FrameWithCircleShapesThatDoNotMove()
     {
         _game.Draws = ShapeDraw.CircleShapes;
-        _engine.Iterate();
+        _loop.Iterate();
     }
 
     [Benchmark]
     public void FrameWithCircleShapesThatMove()
     {
         _game.Draws = ShapeDraw.MovingCircleShapes;
-        _engine.Iterate();
+        _loop.Iterate();
     }
 }

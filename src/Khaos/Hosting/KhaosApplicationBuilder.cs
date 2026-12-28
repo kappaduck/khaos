@@ -98,6 +98,8 @@ public sealed class KhaosApplicationBuilder
 
         _ = Services.AddSingleton<IConfiguration>(Configuration);
         _ = Services.AddSingleton<TGame>();
+        _ = Services.AddSingleton<KhaosEngine>();
+
         _ = Services.AddSingleton(new Window());
 
         _ = Services.AddSingleton(new AssetLibrary());

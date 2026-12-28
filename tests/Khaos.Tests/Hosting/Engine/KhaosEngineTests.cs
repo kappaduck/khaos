@@ -47,7 +47,7 @@ internal sealed class KhaosEngineTests : IDisposable
         SDLEnvironment.Unset(NativeNames.RenderDriver);
         GraphicsOptions graphics = new() { VSync = VSync.Disabled, RenderDriver = RenderDriver.Software };
 
-        using KhaosEngine engine = TestEngine.Start(_game, graphics);
+        using RunningLoop _ = TestEngine.Start(_game, graphics);
 
         await SDLRender.NameOf(_game.Object.Window).Should().BeEqualTo(NativeNames.SoftwareRenderer);
     }
@@ -61,7 +61,7 @@ internal sealed class KhaosEngineTests : IDisposable
         using LogRecorder logs = new();
         using ILoggerFactory loggers = logs.Factory(LogLevel.Warning);
 
-        using KhaosEngine _ = TestEngine.Start(_game, graphics, loggers);
+        using RunningLoop _ = TestEngine.Start(_game, graphics, loggers);
 
         await logs.Entries.Count(static log => log.Category == Category && log.Level == LogLevel.Warning).Should().BeEqualTo(1);
     }
@@ -74,7 +74,7 @@ internal sealed class KhaosEngineTests : IDisposable
         using LogRecorder logs = new();
         using ILoggerFactory loggers = logs.Factory(LogLevel.Information);
 
-        using KhaosEngine _ = TestEngine.Start(_game, graphics, loggers);
+        using RunningLoop _ = TestEngine.Start(_game, graphics, loggers);
 
         RecordedLog started = logs.Entries.Single(static log => log.Category == Category && log.Level == LogLevel.Information);
         await started.Message.Should().Contain("started on Offscreen with Software (native ");
@@ -86,7 +86,7 @@ internal sealed class KhaosEngineTests : IDisposable
         using LogRecorder logs = new();
         using ILoggerFactory loggers = logs.Factory(LogLevel.Information);
 
-        using KhaosEngine _ = TestEngine.Start(_game, loggers);
+        using RunningLoop _ = TestEngine.Start(_game, loggers);
 
         await logs.Entries.Count(static log => log.Category == Category).Should().BeEqualTo(1);
     }
@@ -98,7 +98,7 @@ internal sealed class KhaosEngineTests : IDisposable
         using LogRecorder logs = new();
         using ILoggerFactory loggers = logs.Factory(LogLevel.Debug);
 
-        using KhaosEngine _ = TestEngine.Start(_game, loggers);
+        using RunningLoop _ = TestEngine.Start(_game, loggers);
 
         bool logged = logs.Entries.Any(static log => log.Category.StartsWith(NativeLog.Category, StringComparison.Ordinal) && log.Message.Contains(NativeNames.OffscreenVideoDriver, StringComparison.Ordinal));
         await logged.Should().BeTrue();
@@ -109,7 +109,7 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         GraphicsOptions graphics = new() { VSync = VSync.Disabled, MaxFrameRate = 30 };
 
-        using KhaosEngine _ = TestEngine.Start(_game, graphics);
+        using RunningLoop _ = TestEngine.Start(_game, graphics);
 
         await SDLHints.Get(NativeNames.MainCallbackRate).Should().BeEqualTo("30");
     }
@@ -117,7 +117,7 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public void StartShouldCallInitializeOnce()
     {
-        using KhaosEngine _ = TestEngine.Start(_game);
+        using RunningLoop _ = TestEngine.Start(_game);
 
         _game.Initialize().WasCalled(Times.Once);
     }
@@ -125,7 +125,7 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public void StartShouldNotDrawAFrame()
     {
-        using KhaosEngine _ = TestEngine.Start(_game);
+        using RunningLoop _ = TestEngine.Start(_game);
 
         _game.Draw(Any(), Any()).WasNeverCalled();
     }
@@ -133,7 +133,7 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task StartShouldThrowWhenAGameIsAlreadyRunning()
     {
-        using KhaosEngine _ = TestEngine.Start(_game);
+        using RunningLoop _ = TestEngine.Start(_game);
 
         await Assert.That(static () => TestEngine.Start(Game2D.Mock(30, 30)))
                     .ThrowsExactly<InvalidOperationException>();
@@ -169,7 +169,7 @@ internal sealed class KhaosEngineTests : IDisposable
 
         Mock<Game2D> next = Game2D.Mock("next", 1280, 720);
 
-        using KhaosEngine engine = TestEngine.Start(next.Object);
+        using RunningLoop loop = TestEngine.Start(next.Object);
 
         next.Initialize().WasCalled(Times.Once);
     }
@@ -201,9 +201,9 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         _game.Object.Exit();
 
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
 
-        SDL_AppResult result = engine.Iterate();
+        SDL_AppResult result = loop.Iterate();
 
         await result.Should().BeEqualTo(SDL_AppResult.Continue);
     }
@@ -213,9 +213,9 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         _game.Initialize().Callback(_game.Object.Exit);
 
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
 
-        SDL_AppResult result = engine.Iterate();
+        SDL_AppResult result = loop.Iterate();
 
         await result.Should().BeEqualTo(SDL_AppResult.Success);
     }
@@ -223,9 +223,9 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public void IterateShouldDrawOneFrame()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
 
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.Draw(Any(), Any()).WasCalled(Times.Once);
     }
@@ -233,9 +233,9 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task IterateShouldContinueWhileTheGameRuns()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
 
-        SDL_AppResult result = engine.Iterate();
+        SDL_AppResult result = loop.Iterate();
 
         await result.Should().BeEqualTo(SDL_AppResult.Continue);
     }
@@ -243,10 +243,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task IterateShouldSucceedOnceTheGameExits()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
 
         _game.Object.Exit();
-        SDL_AppResult result = engine.Iterate();
+        SDL_AppResult result = loop.Iterate();
 
         await result.Should().BeEqualTo(SDL_AppResult.Success);
     }
@@ -254,10 +254,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public void IterateShouldNotDrawOnceTheGameExits()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         _game.Object.Exit();
 
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.Draw(Any(), Any()).WasNeverCalled();
     }
@@ -266,10 +266,10 @@ internal sealed class KhaosEngineTests : IDisposable
     public void IterateShouldNotRunAFixedStepBeforeAStepOfTime()
     {
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
 
         clock.Advance(SteppedClock.TicksPerStepAt60Hz - 1);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.FixedUpdate(Any()).WasNeverCalled();
     }
@@ -278,10 +278,10 @@ internal sealed class KhaosEngineTests : IDisposable
     public void IterateShouldRunOneFixedStepPerStepOfTime()
     {
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
 
         clock.Advance(2 * SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.FixedUpdate(Any()).WasCalled(Times.Exactly(2));
     }
@@ -290,10 +290,10 @@ internal sealed class KhaosEngineTests : IDisposable
     public void IterateShouldUpdateOncePerFrame()
     {
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
 
         clock.Advance(2 * SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.Update(Any()).WasCalled(Times.Once);
     }
@@ -302,10 +302,10 @@ internal sealed class KhaosEngineTests : IDisposable
     public async Task IterateShouldRunTheFixedStepsThenUpdateThenDraw()
     {
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
 
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         await Assert.That(() => Mock.VerifyInOrder(() =>
         {
@@ -319,10 +319,10 @@ internal sealed class KhaosEngineTests : IDisposable
     public void IterateShouldGiveTheStepToFixedUpdate()
     {
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
 
         clock.Advance(2 * SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.FixedUpdate(static time => time.Tick == 2).WasCalled(Times.Once);
     }
@@ -333,10 +333,10 @@ internal sealed class KhaosEngineTests : IDisposable
         SteppedClock clock = new();
         Arg<GameTime> time = Any<GameTime>();
         _game.Update(time);
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
 
         clock.Advance(SteppedClock.TicksPerFrameAt144Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         await time.Latest.Delta.Should().BeEqualTo(1f / 144);
     }
@@ -347,10 +347,10 @@ internal sealed class KhaosEngineTests : IDisposable
         SteppedClock clock = new();
         Arg<Frame> frame = Any<Frame>();
         _game.Draw(Any(), frame);
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
 
         clock.Advance(SteppedClock.TicksPerStepAt60Hz + (SteppedClock.TicksPerStepAt60Hz / 2));
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         await frame.Latest.Alpha.Should().BeEqualTo(0.5f);
     }
@@ -363,10 +363,10 @@ internal sealed class KhaosEngineTests : IDisposable
         Arg<Frame> frame = Any<Frame>();
         _game.Update(time);
         _game.Draw(Any(), frame);
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
 
         clock.Advance(SteppedClock.TicksPerFrameAt144Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         await frame.Latest.Time.Should().BeEqualTo(time.Latest);
     }
@@ -375,11 +375,11 @@ internal sealed class KhaosEngineTests : IDisposable
     public void IterateShouldNotRunAStepWhileTheClockIsFrozen()
     {
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
         _game.Object.Clock.Freeze(TimeSpan.FromSeconds(1));
 
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.FixedUpdate(Any()).WasNeverCalled();
     }
@@ -390,11 +390,11 @@ internal sealed class KhaosEngineTests : IDisposable
         SteppedClock clock = new();
         Arg<GameTime> time = Any<GameTime>();
         _game.Update(time);
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
         _game.Object.Clock.Freeze(TimeSpan.FromSeconds(1));
 
         clock.Advance(SteppedClock.TicksPerFrameAt144Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         await (time.Latest.Delta, time.Latest.Real.Delta).Should().BeEqualTo((0f, 1f / 144));
     }
@@ -403,11 +403,11 @@ internal sealed class KhaosEngineTests : IDisposable
     public void IterateShouldFollowTheFixedRate()
     {
         SteppedClock clock = new();
-        LoopOptions loop = new() { FixedRate = 30 };
-        using KhaosEngine engine = TestEngine.Start(_game, loop, clock);
+        LoopOptions options = new() { FixedRate = 30 };
+        using RunningLoop loop = TestEngine.Start(_game, options, clock);
 
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.FixedUpdate(Any()).WasNeverCalled();
     }
@@ -416,11 +416,11 @@ internal sealed class KhaosEngineTests : IDisposable
     public void IterateShouldNotUpdateOnceTheGameExits()
     {
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
         _game.Object.Exit();
 
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.Update(Any()).WasNeverCalled();
     }
@@ -430,9 +430,9 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         SteppedClock clock = new();
         _game.Initialize().Callback(() => clock.Advance(SteppedClock.Frequency));
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
 
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.FixedUpdate(Any()).WasNeverCalled();
     }
@@ -440,10 +440,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public void DispatchShouldPassTheEventToOnEvent()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         Event e = new(new KeyPressed(Scancode.Space));
 
-        engine.Dispatch(in e);
+        loop.Dispatch(in e);
 
         _game.OnEvent(received => received is KeyPressed { Code: Scancode.Space }).WasCalled(Times.Once);
     }
@@ -451,10 +451,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task DispatchShouldExitTheGameOnQuitRequested()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         Event e = new(new QuitRequested());
 
-        engine.Dispatch(in e);
+        loop.Dispatch(in e);
 
         await _game.Object.ExitRequested.Should().BeTrue();
     }
@@ -465,10 +465,10 @@ internal sealed class KhaosEngineTests : IDisposable
         bool exitRequestedInOnEvent = true;
         _game.OnEvent(Any()).Callback(() => exitRequestedInOnEvent = _game.Object.ExitRequested);
 
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         Event e = new(new QuitRequested());
 
-        engine.Dispatch(in e);
+        loop.Dispatch(in e);
 
         await exitRequestedInOnEvent.Should().BeFalse();
     }
@@ -476,10 +476,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task DispatchShouldNotExitTheGameOnAnotherEvent()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         Event e = new(new KeyPressed(Scancode.Escape));
 
-        engine.Dispatch(in e);
+        loop.Dispatch(in e);
 
         await _game.Object.ExitRequested.Should().BeFalse();
     }
@@ -487,10 +487,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public void DispatchShouldAskTheGameOnQuitRequested()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         Event e = new(new QuitRequested());
 
-        engine.Dispatch(in e);
+        loop.Dispatch(in e);
 
         _game.OnQuitRequested().WasCalled(Times.Once);
     }
@@ -500,10 +500,10 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         _game.OnQuitRequested().Callback(static () => { });
 
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         Event e = new(new QuitRequested());
 
-        engine.Dispatch(in e);
+        loop.Dispatch(in e);
 
         await _game.Object.ExitRequested.Should().BeFalse();
     }
@@ -516,10 +516,10 @@ internal sealed class KhaosEngineTests : IDisposable
         _game.OnEvent(Any()).Callback(() => onEventCalled = true);
         _game.OnQuitRequested().Callback(() => onEventCalledFirst = onEventCalled);
 
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         Event e = new(new QuitRequested());
 
-        engine.Dispatch(in e);
+        loop.Dispatch(in e);
 
         await onEventCalledFirst.Should().BeTrue();
     }
@@ -528,12 +528,12 @@ internal sealed class KhaosEngineTests : IDisposable
     public void IterateShouldNotUpdateWhileTheWindowIsMinimized()
     {
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
         Event minimized = new(new WindowMinimized());
 
-        engine.Dispatch(in minimized);
+        loop.Dispatch(in minimized);
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.Update(Any()).WasNeverCalled();
     }
@@ -541,11 +541,11 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public void IterateShouldNotDrawWhileTheWindowIsMinimized()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         Event minimized = new(new WindowMinimized());
 
-        engine.Dispatch(in minimized);
-        _ = engine.Iterate();
+        loop.Dispatch(in minimized);
+        _ = loop.Iterate();
 
         _game.Draw(Any(), Any()).WasNeverCalled();
     }
@@ -553,11 +553,11 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task IterateShouldContinueWhileTheWindowIsMinimized()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         Event minimized = new(new WindowMinimized());
 
-        engine.Dispatch(in minimized);
-        SDL_AppResult result = engine.Iterate();
+        loop.Dispatch(in minimized);
+        SDL_AppResult result = loop.Iterate();
 
         await result.Should().BeEqualTo(SDL_AppResult.Continue);
     }
@@ -565,12 +565,12 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task IterateShouldSucceedWhenTheGameExitsWhileMinimized()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         Event minimized = new(new WindowMinimized());
 
-        engine.Dispatch(in minimized);
+        loop.Dispatch(in minimized);
         _game.Object.Exit();
-        SDL_AppResult result = engine.Iterate();
+        SDL_AppResult result = loop.Iterate();
 
         await result.Should().BeEqualTo(SDL_AppResult.Success);
     }
@@ -578,13 +578,13 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public void IterateShouldUpdateOnceTheWindowIsRestored()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         Event minimized = new(new WindowMinimized());
         Event restored = new(new WindowRestored());
 
-        engine.Dispatch(in minimized);
-        engine.Dispatch(in restored);
-        _ = engine.Iterate();
+        loop.Dispatch(in minimized);
+        loop.Dispatch(in restored);
+        _ = loop.Iterate();
 
         _game.Update(Any()).WasCalled(Times.Once);
     }
@@ -592,19 +592,18 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task IterateShouldForgetAPressMadeBeforeTheWindowWasMinimized()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
-
+        using RunningLoop loop = TestEngine.Start(_game);
         Event minimized = new(new WindowMinimized());
         Event restored = new(new WindowRestored());
 
         bool pressed = true;
         _game.Update(Any()).Callback(() => pressed = _game.Object.Keyboard.WasPressed(Scancode.Space));
 
-        engine.Receive(in _spaceDown);
-        engine.Dispatch(in minimized);
-        engine.Dispatch(in restored);
+        loop.Receive(in _spaceDown);
+        loop.Dispatch(in minimized);
+        loop.Dispatch(in restored);
 
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         await pressed.Should().BeFalse();
     }
@@ -612,20 +611,19 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task IterateShouldKeepAReleaseMadeBeforeTheWindowWasMinimized()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
-
+        using RunningLoop loop = TestEngine.Start(_game);
         Event minimized = new(new WindowMinimized());
         Event restored = new(new WindowRestored());
 
         bool released = false;
         _game.Update(Any()).Callback(() => released = _game.Object.Keyboard.WasReleased(Scancode.Space));
 
-        engine.Receive(in _spaceDown);
-        engine.Receive(in _spaceUp);
-        engine.Dispatch(in minimized);
-        engine.Dispatch(in restored);
+        loop.Receive(in _spaceDown);
+        loop.Receive(in _spaceUp);
+        loop.Dispatch(in minimized);
+        loop.Dispatch(in restored);
 
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         await released.Should().BeTrue();
     }
@@ -634,15 +632,15 @@ internal sealed class KhaosEngineTests : IDisposable
     public void IterateShouldNotCatchUpTheTimeSpentMinimized()
     {
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
         Event minimized = new(new WindowMinimized());
         Event restored = new(new WindowRestored());
 
-        engine.Dispatch(in minimized);
+        loop.Dispatch(in minimized);
         clock.Advance(10 * SteppedClock.Frequency);
-        engine.Dispatch(in restored);
+        loop.Dispatch(in restored);
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.FixedUpdate(Any()).WasCalled(Times.Once);
     }
@@ -651,12 +649,12 @@ internal sealed class KhaosEngineTests : IDisposable
     public void IterateShouldUpdateWhileMinimizedWhenThePauseIsOff()
     {
         SteppedClock clock = new();
-        LoopOptions loop = new() { PauseWhenMinimized = false };
-        using KhaosEngine engine = TestEngine.Start(_game, loop, clock);
+        LoopOptions options = new() { PauseWhenMinimized = false };
+        using RunningLoop loop = TestEngine.Start(_game, options, clock);
         Event minimized = new(new WindowMinimized());
 
-        engine.Dispatch(in minimized);
-        _ = engine.Iterate();
+        loop.Dispatch(in minimized);
+        _ = loop.Iterate();
 
         _game.Update(Any()).WasCalled(Times.Once);
     }
@@ -664,10 +662,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public void DispatchShouldPassWindowMinimizedToOnEvent()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         Event minimized = new(new WindowMinimized());
 
-        engine.Dispatch(in minimized);
+        loop.Dispatch(in minimized);
 
         _game.OnEvent(static received => received is WindowMinimized).WasCalled(Times.Once);
     }
@@ -675,10 +673,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public void ReceiveShouldDispatchAnEventThatHasACase()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         SDL_Event native = new(new SDL_KeyboardEvent(SDL_EventType.KeyDown, (int)Scancode.Escape, 0));
 
-        engine.Receive(in native);
+        loop.Receive(in native);
 
         _game.OnEvent(received => received is KeyPressed { Code: Scancode.Escape }).WasCalled(Times.Once);
     }
@@ -686,7 +684,7 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task StartShouldDrawInTheUnitsOfTheWindowWhenTheScalingIsDisabled()
     {
-        using KhaosEngine engine = TestEngine.Start(_game, _unscaled);
+        using RunningLoop _ = TestEngine.Start(_game, _unscaled);
 
         await SDLRender.ReadScale(_game.Object.Window).Should().BeEqualTo(new Vector2(_game.Object.Window.PixelDensity));
     }
@@ -694,11 +692,11 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task ReceiveShouldFollowThePixelDensityWhenTheWindowIsResized()
     {
-        using KhaosEngine engine = TestEngine.Start(_game, _unscaled);
+        using RunningLoop loop = TestEngine.Start(_game, _unscaled);
         SDLRender.WriteScale(_game.Object.Window, 3f);
         SDL_Event native = new(new SDL_WindowEvent(SDL_EventType.WindowResized, 1280, 720));
 
-        engine.Receive(in native);
+        loop.Receive(in native);
 
         await SDLRender.ReadScale(_game.Object.Window).Should().BeEqualTo(new Vector2(_game.Object.Window.PixelDensity));
     }
@@ -706,11 +704,11 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task ReceiveShouldFollowThePixelDensityWhenThePixelSizeChanges()
     {
-        using KhaosEngine engine = TestEngine.Start(_game, _unscaled);
+        using RunningLoop loop = TestEngine.Start(_game, _unscaled);
         SDLRender.WriteScale(_game.Object.Window, 3f);
         SDL_Event native = new(SDL_EventType.WindowPixelSizeChanged);
 
-        engine.Receive(in native);
+        loop.Receive(in native);
 
         await SDLRender.ReadScale(_game.Object.Window).Should().BeEqualTo(new Vector2(_game.Object.Window.PixelDensity));
     }
@@ -718,11 +716,11 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task ReceiveShouldFollowThePixelDensityWhenTheDisplayScaleChanges()
     {
-        using KhaosEngine engine = TestEngine.Start(_game, _unscaled);
+        using RunningLoop loop = TestEngine.Start(_game, _unscaled);
         SDLRender.WriteScale(_game.Object.Window, 3f);
         SDL_Event native = new(SDL_EventType.WindowDisplayScaleChanged);
 
-        engine.Receive(in native);
+        loop.Receive(in native);
 
         await SDLRender.ReadScale(_game.Object.Window).Should().BeEqualTo(new Vector2(_game.Object.Window.PixelDensity));
     }
@@ -730,11 +728,11 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task ReceiveShouldKeepTheScaleForAnEventThatDoesNotChangeIt()
     {
-        using KhaosEngine engine = TestEngine.Start(_game, _unscaled);
+        using RunningLoop loop = TestEngine.Start(_game, _unscaled);
         SDLRender.WriteScale(_game.Object.Window, 3f);
         SDL_Event native = new(new SDL_KeyboardEvent(SDL_EventType.KeyDown, (int)Scancode.Escape, 0));
 
-        engine.Receive(in native);
+        loop.Receive(in native);
 
         await SDLRender.ReadScale(_game.Object.Window).Should().BeEqualTo(new Vector2(3f));
     }
@@ -742,7 +740,7 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task StartShouldDrawInTheSizeOfTheGame()
     {
-        using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
+        using RunningLoop _ = TestEngine.Start(_dig, _largeWindow);
 
         await SDLRender.ReadGameSize(_dig.Object.Window).Should().BeEqualTo(new SizeI(320, 180));
     }
@@ -750,7 +748,7 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task StartShouldKeepTheProportionsOfTheGameByDefault()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop _ = TestEngine.Start(_game);
 
         await SDLRender.ReadPresentation(_game.Object.Window).Should().BeEqualTo(SDL_RendererLogicalPresentation.Letterbox);
     }
@@ -760,7 +758,7 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         GraphicsOptions graphics = new() { VSync = VSync.Disabled, Scaling = Scaling.IntegerScale };
 
-        using KhaosEngine engine = TestEngine.Start(_game, graphics);
+        using RunningLoop _ = TestEngine.Start(_game, graphics);
 
         await SDLRender.ReadPresentation(_game.Object.Window).Should().BeEqualTo(SDL_RendererLogicalPresentation.IntegerScale);
     }
@@ -768,7 +766,7 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task StartShouldLeaveThePixelDensityToTheScaling()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop _ = TestEngine.Start(_game);
 
         await SDLRender.ReadScale(_game.Object.Window).Should().BeEqualTo(Vector2.One);
     }
@@ -776,11 +774,12 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task ReceiveShouldLeaveThePixelDensityToTheScalingWhenTheWindowIsResized()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
+
         SDLRender.WriteScale(_game.Object.Window, 3f);
         SDL_Event native = new(new SDL_WindowEvent(SDL_EventType.WindowResized, 1280, 720));
 
-        engine.Receive(in native);
+        loop.Receive(in native);
 
         await SDLRender.ReadScale(_game.Object.Window).Should().BeEqualTo(Vector2.One);
     }
@@ -792,9 +791,9 @@ internal sealed class KhaosEngineTests : IDisposable
         PaintingGame game = new();
         GraphicsOptions graphics = new() { VSync = VSync.Disabled };
 
-        using KhaosEngine engine = TestEngine.Start(game, graphics: graphics);
+        using RunningLoop loop = TestEngine.Start(game, graphics: graphics);
 
-        engine.Iterate();
+        loop.Iterate();
 
         await game.Corner.Should().BeEqualTo(Color.Teal);
     }
@@ -806,9 +805,10 @@ internal sealed class KhaosEngineTests : IDisposable
         PaintingGame game = new();
         WindowOptions window = new() { Width = 640, Height = 480 };
         GraphicsOptions graphics = new() { VSync = VSync.Disabled, LetterboxColor = Color.MidnightBlue };
-        using KhaosEngine engine = TestEngine.Start(game, window, graphics);
 
-        engine.Iterate();
+        using RunningLoop loop = TestEngine.Start(game, window, graphics);
+
+        loop.Iterate();
 
         await game.Corner.Should().BeEqualTo(Color.MidnightBlue);
     }
@@ -816,10 +816,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public void ReceiveShouldGiveAMouseMotionToTheGame()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_game.Object.Window), 320f, 180f));
 
-        engine.Receive(in native);
+        loop.Receive(in native);
 
         _game.OnEvent(static received => received is MouseMoved).WasCalled(Times.Once);
     }
@@ -827,11 +827,12 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public void ReceiveShouldGiveThePixelDensityOfTheWindow()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
+
         SDL_Event native = new(SDL_EventType.WindowDisplayScaleChanged);
         WindowPixelDensityChanged expected = new(_game.Object.Window.PixelDensity);
 
-        engine.Receive(in native);
+        loop.Receive(in native);
 
         _game.OnEvent(received => received is WindowPixelDensityChanged changed && changed == expected).WasCalled(Times.Once);
     }
@@ -839,11 +840,12 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public void ReceiveShouldGiveARemovedScreenToTheGame()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
+
         Display screen = Display.Primary;
         SDL_Event native = new(new SDL_DisplayEvent(SDL_EventType.DisplayRemoved, screen.Id));
 
-        engine.Receive(in native);
+        loop.Receive(in native);
 
         _game.OnEvent(received => received is DisplayRemoved { Display: var removed } && removed == screen).WasCalled(Times.Once);
     }
@@ -851,13 +853,14 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task ReceiveShouldApplyTheLimitsOfTheWindowAgainWhenTheScaleChanges()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
+
         _game.Object.Window.MaximumSize = new SizeI(1920, 1080);
         SizeI limit = SDLVideo.MaximumSizeOf(_game.Object.Window);
         SDL_Event native = new(SDL_EventType.WindowDisplayScaleChanged);
 
         SDL3.ThrowIfFailed(unsafe (SDL3.SetWindowMaximumSize(_game.Object.Window.Handle, 0, 0)));
-        engine.Receive(in native);
+        loop.Receive(in native);
 
         await SDLVideo.MaximumSizeOf(_game.Object.Window).Should().BeEqualTo(limit);
     }
@@ -865,12 +868,13 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task ReceiveShouldForgetTheNameOfARemovedScreen()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
+
         Display screen = Display.Primary;
         _ = screen.Name;
-        SDL_Event native = new(new SDL_DisplayEvent(SDL_EventType.DisplayRemoved, screen.Id));
 
-        engine.Receive(in native);
+        SDL_Event native = new(new SDL_DisplayEvent(SDL_EventType.DisplayRemoved, screen.Id));
+        loop.Receive(in native);
 
         await Display.Forget(screen).Should().BeFalse();
     }
@@ -878,9 +882,9 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task DisposeShouldStopTheNativeSession()
     {
-        KhaosEngine engine = TestEngine.Start(_game);
+        RunningLoop loop = TestEngine.Start(_game);
 
-        engine.Dispose();
+        loop.Dispose();
 
         await SDL3.WasInit(SDL_InitFlags.None).Should().BeEqualTo(SDL_InitFlags.None);
     }
@@ -888,9 +892,9 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task DisposeShouldGiveTheNativeLogBack()
     {
-        KhaosEngine engine = TestEngine.Start(_game);
+        RunningLoop loop = TestEngine.Start(_game);
 
-        engine.Dispose();
+        loop.Dispose();
 
         await SDLLog.OutputFunction().Should().BeEqualTo(SDLLog.DefaultOutputFunction());
     }
@@ -898,12 +902,12 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public void DisposeShouldLetAnotherGameStart()
     {
-        KhaosEngine engine = TestEngine.Start(_game);
-        engine.Dispose();
+        RunningLoop loop = TestEngine.Start(_game);
+        loop.Dispose();
 
         Mock<Game2D> next = Game2D.Mock("next", 1280, 720);
 
-        using KhaosEngine _ = TestEngine.Start(next);
+        using RunningLoop _ = TestEngine.Start(next);
 
         next.Initialize().WasCalled(Times.Once);
     }
@@ -911,10 +915,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task DisposeShouldNotStopTheEngineStartedAfterIt()
     {
-        KhaosEngine first = TestEngine.Start(Game2D.Mock("first", 10, 10));
+        RunningLoop first = TestEngine.Start(Game2D.Mock("first", 10, 10));
         first.Dispose();
 
-        using KhaosEngine _ = TestEngine.Start(_game);
+        using RunningLoop _ = TestEngine.Start(_game);
 
         first.Dispose();
 
@@ -926,7 +930,7 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         AppContext.SetData(GameMetadata.Name, "Rubber Duck! Deluxe");
 
-        using KhaosEngine _ = TestEngine.Start(_game);
+        using RunningLoop _ = TestEngine.Start(_game);
 
         string? name = SDLAppMetadata.Get(SDLAppMetadata.Name);
 
@@ -938,7 +942,7 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         WindowOptions options = new() { Title = "Rubber Duck!" };
 
-        using KhaosEngine engine = TestEngine.Start(_game, options);
+        using RunningLoop _ = TestEngine.Start(_game, options);
 
         await _game.Object.Window.Title.Should().BeEqualTo("Rubber Duck!");
     }
@@ -949,7 +953,7 @@ internal sealed class KhaosEngineTests : IDisposable
         AppContext.SetData(GameMetadata.Name, "Rubber Duck! Deluxe");
         WindowOptions options = new() { Title = "Rubber Duck! Not Deluxe" };
 
-        using KhaosEngine engine = TestEngine.Start(_game, options);
+        using RunningLoop _ = TestEngine.Start(_game, options);
 
         await _game.Object.Window.Title.Should().BeEqualTo("Rubber Duck! Not Deluxe");
     }
@@ -959,7 +963,7 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         AppContext.SetData(GameMetadata.Name, "Rubber Duck! Deluxe");
 
-        using KhaosEngine engine = TestEngine.Start(_game, new WindowOptions());
+        using RunningLoop _ = TestEngine.Start(_game, new WindowOptions());
 
         await _game.Object.Window.Title.Should().BeEqualTo("Rubber Duck! Deluxe");
     }
@@ -967,7 +971,7 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task WindowShouldHaveNoTitleWhenTheOptionsHaveNoTitleAndTheGameNoName()
     {
-        using KhaosEngine engine = TestEngine.Start(_game, new WindowOptions());
+        using RunningLoop _ = TestEngine.Start(_game, new WindowOptions());
 
         await _game.Object.Window.Title.Should().BeEmpty();
     }
@@ -977,7 +981,7 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         Window window = new();
 
-        using KhaosEngine _ = TestEngine.Start(_game, window, null);
+        using RunningLoop _ = TestEngine.Start(_game, window, null);
 
         await _game.Object.Window.Should().BeSameReferenceAs(window);
     }
@@ -987,9 +991,10 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         Window window = new();
         Window? seen = null;
+
         _game.Initialize().Callback(() => seen = _game.Object.Window);
 
-        using KhaosEngine _ = TestEngine.Start(_game, window, null);
+        using RunningLoop _ = TestEngine.Start(_game, window, null);
 
         await seen.Should().BeSameReferenceAs(window);
     }
@@ -1009,9 +1014,9 @@ internal sealed class KhaosEngineTests : IDisposable
     public void DisposeShouldDisposeTheServices()
     {
         IDisposableMock services = IDisposable.Mock();
-        KhaosEngine engine = TestEngine.Start(_game, new Window(), services.Object);
+        RunningLoop loop = TestEngine.Start(_game, new Window(), services.Object);
 
-        engine.Dispose();
+        loop.Dispose();
 
         services.Dispose().WasCalled();
     }
@@ -1021,11 +1026,13 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         Window window = new();
         string? titleSeen = null;
+
         IDisposableMock services = IDisposable.Mock();
         services.Dispose().Callback(() => titleSeen = window.Title);
-        KhaosEngine engine = TestEngine.Start(_game, window, services.Object);
 
-        engine.Dispose();
+        RunningLoop loop = TestEngine.Start(_game, window, services.Object);
+
+        loop.Dispose();
 
         await titleSeen.Should().BeEqualTo("Test");
     }
@@ -1035,9 +1042,10 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         IDisposableMock services = IDisposable.Mock();
         services.Dispose().Throws(new InvalidOperationException("A save file is locked."));
-        KhaosEngine engine = TestEngine.Start(_game, new Window(), services.Object);
 
-        _ = Assert.Throws<InvalidOperationException>(engine.Dispose);
+        using RunningLoop loop = TestEngine.Start(_game, new Window(), services.Object);
+
+        _ = Assert.Throws<InvalidOperationException>(loop.Dispose);
 
         await NativeSession.Started.Should().BeFalse();
     }
@@ -1045,10 +1053,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task DisposeShouldStopTheNativeSessionWhenAnAssetThrows()
     {
-        KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         _ = _game.Object.Assets.Load(Asset.Custom<FrozenPond, FrozenPondLoader>(TestAssets.Harbor));
 
-        _ = Assert.Throws<InvalidOperationException>(engine.Dispose);
+        _ = Assert.Throws<InvalidOperationException>(loop.Dispose);
 
         await NativeSession.Started.Should().BeFalse();
     }
@@ -1056,10 +1064,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public void DisposeShouldCallShutdownOnce()
     {
-        KhaosEngine engine = TestEngine.Start(_game);
+        RunningLoop loop = TestEngine.Start(_game);
 
-        engine.Dispose();
-        engine.Dispose();
+        loop.Dispose();
+        loop.Dispose();
 
         _game.Shutdown().WasCalled(Times.Once);
     }
@@ -1069,9 +1077,10 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         string? titleSeen = null;
         _game.Shutdown().Callback(() => titleSeen = _game.Object.Window.Title);
-        KhaosEngine engine = TestEngine.Start(_game);
 
-        engine.Dispose();
+        RunningLoop loop = TestEngine.Start(_game);
+
+        loop.Dispose();
 
         await titleSeen.Should().BeEqualTo("Test");
     }
@@ -1081,12 +1090,14 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         bool disposed = false;
         bool disposedBeforeShutdown = true;
+
         IDisposableMock services = IDisposable.Mock();
         services.Dispose().Callback(() => disposed = true);
-        _game.Shutdown().Callback(() => disposedBeforeShutdown = disposed);
-        KhaosEngine engine = TestEngine.Start(_game, new Window(), services.Object);
 
-        engine.Dispose();
+        _game.Shutdown().Callback(() => disposedBeforeShutdown = disposed);
+        RunningLoop loop = TestEngine.Start(_game, new Window(), services.Object);
+
+        loop.Dispose();
 
         await disposedBeforeShutdown.Should().BeFalse();
     }
@@ -1106,9 +1117,10 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         IDisposableMock services = IDisposable.Mock();
         _game.Shutdown().Throws(new InvalidOperationException("The save file is locked."));
-        KhaosEngine engine = TestEngine.Start(_game, new Window(), services.Object);
 
-        _ = Assert.Throws<InvalidOperationException>(engine.Dispose);
+        using RunningLoop loop = TestEngine.Start(_game, new Window(), services.Object);
+
+        _ = Assert.Throws<InvalidOperationException>(loop.Dispose);
 
         services.Dispose().WasCalled();
     }
@@ -1117,9 +1129,9 @@ internal sealed class KhaosEngineTests : IDisposable
     public async Task DisposeShouldStopTheNativeSessionWhenShutdownThrows()
     {
         _game.Shutdown().Throws(new InvalidOperationException("The save file is locked."));
-        KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
 
-        _ = Assert.Throws<InvalidOperationException>(engine.Dispose);
+        _ = Assert.Throws<InvalidOperationException>(loop.Dispose);
 
         await NativeSession.Started.Should().BeFalse();
     }
@@ -1128,9 +1140,9 @@ internal sealed class KhaosEngineTests : IDisposable
     public async Task DisposeShouldCloseTheWindow()
     {
         Window window = new();
-        KhaosEngine engine = TestEngine.Start(_game, window, null);
+        RunningLoop loop = TestEngine.Start(_game, window, null);
 
-        engine.Dispose();
+        loop.Dispose();
 
         await Assert.That(() => window.Title)
                     .Throws<InvalidOperationException>();
@@ -1141,7 +1153,7 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         AssetLibrary assets = new();
 
-        using KhaosEngine _ = TestEngine.Start(_game, assets);
+        using RunningLoop _ = TestEngine.Start(_game, assets);
 
         await _game.Object.Assets.Should().BeSameReferenceAs(assets);
     }
@@ -1152,7 +1164,7 @@ internal sealed class KhaosEngineTests : IDisposable
         Texture? loaded = null;
         _game.Initialize().Callback(() => loaded = _game.Object.Assets.Load(Asset.Image(TestAssets.Quadrants)));
 
-        using KhaosEngine _ = TestEngine.Start(_game);
+        using RunningLoop _ = TestEngine.Start(_game);
 
         await loaded.Should().NotBeNull();
     }
@@ -1162,11 +1174,13 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         Texture? texture = null;
         bool loadedAtShutdown = false;
+
         _game.Initialize().Callback(() => texture = _game.Object.Assets.Load(Asset.Image(TestAssets.Quadrants)));
         _game.Shutdown().Callback(() => loadedAtShutdown = unsafe (texture!.Handle is not null));
-        KhaosEngine engine = TestEngine.Start(_game);
 
-        engine.Dispose();
+        RunningLoop loop = TestEngine.Start(_game);
+
+        loop.Dispose();
 
         await loadedAtShutdown.Should().BeTrue();
     }
@@ -1176,12 +1190,14 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         Texture? texture = null;
         bool loadedAtDispose = false;
+
         IDisposableMock services = IDisposable.Mock();
         _game.Initialize().Callback(() => texture = _game.Object.Assets.Load(Asset.Image(TestAssets.Quadrants)));
         services.Dispose().Callback(() => loadedAtDispose = unsafe (texture!.Handle is not null));
-        KhaosEngine engine = TestEngine.Start(_game, new Window(), services.Object);
 
-        engine.Dispose();
+        RunningLoop loop = TestEngine.Start(_game, new Window(), services.Object);
+
+        loop.Dispose();
 
         await loadedAtDispose.Should().BeTrue();
     }
@@ -1191,9 +1207,10 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         Texture? texture = null;
         _game.Initialize().Callback(() => texture = _game.Object.Assets.Load(Asset.Image(TestAssets.Quadrants)));
-        KhaosEngine engine = TestEngine.Start(_game);
 
-        engine.Dispose();
+        RunningLoop loop = TestEngine.Start(_game);
+
+        loop.Dispose();
 
         await Assert.That(() => unsafe (texture!.Handle is not null))
                     .Throws<InvalidOperationException>()
@@ -1205,9 +1222,10 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         GraphicsOptions graphics = new() { VSync = VSync.Disabled, PixelArt = true };
         bool pixelArt = false;
+
         _game.Initialize().Callback(() => pixelArt = _game.Object.Assets.Load(Asset.Image(TestAssets.Quadrants)).PixelArt);
 
-        using KhaosEngine _ = TestEngine.Start(_game, graphics);
+        using RunningLoop _ = TestEngine.Start(_game, graphics);
 
         await pixelArt.Should().BeTrue();
     }
@@ -1217,11 +1235,13 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         Texture? texture = null;
         _game.Initialize().Callback(() => texture = _game.Object.Assets.Load(Asset.Image(TestAssets.Quadrants)));
-        using KhaosEngine engine = TestEngine.Start(_game);
+
+        using RunningLoop loop = TestEngine.Start(_game);
+
         nint before = unsafe ((nint)texture!.Handle);
         SDL_Event native = new(SDL_EventType.RenderDeviceReset);
 
-        engine.Receive(in native);
+        loop.Receive(in native);
 
         await unsafe ((nint)texture!.Handle).Should().NotBeEqualTo(before);
     }
@@ -1231,10 +1251,11 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         using LogRecorder logs = new();
         using ILoggerFactory loggers = logs.Factory(LogLevel.Warning);
-        using KhaosEngine engine = TestEngine.Start(_game, loggers);
-        SDL_Event native = new(SDL_EventType.RenderDeviceReset);
 
-        engine.Receive(in native);
+        using RunningLoop loop = TestEngine.Start(_game, loggers);
+
+        SDL_Event native = new(SDL_EventType.RenderDeviceReset);
+        loop.Receive(in native);
 
         await logs.Entries.Count(static log => log.Category == Category && log.Level == LogLevel.Warning).Should().BeEqualTo(1);
     }
@@ -1242,10 +1263,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task ReceiveShouldThrowWhenTheGraphicsCardIsLost()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         SDL_Event native = new(SDL_EventType.RenderDeviceLost);
 
-        await Assert.That(() => engine.Receive(in native))
+        await Assert.That(() => loop.Receive(in native))
                     .ThrowsExactly<PlatformException>();
     }
 
@@ -1254,7 +1275,7 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         Keyboard keyboard = new();
 
-        using KhaosEngine engine = TestEngine.Start(_game, keyboard, new Mouse());
+        using RunningLoop loop = TestEngine.Start(_game, keyboard, new Mouse());
 
         await _game.Object.Keyboard.Should().BeSameReferenceAs(keyboard);
     }
@@ -1264,7 +1285,7 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         Mouse mouse = new();
 
-        using KhaosEngine engine = TestEngine.Start(_game, new Keyboard(), mouse);
+        using RunningLoop loop = TestEngine.Start(_game, new Keyboard(), mouse);
 
         await _game.Object.Mouse.Should().BeSameReferenceAs(mouse);
     }
@@ -1274,11 +1295,10 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         bool downInOnEvent = false;
         _game.OnEvent(Any()).Callback(() => downInOnEvent = _game.Object.Keyboard.IsDown(Scancode.Space));
-
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         Event e = new(new KeyPressed(Scancode.Space));
 
-        engine.Dispatch(in e);
+        loop.Dispatch(in e);
 
         await downInOnEvent.Should().BeTrue();
     }
@@ -1288,13 +1308,12 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         bool pressed = false;
         _game.Update(Any()).Callback(() => pressed = _game.Object.Keyboard.WasPressed(Scancode.Space));
+        using RunningLoop loop = TestEngine.Start(_game);
 
-        using KhaosEngine engine = TestEngine.Start(_game);
+        loop.Receive(in _spaceDown);
+        loop.Receive(in _spaceUp);
 
-        engine.Receive(in _spaceDown);
-        engine.Receive(in _spaceUp);
-
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         await pressed.Should().BeTrue();
     }
@@ -1306,14 +1325,14 @@ internal sealed class KhaosEngineTests : IDisposable
         _game.FixedUpdate(Any()).Callback(() => pressed = _game.Object.Keyboard.WasPressed(Scancode.Space));
 
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
 
-        engine.Receive(in _spaceDown);
-        engine.Receive(in _spaceUp);
+        loop.Receive(in _spaceDown);
+        loop.Receive(in _spaceUp);
 
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
 
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         await pressed.Should().BeTrue();
     }
@@ -1324,13 +1343,13 @@ internal sealed class KhaosEngineTests : IDisposable
         bool pressed = true;
         _game.Update(Any()).Callback(() => pressed = _game.Object.Keyboard.WasPressed(Scancode.Space));
 
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
+
         Event e = new(new KeyPressed(Scancode.Space));
+        loop.Dispatch(in e);
 
-        engine.Dispatch(in e);
-
-        _ = engine.Iterate();
-        _ = engine.Iterate();
+        _ = loop.Iterate();
+        _ = loop.Iterate();
 
         await pressed.Should().BeFalse();
     }
@@ -1342,14 +1361,13 @@ internal sealed class KhaosEngineTests : IDisposable
         _game.FixedUpdate(Any()).Callback(() => stepsWithPress += _game.Object.Keyboard.WasPressed(Scancode.Space) ? 1 : 0);
 
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
-
+        using RunningLoop loop = TestEngine.Start(_game, clock);
         Event e = new(new KeyPressed(Scancode.Space));
 
-        engine.Dispatch(in e);
+        loop.Dispatch(in e);
         clock.Advance(2 * SteppedClock.TicksPerStepAt60Hz);
 
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         await stepsWithPress.Should().BeEqualTo(1);
     }
@@ -1361,15 +1379,14 @@ internal sealed class KhaosEngineTests : IDisposable
         _game.FixedUpdate(Any()).Callback(() => stepsWithPress += _game.Object.Keyboard.WasPressed(Scancode.Space) ? 1 : 0);
 
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
-
+        using RunningLoop loop = TestEngine.Start(_game, clock);
         Event e = new(new KeyPressed(Scancode.Space));
 
-        engine.Dispatch(in e);
-        _ = engine.Iterate();
+        loop.Dispatch(in e);
+        _ = loop.Iterate();
 
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         await stepsWithPress.Should().BeEqualTo(1);
     }
@@ -1381,19 +1398,18 @@ internal sealed class KhaosEngineTests : IDisposable
         _game.FixedUpdate(Any()).Callback(() => stepsWithPress += _game.Object.Keyboard.WasPressed(Scancode.Space) ? 1 : 0);
 
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
-
+        using RunningLoop loop = TestEngine.Start(_game, clock);
         Event e = new(new KeyPressed(Scancode.Space));
 
         _game.Object.Clock.Speed = 0f;
-        engine.Dispatch(in e);
+        loop.Dispatch(in e);
 
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.Object.Clock.Speed = 1f;
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
 
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         await stepsWithPress.Should().BeEqualTo(0);
     }
@@ -1407,17 +1423,16 @@ internal sealed class KhaosEngineTests : IDisposable
         _game.FixedUpdate(Any()).Callback(() => stepsWithPress += _game.Object.Keyboard.WasPressed(Scancode.Space) ? 1 : 0);
 
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
-
+        using RunningLoop loop = TestEngine.Start(_game, clock);
         Event e = new(new KeyPressed(Scancode.Space));
 
         _game.Object.Clock.Speed = 0f;
-        engine.Dispatch(in e);
+        loop.Dispatch(in e);
 
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         await stepsWithPress.Should().BeEqualTo(0);
     }
@@ -1429,18 +1444,17 @@ internal sealed class KhaosEngineTests : IDisposable
         _game.FixedUpdate(Any()).Callback(() => stepsWithPress += _game.Object.Keyboard.WasPressed(Scancode.Space) ? 1 : 0);
 
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
-
+        using RunningLoop loop = TestEngine.Start(_game, clock);
         Event e = new(new KeyPressed(Scancode.Space));
 
         _game.Object.Clock.Speed = 0f;
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.Object.Clock.Speed = 1f;
-        engine.Dispatch(in e);
+        loop.Dispatch(in e);
 
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         await stepsWithPress.Should().BeEqualTo(1);
     }
@@ -1452,17 +1466,16 @@ internal sealed class KhaosEngineTests : IDisposable
         _game.FixedUpdate(Any()).Callback(() => stepsWithPress += _game.Object.Keyboard.WasPressed(Scancode.Space) ? 1 : 0);
 
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
-
+        using RunningLoop loop = TestEngine.Start(_game, clock);
         Event e = new(new KeyPressed(Scancode.Space));
 
         _game.Object.Clock.Freeze(TimeSpan.FromMilliseconds(5));
 
-        engine.Dispatch(in e);
-        _ = engine.Iterate();
+        loop.Dispatch(in e);
+        _ = loop.Iterate();
 
         clock.Advance(2 * SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         await stepsWithPress.Should().BeEqualTo(1);
     }
@@ -1473,13 +1486,13 @@ internal sealed class KhaosEngineTests : IDisposable
         bool pressed = true;
         _game.Update(Any()).Callback(() => pressed = _game.Object.Mouse.WasPressed(MouseButton.Left));
 
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         Event e = new(new MouseButtonPressed(MouseButton.Left, Point.Zero, 1));
 
-        engine.Dispatch(in e);
+        loop.Dispatch(in e);
 
-        _ = engine.Iterate();
-        _ = engine.Iterate();
+        _ = loop.Iterate();
+        _ = loop.Iterate();
 
         await pressed.Should().BeFalse();
     }
@@ -1491,14 +1504,13 @@ internal sealed class KhaosEngineTests : IDisposable
         _game.FixedUpdate(Any()).Callback(() => stepsWithClick += _game.Object.Mouse.WasPressed(MouseButton.Left) ? 1 : 0);
 
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
-
+        using RunningLoop loop = TestEngine.Start(_game, clock);
         Event e = new(new MouseButtonPressed(MouseButton.Left, Point.Zero, 1));
 
-        engine.Dispatch(in e);
+        loop.Dispatch(in e);
         clock.Advance(2 * SteppedClock.TicksPerStepAt60Hz);
 
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         await stepsWithClick.Should().BeEqualTo(1);
     }
@@ -1506,13 +1518,13 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task DispatchShouldReleaseTheButtonsOfTheMouseWhenTheWindowLosesFocus()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
 
         Event pressed = new(new MouseButtonPressed(MouseButton.Left, Point.Zero, 1));
         Event focusLost = new(new WindowFocusLost());
 
-        engine.Dispatch(in pressed);
-        engine.Dispatch(in focusLost);
+        loop.Dispatch(in pressed);
+        loop.Dispatch(in focusLost);
 
         await _game.Object.Mouse.IsDown(MouseButton.Left).Should().BeFalse();
     }
@@ -1520,15 +1532,15 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public void DispatchShouldSendAReleaseForEachButtonHeldWhenTheWindowLosesFocus()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
 
         Event left = new(new MouseButtonPressed(MouseButton.Left, Point.Zero, 1));
         Event right = new(new MouseButtonPressed(MouseButton.Right, Point.Zero, 1));
         Event focusLost = new(new WindowFocusLost());
 
-        engine.Dispatch(in left);
-        engine.Dispatch(in right);
-        engine.Dispatch(in focusLost);
+        loop.Dispatch(in left);
+        loop.Dispatch(in right);
+        loop.Dispatch(in focusLost);
 
         _game.OnEvent(static received => received is MouseButtonReleased).WasCalled(Times.Exactly(2));
     }
@@ -1536,13 +1548,13 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task DispatchShouldSendTheReleaseBeforeTheLossOfFocus()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
 
         Event pressed = new(new MouseButtonPressed(MouseButton.Left, Point.Zero, 1));
         Event focusLost = new(new WindowFocusLost());
 
-        engine.Dispatch(in pressed);
-        engine.Dispatch(in focusLost);
+        loop.Dispatch(in pressed);
+        loop.Dispatch(in focusLost);
 
         await Assert.That(() => Mock.VerifyInOrder(() =>
         {
@@ -1554,10 +1566,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public void DispatchShouldDropAReleaseOfAButtonThatIsNotHeld()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         Event released = new(new MouseButtonReleased(MouseButton.Left, Point.Zero));
 
-        engine.Dispatch(in released);
+        loop.Dispatch(in released);
 
         _game.OnEvent(Any()).WasNeverCalled();
     }
@@ -1566,10 +1578,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [OffscreenOnly]
     public void ReceiveShouldGiveAMouseMotionInTheSizeOfTheGame()
     {
-        using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
+        using RunningLoop loop = TestEngine.Start(_dig, _largeWindow);
         SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_dig.Object.Window), 320f, 180f, 20f, 10f));
 
-        engine.Receive(in native);
+        loop.Receive(in native);
 
         _dig.OnEvent(static received => received is MouseMoved { Position: var position } && position == new Point(160f, 90f)).WasCalled(Times.Once);
     }
@@ -1578,10 +1590,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [OffscreenOnly]
     public void ReceiveShouldGiveTheDeltaOfAMouseMotionInUnitsOfTheGame()
     {
-        using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
+        using RunningLoop loop = TestEngine.Start(_dig, _largeWindow);
         SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_dig.Object.Window), 320f, 180f, 20f, 10f));
 
-        engine.Receive(in native);
+        loop.Receive(in native);
 
         _dig.OnEvent(static received => received is MouseMoved { Delta: var delta } && delta == new Vector2(10f, 5f)).WasCalled(Times.Once);
     }
@@ -1590,10 +1602,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [OffscreenOnly]
     public void ReceiveShouldGiveTheDeltaOfALockedMouseInItsOwnUnits()
     {
-        using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
+        using RunningLoop loop = TestEngine.Start(_dig, _largeWindow);
         SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_dig.Object.Window), 320f, 180f, 20f, 10f, 3));
 
-        engine.Receive(in native);
+        loop.Receive(in native);
 
         _dig.OnEvent(static received => received is MouseMoved { Delta: var delta } && delta == new Vector2(20f, 10f)).WasCalled(Times.Once);
     }
@@ -1602,10 +1614,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [OffscreenOnly]
     public void ReceiveShouldGiveThePositionOfALockedMouseInTheSizeOfTheGame()
     {
-        using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
+        using RunningLoop loop = TestEngine.Start(_dig, _largeWindow);
         SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_dig.Object.Window), 320f, 180f, 20f, 10f, 3));
 
-        engine.Receive(in native);
+        loop.Receive(in native);
 
         _dig.OnEvent(static received => received is MouseMoved { Position: var position } && position == new Point(160f, 90f)).WasCalled(Times.Once);
     }
@@ -1616,10 +1628,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [Arguments(SDL3.PenMouseID)]
     public void ReceiveShouldGiveTheDeltaOfAFingerOrAPenInUnitsOfTheGame(uint which)
     {
-        using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
+        using RunningLoop loop = TestEngine.Start(_dig, _largeWindow);
         SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_dig.Object.Window), 320f, 180f, 20f, 10f, which));
 
-        engine.Receive(in native);
+        loop.Receive(in native);
 
         _dig.OnEvent(static received => received is MouseMoved { Delta: var delta } && delta == new Vector2(10f, 5f)).WasCalled(Times.Once);
     }
@@ -1628,10 +1640,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [OffscreenOnly]
     public void ReceiveShouldGiveAMouseButtonInTheSizeOfTheGame()
     {
-        using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
+        using RunningLoop loop = TestEngine.Start(_dig, _largeWindow);
         SDL_Event native = new(new SDL_MouseButtonEvent(SDL_EventType.MouseButtonDown, SDLVideo.IdOf(_dig.Object.Window), LeftButton, 1, 320f, 180f));
 
-        engine.Receive(in native);
+        loop.Receive(in native);
 
         _dig.OnEvent(static received => received is MouseButtonPressed { Position: var position } && position == new Point(160f, 90f)).WasCalled(Times.Once);
     }
@@ -1640,10 +1652,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [OffscreenOnly]
     public void ReceiveShouldGiveTheMouseOfAWheelInTheSizeOfTheGame()
     {
-        using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
+        using RunningLoop loop = TestEngine.Start(_dig, _largeWindow);
         SDL_Event native = new(new SDL_MouseWheelEvent(SDLVideo.IdOf(_dig.Object.Window), 0f, 1f, 320f, 180f));
 
-        engine.Receive(in native);
+        loop.Receive(in native);
 
         _dig.OnEvent(static received => received is MouseWheelScrolled { Position: var position } && position == new Point(160f, 90f)).WasCalled(Times.Once);
     }
@@ -1652,10 +1664,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [OffscreenOnly]
     public void ReceiveShouldLeaveTheDeltaOfAWheelAsItIs()
     {
-        using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
+        using RunningLoop loop = TestEngine.Start(_dig, _largeWindow);
         SDL_Event native = new(new SDL_MouseWheelEvent(SDLVideo.IdOf(_dig.Object.Window), 0f, 1f, 320f, 180f));
 
-        engine.Receive(in native);
+        loop.Receive(in native);
 
         _dig.OnEvent(static received => received is MouseWheelScrolled { Delta: var delta } && delta == new Vector2(0f, 1f)).WasCalled(Times.Once);
     }
@@ -1663,11 +1675,12 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public async Task DisposeShouldClearTheFrameRateWhilePaused()
     {
-        KhaosEngine engine = TestEngine.Start(_game);
-        Event minimized = new(new WindowMinimized());
-        engine.Dispatch(in minimized);
+        RunningLoop loop = TestEngine.Start(_game);
 
-        engine.Dispose();
+        Event minimized = new(new WindowMinimized());
+        loop.Dispatch(in minimized);
+
+        loop.Dispose();
 
         await SDLHints.Get(NativeNames.MainCallbackRate).Should().BeNull();
     }
@@ -1676,12 +1689,12 @@ internal sealed class KhaosEngineTests : IDisposable
     public void IterateShouldNotUpdateWhileTheWindowIsHidden()
     {
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
         Event hidden = new(new WindowHidden());
 
-        engine.Dispatch(in hidden);
+        loop.Dispatch(in hidden);
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.Update(Any()).WasNeverCalled();
     }
@@ -1690,14 +1703,16 @@ internal sealed class KhaosEngineTests : IDisposable
     public void IterateShouldUpdateOnceTheWindowIsShown()
     {
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
+
         Event hidden = new(new WindowHidden());
         Event shown = new(new WindowShown());
-        engine.Dispatch(in hidden);
+        loop.Dispatch(in hidden);
 
-        engine.Dispatch(in shown);
+        loop.Dispatch(in shown);
+
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.Update(Any()).WasCalled(Times.Once);
     }
@@ -1706,30 +1721,50 @@ internal sealed class KhaosEngineTests : IDisposable
     public void IterateShouldUpdateWhileTheGameHidesItsWindow()
     {
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
         _game.Object.Window.Hide();
 
-        SDLEvents.Dispatch(engine);
+        SDLEvents.Dispatch(loop);
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.Update(Any()).WasCalled(Times.Once);
+    }
+
+    [Test]
+    public void IterateShouldPauseWhenTheSystemHidesAWindowTheGameShowedAgain()
+    {
+        SteppedClock clock = new();
+        using RunningLoop loop = TestEngine.Start(_game, clock);
+
+        Event hidden = new(new WindowHidden());
+        _game.Object.Window.Hide();
+        _game.Object.Window.Show();
+
+        loop.Dispatch(in hidden);
+        clock.Advance(SteppedClock.TicksPerStepAt60Hz);
+
+        _ = loop.Iterate();
+
+        _game.Update(Any()).WasNeverCalled();
     }
 
     [Test]
     public void IterateShouldStayPausedWhenTheWindowIsRestoredWhileHidden()
     {
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
+
         Event minimized = new(new WindowMinimized());
         Event hidden = new(new WindowHidden());
         Event restored = new(new WindowRestored());
-        engine.Dispatch(in minimized);
-        engine.Dispatch(in hidden);
 
-        engine.Dispatch(in restored);
+        loop.Dispatch(in minimized);
+        loop.Dispatch(in hidden);
+
+        loop.Dispatch(in restored);
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.Update(Any()).WasNeverCalled();
     }
@@ -1737,10 +1772,10 @@ internal sealed class KhaosEngineTests : IDisposable
     [Test]
     public void DispatchShouldPassWindowHiddenToOnEvent()
     {
-        using KhaosEngine engine = TestEngine.Start(_game);
+        using RunningLoop loop = TestEngine.Start(_game);
         Event hidden = new(new WindowHidden());
 
-        engine.Dispatch(in hidden);
+        loop.Dispatch(in hidden);
 
         _game.OnEvent(static received => received is WindowHidden).WasCalled(Times.Once);
     }
@@ -1749,11 +1784,11 @@ internal sealed class KhaosEngineTests : IDisposable
     public void ReceiveShouldPauseTheGameWhenTheWindowIsOccluded()
     {
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
 
-        engine.Receive(in _windowOccluded);
+        loop.Receive(in _windowOccluded);
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.Update(Any()).WasNeverCalled();
     }
@@ -1762,12 +1797,13 @@ internal sealed class KhaosEngineTests : IDisposable
     public void ReceiveShouldResumeTheGameWhenTheWindowIsExposed()
     {
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
-        engine.Receive(in _windowOccluded);
 
-        engine.Receive(in _windowExposed);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
+        loop.Receive(in _windowOccluded);
+
+        loop.Receive(in _windowExposed);
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.Update(Any()).WasCalled(Times.Once);
     }
@@ -1776,13 +1812,14 @@ internal sealed class KhaosEngineTests : IDisposable
     public void ReceiveShouldStayPausedWhenAMinimizedWindowIsExposed()
     {
         SteppedClock clock = new();
-        using KhaosEngine engine = TestEngine.Start(_game, clock);
-        Event minimized = new(new WindowMinimized());
-        engine.Dispatch(in minimized);
 
-        engine.Receive(in _windowExposed);
+        using RunningLoop loop = TestEngine.Start(_game, clock);
+        Event minimized = new(new WindowMinimized());
+        loop.Dispatch(in minimized);
+
+        loop.Receive(in _windowExposed);
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.Update(Any()).WasNeverCalled();
     }
@@ -1791,12 +1828,13 @@ internal sealed class KhaosEngineTests : IDisposable
     public void ReceiveShouldKeepTheGameRunningWhenTheWindowIsOccludedAndThePauseIsOff()
     {
         SteppedClock clock = new();
-        LoopOptions loop = new() { PauseWhenMinimized = false };
-        using KhaosEngine engine = TestEngine.Start(_game, loop, clock);
+        LoopOptions options = new() { PauseWhenMinimized = false };
 
-        engine.Receive(in _windowOccluded);
+        using RunningLoop loop = TestEngine.Start(_game, options, clock);
+
+        loop.Receive(in _windowOccluded);
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
-        _ = engine.Iterate();
+        _ = loop.Iterate();
 
         _game.Update(Any()).WasCalled(Times.Once);
     }

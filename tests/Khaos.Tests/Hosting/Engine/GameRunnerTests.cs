@@ -77,7 +77,7 @@ internal sealed class GameRunnerTests
         InvalidOperationException thrown = new("The save file is locked.");
         _game.Shutdown().Throws(thrown);
 
-        InvalidOperationException rethrown = Assert.Throws<InvalidOperationException>(() => TestEngine.Run(_game));
+        InvalidOperationException rethrown = Assert.ThrowsExactly<InvalidOperationException>(() => TestEngine.Run(_game));
 
         await rethrown.Should().BeSameReferenceAs(thrown);
     }
@@ -89,7 +89,7 @@ internal sealed class GameRunnerTests
 
         _game.Draw(Any(), Any()).Throws(thrown);
 
-        InvalidOperationException rethrown = Assert.Throws<InvalidOperationException>(() => TestEngine.Run(_game));
+        InvalidOperationException rethrown = Assert.ThrowsExactly<InvalidOperationException>(() => TestEngine.Run(_game));
 
         await rethrown.Should().BeSameReferenceAs(thrown);
     }
@@ -99,7 +99,7 @@ internal sealed class GameRunnerTests
     {
         _game.Draw(Any(), Any()).Callback(FallOffMap);
 
-        InvalidOperationException rethrown = Assert.Throws<InvalidOperationException>(() => TestEngine.Run(_game));
+        InvalidOperationException rethrown = Assert.ThrowsExactly<InvalidOperationException>(() => TestEngine.Run(_game));
 
         await rethrown.StackTrace.Should().Contain(nameof(FallOffMap));
     }
@@ -110,7 +110,7 @@ internal sealed class GameRunnerTests
         InvalidOperationException thrown = new("The level file is missing.");
         _game.Initialize().Throws(thrown);
 
-        InvalidOperationException rethrown = Assert.Throws<InvalidOperationException>(() => TestEngine.Run(_game));
+        InvalidOperationException rethrown = Assert.ThrowsExactly<InvalidOperationException>(() => TestEngine.Run(_game));
 
         await rethrown.Should().BeSameReferenceAs(thrown);
     }
@@ -128,7 +128,7 @@ internal sealed class GameRunnerTests
     {
         _game.Draw(Any(), Any()).Throws(new InvalidOperationException("The duck fell off the map."));
 
-        _ = Assert.Throws<InvalidOperationException>(() => TestEngine.Run(_game));
+        _ = Assert.ThrowsExactly<InvalidOperationException>(() => TestEngine.Run(_game));
 
         await SDL3.WasInit(SDL_InitFlags.None).Should().BeEqualTo(SDL_InitFlags.None);
     }
@@ -138,7 +138,7 @@ internal sealed class GameRunnerTests
     {
         _game.Initialize().Throws(new InvalidOperationException("The level file is missing."));
 
-        _ = Assert.Throws<InvalidOperationException>(() => TestEngine.Run(_game));
+        _ = Assert.ThrowsExactly<InvalidOperationException>(() => TestEngine.Run(_game));
 
         await SDL3.WasInit(SDL_InitFlags.None).Should().BeEqualTo(SDL_InitFlags.None);
     }
@@ -148,25 +148,27 @@ internal sealed class GameRunnerTests
     {
         _game.Draw(Any(), Any()).Callback(static () => TestEngine.Run(Game2D.Mock(1280, 720)));
 
-        await Assert.That(() => TestEngine.Run(_game)).ThrowsExactly<InvalidOperationException>();
+        await Assert.That(() => TestEngine.Run(_game))
+                    .ThrowsExactly<InvalidOperationException>();
     }
 
     [Test]
     public async Task RunShouldThrowWhileAnEngineIsStarted()
     {
-        using KhaosEngine _ = TestEngine.Start(_game);
+        using RunningLoop _ = TestEngine.Start(_game);
         Game2D other = Game2D.Mock(1280, 720);
 
-        await Assert.That(() => TestEngine.Run(other)).ThrowsExactly<InvalidOperationException>();
+        await Assert.That(() => TestEngine.Run(other))
+                    .ThrowsExactly<InvalidOperationException>();
     }
 
     [Test]
     public async Task RunShouldLeaveTheStartedEngineRunningWhenItThrows()
     {
-        using KhaosEngine engine = TestEngine.Start(Game2D.Mock(1280, 720));
+        using RunningLoop loop = TestEngine.Start(Game2D.Mock(1280, 720));
         Game2D other = Game2D.Mock(1280, 720);
 
-        _ = Assert.Throws<InvalidOperationException>(() => TestEngine.Run(other));
+        _ = Assert.ThrowsExactly<InvalidOperationException>(() => TestEngine.Run(other));
 
         SDL_InitFlags started = SDL3.WasInit(SDL_InitFlags.Video);
 
@@ -180,7 +182,7 @@ internal sealed class GameRunnerTests
 
         _game.Draw(Any(), Any()).Callback(() =>
         {
-            _ = Assert.Throws<InvalidOperationException>(static () => TestEngine.Run(Game2D.Mock(1280, 720)));
+            _ = Assert.ThrowsExactly<InvalidOperationException>(static () => TestEngine.Run(Game2D.Mock(1280, 720)));
 
             Thread elsewhere = new(() => elsewhereIsAllowed = GameThread.IsCurrent);
             elsewhere.Start();
@@ -197,12 +199,12 @@ internal sealed class GameRunnerTests
     [Test]
     public void RunShouldDisposeTheServicesWhenAGameIsAlreadyRunning()
     {
-        using KhaosEngine running = TestEngine.Start(Game2D.Mock(1280, 720));
+        using RunningLoop loop = TestEngine.Start(Game2D.Mock(1280, 720));
         IDisposableMock services = IDisposable.Mock();
 
         EngineArguments arguments = TestEngine.ArgumentsOf(_game) with { Services = services.Object };
 
-        _ = Assert.Throws<InvalidOperationException>(() => GameRunner.Run(arguments));
+        _ = Assert.ThrowsExactly<InvalidOperationException>(() => arguments.ToRunner().Run());
 
         services.Dispose().WasCalled();
     }
@@ -215,7 +217,7 @@ internal sealed class GameRunnerTests
 
         EngineArguments arguments = TestEngine.ArgumentsOf(_game) with { Graphics = notAScaling, Services = services.Object };
 
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => GameRunner.Run(arguments));
+        _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => arguments.ToRunner().Run());
 
         services.Dispose().WasCalled();
     }
@@ -228,7 +230,7 @@ internal sealed class GameRunnerTests
 
         EngineArguments arguments = TestEngine.ArgumentsOf(_game) with { Services = services.Object };
 
-        _ = Assert.Throws<InvalidOperationException>(() => GameRunner.Run(arguments));
+        _ = Assert.ThrowsExactly<InvalidOperationException>(() => arguments.ToRunner().Run());
 
         services.Dispose().WasCalled();
     }
@@ -240,9 +242,24 @@ internal sealed class GameRunnerTests
 
         EngineArguments arguments = TestEngine.ArgumentsOf(_game) with { Services = services.Object };
 
-        _ = GameRunner.Run(arguments);
+        _ = arguments.ToRunner().Run();
 
         services.Dispose().WasCalled();
+    }
+
+    [Test]
+    public async Task RunShouldGiveTheNativeLogBackBeforeDisposingTheServices()
+    {
+        nint outputAtDispose = 0;
+
+        IDisposableMock services = IDisposable.Mock();
+        services.Dispose().Callback(() => outputAtDispose = SDLLog.OutputFunction());
+
+        EngineArguments arguments = TestEngine.ArgumentsOf(_game) with { Services = services.Object };
+
+        _ = arguments.ToRunner().Run();
+
+        await outputAtDispose.Should().BeEqualTo(SDLLog.DefaultOutputFunction());
     }
 
     [Test]

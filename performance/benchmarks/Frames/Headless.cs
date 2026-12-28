@@ -13,15 +13,15 @@ internal static class Headless
 {
     private const string OnScreenVariable = "KHAOS_BENCHMARKS_ON_SCREEN";
 
-    internal static KhaosEngine Start(Game2D game) => Start(game, TimeProvider.System);
+    internal static RunningLoop Start(Game2D game) => Start(game, TimeProvider.System);
 
-    internal static KhaosEngine Start(Game2D game, TimeProvider clock)
+    internal static RunningLoop Start(Game2D game, TimeProvider clock)
     {
         UseOffscreenUnlessAsked();
 
         InputDevices input = new(new Keyboard(), new Mouse());
 
-        return KhaosEngine.Start(TestEngine.ArgumentsOf(game) with { Clock = clock, Input = input });
+        return RunningLoop.Start(TestEngine.ArgumentsOf(game) with { Clock = clock, Input = input });
     }
 
     internal static void UseOffscreenUnlessAsked()

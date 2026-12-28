@@ -2,13 +2,13 @@
 // Licensed under the MIT license.
 
 using BenchmarkDotNet.Attributes;
-using KappaDuck.Khaos.Hosting.Engine;
+using KappaDuck.Khaos.Testing.Headless;
 
 namespace KappaDuck.Khaos.Benchmarks.Frames;
 
 public class ShapeFrameBenchmarks
 {
-    private KhaosEngine _engine = null!;
+    private RunningLoop _loop = null!;
     private ShapeGame _game = null!;
 
     [Params(100, 1_000)]
@@ -18,44 +18,44 @@ public class ShapeFrameBenchmarks
     public void StartEngine()
     {
         _game = new ShapeGame(Shapes);
-        _engine = Headless.Start(_game);
+        _loop = Headless.Start(_game);
     }
 
     [GlobalCleanup]
-    public void StopEngine() => _engine.Dispose();
+    public void StopEngine() => _loop.Dispose();
 
     [Benchmark(Baseline = true)]
     public void FrameWithRectangles()
     {
         _game.Draws = ShapeDraw.Rectangles;
-        _engine.Iterate();
+        _loop.Iterate();
     }
 
     [Benchmark]
     public void FrameWithRectanglesInOneCall()
     {
         _game.Draws = ShapeDraw.RectanglesInOneCall;
-        _engine.Iterate();
+        _loop.Iterate();
     }
 
     [Benchmark]
     public void FrameWithTrianglesInOneCall()
     {
         _game.Draws = ShapeDraw.TrianglesInOneCall;
-        _engine.Iterate();
+        _loop.Iterate();
     }
 
     [Benchmark]
     public void FrameWithCircles()
     {
         _game.Draws = ShapeDraw.Circles;
-        _engine.Iterate();
+        _loop.Iterate();
     }
 
     [Benchmark]
     public void FrameWithLines()
     {
         _game.Draws = ShapeDraw.Lines;
-        _engine.Iterate();
+        _loop.Iterate();
     }
 }

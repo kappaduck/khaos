@@ -1,7 +1,6 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
-using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Interop.SDL;
 using KappaDuck.Khaos.Interop.SDL.Primitives;
@@ -33,9 +32,9 @@ internal static partial class SDLEvents
         return count;
     }
 
-    internal static void Dispatch(KhaosEngine engine) => _ = DispatchFrom(FirstType, engine);
+    internal static void Dispatch(RunningLoop loop) => _ = DispatchFrom(FirstType, loop);
 
-    internal static int DispatchCustomEvents(KhaosEngine engine) => DispatchFrom((uint)SDL_EventType.User, engine);
+    internal static int DispatchCustomEvents(RunningLoop loop) => DispatchFrom((uint)SDL_EventType.User, loop);
 
     internal static void PushKeyDown(Scancode code)
     {
@@ -53,7 +52,7 @@ internal static partial class SDLEvents
             throw new InvalidOperationException("SDL_PushEvent refused the quit event.");
     }
 
-    private static int DispatchFrom(uint firstType, KhaosEngine engine)
+    private static int DispatchFrom(uint firstType, RunningLoop loop)
     {
         Span<SDL_Event> events = stackalloc SDL_Event[Capacity];
         int dispatched = 0;
@@ -71,7 +70,7 @@ internal static partial class SDLEvents
                 throw new InvalidOperationException("SDL_PeepEvents could not read the event queue.");
 
             for (int i = 0; i < count; i++)
-                engine.Receive(in events[i]);
+                loop.Receive(in events[i]);
 
             dispatched += count;
         }

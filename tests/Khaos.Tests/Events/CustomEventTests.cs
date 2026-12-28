@@ -3,7 +3,6 @@
 
 using KappaDuck.Khaos.Events;
 using KappaDuck.Khaos.Events.Internals;
-using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Interop.SDL.Primitives;
 
 namespace KappaDuck.Khaos.Tests.Events;
@@ -59,10 +58,10 @@ internal sealed class CustomEventTests
 
         game.OnEvent(Any()).Callback(received => kept = received.TryGetValue(out CustomEvent e) ? e : default);
 
-        using KhaosEngine engine = TestEngine.Start(game);
+        using RunningLoop loop = TestEngine.Start(game);
 
         _ = EventQueue.TryPush(new ChestOpened(1));
-        _ = SDLEvents.DispatchCustomEvents(engine);
+        _ = SDLEvents.DispatchCustomEvents(loop);
 
         bool read = kept.TryGet(out ChestOpened _);
 

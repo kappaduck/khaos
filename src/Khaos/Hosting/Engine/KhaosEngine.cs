@@ -2,173 +2,116 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Assets;
-using KappaDuck.Khaos.Events;
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Hosting.Logging;
 using KappaDuck.Khaos.Input;
+using KappaDuck.Khaos.Mathematics;
 using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace KappaDuck.Khaos.Hosting.Engine;
 
-internal sealed partial class KhaosEngine : IDisposable
+internal sealed partial class KhaosEngine(
+    AssetLibrary assets,
+    InputDevices input,
+    Window window,
+    EngineOptions options,
+    GraphicsOptions graphics,
+    LoopOptions loopOptions,
+    IOptions<WindowOptions> windowOptions,
+    ILoggerFactory loggers,
+    TimeProvider clock)
 {
     private const string Category = "KappaDuck.Khaos.Hosting";
 
-    private readonly AssetLibrary _assets;
-    private readonly GameContext _context;
-    private readonly Game2D _game;
-    private readonly InputDevices _input;
-    private readonly ILogger _logger;
-    private readonly GameLoop _loop;
-    private readonly Renderer _renderer;
-    private readonly NativeSession _session;
-    private readonly Window _window;
+    private readonly ILogger _logger = loggers.CreateLogger(Category);
 
-    private bool _disposed;
-    private IDisposable? _services;
-    private bool _started;
+    private Renderer? _renderer;
+    private NativeSession? _session;
 
-    private KhaosEngine(EngineArguments arguments, NativeSession session, Renderer renderer, ILogger logger)
+    internal GameLoop Start(Game2D game)
     {
-        _assets = arguments.Assets;
-        _game = arguments.Game;
-        _input = arguments.Input;
-        _logger = logger;
-        _renderer = renderer;
-        _session = session;
-        _window = arguments.Window;
-
-        LoopClock clock = new(arguments.Loop, arguments.Clock.TimestampFrequency);
-        FramePacing pacing = new(arguments.Graphics, arguments.Loop, logger);
-
-        _context = new GameContext(_assets, clock.Clock, _input, _window);
-        _loop = new GameLoop(_game, _context, clock, pacing, renderer, arguments.Clock, logger);
-    }
-
-    public void Dispose()
-    {
-        if (_disposed)
-            return;
-
-        _disposed = true;
-
-        try
-        {
-            if (_started)
-                _loop.End();
-        }
-        finally
-        {
-            NativeLog.Detach();
-
-            try
-            {
-                ServiceDisposal.Dispose(_services);
-            }
-            finally
-            {
-                ReleaseNative();
-            }
-        }
-    }
-
-    internal static KhaosEngine Start(EngineArguments arguments)
-    {
-        KhaosEngine engine = Open(arguments);
-
-        try
-        {
-            engine.Initialize(arguments.Services);
-            return engine;
-        }
-        catch
-        {
-            engine.Dispose();
-            throw;
-        }
-    }
-
-    internal void Dispatch(in Event e) => _loop.Dispatch(in e);
-
-    internal SDL_AppResult Iterate() => _loop.Iterate();
-
-    internal void Receive(in SDL_Event native) => _loop.Receive(in native);
-
-    private void ReleaseNative()
-    {
-        try
-        {
-            _assets.Unload();
-        }
-        finally
-        {
-            _renderer.Dispose();
-            _window.Close();
-
-            _session.Dispose();
-        }
-    }
-
-    private static KhaosEngine Open(EngineArguments arguments)
-    {
-        GraphicsOptions graphics = arguments.Graphics;
-        ILoggerFactory loggers = arguments.Loggers;
-        ILogger logger = loggers.CreateLogger(Category);
-        AppMetadata metadata = AppMetadata.FromAppContext();
-        Window window = arguments.Window;
-
-        NativeSession? session = null;
-        Renderer? renderer = null;
-
         NativeLog.Attach(loggers);
 
         try
         {
-            session = NativeSession.Start(metadata, arguments.Engine, logger);
+            AppMetadata metadata = AppMetadata.FromAppContext();
 
-            window.Open(metadata.Name, arguments.WindowOptions);
+            _session = NativeSession.Start(metadata, options, _logger);
 
-            renderer = Renderer.Create(window, graphics.VSync, graphics.RenderDriver, loggers.CreateLogger<Renderer>(), logger);
-            renderer.UsePixelArt(graphics.PixelArt);
-            renderer.UseGameSize(arguments.Game.Size, graphics.Scaling, graphics.LetterboxColor);
+            window.Open(metadata.Name, windowOptions.Value);
 
-            KhaosEngine engine = new(arguments, session, renderer, logger);
-            engine.PrepareGame(arguments);
+            Renderer renderer = CreateRenderer(game.Size);
+            _renderer = renderer;
 
-            StartupLog.Write(logger, SDL3.GetCurrentVideoDriver(), renderer.Name);
+            GameLoop loop = Prepare(game, renderer);
 
-            return engine;
+            StartupLog.Write(_logger, SDL3.GetCurrentVideoDriver(), renderer.Name);
+
+            loop.Start();
+            return loop;
         }
         catch
         {
             NativeLog.Detach();
-
-            renderer?.Dispose();
-            window.Close();
-            session?.Dispose();
+            Stop();
 
             throw;
         }
     }
 
-    private void PrepareGame(EngineArguments arguments)
+    internal void Stop()
     {
-        _assets.Ready(_renderer, AppContext.BaseDirectory, arguments.Loggers.CreateLogger<AssetLibrary>());
+        if (_session is null)
+            return;
 
-        _input.Attach(_window);
-        _game.Attach(_context);
+        try
+        {
+            assets.Unload();
+        }
+        finally
+        {
+            _renderer?.Dispose();
+            window.Close();
+
+            _session.Dispose();
+
+            _renderer = null;
+            _session = null;
+        }
     }
 
-    private void Initialize(IDisposable? services)
+    private Renderer CreateRenderer(SizeI gameSize)
     {
-        _loop.Start();
+        Renderer renderer = Renderer.Create(window, graphics.VSync, graphics.RenderDriver, loggers.CreateLogger<Renderer>(), _logger);
 
-        _services = services;
-        _started = true;
+        try
+        {
+            renderer.UsePixelArt(graphics.PixelArt);
+            renderer.UseGameSize(gameSize, graphics.Scaling, graphics.LetterboxColor);
+
+            return renderer;
+        }
+        catch
+        {
+            renderer.Dispose();
+            throw;
+        }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "The assets are not followed, so a change needs a new start of the game. {Reason}")]
-    private static partial void AssetsNotFollowed(ILogger logger, string reason);
+    private GameLoop Prepare(Game2D game, Renderer renderer)
+    {
+        LoopClock loopClock = new(loopOptions, clock.TimestampFrequency);
+        GameContext context = new(assets, loopClock.Clock, input, window);
+        GameLoop loop = new(game, context, loopClock, new FramePacing(graphics, loopOptions, _logger), renderer, clock, _logger);
+
+        assets.Ready(renderer, AppContext.BaseDirectory, loggers.CreateLogger<AssetLibrary>());
+
+        input.Attach(window);
+        game.Attach(context);
+
+        return loop;
+    }
 }
