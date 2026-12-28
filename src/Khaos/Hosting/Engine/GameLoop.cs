@@ -75,6 +75,7 @@ internal sealed partial class GameLoop
             return SDL_AppResult.Continue;
 
         bool stopped = _loop.Clock.Speed == 0f;
+        _assets.Refresh();
 
         int steps = _loop.Advance(_clock.GetTimestamp());
         GameTime time = _loop.Frame;
