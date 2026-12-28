@@ -67,7 +67,7 @@ public sealed class Texture
     {
         get
         {
-            GameThread.ThrowIfElsewhere();
+            GameThread.ThrowIfNotCurrent();
             return _handle is null ? throw new InvalidOperationException("The texture is gone: the game has exited.") : _handle;
         }
     }

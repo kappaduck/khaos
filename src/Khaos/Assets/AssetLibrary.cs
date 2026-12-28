@@ -52,7 +52,7 @@ public sealed partial class AssetLibrary
         if (asset.Path.Length == 0)
             throw new ArgumentException("The asset names no file. Name one, such as Asset.Image(\"assets/sprites/ball.png\").", nameof(asset));
 
-        GameThread.ThrowIfElsewhere();
+        GameThread.ThrowIfNotCurrent();
 
         Renderer renderer = _renderer ?? throw new InvalidOperationException(_unloaded
             ? "The assets are gone: the game has exited."
@@ -251,7 +251,7 @@ public sealed partial class AssetLibrary
 
     private void ThrowIfNamedDifferently(string key, string file)
     {
-        if (!GameThread.IsChecked || !OperatingSystem.IsWindows() || NameOnDisk(key) is not { } name)
+        if (!DiagnosticsFeature.IsSupported || !OperatingSystem.IsWindows() || NameOnDisk(key) is not { } name)
             return;
 
         string message = $"The file '{key}' is named '{name}' on the disk. Linux and the browser see the difference, so write the path as on the disk.";

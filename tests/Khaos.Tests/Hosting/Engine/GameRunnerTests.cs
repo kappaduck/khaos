@@ -182,7 +182,7 @@ internal sealed class GameRunnerTests
         {
             _ = Assert.Throws<InvalidOperationException>(static () => TestEngine.Run(Game2D.Mock(1280, 720)));
 
-            Thread elsewhere = new(() => elsewhereIsAllowed = GameThread.IsHere);
+            Thread elsewhere = new(() => elsewhereIsAllowed = GameThread.IsCurrent);
             elsewhere.Start();
             elsewhere.Join();
 

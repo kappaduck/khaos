@@ -34,7 +34,7 @@ public sealed partial class Canvas
     /// <returns>The scope that gives the previous transform back when it is disposed.</returns>
     public RenderScope Push(Transform transform)
     {
-        GameThread.ThrowIfElsewhere();
+        GameThread.ThrowIfNotCurrent();
 
         if (_depth == _pushed.Length)
             Array.Resize(ref _pushed, _pushed.Length * 2);
@@ -60,7 +60,7 @@ public sealed partial class Canvas
     {
         ArgumentNullException.ThrowIfNull(camera);
 
-        if (_depth != 0 && GameThread.IsChecked)
+        if (_depth != 0 && DiagnosticsFeature.IsSupported)
             throw new InvalidOperationException("A camera was pushed inside another push. Push the camera first: it is the root of what it shows.");
 
         _cameraViewport = camera.WholeViewport;
@@ -82,7 +82,7 @@ public sealed partial class Canvas
 
         _depth = 0;
 
-        if (GameThread.IsChecked)
+        if (DiagnosticsFeature.IsSupported)
             throw new InvalidOperationException("A Push of the canvas was never disposed during the frame. Write each one in a using, such as using (canvas.Push(transform)) { ... }.");
     }
 
@@ -97,7 +97,7 @@ public sealed partial class Canvas
             return;
         }
 
-        if (GameThread.IsChecked)
+        if (DiagnosticsFeature.IsSupported)
             throw new InvalidOperationException("A scope of Canvas.Push was disposed out of order or twice. Dispose the inner scope first, once, as a using does.");
     }
 
