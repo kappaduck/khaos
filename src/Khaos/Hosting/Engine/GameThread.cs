@@ -7,18 +7,15 @@ internal static class GameThread
 {
     private static int _id;
 
-    [FeatureSwitchDefinition("KappaDuck.Khaos.Diagnostics.IsSupported")]
-    internal static bool IsChecked { get; } = !AppContext.TryGetSwitch("KappaDuck.Khaos.Diagnostics.IsSupported", out bool supported) || supported;
-
-    internal static bool IsHere => _id == 0 || _id == Environment.CurrentManagedThreadId;
+    internal static bool IsCurrent => _id == 0 || _id == Environment.CurrentManagedThreadId;
 
     internal static void Enter() => _id = Environment.CurrentManagedThreadId;
 
     internal static void Leave() => _id = 0;
 
-    internal static void ThrowIfElsewhere()
+    internal static void ThrowIfNotCurrent()
     {
-        if (IsChecked && !IsHere)
+        if (DiagnosticsFeature.IsSupported && !IsCurrent)
             throw new InvalidOperationException("Khaos runs the game on one thread. Call this from the methods of your game, such as Initialize, Update or Draw, not from Task.Run or after an await that left the game's thread.");
     }
 }

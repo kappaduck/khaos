@@ -3,12 +3,14 @@
 
 using KappaDuck.Khaos.Assets;
 using KappaDuck.Khaos.Graphics;
+using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 
-namespace KappaDuck.Khaos.Hosting.Engine;
+namespace KappaDuck.Khaos.Testing.Headless;
 
 internal sealed record EngineArguments
 {
@@ -22,9 +24,7 @@ internal sealed record EngineArguments
 
     internal GraphicsOptions Graphics { get; init; } = new();
 
-    internal Keyboard Keyboard { get; init; } = new();
-
-    internal Mouse Mouse { get; init; } = new();
+    internal InputDevices Input { get; init; } = new(new Keyboard(), new Mouse());
 
     internal ILoggerFactory Loggers { get; init; } = NullLoggerFactory.Instance;
 
@@ -35,4 +35,10 @@ internal sealed record EngineArguments
     internal Window Window { get; init; } = new();
 
     internal WindowOptions WindowOptions { get; init; } = new();
+
+    internal GameRunner ToRunner()
+    {
+        KhaosEngine engine = new(Assets, Input, Window, Engine, Graphics, Loop, Options.Create(WindowOptions), Loggers, Clock);
+        return new GameRunner(engine, Game, Services);
+    }
 }

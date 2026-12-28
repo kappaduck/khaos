@@ -9,23 +9,25 @@ namespace KappaDuck.Khaos.Tests.Hosting.Engine;
 internal sealed class GameThreadTests
 {
     [Test]
-    public async Task ThrowIfElsewhereShouldPassBeforeTheGameStarts()
+    public async Task ThrowIfNotCurrentShouldPassBeforeTheGameStarts()
     {
-        await Assert.That(GameThread.ThrowIfElsewhere).ThrowsNothing();
+        await Assert.That(GameThread.ThrowIfNotCurrent)
+                    .ThrowsNothing();
     }
 
     [Test]
-    public async Task ThrowIfElsewhereShouldPassOnTheGameThread()
+    public async Task ThrowIfNotCurrentShouldPassOnTheGameThread()
     {
-        await Assert.That(OnTheGameThread).ThrowsNothing();
+        await Assert.That(OnGameThread)
+                    .ThrowsNothing();
 
-        static void OnTheGameThread()
+        static void OnGameThread()
         {
             GameThread.Enter();
 
             try
             {
-                GameThread.ThrowIfElsewhere();
+                GameThread.ThrowIfNotCurrent();
             }
             finally
             {
@@ -35,16 +37,10 @@ internal sealed class GameThreadTests
     }
 
     [Test]
-    public async Task ThrowIfElsewhereShouldThrowOnAnotherThread()
+    public async Task ThrowIfNotCurrentShouldThrowOnAnotherThread()
     {
-        await Assert.That(static () => OtherThread.Call(GameThread.ThrowIfElsewhere))
-                    .Throws<InvalidOperationException>()
+        await Assert.That(static () => OtherThread.Call(GameThread.ThrowIfNotCurrent))
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("Khaos runs the game on one thread. Call this from the methods of your game, such as Initialize, Update or Draw, not from Task.Run or after an await that left the game's thread.");
-    }
-
-    [Test]
-    public async Task IsCheckedShouldBeTrueWhenTheGameSetsNoSwitch()
-    {
-        await GameThread.IsChecked.Should().BeTrue();
     }
 }

@@ -52,7 +52,7 @@ public sealed class Mouse
         get
         {
             Window.ThrowIfNotOpen();
-            GameThread.ThrowIfElsewhere();
+            GameThread.ThrowIfNotCurrent();
 
             return SDL3.CursorVisible();
         }
@@ -60,7 +60,7 @@ public sealed class Mouse
         set
         {
             Window.ThrowIfNotOpen();
-            GameThread.ThrowIfElsewhere();
+            GameThread.ThrowIfNotCurrent();
 
             SDL3.ThrowIfFailed(value ? SDL3.ShowCursor() : SDL3.HideCursor());
         }

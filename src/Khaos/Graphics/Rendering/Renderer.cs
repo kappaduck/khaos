@@ -24,7 +24,7 @@ internal sealed partial class Renderer : IDisposable
     {
         get
         {
-            GameThread.ThrowIfElsewhere();
+            GameThread.ThrowIfNotCurrent();
             return _handle is null ? throw new InvalidOperationException("The game has exited, so it cannot draw anymore.") : _handle;
         }
     }

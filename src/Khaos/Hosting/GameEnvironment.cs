@@ -20,15 +20,17 @@ internal sealed class GameEnvironment : IHostEnvironment
     private GameEnvironment(string name, string contentRoot)
     {
         ApplicationName = Assembly.GetEntryAssembly()?.GetName().Name ?? string.Empty;
-        EnvironmentName = name;
-
-        ContentRootFileProvider = new PhysicalFileProvider(contentRoot);
         ContentRootPath = contentRoot;
+        EnvironmentName = name;
     }
 
     public string ApplicationName { get; set; }
 
-    public IFileProvider ContentRootFileProvider { get; set; }
+    public IFileProvider ContentRootFileProvider
+    {
+        get => field ??= new PhysicalFileProvider(ContentRootPath);
+        set;
+    }
 
     public string ContentRootPath { get; set; }
 

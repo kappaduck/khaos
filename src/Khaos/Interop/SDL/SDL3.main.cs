@@ -18,8 +18,8 @@ internal static partial class SDL3
     /// </safety>
     [LibraryImport(nameof(SDL3), EntryPoint = "SDL_EnterAppMainCallbacks")]
     internal static unsafe partial int EnterAppMainCallbacks(int argc, byte** argv,
-        delegate* unmanaged<GCHandle<KhaosEngine>*, int, byte**, SDL_AppResult> appInit,
-        delegate* unmanaged<GCHandle<KhaosEngine>, SDL_AppResult> appIterate,
-        delegate* unmanaged<GCHandle<KhaosEngine>, SDL_Event*, SDL_AppResult> appEvent,
-        delegate* unmanaged<GCHandle<KhaosEngine>, SDL_AppResult, void> appQuit);
+        delegate* unmanaged<GCHandle<GameLoop>*, int, byte**, SDL_AppResult> appInit,
+        delegate* unmanaged<GCHandle<GameLoop>, SDL_AppResult> appIterate,
+        delegate* unmanaged<GCHandle<GameLoop>, SDL_Event*, SDL_AppResult> appEvent,
+        delegate* unmanaged<GCHandle<GameLoop>, SDL_AppResult, void> appQuit);
 }

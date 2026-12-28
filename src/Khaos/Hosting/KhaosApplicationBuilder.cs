@@ -31,11 +31,10 @@ public sealed class KhaosApplicationBuilder
         Environment = environment;
 
         Configuration = new ConfigurationManager();
-        _ = Configuration.SetBasePath(contentRoot)
-                         .AddJsonFile("appsettings.json", true, false)
-                         .AddJsonFile($"appsettings.{environment.EnvironmentName}.json", true, false)
-                         .AddEnvironmentVariables(GameEnvironment.KhaosPrefix)
-                         .AddCommandLine(args);
+        Configuration.Sources.Add(new SettingsFile(Path.Combine(contentRoot, "appsettings.json")));
+        Configuration.Sources.Add(new SettingsFile(Path.Combine(contentRoot, $"appsettings.{environment.EnvironmentName}.json")));
+        _ = Configuration.AddEnvironmentVariables(GameEnvironment.KhaosPrefix);
+        _ = Configuration.AddCommandLine(args);
 
         _ = _services.AddSingleton<IHostEnvironment>(environment);
         _ = _services.AddSingleton(TimeProvider.System);
@@ -99,11 +98,15 @@ public sealed class KhaosApplicationBuilder
 
         _ = Services.AddSingleton<IConfiguration>(Configuration);
         _ = Services.AddSingleton<TGame>();
+        _ = Services.AddSingleton<KhaosEngine>();
+
         _ = Services.AddSingleton(new Window());
 
         _ = Services.AddSingleton(new AssetLibrary());
         _ = Services.AddSingleton(new Keyboard());
         _ = Services.AddSingleton(new Mouse());
+
+        _ = Services.AddSingleton<InputDevices>();
 
         Services.Insert(0, ServiceDescriptor.Singleton<IConfigureOptions<WindowOptions>, WindowConfigureOptions<TGame>>());
 

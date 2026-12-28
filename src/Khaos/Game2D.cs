@@ -5,6 +5,7 @@ using KappaDuck.Khaos.Assets;
 using KappaDuck.Khaos.Events;
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
+using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Mathematics;
 using KappaDuck.Khaos.Windowing;
@@ -54,7 +55,7 @@ public abstract class Game2D
     public AssetLibrary Assets
     {
         get => field ?? throw NotReady();
-        internal set;
+        private set;
     }
 
     /// <summary>
@@ -79,7 +80,7 @@ public abstract class Game2D
     public GameClock Clock
     {
         get => field ?? throw NotReady();
-        internal set;
+        private set;
     }
 
     /// <summary>
@@ -89,7 +90,7 @@ public abstract class Game2D
     public Keyboard Keyboard
     {
         get => field ?? throw NotReady();
-        internal set;
+        private set;
     }
 
     /// <summary>
@@ -99,7 +100,7 @@ public abstract class Game2D
     public Mouse Mouse
     {
         get => field ?? throw NotReady();
-        internal set;
+        private set;
     }
 
     /// <summary>
@@ -109,7 +110,7 @@ public abstract class Game2D
     public Window Window
     {
         get => field ?? throw NotReady();
-        internal set;
+        private set;
     }
 
     internal bool ExitRequested { get; private set; }
@@ -128,6 +129,17 @@ public abstract class Game2D
 
         options.Width = Size.Width;
         options.Height = Size.Height;
+    }
+
+    internal void Attach(GameContext context)
+    {
+        InputDevices input = context.Input;
+
+        Assets = context.Assets;
+        Clock = context.Clock;
+        Keyboard = input.Keyboard;
+        Mouse = input.Mouse;
+        Window = context.Window;
     }
 
     internal void Reset() => ExitRequested = false;

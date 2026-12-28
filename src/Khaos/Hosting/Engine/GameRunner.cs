@@ -1,47 +1,87 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Hosting.Logging;
 using KappaDuck.Khaos.Interop.Web;
 using System.Runtime.ExceptionServices;
 
 namespace KappaDuck.Khaos.Hosting.Engine;
 
-internal static class GameRunner
+internal sealed class GameRunner(KhaosEngine engine, Game2D game, IDisposable? services)
 {
-    private static ExceptionDispatchInfo? _failure;
-    private static EngineArguments? _arguments;
+    private static GameRunner? _current;
 
-    internal static int Run(EngineArguments arguments)
+    private bool _started;
+    private bool _ended;
+    private ExceptionDispatchInfo? _failure;
+
+    internal static void ThrowIfRunning()
+    {
+        if (NativeSession.Started)
+            throw new InvalidOperationException("A game is already running. Only one game runs at a time.");
+    }
+
+    internal int Run()
     {
         if (NativeSession.Started)
         {
-            ServiceDisposal.Dispose(arguments.Services);
+            ServiceDisposal.Dispose(services);
             ThrowIfRunning();
         }
 
-        _failure = null;
-        _arguments = arguments;
+        _current = this;
 
         try
         {
             int exitCode = EnterLoop();
 
-            TakeFailure()?.Throw();
+            _failure?.Throw();
             return exitCode;
         }
         finally
         {
             GameThread.Leave();
 
-            if (TryReclaim(arguments))
-                ServiceDisposal.Dispose(arguments.Services);
+            if (!_started)
+            {
+                _current = null;
+                End(null);
+            }
         }
     }
 
-    internal static void ThrowIfRunning()
+    internal GameLoop Start()
     {
-        if (NativeSession.Started)
-            throw new InvalidOperationException("A game is already running. Only one game runs at a time.");
+        GameLoop loop = engine.Start(game);
+        _started = true;
+
+        return loop;
+    }
+
+    internal void End(GameLoop? loop)
+    {
+        if (_ended)
+            return;
+
+        _ended = true;
+
+        try
+        {
+            loop?.End();
+        }
+        finally
+        {
+            NativeLog.Detach();
+
+            try
+            {
+                ServiceDisposal.Dispose(services);
+            }
+            finally
+            {
+                engine.Stop();
+            }
+        }
     }
 
     private static int EnterLoop()
@@ -62,7 +102,7 @@ internal static class GameRunner
     }
 
     [UnmanagedCallersOnly]
-    private static SDL_AppResult OnEvent(GCHandle<KhaosEngine> state, SDL_Event* e)
+    private static SDL_AppResult OnEvent(GCHandle<GameLoop> state, SDL_Event* e)
     {
         try
         {
@@ -80,34 +120,31 @@ internal static class GameRunner
     }
 
     [UnmanagedCallersOnly]
-    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The GCHandle keeps the engine, and OnQuit disposes it.")]
-    private static SDL_AppResult OnInit(GCHandle<KhaosEngine>* state, int argc, byte** argv)
+    private static SDL_AppResult OnInit(GCHandle<GameLoop>* state, int argc, byte** argv)
     {
-        if (_arguments is not { } arguments)
+        if (_current is not { } runner)
             return SDL_AppResult.Failure;
 
         try
         {
             GameThread.Enter();
-
-            KhaosEngine engine = KhaosEngine.Start(arguments);
-            _arguments = null;
+            GameLoop loop = runner.Start();
 
             unsafe
             {
-                *state = new GCHandle<KhaosEngine>(engine);
+                *state = new GCHandle<GameLoop>(loop);
             }
 
             return SDL_AppResult.Continue;
         }
         catch (Exception ex)
         {
-            return KeepFailure(ex);
+            return runner.KeepFailure(ex);
         }
     }
 
     [UnmanagedCallersOnly]
-    private static SDL_AppResult OnIterate(GCHandle<KhaosEngine> state)
+    private static SDL_AppResult OnIterate(GCHandle<GameLoop> state)
     {
         try
         {
@@ -120,14 +157,14 @@ internal static class GameRunner
     }
 
     [UnmanagedCallersOnly]
-    private static void OnQuit(GCHandle<KhaosEngine> state, SDL_AppResult result)
+    private static void OnQuit(GCHandle<GameLoop> state, SDL_AppResult result)
     {
         if (!state.IsAllocated)
             return;
 
         try
         {
-            state.Target.Dispose();
+            _current?.End(state.Target);
 
             if (OperatingSystem.IsBrowser() && result == SDL_AppResult.Success)
                 Browser.ShowEnded();
@@ -138,6 +175,7 @@ internal static class GameRunner
         }
         finally
         {
+            _current = null;
             state.Dispose();
         }
     }
@@ -145,32 +183,15 @@ internal static class GameRunner
     private static SDL_AppResult Fail(Exception exception)
     {
         if (!OperatingSystem.IsBrowser())
-            return KeepFailure(exception);
+            return _current?.KeepFailure(exception) ?? SDL_AppResult.Failure;
 
         Browser.ShowFailed(exception.ToString());
         return SDL_AppResult.Failure;
     }
 
-    private static SDL_AppResult KeepFailure(Exception exception)
+    private SDL_AppResult KeepFailure(Exception exception)
     {
         _failure ??= ExceptionDispatchInfo.Capture(exception);
         return SDL_AppResult.Failure;
-    }
-
-    private static ExceptionDispatchInfo? TakeFailure()
-    {
-        ExceptionDispatchInfo? failure = _failure;
-
-        _failure = null;
-        return failure;
-    }
-
-    private static bool TryReclaim(EngineArguments arguments)
-    {
-        if (!ReferenceEquals(_arguments, arguments))
-            return false;
-
-        _arguments = null;
-        return true;
     }
 }

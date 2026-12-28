@@ -38,7 +38,7 @@ public sealed class GameClock
         get;
         set
         {
-            GameThread.ThrowIfElsewhere();
+            GameThread.ThrowIfNotCurrent();
 
             if (float.IsNaN(value) || value is < 0f or > Fastest)
                 throw new ArgumentOutOfRangeException(nameof(value), value, "The speed of the clock goes from 0 to 100.");
@@ -56,7 +56,7 @@ public sealed class GameClock
     /// <exception cref="InvalidOperationException">The call is not on the game's thread.</exception>
     public void Freeze(TimeSpan duration)
     {
-        GameThread.ThrowIfElsewhere();
+        GameThread.ThrowIfNotCurrent();
         ArgumentOutOfRangeException.ThrowIfLessThan(duration, TimeSpan.Zero);
 
         _frozen = Math.Max(_frozen, (long)(duration.TotalSeconds * _frequency));

@@ -1,7 +1,6 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
-using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Input;
 
 namespace KappaDuck.Khaos.Tests.Input;
@@ -15,7 +14,7 @@ internal sealed class MouseCursorTests
     [Test]
     public async Task CursorVisibleShouldBeTrueByDefault()
     {
-        using KhaosEngine engine = TestEngine.Start(_game, new Keyboard(), _mouse);
+        using RunningLoop loop = TestEngine.Start(_game, new Keyboard(), _mouse);
 
         bool visible = _mouse.CursorVisible;
 
@@ -25,7 +24,7 @@ internal sealed class MouseCursorTests
     [Test]
     public async Task CursorVisibleShouldHideTheCursor()
     {
-        using KhaosEngine engine = TestEngine.Start(_game, new Keyboard(), _mouse);
+        using RunningLoop loop = TestEngine.Start(_game, new Keyboard(), _mouse);
 
         _mouse.CursorVisible = false;
 
@@ -35,7 +34,7 @@ internal sealed class MouseCursorTests
     [Test]
     public async Task CursorVisibleShouldShowTheCursorAgain()
     {
-        using KhaosEngine engine = TestEngine.Start(_game, new Keyboard(), _mouse);
+        using RunningLoop loop = TestEngine.Start(_game, new Keyboard(), _mouse);
         _mouse.CursorVisible = false;
 
         _mouse.CursorVisible = true;
@@ -46,7 +45,7 @@ internal sealed class MouseCursorTests
     [Test]
     public async Task LockedShouldBeFalseByDefault()
     {
-        using KhaosEngine engine = TestEngine.Start(_game, new Keyboard(), _mouse);
+        using RunningLoop loop = TestEngine.Start(_game, new Keyboard(), _mouse);
 
         bool locked = _mouse.Locked;
 
@@ -57,7 +56,7 @@ internal sealed class MouseCursorTests
     [RealScreenOnly]
     public async Task LockedShouldLockTheMouse()
     {
-        using KhaosEngine engine = TestEngine.Start(_game, new Keyboard(), _mouse);
+        using RunningLoop loop = TestEngine.Start(_game, new Keyboard(), _mouse);
 
         _mouse.Locked = true;
 
@@ -67,30 +66,32 @@ internal sealed class MouseCursorTests
     [Test]
     public async Task LockedShouldThrowOnceTheGameHasExited()
     {
-        KhaosEngine engine = TestEngine.Start(_game, new Keyboard(), _mouse);
+        RunningLoop loop = TestEngine.Start(_game, new Keyboard(), _mouse);
 
-        engine.Dispose();
+        loop.Dispose();
 
-        await Assert.That(() => _mouse.Locked).ThrowsExactly<InvalidOperationException>();
+        await Assert.That(() => _mouse.Locked)
+                    .ThrowsExactly<InvalidOperationException>();
     }
 
     [Test]
     public async Task CursorVisibleShouldThrowOnceTheGameHasExited()
     {
-        KhaosEngine engine = TestEngine.Start(_game, new Keyboard(), _mouse);
+        RunningLoop loop = TestEngine.Start(_game, new Keyboard(), _mouse);
 
-        engine.Dispose();
+        loop.Dispose();
 
-        await Assert.That(() => _mouse.CursorVisible).ThrowsExactly<InvalidOperationException>();
+        await Assert.That(() => _mouse.CursorVisible)
+                    .ThrowsExactly<InvalidOperationException>();
     }
 
     [Test]
     public async Task CursorVisibleShouldThrowFromAnotherThread()
     {
-        using KhaosEngine engine = TestEngine.Start(_game, new Keyboard(), _mouse);
+        using RunningLoop loop = TestEngine.Start(_game, new Keyboard(), _mouse);
 
         await Assert.That(() => OtherThread.Call(() => _mouse.CursorVisible = false))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessageContaining("one thread");
     }
 }

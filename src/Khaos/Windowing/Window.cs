@@ -358,7 +358,7 @@ public sealed class Window
     {
         get
         {
-            GameThread.ThrowIfElsewhere();
+            GameThread.ThrowIfNotCurrent();
 
             ThrowIfNotOpen();
             return _handle;
@@ -505,7 +505,7 @@ public sealed class Window
         if (_handle is null)
             return _opened ? "Window, closed" : "Window, not open yet";
 
-        if (!GameThread.IsHere)
+        if (!GameThread.IsCurrent)
             return "Window, open";
 
         SizeI size = Size;

@@ -3,7 +3,6 @@
 
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Hosting;
-using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -29,7 +28,8 @@ internal sealed class KhaosApplicationTests : IDisposable
         KhaosApplicationBuilder builder = _host.Create();
         _ = builder.Build<HostedGame>();
 
-        await Assert.That(() => builder.Build<HostedGame>()).Throws<InvalidOperationException>();
+        await Assert.That(() => builder.Build<HostedGame>())
+                    .ThrowsExactly<InvalidOperationException>();
     }
 
     [Test]
@@ -38,7 +38,8 @@ internal sealed class KhaosApplicationTests : IDisposable
         KhaosApplicationBuilder builder = _host.Create();
         _ = builder.Build<HostedGame>();
 
-        await Assert.That(() => builder.ConfigureWindow(static window => window.Title = "Too late")).Throws<InvalidOperationException>();
+        await Assert.That(() => builder.ConfigureWindow(static window => window.Title = "Too late"))
+                    .ThrowsExactly<InvalidOperationException>();
     }
 
     [Test]
@@ -46,7 +47,8 @@ internal sealed class KhaosApplicationTests : IDisposable
     {
         KhaosApplicationBuilder builder = KhaosApplication.CreateBuilder();
 
-        await Assert.That(() => builder.Build<HostedGame>()).Throws<AggregateException>();
+        await Assert.That(() => builder.Build<HostedGame>())
+                    .ThrowsExactly<AggregateException>();
     }
 
     [Test]
@@ -65,7 +67,8 @@ internal sealed class KhaosApplicationTests : IDisposable
         KhaosApplication application = _host.Create().Build<HostedGame>();
         _ = application.Run();
 
-        await Assert.That(application.Run).Throws<InvalidOperationException>();
+        await Assert.That(application.Run)
+                    .ThrowsExactly<InvalidOperationException>();
     }
 
     [Test]
@@ -148,7 +151,9 @@ internal sealed class KhaosApplicationTests : IDisposable
     {
         KhaosApplicationBuilder builder = _host.Create();
 
-        await Assert.That(builder.Build<OptionsReadingGame>).Throws<AggregateException>().WithMessageContaining("circular dependency");
+        await Assert.That(builder.Build<OptionsReadingGame>)
+                    .ThrowsExactly<AggregateException>()
+                    .WithMessageContaining("circular dependency");
     }
 
     [Test]
@@ -158,7 +163,8 @@ internal sealed class KhaosApplicationTests : IDisposable
         builder.Services.Configure<WindowOptions>(static options => options.Width = 0);
         KhaosApplication application = builder.Build<HostedGame>();
 
-        await Assert.That(application.Run).ThrowsExactly<OptionsValidationException>();
+        await Assert.That(application.Run)
+                    .ThrowsExactly<OptionsValidationException>();
     }
 
     [Test]
@@ -168,7 +174,7 @@ internal sealed class KhaosApplicationTests : IDisposable
         builder.Services.Configure<WindowOptions>(static options => options.Width = 0);
         builder.Services.Configure<GraphicsOptions>(static options => options.MaxFrameRate = -1);
 
-        AggregateException exception = Assert.Throws<AggregateException>(() => builder.Build<HostedGame>().Run());
+        AggregateException exception = Assert.ThrowsExactly<AggregateException>(() => builder.Build<HostedGame>().Run());
 
         Type[] sections = [.. exception.InnerExceptions.Cast<OptionsValidationException>().Select(static inner => inner.OptionsType)];
         await sections.Should().BeEquivalentTo([typeof(WindowOptions), typeof(GraphicsOptions)], EqualityComparer<Type>.Default, CollectionOrdering.Matching);
@@ -182,7 +188,9 @@ internal sealed class KhaosApplicationTests : IDisposable
                         .Validate(static options => options.Lives > 0, "A duck needs a life")
                         .ValidateOnStart();
 
-        await Assert.That(() => builder.Build<HostedGame>().Run()).ThrowsExactly<OptionsValidationException>().WithMessage("A duck needs a life");
+        await Assert.That(() => builder.Build<HostedGame>().Run())
+                    .ThrowsExactly<OptionsValidationException>()
+                    .WithMessage("A duck needs a life");
     }
 
     [Test]
@@ -191,7 +199,7 @@ internal sealed class KhaosApplicationTests : IDisposable
         KhaosApplicationBuilder builder = _host.Create();
         builder.Services.Configure<WindowOptions>(static options => options.Width = 0);
 
-        _ = Assert.Throws<OptionsValidationException>(() => builder.Build<HostedGame>().Run());
+        _ = Assert.ThrowsExactly<OptionsValidationException>(() => builder.Build<HostedGame>().Run());
 
         await _host.Game.TitleAtStart.Should().BeNull();
     }
@@ -202,7 +210,7 @@ internal sealed class KhaosApplicationTests : IDisposable
         KhaosApplicationBuilder builder = _host.Create();
         builder.Services.Configure<WindowOptions>(static options => options.Width = 0);
 
-        _ = Assert.Throws<OptionsValidationException>(() => builder.Build<HostedGame>().Run());
+        _ = Assert.ThrowsExactly<OptionsValidationException>(() => builder.Build<HostedGame>().Run());
 
         await _host.Game.Disposed.Should().BeTrue();
     }
@@ -213,7 +221,7 @@ internal sealed class KhaosApplicationTests : IDisposable
         KhaosApplicationBuilder builder = _host.Create();
         builder.Services.Configure<WindowOptions>(static options => options.Width = 0);
 
-        _ = Assert.Throws<OptionsValidationException>(() => builder.Build<HostedGame>().Run());
+        _ = Assert.ThrowsExactly<OptionsValidationException>(() => builder.Build<HostedGame>().Run());
 
         await _host.Game.TitleAtShutdown.Should().BeNull();
     }
@@ -236,6 +244,17 @@ internal sealed class KhaosApplicationTests : IDisposable
         _ = application.Run();
 
         await _host.Game.Disposed.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task RunShouldDisposeTheServicesWhileTheWindowIsOpen()
+    {
+        KhaosApplicationBuilder builder = _host.Create();
+        builder.Services.AddSingleton<WindowReader>();
+
+        _ = builder.Build<HostedGame>().Run();
+
+        await (_host.Game.Reader?.TitleAtDispose).Should().BeEqualTo("Hosted");
     }
 
     [Test]
@@ -279,7 +298,7 @@ internal sealed class KhaosApplicationTests : IDisposable
         builder.Services.AddSingleton<SaveFile>();
         builder.Services.Configure<WindowOptions>(static options => options.Width = 0);
 
-        _ = Assert.Throws<OptionsValidationException>(() => builder.Build<HostedGame>().Run());
+        _ = Assert.ThrowsExactly<OptionsValidationException>(() => builder.Build<HostedGame>().Run());
 
         await (_host.Game.Save?.Flushed).Should().BeEqualTo(true);
     }
@@ -288,9 +307,9 @@ internal sealed class KhaosApplicationTests : IDisposable
     public async Task RunShouldNotCreateTheGameWhenAnotherGameIsRunning()
     {
         KhaosApplication application = _host.Create().Build<HostedGame>();
-        using KhaosEngine running = TestEngine.Start(Game2D.Mock(30, 30));
+        using RunningLoop loop = TestEngine.Start(Game2D.Mock(30, 30));
 
-        _ = Assert.Throws<InvalidOperationException>(() => application.Run());
+        _ = Assert.ThrowsExactly<InvalidOperationException>(() => application.Run());
 
         await _host.HasGame.Should().BeFalse();
     }

@@ -92,38 +92,18 @@ internal sealed class InputDevicesTests
     }
 
     [Test]
-    public async Task TryReleaseAMouseButtonShouldGiveTheReleaseOfAHeldButton()
+    public async Task TryReleaseMouseButtonShouldGiveTheReleaseOfAHeldButton()
     {
         _input.Apply(in _leftPressed);
 
-        _ = _input.TryReleaseAMouseButton(out Event released);
+        _ = _input.TryReleaseMouseButton(out Event released);
 
         await (released is MouseButtonReleased { Button: MouseButton.Left }).Should().BeTrue();
     }
 
     [Test]
-    public async Task TryReleaseAMouseButtonShouldReturnFalseWhenNoButtonIsHeld()
+    public async Task TryReleaseMouseButtonShouldReturnFalseWhenNoButtonIsHeld()
     {
-        await _input.TryReleaseAMouseButton(out _).Should().BeFalse();
-    }
-
-    [Test]
-    public async Task GiveToShouldGiveTheGameItsKeyboard()
-    {
-        Game2D game = Game2D.Mock(30, 30).Object;
-
-        _input.GiveTo(game);
-
-        await game.Keyboard.Should().BeSameReferenceAs(_keyboard);
-    }
-
-    [Test]
-    public async Task GiveToShouldGiveTheGameItsMouse()
-    {
-        Game2D game = Game2D.Mock(30, 30).Object;
-
-        _input.GiveTo(game);
-
-        await game.Mouse.Should().BeSameReferenceAs(_mouse);
+        await _input.TryReleaseMouseButton(out _).Should().BeFalse();
     }
 }

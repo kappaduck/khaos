@@ -3,7 +3,6 @@
 
 using KappaDuck.Khaos.Events;
 using KappaDuck.Khaos.Events.Internals;
-using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Interop.SDL.Primitives;
 
 namespace KappaDuck.Khaos.Allocations.Tests.Events;
@@ -11,9 +10,9 @@ namespace KappaDuck.Khaos.Allocations.Tests.Events;
 [NotInParallel(Sequential.Engine)]
 internal sealed class CustomEventAllocationTests : IDisposable
 {
-    private readonly KhaosEngine _engine = TestEngine.Start(new SpyGame());
+    private readonly RunningLoop _loop = TestEngine.Start(new SpyGame());
 
-    public void Dispose() => _engine.Dispose();
+    public void Dispose() => _loop.Dispose();
 
     [Test]
     public async Task PropertyPatternThroughAGroupShouldNotAllocate()
@@ -42,7 +41,7 @@ internal sealed class CustomEventAllocationTests : IDisposable
     {
         SDL_Event native = Waiting(new GemFound(3));
 
-        long allocated = Allocated.By((_engine, native), static state => state._engine.Receive(in state.native));
+        long allocated = Allocated.By((_loop, native), static state => state._loop.Receive(in state.native));
 
         await allocated.Should().BeZero();
     }

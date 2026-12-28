@@ -236,7 +236,7 @@ public readonly struct Display : IEqualityOperators<Display, Display, bool>, IEq
     /// <returns>The name of the screen, or <c>Display</c> and its number once the screen is gone.</returns>
     public override string ToString()
     {
-        if (GameThread.IsHere && SDL3.GetDisplayName(Id) is not null)
+        if (GameThread.IsCurrent && SDL3.GetDisplayName(Id) is not null)
             return Name;
 
         return _names.TryGetValue(Id, out string? known) ? known : $"Display {Id}";
@@ -329,7 +329,7 @@ public readonly struct Display : IEqualityOperators<Display, Display, bool>, IEq
 
     private static void ThrowIfUnreadable()
     {
-        GameThread.ThrowIfElsewhere();
+        GameThread.ThrowIfNotCurrent();
 
         if (!NativeSession.Started)
             throw new InvalidOperationException("The screens are read only while the game runs. Use them from Initialize until it exits.");

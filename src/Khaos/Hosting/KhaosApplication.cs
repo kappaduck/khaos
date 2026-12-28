@@ -1,13 +1,8 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
-using KappaDuck.Khaos.Assets;
-using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Hosting.Engine;
-using KappaDuck.Khaos.Input;
-using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace KappaDuck.Khaos.Hosting;
@@ -53,30 +48,17 @@ public sealed class KhaosApplication
 
         _ran = true;
 
-        EngineArguments arguments;
+        GameRunner runner;
 
         try
         {
             GameRunner.ThrowIfRunning();
             ValidateOptions();
 
-            arguments = new EngineArguments
-            {
-                Services = _provider,
-                Loggers = _provider.GetRequiredService<ILoggerFactory>(),
+            KhaosEngine engine = _provider.GetRequiredService<KhaosEngine>();
+            Game2D game = _resolveGame(_provider);
 
-                Game = _resolveGame(_provider),
-                Window = _provider.GetRequiredService<Window>(),
-                Assets = _provider.GetRequiredService<AssetLibrary>(),
-                Keyboard = _provider.GetRequiredService<Keyboard>(),
-                Mouse = _provider.GetRequiredService<Mouse>(),
-
-                WindowOptions = _provider.GetRequiredService<IOptions<WindowOptions>>().Value,
-                Graphics = _provider.GetRequiredService<GraphicsOptions>(),
-                Loop = _provider.GetRequiredService<LoopOptions>(),
-                Engine = _provider.GetRequiredService<EngineOptions>(),
-                Clock = _provider.GetRequiredService<TimeProvider>()
-            };
+            runner = new GameRunner(engine, game, _provider);
         }
         catch
         {
@@ -84,7 +66,7 @@ public sealed class KhaosApplication
             throw;
         }
 
-        return GameRunner.Run(arguments);
+        return runner.Run();
     }
 
     [SuppressMessage("Usage", "VSTHRD002:Avoid problematic synchronous waits", Justification = "No loop runs yet, and only a game can add a validation that is not done at once.")]

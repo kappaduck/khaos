@@ -7,9 +7,10 @@ namespace KappaDuck.Khaos.Tests.Fixtures;
 
 internal sealed class HostedGame : Game2D, IDisposable
 {
-    public HostedGame(Action<HostedGame> created, InjectedServices? injected = null, SaveFile? save = null) : base("Hosted", 320, 180)
+    public HostedGame(Action<HostedGame> created, InjectedServices? injected = null, WindowReader? reader = null, SaveFile? save = null) : base("Hosted", 320, 180)
     {
         Injected = injected;
+        Reader = reader;
         Save = save;
 
         created(this);
@@ -20,6 +21,8 @@ internal sealed class HostedGame : Game2D, IDisposable
     internal int FixedSteps { get; private set; }
 
     internal InjectedServices? Injected { get; }
+
+    internal WindowReader? Reader { get; }
 
     internal SaveFile? Save { get; }
 

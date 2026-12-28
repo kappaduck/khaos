@@ -100,6 +100,39 @@ internal sealed class KhaosApplicationBuilderTests : IDisposable
     }
 
     [Test]
+    public async Task ConfigurationShouldReadAppSettingsAgainWhenAnotherSourceIsRemoved()
+    {
+        WriteSettings("appsettings.json", 3);
+        KhaosApplicationBuilder builder = _host.Create("--game:lives", "9");
+
+        builder.Configuration.Sources.RemoveAt(builder.Configuration.Sources.Count - 1);
+
+        await builder.Configuration[Lives].Should().BeEqualTo("3");
+    }
+
+    [Test]
+    [Arguments("{ \"game\": ")]
+    [Arguments("[]")]
+    public async Task CreateShouldNameTheSettingsThatCannotBeRead(string json)
+    {
+        _host.Write("appsettings.json", json);
+
+        await Assert.That(() => _host.Create())
+                    .ThrowsExactly<InvalidDataException>()
+                    .WithMessageContaining("appsettings.json");
+    }
+
+    [Test]
+    public async Task ContentRootFileProviderShouldGiveTheFilesOfTheGame()
+    {
+        WriteSettings("appsettings.json", 3);
+
+        KhaosApplicationBuilder builder = _host.Create();
+
+        await builder.Environment.ContentRootFileProvider.GetFileInfo("appsettings.json").Exists.Should().BeTrue();
+    }
+
+    [Test]
     public async Task ConfigureEngineShouldReachTheEngineOptions()
     {
         KhaosApplicationBuilder builder = _host.Create().ConfigureEngine(static engine => engine.VideoDriver = VideoDriver.X11);
@@ -115,7 +148,9 @@ internal sealed class KhaosApplicationBuilderTests : IDisposable
     {
         KhaosApplicationBuilder builder = _host.Create();
 
-        await builder.ConfigureEngine(static _ => { }).Should().BeSameReferenceAs(builder);
+        KhaosApplicationBuilder returned = builder.ConfigureEngine(static _ => { });
+
+        await returned.Should().BeSameReferenceAs(builder);
     }
 
     [Test]
@@ -123,7 +158,9 @@ internal sealed class KhaosApplicationBuilderTests : IDisposable
     {
         KhaosApplicationBuilder builder = _host.Create();
 
-        await builder.ConfigureLogging(static _ => { }).Should().BeSameReferenceAs(builder);
+        KhaosApplicationBuilder returned = builder.ConfigureLogging(static _ => { });
+
+        await returned.Should().BeSameReferenceAs(builder);
     }
 
     [Test]
@@ -197,19 +234,23 @@ internal sealed class KhaosApplicationBuilderTests : IDisposable
     [Test]
     public async Task EnvironmentShouldRefuseANameOfSpaces()
     {
-        await Assert.That(() => _host.Create("--environment", "  ")).ThrowsExactly<OptionsValidationException>().WithMessage("The environment name is empty. Name one, such as --environment Staging, or leave it out for Production");
+        await Assert.That(() => _host.Create("--environment", "  "))
+                    .ThrowsExactly<OptionsValidationException>()
+                    .WithMessage("The environment name is empty. Name one, such as --environment Staging, or leave it out for Production");
     }
 
     [Test]
     public async Task EnvironmentShouldRefuseAnEmptyName()
     {
-        await Assert.That(() => _host.Create("--environment=")).ThrowsExactly<OptionsValidationException>().WithMessage("The environment name is empty. Name one, such as --environment Staging, or leave it out for Production");
+        await Assert.That(() => _host.Create("--environment="))
+                    .ThrowsExactly<OptionsValidationException>()
+                    .WithMessage("The environment name is empty. Name one, such as --environment Staging, or leave it out for Production");
     }
 
     [Test]
     public async Task EnvironmentShouldNameTheHostEnvironmentWhenItRefusesAName()
     {
-        OptionsValidationException exception = Assert.Throws<OptionsValidationException>(() => _host.Create("--environment="));
+        OptionsValidationException exception = Assert.ThrowsExactly<OptionsValidationException>(() => _host.Create("--environment="));
 
         await exception.OptionsType.Should().BeEqualTo(typeof(IHostEnvironment));
     }
