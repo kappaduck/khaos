@@ -28,10 +28,16 @@ public sealed class Game() : Game2D(1280, 720)
     // Room for every duck, made once, so adding a duck allocates nothing.
     private readonly Duck[] _ducks = new Duck[1000];
     private int _count;
+    private Sprite _kosmos = null!;
 
     protected override void Initialize()
     {
         Background = Pond;
+
+        Texture texture = Assets.Load(Asset.Image("assets/kosmos.png"));
+        texture.PixelArt = true;
+
+        _kosmos = new Sprite(texture) { Origin = new Point(HalfDuck, HalfDuck) };
         Add(Bounds.Center);
     }
 
@@ -64,24 +70,10 @@ public sealed class Game() : Game2D(1280, 720)
         foreach (Duck duck in _ducks.AsSpan(0, _count))
         {
             // Between its last two steps, so the duck glides whatever the frame rate.
-            Point position = Point.Lerp(duck.Previous, duck.Position, frame.Alpha);
-
-            // Mirrored when it swims to the left.
-            Vector2 scale = new(duck.Velocity.X < 0f ? -1f : 1f, 1f);
-
-            using (canvas.Push(Transform.Create(position, Angle.Zero, scale)))
-                DrawDuck(canvas);
+            _kosmos.Position = Point.Lerp(duck.Previous, duck.Position, frame.Alpha);
+            _kosmos.Scale = new Vector2(duck.Velocity.X < 0f ? -1f : 1f, 1f);
+            canvas.Draw(_kosmos);
         }
-    }
-
-    // Kosmos, around (0, 0), which Push places where the duck is.
-    private static void DrawDuck(Canvas canvas)
-    {
-        canvas.Fill(new Circle(new Point(-8f, 12f), 32f), Color.MediumTurquoise);
-        canvas.Fill(new Circle(new Point(-16f, 16f), 16f), Color.LightSeaGreen);
-        canvas.Fill(new Rect(30f, -24f, 18f, 8f), Color.Tomato);
-        canvas.Fill(new Circle(new Point(16f, -20f), 20f), Color.MediumTurquoise);
-        canvas.Fill(new Circle(new Point(22f, -25f), 3f), Color.Black);
     }
 
     // Turns a duck back toward the inside when it reaches an edge.

@@ -110,6 +110,12 @@
           ]
         },
         {
+          "condition": "(empty)",
+          "exclude": [
+            "MyGame.1/assets/kosmos.png"
+          ]
+        },
+        {
           "condition": "(platform == 'both')",
           "exclude": [
             "MyGame.1.single.slnx",
