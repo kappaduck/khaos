@@ -62,7 +62,8 @@ internal sealed class SpriteTests : IDisposable
     [Test]
     public async Task ConstructorShouldThrowWithoutATexture()
     {
-        await Assert.That(static () => new Sprite(null!)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(static () => new Sprite(null!))
+                    .ThrowsExactly<ArgumentNullException>();
     }
 
     [Test]
