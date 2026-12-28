@@ -161,6 +161,26 @@ internal sealed class EventConverterTests
     }
 
     [Test]
+    public async Task TryConvertShouldReturnMouseEnteredForAMouseEnterEvent()
+    {
+        SDL_Event native = new(SDL_EventType.WindowMouseEnter);
+
+        _ = EventConverter.TryConvert(in native, in _unscaled, out Event e);
+
+        await (e is MouseEntered).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task TryConvertShouldReturnMouseExitedForAMouseLeaveEvent()
+    {
+        SDL_Event native = new(SDL_EventType.WindowMouseLeave);
+
+        _ = EventConverter.TryConvert(in native, in _unscaled, out Event e);
+
+        await (e is MouseExited).Should().BeTrue();
+    }
+
+    [Test]
     public async Task TryConvertShouldReturnMouseMovedWithItsPosition()
     {
         SDL_Event native = new(new SDL_MouseMotionEvent(1, 200f, 100f, 6f, 3f));
