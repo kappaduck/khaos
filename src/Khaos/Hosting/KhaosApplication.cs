@@ -67,6 +67,7 @@ public sealed class KhaosApplication
                 Game = _resolveGame(_provider),
                 Window = _provider.GetRequiredService<Window>(),
                 Keyboard = _provider.GetRequiredService<Keyboard>(),
+                Mouse = _provider.GetRequiredService<Mouse>(),
 
                 WindowOptions = _provider.GetRequiredService<IOptions<WindowOptions>>().Value,
                 Graphics = _provider.GetRequiredService<GraphicsOptions>(),

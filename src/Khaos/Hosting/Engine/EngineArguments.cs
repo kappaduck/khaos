@@ -21,6 +21,8 @@ internal sealed record EngineArguments
 
     internal Keyboard Keyboard { get; init; } = new();
 
+    internal Mouse Mouse { get; init; } = new();
+
     internal ILoggerFactory Loggers { get; init; } = NullLoggerFactory.Instance;
 
     internal LoopOptions Loop { get; init; } = new();

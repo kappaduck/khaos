@@ -97,9 +97,11 @@ public sealed class KhaosApplicationBuilder
         _ = Logging.AddConfiguration(Configuration.GetSection("logging"));
 
         _ = Services.AddSingleton<IConfiguration>(Configuration);
-        _ = Services.AddSingleton(new Window());
-        _ = Services.AddSingleton(new Keyboard());
         _ = Services.AddSingleton<TGame>();
+        _ = Services.AddSingleton(new Window());
+
+        _ = Services.AddSingleton(new Keyboard());
+        _ = Services.AddSingleton(new Mouse());
 
         Services.Insert(0, ServiceDescriptor.Singleton<IConfigureOptions<WindowOptions>, WindowConfigureOptions<TGame>>());
 

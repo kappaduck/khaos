@@ -10,15 +10,16 @@ internal readonly struct SDL_MouseMotionEvent(uint windowID, float x, float y)
     private readonly uint _reserved;
     private readonly ulong _timestamp;
     public readonly uint WindowID = windowID;
-    private readonly uint _which;
+    public readonly uint Which;
     private readonly uint _state;
     public readonly float X = x;
     public readonly float Y = y;
     public readonly float XRel;
     public readonly float YRel;
 
-    internal SDL_MouseMotionEvent(uint windowID, float x, float y, float xrel, float yrel) : this(windowID, x, y)
+    internal SDL_MouseMotionEvent(uint windowID, float x, float y, float xrel, float yrel, uint which = 0) : this(windowID, x, y)
     {
+        Which = which;
         XRel = xrel;
         YRel = yrel;
     }

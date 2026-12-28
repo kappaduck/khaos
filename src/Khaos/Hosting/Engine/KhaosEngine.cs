@@ -35,7 +35,7 @@ internal sealed class KhaosEngine : IDisposable
         _canvas = new Canvas(renderer);
         _clock = args.Clock;
         _game = args.Game;
-        _input = new InputDevices(args.Keyboard);
+        _input = new InputDevices(args.Keyboard, args.Mouse);
         _loop = new LoopClock(args.Loop, args.Clock.TimestampFrequency);
         _pacing = new FramePacing(args.Graphics, args.Loop, logger);
         _reader = new NativeEventReader(args.Window, renderer);
@@ -95,6 +95,12 @@ internal sealed class KhaosEngine : IDisposable
 
     internal void Dispatch(in Event e)
     {
+        if (_input.Ignores(in e))
+            return;
+
+        if (e is WindowFocusLost)
+            ReleaseMouseButtons();
+
         _input.Apply(in e);
         _game.OnEvent(in e);
 
@@ -186,6 +192,7 @@ internal sealed class KhaosEngine : IDisposable
 
     private void PrepareGame()
     {
+        _input.Attach(Window);
         _input.GiveTo(_game);
 
         _game.Clock = _loop.Clock;
@@ -202,6 +209,12 @@ internal sealed class KhaosEngine : IDisposable
 
         _services = services;
         _started = true;
+    }
+
+    private void ReleaseMouseButtons()
+    {
+        while (_input.TryReleaseAMouseButton(out Event released))
+            Dispatch(in released);
     }
 
     private void UpdatePause(in Event e)
