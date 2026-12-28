@@ -1,33 +1,34 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Analyzers.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
 
 namespace KappaDuck.Khaos.Analyzers.Assets.Helpers;
 
 internal sealed class AssetPlan
 {
+    private readonly AssetCatalog _catalog;
     private readonly Dictionary<ISymbol, AssetTree> _trees = [with(SymbolEqualityComparer.Default)];
 
-    private AssetPlan(string[] files, KeyValuePair<INamedTypeSymbol, AssetClass>[] classes, KeyValuePair<INamedTypeSymbol, AssetKind>[] loaders)
+    private AssetPlan(SourceText[] lists, KeyValuePair<INamedTypeSymbol, AssetClass>[] classes, KeyValuePair<INamedTypeSymbol, AssetKind>[] loaders)
     {
+        _catalog = AssetCatalog.Of(lists, classes.Select(static @class => @class.Value).ToEquatableArray(), loaders.Select(static loader => loader.Value).ToEquatableArray());
+
         Classes = classes;
-        Files = files;
-        Kinds = new AssetKinds(loaders.Select(static loader => loader.Value));
         Loaders = loaders;
 
-        string[] folders = [.. classes.Select(static @class => @class.Value.Folder)];
-
-        foreach (KeyValuePair<INamedTypeSymbol, AssetClass> @class in classes)
-            _trees.Add(@class.Key, AssetTree.Create(AssetClassFiles.Of(@class.Value, folders, files, Kinds)));
+        for (int i = 0; i < classes.Length; i++)
+            _trees.Add(classes[i].Key, _catalog.Trees[i]);
     }
 
     internal KeyValuePair<INamedTypeSymbol, AssetClass>[] Classes { get; }
 
-    internal string[] Files { get; }
+    internal string[] Files => _catalog.Files;
 
-    internal AssetKinds Kinds { get; }
+    internal AssetKinds Kinds => _catalog.Kinds;
 
     internal KeyValuePair<INamedTypeSymbol, AssetKind>[] Loaders { get; }
 
@@ -48,7 +49,7 @@ internal sealed class AssetPlan
                 classes.Add(new KeyValuePair<INamedTypeSymbol, AssetClass>(type, @class));
         }
 
-        return new AssetPlan(AssetList.Read(lists, cancellationToken).AsSpan().ToArray(), InSourceOrder(classes), InSourceOrder(loaders));
+        return new AssetPlan(AssetList.TextsOf(lists, cancellationToken), InSourceOrder(classes), InSourceOrder(loaders));
     }
 
     internal AssetTree? GameTreeAt(SemanticModel model, int position)
@@ -61,7 +62,8 @@ internal sealed class AssetPlan
 
     internal AssetTree? TreeOf(INamedTypeSymbol type) => _trees.TryGetValue(type, out AssetTree? tree) ? tree : null;
 
-    internal string? FullNameOf(string path) => _trees.Values.Select(tree => tree.FullNameOf(path)).FirstOrDefault(static name => name is not null);
+    internal (string? FullName, string? Qualifier) FullNameOf(string path)
+        => _trees.Values.Select(tree => (FullName: tree.FullNameOf(path), tree.Qualifier)).FirstOrDefault(static name => name.FullName is not null);
 
     internal string? OwnerOf(string path)
     {
@@ -83,7 +85,10 @@ internal sealed class AssetPlan
 
     private static IEnumerable<INamedTypeSymbol> TypesOf(INamespaceOrTypeSymbol container)
     {
-        foreach (INamespaceOrTypeSymbol member in container.GetMembers().OfType<INamespaceOrTypeSymbol>())
+        // GetMembers would build every property of the generated names, on each key.
+        IEnumerable<INamespaceOrTypeSymbol> namespaces = container is INamespaceSymbol @namespace ? @namespace.GetNamespaceMembers() : [];
+
+        foreach (INamespaceOrTypeSymbol member in namespaces.Concat(container.GetTypeMembers()))
         {
             if (member is INamedTypeSymbol { TypeKind: TypeKind.Class } type)
                 yield return type;

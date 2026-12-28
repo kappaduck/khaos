@@ -8,13 +8,13 @@
 
 ## Cause
 
-A class marked `[AssetFolder]` is not `static partial`, is generic or is inside another type. Or its folder is not `assets` nor one inside
-it, or another class already has that folder.
+A class marked `[AssetFolder]` is not `static partial`, is generic, is a `file` class or is inside another type. Or its folder is not `assets`
+nor one inside it, or another class already has that folder.
 
 ## Why
 
-Khaos writes the names of your files in the class itself, so it has to be able to complete it. Two classes for one folder would give each
-file two names.
+Khaos writes the names of your files in the class itself, from a file of its own, so it has to be able to complete it. Two classes for one
+folder would give each file two names.
 
 ## Reported
 

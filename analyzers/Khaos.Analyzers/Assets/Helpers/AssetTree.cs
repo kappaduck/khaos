@@ -10,6 +10,8 @@ internal sealed class AssetTree
     private const string TypePrefix = "Folder";
 
     private readonly HashSet<AssetConflict> _conflicts = [];
+    private readonly Dictionary<string, AssetFolder?> _folders = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, string> _images = [with(StringComparer.Ordinal)];
 
     private AssetTree(AssetClass @class)
     {
@@ -26,10 +28,17 @@ internal sealed class AssetTree
     internal static AssetTree Create(AssetClassFiles files)
     {
         AssetTree tree = new(files.Class);
-        HashSet<string> drawn = new(files.Files.AsSpan().ToArray().Select(static file => file.Path), StringComparer.Ordinal);
 
-        IEnumerable<AssetFile> placeholders = files.Class.Placeholders.AsSpan().ToArray()
-            .Where(placeholder => !drawn.Contains(placeholder.Path))
+        AssetPlaceholder[] planned = files.Class.Placeholders.AsSpan().ToArray();
+
+        if (planned.Length > 0)
+        {
+            foreach (AssetSource image in files.Files.AsSpan().ToArray().Where(static file => file.Kind.IsImage))
+                tree.AddImage(image.Path);
+        }
+
+        IEnumerable<AssetFile> placeholders = planned
+            .Where(placeholder => tree.ImageOf(placeholder.Path) is null)
             .Select(static placeholder => new AssetFile(string.Empty, placeholder.Path, AssetKind.Image(Path.GetExtension(placeholder.Path)), placeholder));
 
         IEnumerable<AssetFile> named = files.Files.AsSpan().ToArray().Select(static file => new AssetFile(string.Empty, file.Path, file.Kind, null));
@@ -66,39 +75,52 @@ internal sealed class AssetTree
             .FirstOrDefault();
     }
 
-    private void Add(AssetFile file)
+    internal string? ImageOf(string placeholder) => NamesOf(placeholder) is { } names && _images.TryGetValue(names, out string? path) ? path : null;
+
+    private static string? NamesOf(string image)
     {
-        string[] parts = file.Path[(Root.Path.Length + 1)..^file.Kind.Extension.Length].Split('/');
-        string?[] names = [.. parts.Select(static part => AssetPaths.NameOf(part))];
+        string?[] names = [.. image[..^Path.GetExtension(image).Length].Split('/').Select(static part => AssetPaths.NameOf(part))];
 
-        if (Array.Exists(names, static name => name is null))
-            return;
-
-        AssetFolder folder = Root;
-
-        for (int i = 0; i < parts.Length - 1; i++)
-        {
-            string name = names[i]!;
-            string folderPath = $"{folder.Path}/{parts[i]}";
-
-            if (!TryName(folder, name, folderPath))
-                return;
-
-            folder = Open(folder, name, folderPath);
-        }
-
-        string fileName = names[^1]!;
-
-        if (TryName(folder, fileName, file.Path))
-            folder.Files.Add(file with { Name = fileName });
+        return Array.Exists(names, static name => name is null) ? null : string.Join(".", names);
     }
 
-    private AssetFolder Open(AssetFolder parent, string name, string path)
+    private void AddImage(string path)
     {
-        AssetFolder? existing = parent.Folders.Find(folder => string.Equals(folder.Path, path, StringComparison.Ordinal));
+        if (NamesOf(path) is { } names && !_images.ContainsKey(names))
+            _images.Add(names, path);
+    }
 
-        if (existing is not null)
-            return existing;
+    private void Add(AssetFile file)
+    {
+        int slash = file.Path.LastIndexOf('/');
+
+        if (AssetPaths.NameOf(file.Path[(slash + 1)..^file.Kind.Extension.Length]) is not { } name)
+            return;
+
+        if (FolderAt(file.Path[..slash]) is { } folder && TryName(folder, name, file.Path))
+            folder.Files.Add(file with { Name = name });
+    }
+
+    private AssetFolder? FolderAt(string path)
+    {
+        if (string.Equals(path, Root.Path, StringComparison.Ordinal))
+            return Root;
+
+        if (_folders.TryGetValue(path, out AssetFolder? known))
+            return known;
+
+        AssetFolder? folder = Open(path);
+        _folders.Add(path, folder);
+
+        return folder;
+    }
+
+    private AssetFolder? Open(string path)
+    {
+        int slash = path.LastIndexOf('/');
+
+        if (AssetPaths.NameOf(path[(slash + 1)..]) is not { } name || FolderAt(path[..slash]) is not { } parent || !TryName(parent, name, path))
+            return null;
 
         string prefix = ReferenceEquals(parent, Root) ? TypePrefix : parent.TypeName;
         AssetFolder folder = new(name, $"{prefix}_{name}", $"{parent.FullName}.{name}", path);

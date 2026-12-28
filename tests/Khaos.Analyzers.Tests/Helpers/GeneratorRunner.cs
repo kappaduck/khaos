@@ -13,10 +13,12 @@ internal static class GeneratorRunner<TGenerator> where TGenerator : IIncrementa
 
     internal static GeneratorResult Run(CSharpParseOptions parsing, params ReadOnlySpan<string> sources) => Run(TestCompilation.Create(parsing, sources));
 
-    internal static GeneratorResult Run(CSharpCompilation compilation)
+    internal static GeneratorResult Run(ListedFiles files, params ReadOnlySpan<string> sources) => Run(TestCompilation.Create(sources), files);
+
+    internal static GeneratorResult Run(CSharpCompilation compilation, ListedFiles? files = null)
     {
         CSharpParseOptions parsing = (CSharpParseOptions)compilation.SyntaxTrees[0].Options;
-        GeneratorDriverRunResult result = Generate(compilation, parsing, out Compilation output).GetRunResult();
+        GeneratorDriverRunResult result = Generate(compilation, parsing, files, out Compilation output).GetRunResult();
 
         Dictionary<string, string> generated = result.Results
             .SelectMany(static generator => generator.GeneratedSources)
@@ -25,9 +27,9 @@ internal static class GeneratorRunner<TGenerator> where TGenerator : IIncrementa
         return new GeneratorResult(generated, [.. DiagnosticText.InSourceOrder(result.Diagnostics)], [.. output.GetDiagnostics()]);
     }
 
-    internal static Task VerifyAsync(ReadOnlySpan<string> sources, [CallerFilePath] string sourceFile = "")
+    internal static Task VerifyAsync(ReadOnlySpan<string> sources, ListedFiles? files = null, [CallerFilePath] string sourceFile = "")
     {
-        GeneratorDriver driver = Generate(TestCompilation.Create(sources), Parsing.Preview, out Compilation output);
+        GeneratorDriver driver = Generate(TestCompilation.Create(sources), Parsing.Preview, files, out Compilation output);
         string errors = DiagnosticText.Join(output.GetDiagnostics().Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
 
         if (errors.Length > 0)
@@ -36,10 +38,10 @@ internal static class GeneratorRunner<TGenerator> where TGenerator : IIncrementa
         return Verify(driver, sourceFile: sourceFile);
     }
 
-    private static GeneratorDriver Generate(CSharpCompilation compilation, CSharpParseOptions parsing, out Compilation output)
+    private static GeneratorDriver Generate(CSharpCompilation compilation, CSharpParseOptions parsing, ListedFiles? files, out Compilation output)
     {
         GeneratorDriver driver = CSharpGeneratorDriver
-            .Create([new TGenerator().AsSourceGenerator()], parseOptions: parsing)
+            .Create([new TGenerator().AsSourceGenerator()], files is null ? [] : [files], parsing, files is null ? null : new AnalyzerOptionsProvider(ListedFiles.Options))
             .RunGeneratorsAndUpdateCompilation(compilation, out output, out _);
 
         Exception? exception = driver.GetRunResult().Results

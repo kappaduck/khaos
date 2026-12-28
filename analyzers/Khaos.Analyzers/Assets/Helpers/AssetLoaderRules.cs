@@ -13,7 +13,7 @@ internal static class AssetLoaderRules
 
     internal static IEnumerable<AssetKind> Read(INamedTypeSymbol type)
     {
-        if (ProblemOf(type) is not null)
+        if (type.TypeKind != TypeKind.Class || ProblemOf(type) is not null)
             return [];
 
         ITypeSymbol result = ResultsOf(type).Single();

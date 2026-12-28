@@ -8,7 +8,8 @@
 
 ## Cause
 
-The file of a `[PlaceholderImage]` is in its folder.
+The image of a `[PlaceholderImage]` is in its folder. It can be of another kind, such as `boss.webp` for `assets/boss.png`, since both give the
+name `Boss`.
 
 ## Why
 

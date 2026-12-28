@@ -41,7 +41,7 @@ internal static class AssetFolderRules
     internal static AssetClass? Read(INamedTypeSymbol type) => Check(type) is Valid<AssetClass> valid ? valid.Value : null;
 
     internal static IEnumerable<AttributeData> AttributesOf(INamedTypeSymbol type, string name)
-        => type.GetAttributes().Where(attribute => string.Equals(attribute.AttributeClass?.ToDisplayString(), name, StringComparison.Ordinal));
+        => type.GetAttributes().Where(attribute => attribute.AttributeClass is { } @class && name.EndsWith(@class.Name, StringComparison.Ordinal) && string.Equals(@class.ToDisplayString(), name, StringComparison.Ordinal));
 
     internal static int NumberOf(AttributeData attribute, int index)
         => attribute.ConstructorArguments.Length > index && attribute.ConstructorArguments[index].Value is int number ? number : 0;
@@ -56,6 +56,9 @@ internal static class AssetFolderRules
 
         if (type.Arity > 0)
             return "is generic; remove its type parameters";
+
+        if (type.IsFileLocal)
+            return "is a file class, which Khaos cannot complete from another file; make it internal or public";
 
         return type.IsStatic && IsPartial(type) ? null : "is not a static partial class; declare it as one";
     }

@@ -25,9 +25,9 @@ internal sealed class AssetKinds(IEnumerable<AssetKind> loaders)
 
     internal AssetKind? Of(string path)
     {
-        string file = path[(path.LastIndexOf('/') + 1)..];
+        int length = path.Length - path.LastIndexOf('/') - 1;
 
-        return Array.Find(_kinds, kind => file.Length > kind.Extension.Length && file.EndsWith(kind.Extension, StringComparison.OrdinalIgnoreCase));
+        return Array.Find(_kinds, kind => length > kind.Extension.Length && path.EndsWith(kind.Extension, StringComparison.OrdinalIgnoreCase));
     }
 
     internal bool IsUnread(string path)
