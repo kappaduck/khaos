@@ -8,6 +8,19 @@ namespace KappaDuck.Khaos.Analyzers;
 internal static class Descriptors
 {
     private const string Documentation = "https://khaos.kappaduck.com/rules/";
+    private const string Assets = "Assets";
+    private const string AssetFolderShapeDescription = "Khaos writes the names of the files in the class itself, so it has to be a static partial class that Khaos can complete, for the folder assets or one inside it. Two classes for one folder would give each file two names.";
+    private const string AssetLoadedByPathDescription = "A path given as a text is only checked when the game runs. A name is checked by the compiler, and says what the file gives. For a file that the game finds while it runs, Asset.Image makes a name from its path.";
+    private const string AssetLoaderShapeDescription = "Khaos makes the loader itself, once, and the code it writes names the type that a file gives. So the loader needs a constructor without a parameter, one IAssetLoader<T>, and an extension.";
+    private const string AssetLoadersShareExtensionDescription = "The extension of a file says which loader reads it, so each extension has one loader. A longer extension, such as .level.json, tells two kinds of files apart.";
+    private const string AssetNameHiddenDescription = "In the class of the game, Assets is the property that loads. A field with a value, a static member and a static lambda have no game to read it from, so C# does not find the names there. They are in reach from Initialize on, and everywhere with the namespace of the class.";
+    private const string AssetNamedTwiceDescription = "Khaos gives each file the name of the file without its extension, with the letters and the digits only. Two files, or a file and a folder, cannot have the same name in one folder, and C# refuses a member with the name of its class. In a class named Assets, a name such as Load is taken too, by the property of the game.";
+    private const string AssetWithoutFileDescription = "Each name of a class marked [AssetFolder] comes from a file. The file was renamed or deleted, its name has a typo, or it is not drawn yet.";
+    private const string AssetWithoutLoaderDescription = "Khaos names a file when it knows what the file gives. The game carries the other ones without using them, which makes it larger for nothing.";
+    private const string PlaceholderShapeDescription = "A placeholder names an image that will be in the folder of its class, with the size it will have. Khaos needs a path that gives a name, and a size to draw.";
+    private const string PlaceholderWithFileDescription = "The game already shows the file. The placeholder does nothing anymore, and would hide that the file is missing if it went away.";
+    private const string PlaceholderWithoutFileDescription = "The image is not drawn yet, so the game shows a magenta checker, to the players too once the game is published.";
+
     private const string Events = "Events";
     private const string EventDuplicateDescription = "The group holds each event under the name of the event, so every event is listed once and has a name that no other event of the group has.";
     private const string EventGroupEmptyDescription = "A group with no events gives OnEvent nothing to match. List at least one readonly record struct in the attribute.";
@@ -93,4 +106,122 @@ internal static class Descriptors
         true,
         RedundantServiceDescription,
         $"{Documentation}khaos007.html");
+
+    internal static readonly DiagnosticDescriptor AssetFolderShape = new(
+        "KHAOS012",
+        "[AssetFolder] class cannot be completed",
+        "'{0}' {1}",
+        Assets,
+        DiagnosticSeverity.Error,
+        true,
+        AssetFolderShapeDescription,
+        $"{Documentation}khaos012.html",
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor AssetWithoutFile = new(
+        "KHAOS013",
+        "no file gives this name",
+        "no file gives '{0}'; {1}",
+        Assets,
+        DiagnosticSeverity.Error,
+        true,
+        AssetWithoutFileDescription,
+        $"{Documentation}khaos013.html",
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor AssetNamedTwice = new(
+        "KHAOS014",
+        "two files give the same name",
+        "'{0}' gives the name '{1}', {2}; rename it",
+        Assets,
+        DiagnosticSeverity.Error,
+        true,
+        AssetNamedTwiceDescription,
+        $"{Documentation}khaos014.html",
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor PlaceholderShape = new(
+        "KHAOS015",
+        "[PlaceholderImage] cannot be used",
+        "'{0}' {1}",
+        Assets,
+        DiagnosticSeverity.Error,
+        true,
+        PlaceholderShapeDescription,
+        $"{Documentation}khaos015.html",
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor PlaceholderWithoutFile = new(
+        "KHAOS016",
+        "placeholder image has no file yet",
+        "'{0}' is not there yet, so the game shows a magenta checker",
+        Assets,
+        DiagnosticSeverity.Warning,
+        true,
+        PlaceholderWithoutFileDescription,
+        $"{Documentation}khaos016.html");
+
+    internal static readonly DiagnosticDescriptor PlaceholderWithFile = new(
+        "KHAOS017",
+        "placeholder image has its file",
+        "'{0}' is there now; remove its [PlaceholderImage]",
+        Assets,
+        DiagnosticSeverity.Warning,
+        true,
+        PlaceholderWithFileDescription,
+        $"{Documentation}khaos017.html");
+
+    internal static readonly DiagnosticDescriptor AssetLoadedByPath = new(
+        "KHAOS018",
+        "Load is given a path",
+        "Load takes the name of a file, not its path; write '{0}'",
+        Assets,
+        DiagnosticSeverity.Error,
+        true,
+        AssetLoadedByPathDescription,
+        $"{Documentation}khaos018.html",
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor AssetNameHidden = new(
+        "KHAOS019",
+        "the property of the game hides this name",
+        "'{0}' has no game to read 'Assets' from here; read it from Initialize on, or write '{1}'",
+        Assets,
+        DiagnosticSeverity.Error,
+        true,
+        AssetNameHiddenDescription,
+        $"{Documentation}khaos019.html",
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor AssetLoaderShape = new(
+        "KHAOS020",
+        "[AssetLoader] cannot be used",
+        "'{0}' {1}",
+        Assets,
+        DiagnosticSeverity.Error,
+        true,
+        AssetLoaderShapeDescription,
+        $"{Documentation}khaos020.html",
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor AssetLoadersShareExtension = new(
+        "KHAOS021",
+        "two loaders read the same extension",
+        "'{0}' reads '{1}', as '{2}' does; keep one of the two",
+        Assets,
+        DiagnosticSeverity.Error,
+        true,
+        AssetLoadersShareExtensionDescription,
+        $"{Documentation}khaos021.html",
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor AssetWithoutLoader = new(
+        "KHAOS022",
+        "no loader reads this kind of file",
+        "{0} no name, since no loader reads '{1}'; write one with [AssetLoader], or move it out of the assets",
+        Assets,
+        DiagnosticSeverity.Warning,
+        true,
+        AssetWithoutLoaderDescription,
+        $"{Documentation}khaos022.html");
 }

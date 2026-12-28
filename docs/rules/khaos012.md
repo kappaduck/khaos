@@ -1,0 +1,40 @@
+# KHAOS012: [AssetFolder] class cannot be completed
+
+| Item     | Value          |
+| :------- | :------------- |
+| Category | Assets         |
+| Severity | Error          |
+| Where    | Your game code |
+
+## Cause
+
+A class marked `[AssetFolder]` is not `static partial`, is generic or is inside another type. Or its folder is not `assets` nor one inside
+it, or another class already has that folder.
+
+## Why
+
+Khaos writes the names of your files in the class itself, so it has to be able to complete it. Two classes for one folder would give each
+file two names.
+
+## Reported
+
+```csharp
+[AssetFolder("assets")]
+internal static class Assets;
+//                    ~~~~~~ KHAOS012: 'Assets' is not a static partial class; declare it as one
+```
+
+## Fix
+
+Declare the class with `static partial`, outside of any other type:
+
+```csharp
+[AssetFolder("assets")]
+internal static partial class Assets;
+```
+
+For a second class, give it a folder of its own, such as `[AssetFolder("assets/sprites")]`.
+
+## Suppressing
+
+Not possible: the class would have no names.

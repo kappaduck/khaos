@@ -25,7 +25,14 @@ they are fixed.
 | [`KHAOS003`](khaos003.md) | An event in a `[CustomEvents]` group has the wrong shape |
 | [`KHAOS005`](khaos005.md) | An event in a `[CustomEvents]` group is listed twice or shares a name |
 | [`KHAOS006`](khaos006.md) | A `[CustomEvents]` group has more than 255 events |
-| [`KHAOS007`](khaos007.md) | A game takes in its constructor what `Game2D` already gives it |
+| [`KHAOS012`](khaos012.md) | An `[AssetFolder]` class cannot be completed |
+| [`KHAOS013`](khaos013.md) | No file gives this name |
+| [`KHAOS014`](khaos014.md) | Two files give the same name |
+| [`KHAOS015`](khaos015.md) | A `[PlaceholderImage]` cannot be used |
+| [`KHAOS018`](khaos018.md) | `Load` is given a path |
+| [`KHAOS019`](khaos019.md) | A name of the assets is read where the property of the game hides it |
+| [`KHAOS020`](khaos020.md) | An `[AssetLoader]` cannot be used |
+| [`KHAOS021`](khaos021.md) | Two loaders read the same extension |
 
 ## Code warnings
 
@@ -35,6 +42,10 @@ seems to.
 | Code | What it means |
 | :--- | :------------ |
 | [`KHAOS004`](khaos004.md) | A `[CustomEvents]` group has the name of a member of `CustomEvent` |
+| [`KHAOS007`](khaos007.md) | A game takes in its constructor what `Game2D` already gives it |
+| [`KHAOS016`](khaos016.md) | A placeholder image has no file yet |
+| [`KHAOS017`](khaos017.md) | A placeholder image has its file |
+| [`KHAOS022`](khaos022.md) | No loader reads this kind of file |
 
 ## Turning a warning off
 

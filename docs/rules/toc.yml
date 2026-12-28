@@ -20,9 +20,31 @@
       href: khaos005.md
     - name: KHAOS006
       href: khaos006.md
-    - name: KHAOS007
-      href: khaos007.md
+    - name: KHAOS012
+      href: khaos012.md
+    - name: KHAOS013
+      href: khaos013.md
+    - name: KHAOS014
+      href: khaos014.md
+    - name: KHAOS015
+      href: khaos015.md
+    - name: KHAOS018
+      href: khaos018.md
+    - name: KHAOS019
+      href: khaos019.md
+    - name: KHAOS020
+      href: khaos020.md
+    - name: KHAOS021
+      href: khaos021.md
 - name: Code warnings
   items:
     - name: KHAOS004
       href: khaos004.md
+    - name: KHAOS007
+      href: khaos007.md
+    - name: KHAOS016
+      href: khaos016.md
+    - name: KHAOS017
+      href: khaos017.md
+    - name: KHAOS022
+      href: khaos022.md
