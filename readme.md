@@ -34,7 +34,7 @@ Your game can be chaos, with enemies everywhere and explosions on every side. Kh
   way, and a project of allocation tests checks it. The simulation runs on a fixed step, drawing smooths the motion
   between two steps, and the [performance](https://khaos.kappaduck.com/performance/) is measured on every release.
 - **One game, every platform.** `dotnet new khaos` sets up the game with a desktop and a web application. The
-  `assets/` folder goes along, so the game loads a file by the same path on Windows, Linux and in the browser.
+  `assets/` folder goes along, so the game loads a file by the same name on Windows, Linux and in the browser.
 
 ## Usage
 
@@ -44,14 +44,17 @@ namespace Pong;
 
 public sealed class PongGame() : Game2D("Pong!", 1280, 720)
 {
+    private Sprite _ball = null!;
     private Point _previous;
     private Point _position;
     private Vector2 _velocity = new(240f, 180f);
-    private float _radius;
 
     protected override void Initialize()
     {
+        Texture ball = Assets.Load(Assets.Sprites.Ball);
+
         Background = Color.Teal;
+        _ball = new Sprite(ball) { Origin = new Point(ball.Size.Width / 2f, ball.Size.Height / 2f) };
         _previous = _position = Bounds.Center;
     }
 
@@ -70,14 +73,14 @@ public sealed class PongGame() : Game2D("Pong!", 1280, 720)
     protected override void Update(in GameTime time)
     {
         // Cosmetic only, so it follows the real clock and stays smooth whatever the simulation rate.
-        _radius = 32f + (4f * MathF.Sin((float)time.Total * 6f));
+        _ball.Rotation += Angle.FromDegrees(180f * time.Delta);
     }
 
     protected override void Draw(Canvas canvas, in Frame frame)
     {
-        Point ball = Point.Lerp(_previous, _position, frame.Alpha);
+        _ball.Position = Point.Lerp(_previous, _position, frame.Alpha);
 
-        canvas.Fill(new Circle(ball, _radius), Color.White);
+        canvas.Draw(_ball);
     }
 }
 ```
@@ -94,6 +97,9 @@ return KhaosApplication.CreateBuilder(args)
 `FixedUpdate` runs on the simulation clock and `Update` on the real one. `Draw` gets neither: `frame.Alpha` is
 how far the frame sits between two simulation steps, so the ball is drawn between its last two positions instead of
 jumping from one to the next. The canvas is handed to `Draw` and nowhere else, so nothing can draw outside of it.
+
+`Assets.Sprites.Ball` is `assets/sprites/ball.png`. The template comes with the class `Assets`, marked `[AssetFolder("assets")]`, and Khaos gives it
+a name for each image of the folder. An image that is renamed or missing is an error of the build.
 
 More samples and documentation can be found at [Documentation](#documentation).
 
@@ -187,13 +193,13 @@ dotnet package add KappaDuck.Khaos --prerelease
 The first goal is a 2D game made with Khaos that runs on desktop and in the browser by March 31, 2027, ready for
 [Ludum Dare] in April 2027. Each milestone ends with a release on NuGet that runs on Windows, Linux and in the browser.
 
-| Version | Target          | What it brings                                                                                                                                                                                                 |
-| :-----: | :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0.1.0` | Late Dec. 2026  | The foundations: `Game2D` on SDL's main callbacks with a fixed step, events, window, hosting, the template, batched 2D renderer, shapes, textures, sprites, letterbox, keyboard, mouse, gamepad, input actions |
-| `0.2.0` | Mid Jan. 2027   | A game from start to finish: audio with buses, text, the asset catalog for images, sounds and fonts, async loading, scenes and transitions, a first debug overlay                                              |
-| `0.3.0` | Early Feb. 2027 | The 2D world: 2D camera, sprite sheets and animations, collisions, tilemaps, timers and tweens                                                                                                                 |
-| `0.4.0` | Late Feb. 2027  | Jam comfort: splash and loading screens, the full debug overlay, particles, simple UI, render targets                                                                                                          |
-| `0.5.0` | Mar. 31, 2027   | The jam release: fixes only, then the engine freezes                                                                                                                                                           |
+| Version | Target          | What it brings                                                                                                                                                                                                                                           |
+| :-----: | :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0.1.0` | Late Dec. 2026  | The foundations: `Game2D` on SDL's main callbacks with a fixed step, events, window, hosting, the template, batched 2D renderer, shapes, textures, sprites, names for images checked by the compiler, letterbox, keyboard, mouse, gamepad, input actions |
+| `0.2.0` | Mid Jan. 2027   | A game from start to finish: audio with buses, text, names for sounds and fonts, async loading, scenes and transitions, a first debug overlay                                                                                                            |
+| `0.3.0` | Early Feb. 2027 | The 2D world: 2D camera, sprite sheets and animations, collisions, tilemaps, timers and tweens                                                                                                                                                           |
+| `0.4.0` | Late Feb. 2027  | Jam comfort: splash and loading screens, the full debug overlay, particles, simple UI, render targets                                                                                                                                                    |
+| `0.5.0` | Mar. 31, 2027   | The jam release: fixes only, then the engine freezes                                                                                                                                                                                                     |
 
 After the jam: `Game3D` on [SDL_GPU], .NET 12, 2D shader effects, Android, rebindable controls saved between
 launches, networking and more. 1.0.0 follows at the end of 2027 on .NET 12 alone, with a stable API until 2.0,

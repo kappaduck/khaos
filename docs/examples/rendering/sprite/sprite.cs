@@ -15,7 +15,7 @@ internal sealed class RockingDuck() : Game2D(960, 540)
     {
         Background = Color.MidnightBlue;
 
-        Texture texture = Assets.Load(Asset.Image("assets/duck.png"));
+        Texture texture = Assets.Load(Assets.Duck);
         texture.PixelArt = true;
 
         _duck = new Sprite(texture)
@@ -36,3 +36,6 @@ internal sealed class RockingDuck() : Game2D(960, 540)
 
     protected override void Draw(Canvas canvas, in Frame frame) => canvas.Draw(_duck);
 }
+
+[AssetFolder("assets")]
+internal static partial class Assets;

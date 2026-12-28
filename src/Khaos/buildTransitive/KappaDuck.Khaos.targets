@@ -66,18 +66,33 @@
                 KhaosPagePath="assets/%(RecursiveDir)%(Filename)%(Extension)" KhaosPageRoot="$(_KhaosAssetsDirectory)" />
     <None Remove="@(KhaosAsset)" />
     <Content Include="@(KhaosAsset)" Link="assets/%(KhaosRelativePath)" CopyToOutputDirectory="PreserveNewest" />
-
-    <AdditionalFiles Include="@(KhaosAsset)" Link="assets/%(KhaosRelativePath)" />
   </ItemGroup>
 
   <!--
-    What [AssetCatalog] reads, without a path in the attribute: KhaosRelativePath marks an additional file as an
-    asset and gives its path under assets/, which is where the game loads it from whatever KhaosAssetsDirectory
-    says. The generator reads build_metadata.AdditionalFiles.KhaosRelativePath.
+    What a class marked [AssetFolder] reads: one file with the path of each asset, as the game loads it, whatever KhaosAssetsDirectory
+    says. The file is written only when an asset is added, renamed or removed, so saving an image does not compile the game again. The
+    images themselves are not additional files, since CoreCompile would then depend on them.
   -->
-  <ItemGroup Label="Asset catalog">
-    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="KhaosRelativePath" />
+  <ItemGroup Label="Asset names">
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="KhaosAssetList" />
   </ItemGroup>
+
+  <Target Name="KhaosListAssets" BeforeTargets="GenerateMSBuildEditorConfigFileShouldRun;GenerateMSBuildEditorConfigFileCore;CoreCompile" Condition="Exists('$(_KhaosAssetsDirectory)')">
+    <PropertyGroup>
+      <_KhaosAssetList>$(IntermediateOutputPath)khaos.assets.txt</_KhaosAssetList>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <_KhaosAssetPath Include="@(KhaosAsset->'assets/%(KhaosRelativePath)'->Replace('\', '/'))" />
+    </ItemGroup>
+
+    <WriteLinesToFile File="$(_KhaosAssetList)" Lines="@(_KhaosAssetPath)" Encoding="utf-8" Overwrite="true" WriteOnlyWhenDifferent="true" />
+
+    <ItemGroup>
+      <AdditionalFiles Include="$(_KhaosAssetList)" KhaosAssetList="true" />
+      <FileWrites Include="$(_KhaosAssetList)" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup Label="Hot reload" Condition="'$(Configuration)' == 'Debug' and Exists('$(_KhaosAssetsDirectory)')">
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">

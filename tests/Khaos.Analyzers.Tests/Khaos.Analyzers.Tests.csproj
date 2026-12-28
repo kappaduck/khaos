@@ -11,6 +11,11 @@
     <PackageReference Include="Verify.TUnit" />
   </ItemGroup>
 
+  <!-- Contracts/ compiles small games against the real Khaos, which the copies in Fixtures/ only imitate. -->
+  <ItemGroup Label="The real Khaos">
+    <ProjectReference Include="$(KhaosRoot)src/Khaos/Khaos.csproj" />
+  </ItemGroup>
+
   <ItemGroup Label="The rule pages">
     <None Include="$(KhaosRoot)docs/rules/khaos*.md;$(KhaosRoot)docs/rules/khi*.md" TargetPath="rules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>

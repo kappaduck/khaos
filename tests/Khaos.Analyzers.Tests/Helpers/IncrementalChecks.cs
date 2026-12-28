@@ -51,6 +51,26 @@ internal static class IncrementalChecks
         return string.Join(Environment.NewLine, failures);
     }
 
+    internal static string EditFiles<TGenerator>(ReadOnlySpan<string> sources, ListedFiles files, ListedFiles edited, ReadOnlySpan<string> reused, ReadOnlySpan<string> recomputed) where TGenerator : IIncrementalGenerator, new()
+    {
+        CSharpCompilation compilation = TestCompilation.Create(sources);
+        List<string> failures = [];
+
+        GeneratorDriver driver = Create<TGenerator>()
+            .AddAdditionalTexts([files])
+            .WithUpdatedAnalyzerConfigOptions(new AnalyzerOptionsProvider(ListedFiles.Options))
+            .RunGenerators(compilation);
+
+        GeneratorDriverRunResult first = driver.GetRunResult();
+        GeneratorDriverRunResult second = driver.ReplaceAdditionalText(files, edited).RunGenerators(compilation).GetRunResult();
+
+        AddExceptions(first, "first", failures);
+        AddExceptions(second, "second", failures);
+        Check(first, second, reused, recomputed, failures);
+
+        return string.Join(Environment.NewLine, failures);
+    }
+
     private static (GeneratorDriverRunResult First, GeneratorDriverRunResult Second) RunTwice<TGenerator>(CSharpCompilation compilation, CSharpCompilation next, List<string> failures) where TGenerator : IIncrementalGenerator, new()
     {
         GeneratorDriver driver = Create<TGenerator>().RunGenerators(compilation);

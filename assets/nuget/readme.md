@@ -48,14 +48,17 @@ namespace Pong;
 
 public sealed class PongGame() : Game2D("Pong!", 1280, 720)
 {
+    private Sprite _ball = null!;
     private Point _previous;
     private Point _position;
     private Vector2 _velocity = new(240f, 180f);
-    private float _radius;
 
     protected override void Initialize()
     {
+        Texture ball = Assets.Load(Assets.Sprites.Ball);
+
         Background = Color.Teal;
+        _ball = new Sprite(ball) { Origin = new Point(ball.Size.Width / 2f, ball.Size.Height / 2f) };
         _previous = _position = Bounds.Center;
     }
 
@@ -74,14 +77,14 @@ public sealed class PongGame() : Game2D("Pong!", 1280, 720)
     protected override void Update(in GameTime time)
     {
         // Cosmetic only, so it follows the real clock and stays smooth whatever the simulation rate.
-        _radius = 32f + (4f * MathF.Sin((float)time.Total * 6f));
+        _ball.Rotation += Angle.FromDegrees(180f * time.Delta);
     }
 
     protected override void Draw(Canvas canvas, in Frame frame)
     {
-        Point ball = Point.Lerp(_previous, _position, frame.Alpha);
+        _ball.Position = Point.Lerp(_previous, _position, frame.Alpha);
 
-        canvas.Fill(new Circle(ball, _radius), Color.White);
+        canvas.Draw(_ball);
     }
 }
 ```

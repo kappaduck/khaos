@@ -35,6 +35,16 @@ internal sealed class AssetTests
     }
 
     [Test]
+    [Arguments("")]
+    [Arguments(" ")]
+    public async Task CustomShouldThrowWhenThePathIsEmptyOrOnlySpaces(string path)
+    {
+        await Assert.That(() => Asset.Custom<Pond, PondLoader>(path))
+                    .ThrowsExactly<ArgumentException>()
+                    .WithParameterName("path");
+    }
+
+    [Test]
     [Arguments(0, 64)]
     [Arguments(64, 0)]
     [Arguments(-1, 64)]
