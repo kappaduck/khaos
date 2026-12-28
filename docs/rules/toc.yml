@@ -48,3 +48,11 @@
       href: khaos017.md
     - name: KHAOS022
       href: khaos022.md
+    - name: KHAOS023
+      href: khaos023.md
+    - name: KHAOS025
+      href: khaos025.md
+- name: Code suggestions
+  items:
+    - name: KHAOS024
+      href: khaos024.md

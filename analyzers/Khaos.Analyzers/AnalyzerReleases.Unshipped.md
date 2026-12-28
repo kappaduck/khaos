@@ -20,3 +20,6 @@ KHAOS019 | Assets | Error | the property of the game hides this name, [documenta
 KHAOS020 | Assets | Error | [AssetLoader] cannot be used, [documentation](https://khaos.kappaduck.com/rules/khaos020.html)
 KHAOS021 | Assets | Error | two loaders read the same extension, [documentation](https://khaos.kappaduck.com/rules/khaos021.html)
 KHAOS022 | Assets | Warning | no loader reads this kind of file, [documentation](https://khaos.kappaduck.com/rules/khaos022.html)
+KHAOS023 | Assets | Warning | assets that nothing uses, [documentation](https://khaos.kappaduck.com/rules/khaos023.html)
+KHAOS024 | Assets | Info | path of a file that has a name, [documentation](https://khaos.kappaduck.com/rules/khaos024.html)
+KHAOS025 | Assets | Warning | path of a file that is not there, [documentation](https://khaos.kappaduck.com/rules/khaos025.html)

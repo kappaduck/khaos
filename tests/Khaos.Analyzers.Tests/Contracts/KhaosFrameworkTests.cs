@@ -173,6 +173,25 @@ internal sealed class KhaosFrameworkTests
     }
 
     [Test]
+    public async Task AssetPathAnalyzerShouldReportKHAOS025OnThePathsOfTheRealAsset()
+    {
+        const string usage = """
+            using KappaDuck.Khaos.Assets;
+
+            namespace Meadow;
+
+            public static class Usage
+            {
+                public static string Paths => Asset.Image("assets/duk.png").Path + Asset.Text("assets/stry.txt").Path;
+            }
+            """;
+
+        AnalyzerResult result = await AnalyzerRunner<AssetPathAnalyzer>.RunAsync(new ListedFiles("assets/duck.png"), KhaosFramework.Compile(usage));
+
+        await result.Ids.Should().BeEqualTo("KHAOS025, KHAOS025");
+    }
+
+    [Test]
     public async Task CustomEventsGeneratorShouldWriteCodeThatCompilesAgainstTheKhaosFramework()
     {
         GeneratorResult result = GeneratorRunner<CustomEventsGenerator>.Run(KhaosFramework.Compile(Events));

@@ -46,6 +46,16 @@ seems to.
 | [`KHAOS016`](khaos016.md) | A placeholder image has no file yet |
 | [`KHAOS017`](khaos017.md) | A placeholder image has its file |
 | [`KHAOS022`](khaos022.md) | No loader reads this kind of file |
+| [`KHAOS023`](khaos023.md) | Assets that nothing uses |
+| [`KHAOS025`](khaos025.md) | The path of a file that is not there |
+
+## Code suggestions
+
+Your game works, and your editor shows a better way to write it. A build says nothing.
+
+| Code | What it means |
+| :--- | :------------ |
+| [`KHAOS024`](khaos024.md) | The path of a file that has a name |
 
 ## Turning a warning off
 

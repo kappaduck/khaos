@@ -238,7 +238,7 @@ public sealed class AssetFolderAnalyzer : DiagnosticAnalyzer
     {
         MemberAccessExpressionSyntax access = (MemberAccessExpressionSyntax)context.Node;
 
-        if (access.Expression is not IdentifierNameSyntax { Identifier.ValueText: AssetPaths.GameName } identifier || HasAGame(context.SemanticModel, access.SpanStart, context.CancellationToken))
+        if (access.Expression is not IdentifierNameSyntax { Identifier.ValueText: AssetPaths.GameName } identifier || AssetScope.HasGame(context.SemanticModel, access.SpanStart, context.CancellationToken))
             return;
 
         SymbolInfo info = context.SemanticModel.GetSymbolInfo(identifier, context.CancellationToken);
@@ -256,17 +256,6 @@ public sealed class AssetFolderAnalyzer : DiagnosticAnalyzer
             whole = next;
 
         context.ReportDiagnostic(Diagnostic.Create(Descriptors.AssetNameHidden, whole.GetLocation(), whole.ToString(), $"{tree.Qualifier}{whole}"));
-    }
-
-    private static bool HasAGame(SemanticModel model, int position, CancellationToken cancellationToken)
-    {
-        for (ISymbol? symbol = model.GetEnclosingSymbol(position, cancellationToken); symbol is not null and not INamedTypeSymbol; symbol = symbol.ContainingSymbol)
-        {
-            if (symbol.IsStatic || symbol is IFieldSymbol or IPropertySymbol)
-                return false;
-        }
-
-        return true;
     }
 
     private static string? ReasonOf(AssetPlan plan, AssetFolder folder, string root, string name)
