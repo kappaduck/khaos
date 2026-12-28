@@ -161,6 +161,7 @@ here.
 
 | Task                                          | Skill                                               |
 | --------------------------------------------- | --------------------------------------------------- |
+| An idea to weigh, before any design           | `explore` (this repository)                         |
 | A design                                      | `design` (this repository)                          |
 | Interop, a native call, a crash at the border | `dotnet-pinvoke`                                    |
 | Performance, allocations, a benchmark         | `analyzing-dotnet-performance`, `microbenchmarking` |
@@ -173,8 +174,8 @@ here.
 | C# semantics                                  | `csharp-expert`                                     |
 
 The rules above win over any skill. A skill that would edit code, write tests or publish gives a sketch in the
-conversation instead; one that runs a build, a benchmark or a trace asks first. A skill is a method, not a source:
-cite the docs it points to.
+conversation instead; one that runs a build, a benchmark or a trace asks first, except for a small throwaway probe
+outside the repository. A skill is a method, not a source: cite the docs it points to.
 
 [dotnet/skills]: https://github.com/dotnet/skills
 [project-plugins]: https://code.claude.com/docs/en/plugins/loading#enabled-in-project-settings-but-not-installed
