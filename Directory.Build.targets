@@ -20,6 +20,9 @@
     <ProjectReference Include="$(KhaosRoot)analyzers/Khaos.Analyzers/Khaos.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false">
       <PrivateAssets Condition="'$(IsPackable)' == 'true'">all</PrivateAssets>
     </ProjectReference>
+    <ProjectReference Include="$(KhaosRoot)analyzers/Khaos.CodeFixes/Khaos.CodeFixes.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false">
+      <PrivateAssets Condition="'$(IsPackable)' == 'true'">all</PrivateAssets>
+    </ProjectReference>
   </ItemGroup>
 
   <!--

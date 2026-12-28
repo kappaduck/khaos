@@ -48,7 +48,7 @@
 
   <Target Name="PackAnalyzers" DependsOnTargets="ResolveReferences">
     <ItemGroup>
-      <TfmSpecificPackageFile Include="@(Analyzer)" Condition="'%(Filename)' == 'KappaDuck.Khaos.Analyzers'" PackagePath="analyzers/dotnet/cs" />
+      <TfmSpecificPackageFile Include="@(Analyzer)" Condition="'%(Filename)' == 'KappaDuck.Khaos.Analyzers' or '%(Filename)' == 'KappaDuck.Khaos.CodeFixes'" PackagePath="analyzers/dotnet/cs" />
     </ItemGroup>
   </Target>
 

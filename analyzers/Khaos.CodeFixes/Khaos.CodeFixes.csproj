@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup Label="Packages">
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup Label="Shared code of the analyzers, which no code fix needs">
+    <Compile Remove="$(KhaosRoot)analyzers/Shared/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup Label="How a file gets its name, the same as in the analyzers">
+    <Compile Include="$(KhaosRoot)analyzers/Khaos.Analyzers/Assets/Helpers/AssetPaths.cs" Link="Assets/AssetPaths.cs" />
+  </ItemGroup>
+</Project>
