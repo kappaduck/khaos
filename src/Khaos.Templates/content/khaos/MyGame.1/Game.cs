@@ -5,9 +5,9 @@ public sealed class Game() : Game2D(1280, 720)
 {
     protected override void Initialize() => Background = new Color(0x12, 0x43, 0x3D);
 
-    protected override void OnEvent(in Event e)
+    protected override void Update(in GameTime time)
     {
-        if (e is KeyPressed { Code: Scancode.Escape })
+        if (Keyboard.WasPressed(Scancode.Escape))
             Exit();
     }
 
@@ -35,26 +35,14 @@ public sealed class Game() : Game2D(1280, 720)
         Add(Bounds.Center);
     }
 
-    protected override void OnEvent(in Event e)
-    {
-        switch (e)
-        {
-            case MouseButtonPressed { Button: MouseButton.Left } click:
-                Add(click.Position);
-                break;
-
-            case KeyPressed { Code: Scancode.Space }:
-                Add(Bounds.Center);
-                break;
-
-            case KeyPressed { Code: Scancode.Escape }:
-                Exit();
-                break;
-        }
-    }
-
     protected override void FixedUpdate(in GameTime time)
     {
+        if (Mouse.WasPressed(MouseButton.Left, out Point click))
+            Add(click);
+
+        if (Keyboard.WasPressed(Scancode.Space))
+            Add(Bounds.Center);
+
         foreach (ref Duck duck in _ducks.AsSpan(0, _count))
         {
             duck.Previous = duck.Position;
@@ -63,6 +51,12 @@ public sealed class Game() : Game2D(1280, 720)
                 Bounce(duck.Position.X, duck.Velocity.X, Bounds.Width),
                 Bounce(duck.Position.Y, duck.Velocity.Y, Bounds.Height));
         }
+    }
+
+    protected override void Update(in GameTime time)
+    {
+        if (Keyboard.WasPressed(Scancode.Escape))
+            Exit();
     }
 
     protected override void Draw(Canvas canvas, in Frame frame)
