@@ -115,4 +115,55 @@ internal sealed class ChangedAssetQueueTests
 
         await _queue.Pending.Should().BeFalse();
     }
+
+    [Test]
+    [Timeout(10_000)]
+    public async Task StartShouldFollowTheFilesOfAFolder(CancellationToken cancellationToken)
+    {
+        DirectoryInfo source = Directory.CreateTempSubdirectory("khaos-assets-");
+        AssetWatcher watcher = AssetWatcher.Start([source.FullName], _queue);
+
+        await File.WriteAllTextAsync(Path.Combine(source.FullName, "story.txt"), "Once upon a pond", cancellationToken);
+
+        while (!_queue.Pending)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await Task.Yield();
+        }
+
+        watcher.Dispose();
+        source.Delete(true);
+
+        _clock.Advance(QuietTicks);
+        ChangedAsset asset = _queue.TakeQuiet()[0];
+
+        await asset.Key.Should().BeEqualTo("assets/story.txt");
+    }
+
+    [Test]
+    [Timeout(10_000)]
+    public async Task StartShouldFollowAFileThatIsSavedAgain(CancellationToken cancellationToken)
+    {
+        DirectoryInfo source = Directory.CreateTempSubdirectory("khaos-assets-");
+
+        string story = Path.Combine(source.FullName, "story.txt");
+        await File.WriteAllTextAsync(story, "Once", cancellationToken);
+
+        AssetWatcher watcher = AssetWatcher.Start([source.FullName], _queue);
+
+        await File.WriteAllTextAsync(story, "Once upon a pond", cancellationToken);
+
+        while (!_queue.Pending)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await Task.Yield();
+        }
+
+        watcher.Dispose();
+        source.Delete(true);
+        _clock.Advance(QuietTicks);
+        ChangedAsset asset = _queue.TakeQuiet()[0];
+
+        await asset.Key.Should().BeEqualTo("assets/story.txt");
+    }
 }
