@@ -1,6 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Assets;
 using KappaDuck.Khaos.Events;
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
@@ -10,6 +11,7 @@ using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Interop.SDL;
 using KappaDuck.Khaos.Interop.SDL.Primitives;
 using KappaDuck.Khaos.Mathematics;
+using KappaDuck.Khaos.Tests.Fixtures.Ponds;
 using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.Logging;
 using System.Numerics;
@@ -133,7 +135,8 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         using KhaosEngine _ = TestEngine.Start(_game);
 
-        await Assert.That(static () => TestEngine.Start(Game2D.Mock(30, 30))).ThrowsExactly<InvalidOperationException>();
+        await Assert.That(static () => TestEngine.Start(Game2D.Mock(30, 30)))
+                    .ThrowsExactly<InvalidOperationException>();
     }
 
     [Test]
@@ -1040,6 +1043,17 @@ internal sealed class KhaosEngineTests : IDisposable
     }
 
     [Test]
+    public async Task DisposeShouldStopTheNativeSessionWhenAnAssetThrows()
+    {
+        KhaosEngine engine = TestEngine.Start(_game);
+        _ = _game.Object.Assets.Load(Asset.Custom<FrozenPond, FrozenPondLoader>(TestAssets.Harbor));
+
+        _ = Assert.Throws<InvalidOperationException>(engine.Dispose);
+
+        await NativeSession.Started.Should().BeFalse();
+    }
+
+    [Test]
     public void DisposeShouldCallShutdownOnce()
     {
         KhaosEngine engine = TestEngine.Start(_game);
@@ -1118,7 +1132,111 @@ internal sealed class KhaosEngineTests : IDisposable
 
         engine.Dispose();
 
-        await Assert.That(() => window.Title).Throws<InvalidOperationException>();
+        await Assert.That(() => window.Title)
+                    .Throws<InvalidOperationException>();
+    }
+
+    [Test]
+    public async Task StartShouldGiveTheAssetsToTheGame()
+    {
+        AssetLibrary assets = new();
+
+        using KhaosEngine _ = TestEngine.Start(_game, assets);
+
+        await _game.Object.Assets.Should().BeSameReferenceAs(assets);
+    }
+
+    [Test]
+    public async Task StartShouldReadyTheAssetsBeforeInitialize()
+    {
+        Texture? loaded = null;
+        _game.Initialize().Callback(() => loaded = _game.Object.Assets.Load(Asset.Image(TestAssets.Quadrants)));
+
+        using KhaosEngine _ = TestEngine.Start(_game);
+
+        await loaded.Should().NotBeNull();
+    }
+
+    [Test]
+    public async Task DisposeShouldCallShutdownWhileTheTexturesAreLoaded()
+    {
+        Texture? texture = null;
+        bool loadedAtShutdown = false;
+        _game.Initialize().Callback(() => texture = _game.Object.Assets.Load(Asset.Image(TestAssets.Quadrants)));
+        _game.Shutdown().Callback(() => loadedAtShutdown = unsafe (texture!.Handle is not null));
+        KhaosEngine engine = TestEngine.Start(_game);
+
+        engine.Dispose();
+
+        await loadedAtShutdown.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task DisposeShouldDisposeTheServicesWhileTheTexturesAreLoaded()
+    {
+        Texture? texture = null;
+        bool loadedAtDispose = false;
+        IDisposableMock services = IDisposable.Mock();
+        _game.Initialize().Callback(() => texture = _game.Object.Assets.Load(Asset.Image(TestAssets.Quadrants)));
+        services.Dispose().Callback(() => loadedAtDispose = unsafe (texture!.Handle is not null));
+        KhaosEngine engine = TestEngine.Start(_game, new Window(), services.Object);
+
+        engine.Dispose();
+
+        await loadedAtDispose.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task DisposeShouldReleaseTheTexturesOfTheGame()
+    {
+        Texture? texture = null;
+        _game.Initialize().Callback(() => texture = _game.Object.Assets.Load(Asset.Image(TestAssets.Quadrants)));
+        KhaosEngine engine = TestEngine.Start(_game);
+
+        engine.Dispose();
+
+        await Assert.That(() => unsafe (texture!.Handle is not null))
+                    .Throws<InvalidOperationException>()
+                    .WithMessage("The texture is gone: the game has exited.");
+    }
+
+    [Test]
+    public async Task StartShouldLoadTexturesWithThePixelArtOfTheGraphicsOptions()
+    {
+        GraphicsOptions graphics = new() { VSync = VSync.Disabled, PixelArt = true };
+        bool pixelArt = false;
+        _game.Initialize().Callback(() => pixelArt = _game.Object.Assets.Load(Asset.Image(TestAssets.Quadrants)).PixelArt);
+
+        using KhaosEngine _ = TestEngine.Start(_game, graphics);
+
+        await pixelArt.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task ReceiveShouldLoadTheTexturesAgainWhenTheGraphicsCardIsReset()
+    {
+        Texture? texture = null;
+        _game.Initialize().Callback(() => texture = _game.Object.Assets.Load(Asset.Image(TestAssets.Quadrants)));
+        using KhaosEngine engine = TestEngine.Start(_game);
+        nint before = unsafe ((nint)texture!.Handle);
+        SDL_Event native = new(SDL_EventType.RenderDeviceReset);
+
+        engine.Receive(in native);
+
+        await unsafe ((nint)texture!.Handle).Should().NotBeEqualTo(before);
+    }
+
+    [Test]
+    public async Task ReceiveShouldWarnWhenTheGraphicsCardIsReset()
+    {
+        using LogRecorder logs = new();
+        using ILoggerFactory loggers = logs.Factory(LogLevel.Warning);
+        using KhaosEngine engine = TestEngine.Start(_game, loggers);
+        SDL_Event native = new(SDL_EventType.RenderDeviceReset);
+
+        engine.Receive(in native);
+
+        await logs.Entries.Count(static log => log.Category == Category && log.Level == LogLevel.Warning).Should().BeEqualTo(1);
     }
 
     [Test]
@@ -1127,7 +1245,8 @@ internal sealed class KhaosEngineTests : IDisposable
         using KhaosEngine engine = TestEngine.Start(_game);
         SDL_Event native = new(SDL_EventType.RenderDeviceLost);
 
-        await Assert.That(() => engine.Receive(in native)).ThrowsExactly<PlatformException>();
+        await Assert.That(() => engine.Receive(in native))
+                    .ThrowsExactly<PlatformException>();
     }
 
     [Test]

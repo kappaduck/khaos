@@ -1,6 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Assets;
 using KappaDuck.Khaos.Events;
 using KappaDuck.Khaos.Events.Internals;
 using KappaDuck.Khaos.Graphics;
@@ -12,10 +13,11 @@ using Microsoft.Extensions.Logging;
 
 namespace KappaDuck.Khaos.Hosting.Engine;
 
-internal sealed class KhaosEngine : IDisposable
+internal sealed partial class KhaosEngine : IDisposable
 {
     private const string Category = "KappaDuck.Khaos.Hosting";
 
+    private readonly AssetLibrary _assets;
     private readonly Canvas _canvas;
     private readonly TimeProvider _clock;
     private readonly Game2D _game;
@@ -25,6 +27,7 @@ internal sealed class KhaosEngine : IDisposable
     private readonly NativeEventReader _reader;
     private readonly Renderer _renderer;
     private readonly NativeSession _session;
+    private readonly ILogger _logger;
 
     private bool _disposed;
     private IDisposable? _services;
@@ -32,6 +35,7 @@ internal sealed class KhaosEngine : IDisposable
 
     private KhaosEngine(EngineArguments args, NativeSession session, Renderer renderer, ILogger logger)
     {
+        _assets = args.Assets;
         _canvas = new Canvas(renderer);
         _clock = args.Clock;
         _game = args.Game;
@@ -41,6 +45,7 @@ internal sealed class KhaosEngine : IDisposable
         _reader = new NativeEventReader(args.Window, renderer);
         _renderer = renderer;
         _session = session;
+        _logger = logger;
 
         Window = args.Window;
     }
@@ -69,10 +74,7 @@ internal sealed class KhaosEngine : IDisposable
             }
             finally
             {
-                _renderer.Dispose();
-                Window.Close();
-
-                _session.Dispose();
+                ReleaseNative();
             }
         }
     }
@@ -147,6 +149,21 @@ internal sealed class KhaosEngine : IDisposable
         CleanupAfter(in e);
     }
 
+    private void ReleaseNative()
+    {
+        try
+        {
+            _assets.Unload();
+        }
+        finally
+        {
+            _renderer.Dispose();
+            Window.Close();
+
+            _session.Dispose();
+        }
+    }
+
     private static KhaosEngine Open(EngineArguments args)
     {
         GraphicsOptions graphics = args.Graphics;
@@ -171,7 +188,7 @@ internal sealed class KhaosEngine : IDisposable
             renderer.UseGameSize(args.Game.Size, graphics.Scaling, graphics.LetterboxColor);
 
             KhaosEngine engine = new(args, session, renderer, logger);
-            engine.PrepareGame();
+            engine.PrepareGame(args);
 
             StartupLog.Write(logger, SDL3.GetCurrentVideoDriver(), renderer.Name);
 
@@ -190,11 +207,14 @@ internal sealed class KhaosEngine : IDisposable
         }
     }
 
-    private void PrepareGame()
+    private void PrepareGame(EngineArguments args)
     {
+        _assets.Ready(_renderer, AppContext.BaseDirectory, args.Loggers.CreateLogger<AssetLibrary>());
+
         _input.Attach(Window);
         _input.GiveTo(_game);
 
+        _game.Assets = _assets;
         _game.Clock = _loop.Clock;
         _game.Window = Window;
     }
@@ -269,6 +289,11 @@ internal sealed class KhaosEngine : IDisposable
             case SDL_EventType.RenderDeviceLost:
                 throw new PlatformException("The graphics card stopped and could not start again, so the game cannot draw anymore.");
 
+            case SDL_EventType.RenderDeviceReset:
+                _assets.Reload();
+                GraphicsCardReset(_logger);
+                break;
+
             case SDL_EventType.WindowDisplayScaleChanged:
                 Window.ReapplyLimits();
                 break;
@@ -307,4 +332,7 @@ internal sealed class KhaosEngine : IDisposable
         _input.ForgetPresses();
         _loop.Start(_clock.GetTimestamp());
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The graphics card was reset, so Khaos loaded the images of the game again.")]
+    private static partial void GraphicsCardReset(ILogger logger);
 }

@@ -277,7 +277,8 @@ internal sealed class ShapeTests : IDisposable
     [Test]
     public async Task DrawShouldRejectAMissingCanvas()
     {
-        await Assert.That(() => _shape.Draw(null!)).Throws<ArgumentNullException>();
+        await Assert.That(() => _shape.Draw(null!))
+                    .Throws<ArgumentNullException>();
     }
 
     private sealed class CountingShape : Shape

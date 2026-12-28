@@ -1,6 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Assets;
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Input;
@@ -15,6 +16,9 @@ internal static class TestEngine
     internal static int Run(Game2D game) => GameRunner.Run(ArgumentsOf(game));
 
     internal static KhaosEngine Start(Game2D game) => KhaosEngine.Start(ArgumentsOf(game));
+
+    internal static KhaosEngine Start(Game2D game, AssetLibrary assets)
+        => KhaosEngine.Start(ArgumentsOf(game) with { Assets = assets });
 
     internal static KhaosEngine Start(Game2D game, Keyboard keyboard, Mouse mouse)
         => KhaosEngine.Start(ArgumentsOf(game) with { Keyboard = keyboard, Mouse = mouse });

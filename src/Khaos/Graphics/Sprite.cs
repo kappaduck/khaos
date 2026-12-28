@@ -17,6 +17,8 @@ public sealed class Sprite : Transformable, IDrawable
 {
     private readonly TriangleBuffer _triangles = new();
 
+    private int _textureVersion;
+
     /// <summary>
     /// Creates a sprite that shows a whole image.
     /// </summary>
@@ -116,7 +118,7 @@ public sealed class Sprite : Transformable, IDrawable
     {
         ArgumentNullException.ThrowIfNull(canvas);
 
-        if (HasChanged)
+        if (HasChanged || Texture.Version != _textureVersion)
             Rebuild();
 
         canvas.DrawTriangles(Texture, _triangles.Transformed, _triangles.Indices);
@@ -136,6 +138,7 @@ public sealed class Sprite : Transformable, IDrawable
             _triangles.Transform(Transform.Matrix);
         }
 
+        _textureVersion = Texture.Version;
         HasChanged = false;
     }
 }

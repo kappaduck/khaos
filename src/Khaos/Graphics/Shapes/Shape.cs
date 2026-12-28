@@ -20,6 +20,7 @@ public abstract class Shape : Transformable, IDrawable
     private float _builtForPixelsPerUnit;
     private int _fillIndices;
     private bool _mustBuild = true;
+    private int _textureVersion;
 
     private protected Shape()
     {
@@ -106,7 +107,7 @@ public abstract class Shape : Transformable, IDrawable
 
         float pixelsPerUnit = canvas.PixelsPerUnit * MathF.Max(MathF.Abs(Scale.X), MathF.Abs(Scale.Y));
 
-        if (_mustBuild || pixelsPerUnit != _builtForPixelsPerUnit)
+        if (_mustBuild || pixelsPerUnit != _builtForPixelsPerUnit || (Texture is not null && Texture.Version != _textureVersion))
             Rebuild(pixelsPerUnit);
 
         if (HasChanged)
@@ -153,6 +154,7 @@ public abstract class Shape : Transformable, IDrawable
             BuildOutline(_triangles, pixelsPerUnit);
 
         _builtForPixelsPerUnit = pixelsPerUnit;
+        _textureVersion = Texture?.Version ?? 0;
         _mustBuild = false;
         HasChanged = true;
     }

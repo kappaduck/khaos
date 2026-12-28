@@ -1,6 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Assets;
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Input;
@@ -66,6 +67,7 @@ public sealed class KhaosApplication
 
                 Game = _resolveGame(_provider),
                 Window = _provider.GetRequiredService<Window>(),
+                Assets = _provider.GetRequiredService<AssetLibrary>(),
                 Keyboard = _provider.GetRequiredService<Keyboard>(),
                 Mouse = _provider.GetRequiredService<Mouse>(),
 

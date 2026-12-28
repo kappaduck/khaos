@@ -66,6 +66,14 @@ internal sealed class Game2DTests
     }
 
     [Test]
+    public async Task AssetsShouldThrowBeforeTheGameStarts()
+    {
+        await Assert.That(() => _game.Assets)
+                    .Throws<InvalidOperationException>()
+                    .WithMessage("The game is still being created, so Assets is not ready yet. Use it from Initialize or later.");
+    }
+
+    [Test]
     public async Task ClockShouldThrowBeforeTheGameStarts()
     {
         await Assert.That(() => _game.Clock)

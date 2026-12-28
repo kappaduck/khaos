@@ -7,6 +7,7 @@
   -->
   <ItemGroup Label="Global usings" Condition="('$(ImplicitUsings)' == 'enable' or '$(ImplicitUsings)' == 'true') and '$(KhaosImplicitUsings)' != 'false'">
     <Using Include="KappaDuck.Khaos" />
+    <Using Include="KappaDuck.Khaos.Assets" />
     <Using Include="KappaDuck.Khaos.Events" />
     <Using Include="KappaDuck.Khaos.Graphics" />
     <Using Include="KappaDuck.Khaos.Graphics.Rendering" />
