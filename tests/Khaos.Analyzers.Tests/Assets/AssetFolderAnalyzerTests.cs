@@ -276,6 +276,36 @@ internal sealed class AssetFolderAnalyzerTests
     }
 
     [Test]
+    [Arguments("_ = Assets.Duck;", "Assets.Duck")]
+    [Arguments("_ = Assets.Sprites.Duck;", "Assets.Sprites")]
+    [Arguments("_ = Assets.Load(Assets.Duck);", "Assets.Duck")]
+    public async Task NameInAGameWithoutAClassShouldReportKHAOS013WithTheClassToAdd(string code, string missing)
+    {
+        AnalyzerResult result = await RunAsync(new ListedFiles("assets/duck.png"), AssetSources.Game, AssetSources.InGame(code));
+
+        await result.Reported.Should().EndWith($"error KHAOS013: no file gives '{missing}'; no class names the files of 'assets' yet, so add '[AssetFolder(\"assets\")] internal static partial class Assets;'");
+        await result.Diagnostics.Length.Should().BeEqualTo(1);
+    }
+
+    [Test]
+    public async Task MethodInAGameWithoutAClassShouldReportNothing()
+    {
+        AnalyzerResult result = await RunAsync(new ListedFiles("assets/duck.png"), AssetSources.Game, AssetSources.InGame("Assets.LoadTexture(\"assets/duck.png\");"));
+
+        await result.Ids.Should().BeEmpty();
+    }
+
+    [Test]
+    [Arguments("[AssetFolder(\"assets\")]\ninternal static class Assets;", "KHAOS012")]
+    [Arguments("[AssetFolder(\"assets\")]\ninternal static partial class Pictures;", "")]
+    public async Task NameInAGameWithAnotherClassShouldNotAskForAClass(string declaration, string expected)
+    {
+        AnalyzerResult result = await RunAsync(new ListedFiles("assets/duck.png"), AssetSources.Game, $"{Usings}{declaration}", AssetSources.InGame("_ = Assets.Duck;"));
+
+        await result.Ids.Should().BeEqualTo(expected);
+    }
+
+    [Test]
     public async Task MethodThatTheAssetsOfTheGameDoNotHaveShouldReportNothing()
     {
         AnalyzerResult result = await RunAsync(new ListedFiles(), AssetSources.Game, AssetSources.Names, AssetSources.InGame("Assets.LoadTexture(\"assets/duck.png\");"));

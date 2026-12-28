@@ -34,7 +34,7 @@ public sealed class Game() : Game2D(1280, 720)
     {
         Background = Pond;
 
-        Texture texture = Assets.Load(Asset.Image("assets/kosmos.png"));
+        Texture texture = Assets.Load(Assets.Kosmos);
         texture.PixelArt = true;
 
         _kosmos = new Sprite(texture) { Origin = new Point(HalfDuck, HalfDuck) };

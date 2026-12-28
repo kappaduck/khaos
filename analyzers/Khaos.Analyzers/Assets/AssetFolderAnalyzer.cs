@@ -19,6 +19,7 @@ public sealed class AssetFolderAnalyzer : DiagnosticAnalyzer
     private const string FolderProperty = "Folder";
     private const string LibraryName = "KappaDuck.Khaos.Assets.AssetLibrary";
     private const string LoadName = "Load";
+    private const string MissingClassProperty = "MissingClass";
     private const string NameProperty = "Name";
     private const string QualifierProperty = "Qualifier";
 
@@ -174,7 +175,12 @@ public sealed class AssetFolderAnalyzer : DiagnosticAnalyzer
             return;
 
         if (FolderOf(context, plan, library, access, owner) is not var (tree, folder))
+        {
+            if (IsReadFromTheLibrary(access, owner, library) && !plan.Value.HasClass)
+                ReportWithoutAClass(context, access);
+
             return;
+        }
 
         string root = tree.Root.Name;
         string name = access.Name.Identifier.ValueText;
@@ -187,6 +193,21 @@ public sealed class AssetFolderAnalyzer : DiagnosticAnalyzer
 
         context.ReportDiagnostic(Diagnostic.Create(Descriptors.AssetWithoutFile, access.Name.GetLocation(), properties, $"{folder.FullName}.{name}", advice));
     }
+
+    private static void ReportWithoutAClass(SyntaxNodeAnalysisContext context, MemberAccessExpressionSyntax access)
+    {
+        ImmutableDictionary<string, string?> properties = ImmutableDictionary<string, string?>.Empty.Add(MissingClassProperty, AssetPaths.GameName);
+
+        context.ReportDiagnostic(Diagnostic.Create(
+            Descriptors.AssetWithoutFile,
+            access.Name.GetLocation(),
+            properties,
+            $"{AssetPaths.GameName}.{access.Name.Identifier.ValueText}",
+            $"no class names the files of '{AssetPaths.Root}' yet, so add '[AssetFolder(\"{AssetPaths.Root}\")] internal static partial class {AssetPaths.GameName};'"));
+    }
+
+    private static bool IsReadFromTheLibrary(MemberAccessExpressionSyntax access, ISymbol owner, INamedTypeSymbol? library)
+        => access.Parent is not InvocationExpressionSyntax && TypeOf(owner) is { } type && SymbolEqualityComparer.Default.Equals(type, library);
 
     private static (AssetTree Tree, AssetFolder Folder)? FolderOf(SyntaxNodeAnalysisContext context, Lazy<AssetPlan> plan, INamedTypeSymbol? library, MemberAccessExpressionSyntax access, ISymbol owner)
     {

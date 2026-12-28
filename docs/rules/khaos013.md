@@ -8,8 +8,8 @@
 
 ## Cause
 
-The code uses a name of a class marked `[AssetFolder]`, and no file of its folder gives that name. The compiler reports CS0117 or CS1061 at
-the same place.
+The code uses a name of a class marked `[AssetFolder]`, and no file of its folder gives that name. Or a game reads a name from its property
+`Assets`, and it has no class marked `[AssetFolder]`. The compiler reports CS0117 or CS1061 at the same place.
 
 ## Why
 
@@ -26,7 +26,15 @@ _boss = new Sprite(Assets.Load(Assets.Sprites.Boss));
 
 ## Fix
 
-Add the file, or correct the name. The editor lists the names that exist after the dot.
+When the message says that no class names the files, your game does not have the class that Khaos completes. Add it once, in a file
+`Assets.cs`:
+
+```csharp
+[AssetFolder("assets")]
+internal static partial class Assets;
+```
+
+Otherwise, add the file, or correct the name. The editor lists the names that exist after the dot.
 
 For an image that is not drawn yet, say that it is on its way, with the size it will have. Your game shows a magenta checker until the
 file is there:

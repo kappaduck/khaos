@@ -13,11 +13,12 @@ internal sealed class AssetPlan
     private readonly AssetCatalog _catalog;
     private readonly Dictionary<ISymbol, AssetTree> _trees = [with(SymbolEqualityComparer.Default)];
 
-    private AssetPlan(SourceText[] lists, KeyValuePair<INamedTypeSymbol, AssetClass>[] classes, KeyValuePair<INamedTypeSymbol, AssetKind>[] loaders)
+    private AssetPlan(SourceText[] lists, KeyValuePair<INamedTypeSymbol, AssetClass>[] classes, KeyValuePair<INamedTypeSymbol, AssetKind>[] loaders, bool hasClass)
     {
         _catalog = AssetCatalog.Of(lists, classes.Select(static @class => @class.Value).ToEquatableArray(), loaders.Select(static loader => loader.Value).ToEquatableArray());
 
         Classes = classes;
+        HasClass = hasClass;
         Loaders = loaders;
 
         for (int i = 0; i < classes.Length; i++)
@@ -28,6 +29,8 @@ internal sealed class AssetPlan
 
     internal string[] Files => _catalog.Files;
 
+    internal bool HasClass { get; }
+
     internal AssetKinds Kinds => _catalog.Kinds;
 
     internal KeyValuePair<INamedTypeSymbol, AssetKind>[] Loaders { get; }
@@ -37,6 +40,7 @@ internal sealed class AssetPlan
         IEnumerable<AdditionalText> lists = options.AdditionalFiles.Where(file => AssetList.IsList(file, options.AnalyzerConfigOptionsProvider));
         List<KeyValuePair<INamedTypeSymbol, AssetClass>> classes = [];
         List<KeyValuePair<INamedTypeSymbol, AssetKind>> loaders = [];
+        bool hasClass = false;
 
         foreach (INamedTypeSymbol type in TypesOf(compilation.Assembly.GlobalNamespace))
         {
@@ -45,11 +49,16 @@ internal sealed class AssetPlan
             if (AssetFolderRules.AttributesOf(type, AssetLoaderRules.AttributeName).Any())
                 loaders.AddRange(AssetLoaderRules.Read(type).Select(kind => new KeyValuePair<INamedTypeSymbol, AssetKind>(type, kind)));
 
-            if (AssetFolderRules.AttributesOf(type, AssetFolderRules.AttributeName).Any() && AssetFolderRules.Read(type) is { } @class)
+            if (!AssetFolderRules.AttributesOf(type, AssetFolderRules.AttributeName).Any())
+                continue;
+
+            hasClass = true;
+
+            if (AssetFolderRules.Read(type) is { } @class)
                 classes.Add(new KeyValuePair<INamedTypeSymbol, AssetClass>(type, @class));
         }
 
-        return new AssetPlan(AssetList.TextsOf(lists, cancellationToken), InSourceOrder(classes), InSourceOrder(loaders));
+        return new AssetPlan(AssetList.TextsOf(lists, cancellationToken), InSourceOrder(classes), InSourceOrder(loaders), hasClass);
     }
 
     internal AssetTree? GameTreeAt(SemanticModel model, int position)
