@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Hosting.Engine;
+using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Interop.SDL;
 using KappaDuck.Khaos.Interop.SDL.Primitives;
 using KappaDuck.Khaos.Testing.Headless;
@@ -16,10 +17,17 @@ internal static class Headless
 
     internal static KhaosEngine Start(Game2D game, TimeProvider clock)
     {
+        UseOffscreenUnlessAsked();
+
+        InputDevices input = new(new Keyboard(), new Mouse());
+
+        return KhaosEngine.Start(TestEngine.ArgumentsOf(game) with { Clock = clock, Input = input });
+    }
+
+    internal static void UseOffscreenUnlessAsked()
+    {
         if (!RunsOnScreen())
             UseOffscreen();
-
-        return KhaosEngine.Start(TestEngine.ArgumentsOf(game) with { Clock = clock });
     }
 
     private static bool RunsOnScreen() => Environment.GetEnvironmentVariable(OnScreenVariable) == "1";

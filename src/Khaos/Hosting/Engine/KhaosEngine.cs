@@ -40,7 +40,7 @@ internal sealed partial class KhaosEngine : IDisposable
         _canvas = new Canvas(renderer);
         _clock = args.Clock;
         _game = args.Game;
-        _input = new InputDevices(args.Keyboard, args.Mouse);
+        _input = args.Input;
         _loop = new LoopClock(args.Loop, args.Clock.TimestampFrequency);
         _pacing = new FramePacing(args.Graphics, args.Loop, logger);
         _reader = new NativeEventReader(args.Window, renderer);

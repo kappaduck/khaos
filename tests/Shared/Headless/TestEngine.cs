@@ -21,7 +21,7 @@ internal static class TestEngine
         => KhaosEngine.Start(ArgumentsOf(game) with { Assets = assets });
 
     internal static KhaosEngine Start(Game2D game, Keyboard keyboard, Mouse mouse)
-        => KhaosEngine.Start(ArgumentsOf(game) with { Keyboard = keyboard, Mouse = mouse });
+        => KhaosEngine.Start(ArgumentsOf(game) with { Input = new InputDevices(keyboard, mouse) });
 
     internal static KhaosEngine Start(Game2D game, GraphicsOptions graphics)
         => KhaosEngine.Start(ArgumentsOf(game) with { Graphics = graphics });

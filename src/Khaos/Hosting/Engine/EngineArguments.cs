@@ -22,9 +22,7 @@ internal sealed record EngineArguments
 
     internal GraphicsOptions Graphics { get; init; } = new();
 
-    internal Keyboard Keyboard { get; init; } = new();
-
-    internal Mouse Mouse { get; init; } = new();
+    internal InputDevices Input { get; init; } = new(new Keyboard(), new Mouse());
 
     internal ILoggerFactory Loggers { get; init; } = NullLoggerFactory.Instance;
 

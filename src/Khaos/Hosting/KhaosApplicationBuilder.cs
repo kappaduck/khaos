@@ -104,6 +104,8 @@ public sealed class KhaosApplicationBuilder
         _ = Services.AddSingleton(new Keyboard());
         _ = Services.AddSingleton(new Mouse());
 
+        _ = Services.AddSingleton<InputDevices>();
+
         Services.Insert(0, ServiceDescriptor.Singleton<IConfigureOptions<WindowOptions>, WindowConfigureOptions<TGame>>());
 
         ServiceProvider provider = Services.BuildServiceProvider(new ServiceProviderOptions
