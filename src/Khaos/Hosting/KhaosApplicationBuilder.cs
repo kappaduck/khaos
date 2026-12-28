@@ -1,6 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Assets;
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Hosting.Logging;
@@ -100,6 +101,7 @@ public sealed class KhaosApplicationBuilder
         _ = Services.AddSingleton<TGame>();
         _ = Services.AddSingleton(new Window());
 
+        _ = Services.AddSingleton(new AssetLibrary());
         _ = Services.AddSingleton(new Keyboard());
         _ = Services.AddSingleton(new Mouse());
 
