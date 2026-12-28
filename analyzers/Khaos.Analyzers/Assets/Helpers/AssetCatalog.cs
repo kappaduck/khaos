@@ -8,7 +8,7 @@ namespace KappaDuck.Khaos.Analyzers.Assets.Helpers;
 
 internal sealed class AssetCatalog
 {
-    private static volatile AssetCatalog? _last;
+    private static AssetCatalog? _last;
 
     private readonly EquatableArray<AssetClass> _classes;
     private readonly SourceText[] _lists;
