@@ -102,7 +102,7 @@ public sealed class AssetFolderGenerator : IIncrementalGenerator
             EmitNames(builder, tree.Root, "static ");
             EmitNamesOfTheGame(builder, tree.Root);
 
-            foreach (AssetFolder folder in tree.AllFolders().Skip(1))
+            foreach (AssetFolder folder in tree.AllFolders.Skip(1))
             {
                 builder.AppendLine()
                        .AppendLine("/// <summary>")

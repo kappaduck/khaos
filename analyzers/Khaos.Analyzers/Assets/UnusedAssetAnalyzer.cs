@@ -87,7 +87,7 @@ public sealed class UnusedAssetAnalyzer : DiagnosticAnalyzer
             IEnumerable<string?> kept = AssetFolderRules.AttributesOf(type, AssetFolderRules.KeepName).Select(static attribute => AssetPaths.Normalize(AssetFolderRules.TextOf(attribute, 0)));
             HashSet<string> covered = new(used.Concat(kept.OfType<string>()), StringComparer.Ordinal);
 
-            foreach (AssetFolder folder in plan.TreeOf(type)!.AllFolders())
+            foreach (AssetFolder folder in plan.TreeOf(type)!.AllFolders)
             {
                 AssetFile[] unused = [.. folder.Files.Where(file => file.Placeholder is null && !IsCovered(file.Path, covered))];
 

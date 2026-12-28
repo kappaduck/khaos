@@ -9,6 +9,7 @@ internal sealed class AssetTree
 {
     private const string TypePrefix = "Folder";
 
+    private readonly List<AssetFolder> _allFolders;
     private readonly HashSet<AssetConflict> _conflicts = [];
     private readonly Dictionary<string, AssetFolder?> _folders = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, string> _images = [with(StringComparer.Ordinal)];
@@ -17,7 +18,10 @@ internal sealed class AssetTree
     {
         Qualifier = @class.Namespace is null ? "global::" : $"{@class.Namespace}.";
         Root = new AssetFolder(@class.Name, @class.Name, @class.Name, @class.Folder);
+        _allFolders = [Root];
     }
+
+    internal IReadOnlyList<AssetFolder> AllFolders => _allFolders;
 
     internal IEnumerable<AssetConflict> Conflicts => _conflicts;
 
@@ -49,26 +53,11 @@ internal sealed class AssetTree
         return tree;
     }
 
-    internal IEnumerable<AssetFolder> AllFolders()
-    {
-        Stack<AssetFolder> folders = new();
-        folders.Push(Root);
-
-        while (folders.Count > 0)
-        {
-            AssetFolder folder = folders.Pop();
-            yield return folder;
-
-            for (int i = folder.Folders.Count - 1; i >= 0; i--)
-                folders.Push(folder.Folders[i]);
-        }
-    }
-
-    internal AssetFolder? FolderOf(INamedTypeSymbol type) => AllFolders().FirstOrDefault(folder => string.Equals(folder.TypeName, type.Name, StringComparison.Ordinal));
+    internal AssetFolder? FolderOf(INamedTypeSymbol type) => _allFolders.Find(folder => string.Equals(folder.TypeName, type.Name, StringComparison.Ordinal));
 
     internal string? FullNameOf(string path)
     {
-        return AllFolders()
+        return _allFolders
             .SelectMany(static folder => folder.Files.Select(file => (file.Path, Name: $"{folder.FullName}.{file.Name}")))
             .Where(file => string.Equals(file.Path, path, StringComparison.Ordinal))
             .Select(static file => file.Name)
@@ -126,15 +115,17 @@ internal sealed class AssetTree
         AssetFolder folder = new(name, $"{prefix}_{name}", $"{parent.FullName}.{name}", path);
 
         parent.Folders.Add(folder);
+        _allFolders.Add(folder);
+
         return folder;
     }
 
-    private bool IsTakenByTheClass(string name)
-        => string.Equals(name, Root.Name, StringComparison.Ordinal) || (AssetPaths.IsGameName(Root.Name) && AssetPaths.IsTakenByTheLibrary(name));
+    private bool IsTakenByClass(string name)
+        => string.Equals(name, Root.Name, StringComparison.Ordinal) || (AssetPaths.IsGameName(Root.Name) && AssetPaths.IsTakenByLibrary(name));
 
     private bool TryName(AssetFolder folder, string name, string path)
     {
-        if (ReferenceEquals(folder, Root) && IsTakenByTheClass(name))
+        if (ReferenceEquals(folder, Root) && IsTakenByClass(name))
         {
             _conflicts.Add(new AssetConflict(path, name, null));
             return false;

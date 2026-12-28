@@ -24,7 +24,7 @@ internal static class AssetPaths
 
     internal static bool IsGameName(string name) => string.Equals(name, GameName, StringComparison.Ordinal);
 
-    internal static bool IsTakenByTheLibrary(string name) => _libraryMembers.Contains(name);
+    internal static bool IsTakenByLibrary(string name) => _libraryMembers.Contains(name);
 
     internal static bool IsIn(string path, string folder)
         => path.Length > folder.Length && path[folder.Length] == '/' && path.StartsWith(folder, StringComparison.Ordinal);
