@@ -101,6 +101,17 @@ internal sealed class KhaosApplicationTests : IDisposable
     }
 
     [Test]
+    public async Task RunShouldGiveTheGameTheMouseInjectedIntoItsServices()
+    {
+        KhaosApplicationBuilder builder = _host.Create();
+        builder.Services.AddSingleton<InjectedServices>();
+
+        _ = builder.Build<HostedGame>().Run();
+
+        await _host.Game.Mouse.Should().BeSameReferenceAs(_host.Game.Injected?.Mouse);
+    }
+
+    [Test]
     public async Task RunShouldOpenTheWindowWithTheTitleOfTheGame()
     {
         KhaosApplication application = _host.Create().Build<HostedGame>();

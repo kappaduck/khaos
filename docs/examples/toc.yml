@@ -16,3 +16,5 @@
   items:
     - name: Keyboard
       href: input/keyboard/readme.md
+    - name: Mouse
+      href: input/mouse/readme.md

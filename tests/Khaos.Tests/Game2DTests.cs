@@ -82,6 +82,14 @@ internal sealed class Game2DTests
     }
 
     [Test]
+    public async Task MouseShouldThrowBeforeTheGameStarts()
+    {
+        await Assert.That(() => _game.Mouse)
+                    .Throws<InvalidOperationException>()
+                    .WithMessage("The game is still being created, so Mouse is not ready yet. Use it from Initialize or later.");
+    }
+
+    [Test]
     public async Task ConstructorShouldRejectAWidthOfZero()
     {
         await Assert.That(static () => Game2D.Mock(0, 720))

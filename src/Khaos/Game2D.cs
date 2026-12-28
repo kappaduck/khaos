@@ -81,6 +81,16 @@ public abstract class Game2D
     }
 
     /// <summary>
+    /// Gets the mouse of the player, to read its position and its buttons. Use it from <see cref="Initialize"/> or later.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The mouse is not ready yet: the game is still being created.</exception>
+    public Mouse Mouse
+    {
+        get => field ?? throw NotReady();
+        internal set;
+    }
+
+    /// <summary>
     /// Gets the window the game runs in. Use it from <see cref="Initialize"/> or later.
     /// </summary>
     /// <exception cref="InvalidOperationException">The window is not open yet: the game is still being created.</exception>

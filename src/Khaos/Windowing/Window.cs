@@ -569,6 +569,16 @@ public sealed class Window
         }
     }
 
+    internal void ThrowIfNotOpen()
+    {
+        if (_handle is not null)
+            return;
+
+        throw new InvalidOperationException(_opened
+            ? "The window is closed: the game has exited."
+            : "The window is not open yet. Use it from Initialize or later.");
+    }
+
     private static SDL_Window* Create(string title, Display display, WindowOptions options)
     {
         uint properties = SDL3.ThrowIfZero(SDL3.CreateProperties());
@@ -686,15 +696,5 @@ public sealed class Window
     {
         ArgumentOutOfRangeException.ThrowIfNegative(value.Width);
         ArgumentOutOfRangeException.ThrowIfNegative(value.Height);
-    }
-
-    private void ThrowIfNotOpen()
-    {
-        if (_handle is not null)
-            return;
-
-        throw new InvalidOperationException(_opened
-            ? "The window is closed: the game has exited."
-            : "The window is not open yet. Use it from Initialize or later.");
     }
 }

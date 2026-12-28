@@ -1135,9 +1135,19 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         Keyboard keyboard = new();
 
-        using KhaosEngine engine = TestEngine.Start(_game, keyboard);
+        using KhaosEngine engine = TestEngine.Start(_game, keyboard, new Mouse());
 
         await _game.Object.Keyboard.Should().BeSameReferenceAs(keyboard);
+    }
+
+    [Test]
+    public async Task StartShouldGiveTheMouseToTheGame()
+    {
+        Mouse mouse = new();
+
+        using KhaosEngine engine = TestEngine.Start(_game, new Keyboard(), mouse);
+
+        await _game.Object.Mouse.Should().BeSameReferenceAs(mouse);
     }
 
     [Test]
@@ -1339,6 +1349,101 @@ internal sealed class KhaosEngineTests : IDisposable
     }
 
     [Test]
+    public async Task IterateShouldForgetAClickOnceItsFrameEnds()
+    {
+        bool pressed = true;
+        _game.Update(Any()).Callback(() => pressed = _game.Object.Mouse.WasPressed(MouseButton.Left));
+
+        using KhaosEngine engine = TestEngine.Start(_game);
+        Event e = new(new MouseButtonPressed(MouseButton.Left, Point.Zero, 1));
+
+        engine.Dispatch(in e);
+
+        _ = engine.Iterate();
+        _ = engine.Iterate();
+
+        await pressed.Should().BeFalse();
+    }
+
+    [Test]
+    public async Task IterateShouldLetOnlyOneFixedStepSeeAClick()
+    {
+        int stepsWithClick = 0;
+        _game.FixedUpdate(Any()).Callback(() => stepsWithClick += _game.Object.Mouse.WasPressed(MouseButton.Left) ? 1 : 0);
+
+        SteppedClock clock = new();
+        using KhaosEngine engine = TestEngine.Start(_game, clock);
+
+        Event e = new(new MouseButtonPressed(MouseButton.Left, Point.Zero, 1));
+
+        engine.Dispatch(in e);
+        clock.Advance(2 * SteppedClock.TicksPerStepAt60Hz);
+
+        _ = engine.Iterate();
+
+        await stepsWithClick.Should().BeEqualTo(1);
+    }
+
+    [Test]
+    public async Task DispatchShouldReleaseTheButtonsOfTheMouseWhenTheWindowLosesFocus()
+    {
+        using KhaosEngine engine = TestEngine.Start(_game);
+
+        Event pressed = new(new MouseButtonPressed(MouseButton.Left, Point.Zero, 1));
+        Event focusLost = new(new WindowFocusLost());
+
+        engine.Dispatch(in pressed);
+        engine.Dispatch(in focusLost);
+
+        await _game.Object.Mouse.IsDown(MouseButton.Left).Should().BeFalse();
+    }
+
+    [Test]
+    public void DispatchShouldSendAReleaseForEachButtonHeldWhenTheWindowLosesFocus()
+    {
+        using KhaosEngine engine = TestEngine.Start(_game);
+
+        Event left = new(new MouseButtonPressed(MouseButton.Left, Point.Zero, 1));
+        Event right = new(new MouseButtonPressed(MouseButton.Right, Point.Zero, 1));
+        Event focusLost = new(new WindowFocusLost());
+
+        engine.Dispatch(in left);
+        engine.Dispatch(in right);
+        engine.Dispatch(in focusLost);
+
+        _game.OnEvent(static received => received is MouseButtonReleased).WasCalled(Times.Exactly(2));
+    }
+
+    [Test]
+    public async Task DispatchShouldSendTheReleaseBeforeTheLossOfFocus()
+    {
+        using KhaosEngine engine = TestEngine.Start(_game);
+
+        Event pressed = new(new MouseButtonPressed(MouseButton.Left, Point.Zero, 1));
+        Event focusLost = new(new WindowFocusLost());
+
+        engine.Dispatch(in pressed);
+        engine.Dispatch(in focusLost);
+
+        await Assert.That(() => Mock.VerifyInOrder(() =>
+        {
+            _game.OnEvent(static received => received is MouseButtonReleased).WasCalled();
+            _game.OnEvent(static received => received is WindowFocusLost).WasCalled();
+        })).ThrowsNothing();
+    }
+
+    [Test]
+    public void DispatchShouldDropAReleaseOfAButtonThatIsNotHeld()
+    {
+        using KhaosEngine engine = TestEngine.Start(_game);
+        Event released = new(new MouseButtonReleased(MouseButton.Left, Point.Zero));
+
+        engine.Dispatch(in released);
+
+        _game.OnEvent(Any()).WasNeverCalled();
+    }
+
+    [Test]
     [OffscreenOnly]
     public void ReceiveShouldGiveAMouseMotionInTheSizeOfTheGame()
     {
@@ -1356,6 +1461,44 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
         SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(engine.Window), 320f, 180f, 20f, 10f));
+
+        engine.Receive(in native);
+
+        _dig.OnEvent(static received => received is MouseMoved { Delta: var delta } && delta == new Vector2(10f, 5f)).WasCalled(Times.Once);
+    }
+
+    [Test]
+    [OffscreenOnly]
+    public void ReceiveShouldGiveTheDeltaOfALockedMouseInItsOwnUnits()
+    {
+        using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
+        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(engine.Window), 320f, 180f, 20f, 10f, 3));
+
+        engine.Receive(in native);
+
+        _dig.OnEvent(static received => received is MouseMoved { Delta: var delta } && delta == new Vector2(20f, 10f)).WasCalled(Times.Once);
+    }
+
+    [Test]
+    [OffscreenOnly]
+    public void ReceiveShouldGiveThePositionOfALockedMouseInTheSizeOfTheGame()
+    {
+        using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
+        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(engine.Window), 320f, 180f, 20f, 10f, 3));
+
+        engine.Receive(in native);
+
+        _dig.OnEvent(static received => received is MouseMoved { Position: var position } && position == new Point(160f, 90f)).WasCalled(Times.Once);
+    }
+
+    [Test]
+    [OffscreenOnly]
+    [Arguments(SDL3.TouchMouseID)]
+    [Arguments(SDL3.PenMouseID)]
+    public void ReceiveShouldGiveTheDeltaOfAFingerOrAPenInUnitsOfTheGame(uint which)
+    {
+        using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
+        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(engine.Window), 320f, 180f, 20f, 10f, which));
 
         engine.Receive(in native);
 

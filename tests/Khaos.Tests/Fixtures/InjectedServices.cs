@@ -6,9 +6,11 @@ using KappaDuck.Khaos.Windowing;
 
 namespace KappaDuck.Khaos.Tests.Fixtures;
 
-internal sealed class InjectedServices(Window window, Keyboard keyboard)
+internal sealed class InjectedServices(Window window, Keyboard keyboard, Mouse mouse)
 {
     internal Keyboard Keyboard { get; } = keyboard;
+
+    internal Mouse Mouse { get; } = mouse;
 
     internal Window Window { get; } = window;
 }

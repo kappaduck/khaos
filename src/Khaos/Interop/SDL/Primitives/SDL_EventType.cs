@@ -15,6 +15,8 @@ internal enum SDL_EventType : uint
     WindowPixelSizeChanged = 0x207,
     WindowMinimized = 0x209,
     WindowRestored = 0x20B,
+    WindowMouseEnter = 0x20C,
+    WindowMouseLeave = 0x20D,
     WindowFocusGained = 0x20E,
     WindowFocusLost = 0x20F,
     WindowDisplayChanged = 0x213,
