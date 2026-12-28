@@ -3,7 +3,6 @@
 
 using KappaDuck.Khaos.Assets;
 using KappaDuck.Khaos.Events;
-using KappaDuck.Khaos.Events.Internals;
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Hosting.Logging;
@@ -18,37 +17,34 @@ internal sealed partial class KhaosEngine : IDisposable
     private const string Category = "KappaDuck.Khaos.Hosting";
 
     private readonly AssetLibrary _assets;
-    private readonly Canvas _canvas;
-    private readonly TimeProvider _clock;
+    private readonly GameContext _context;
     private readonly Game2D _game;
     private readonly InputDevices _input;
-    private readonly LoopClock _loop;
-    private readonly FramePacing _pacing;
-    private readonly NativeEventReader _reader;
+    private readonly ILogger _logger;
+    private readonly GameLoop _loop;
     private readonly Renderer _renderer;
     private readonly NativeSession _session;
-    private readonly ILogger _logger;
     private readonly Window _window;
 
     private bool _disposed;
     private IDisposable? _services;
     private bool _started;
 
-    private KhaosEngine(EngineArguments args, NativeSession session, Renderer renderer, ILogger logger)
+    private KhaosEngine(EngineArguments arguments, NativeSession session, Renderer renderer, ILogger logger)
     {
-        _assets = args.Assets;
-        _canvas = new Canvas(renderer);
-        _clock = args.Clock;
-        _game = args.Game;
-        _input = args.Input;
-        _loop = new LoopClock(args.Loop, args.Clock.TimestampFrequency);
-        _pacing = new FramePacing(args.Graphics, args.Loop, logger);
-        _reader = new NativeEventReader(args.Window, renderer);
+        _assets = arguments.Assets;
+        _game = arguments.Game;
+        _input = arguments.Input;
+        _logger = logger;
         _renderer = renderer;
         _session = session;
-        _logger = logger;
+        _window = arguments.Window;
 
-        _window = args.Window;
+        LoopClock clock = new(arguments.Loop, arguments.Clock.TimestampFrequency);
+        FramePacing pacing = new(arguments.Graphics, arguments.Loop, logger);
+
+        _context = new GameContext(_assets, clock.Clock, _input, _window);
+        _loop = new GameLoop(_game, _context, clock, pacing, renderer, arguments.Clock, logger);
     }
 
     public void Dispose()
@@ -61,7 +57,7 @@ internal sealed partial class KhaosEngine : IDisposable
         try
         {
             if (_started)
-                _game.Shutdown();
+                _loop.End();
         }
         finally
         {
@@ -78,13 +74,13 @@ internal sealed partial class KhaosEngine : IDisposable
         }
     }
 
-    internal static KhaosEngine Start(EngineArguments args)
+    internal static KhaosEngine Start(EngineArguments arguments)
     {
-        KhaosEngine engine = Open(args);
+        KhaosEngine engine = Open(arguments);
 
         try
         {
-            engine.Initialize(args.Services);
+            engine.Initialize(arguments.Services);
             return engine;
         }
         catch
@@ -94,59 +90,11 @@ internal sealed partial class KhaosEngine : IDisposable
         }
     }
 
-    internal void Dispatch(in Event e)
-    {
-        if (_input.Ignores(in e))
-            return;
+    internal void Dispatch(in Event e) => _loop.Dispatch(in e);
 
-        if (e is WindowFocusLost)
-            ReleaseMouseButtons();
+    internal SDL_AppResult Iterate() => _loop.Iterate();
 
-        _input.Apply(in e);
-        _game.OnEvent(in e);
-
-        if (e is QuitRequested)
-            _game.OnQuitRequested();
-
-        UpdatePause(in e);
-    }
-
-    internal SDL_AppResult Iterate()
-    {
-        if (_game.ExitRequested)
-            return SDL_AppResult.Success;
-
-        if (_pacing.Paused)
-            return SDL_AppResult.Continue;
-
-        bool stopped = _loop.Clock.Speed == 0f;
-
-        int steps = _loop.Advance(_clock.GetTimestamp());
-        GameTime time = _loop.Frame;
-
-        RunFixedSteps(steps);
-
-        _game.Update(in time);
-        DrawFrame(in time);
-
-        _input.EndFrame();
-
-        if (stopped)
-            _input.ForgetPresses();
-
-        return SDL_AppResult.Continue;
-    }
-
-    internal void Receive(in SDL_Event native)
-    {
-        HandleNativeEvent(native.Type);
-
-        if (!_reader.TryRead(in native, out Event e))
-            return;
-
-        Dispatch(in e);
-        CleanupAfter(in e);
-    }
+    internal void Receive(in SDL_Event native) => _loop.Receive(in native);
 
     private void ReleaseNative()
     {
@@ -163,13 +111,13 @@ internal sealed partial class KhaosEngine : IDisposable
         }
     }
 
-    private static KhaosEngine Open(EngineArguments args)
+    private static KhaosEngine Open(EngineArguments arguments)
     {
-        GraphicsOptions graphics = args.Graphics;
-        ILoggerFactory loggers = args.Loggers;
+        GraphicsOptions graphics = arguments.Graphics;
+        ILoggerFactory loggers = arguments.Loggers;
         ILogger logger = loggers.CreateLogger(Category);
         AppMetadata metadata = AppMetadata.FromAppContext();
-        Window window = args.Window;
+        Window window = arguments.Window;
 
         NativeSession? session = null;
         Renderer? renderer = null;
@@ -178,16 +126,16 @@ internal sealed partial class KhaosEngine : IDisposable
 
         try
         {
-            session = NativeSession.Start(metadata, args.Engine, logger);
+            session = NativeSession.Start(metadata, arguments.Engine, logger);
 
-            window.Open(metadata.Name, args.WindowOptions);
+            window.Open(metadata.Name, arguments.WindowOptions);
 
             renderer = Renderer.Create(window, graphics.VSync, graphics.RenderDriver, loggers.CreateLogger<Renderer>(), logger);
             renderer.UsePixelArt(graphics.PixelArt);
-            renderer.UseGameSize(args.Game.Size, graphics.Scaling, graphics.LetterboxColor);
+            renderer.UseGameSize(arguments.Game.Size, graphics.Scaling, graphics.LetterboxColor);
 
-            KhaosEngine engine = new(args, session, renderer, logger);
-            engine.PrepareGame(args);
+            KhaosEngine engine = new(arguments, session, renderer, logger);
+            engine.PrepareGame(arguments);
 
             StartupLog.Write(logger, SDL3.GetCurrentVideoDriver(), renderer.Name);
 
@@ -199,135 +147,28 @@ internal sealed partial class KhaosEngine : IDisposable
 
             renderer?.Dispose();
             window.Close();
-
             session?.Dispose();
 
             throw;
         }
     }
 
-    private void PrepareGame(EngineArguments args)
+    private void PrepareGame(EngineArguments arguments)
     {
-        _assets.Ready(_renderer, AppContext.BaseDirectory, args.Loggers.CreateLogger<AssetLibrary>());
+        _assets.Ready(_renderer, AppContext.BaseDirectory, arguments.Loggers.CreateLogger<AssetLibrary>());
 
         _input.Attach(_window);
-        _game.Attach(new GameContext(_assets, _loop.Clock, _input, _window));
+        _game.Attach(_context);
     }
 
     private void Initialize(IDisposable? services)
     {
-        _game.Reset();
-        _game.Initialize();
-
-        _pacing.Limit();
-        _loop.Start(_clock.GetTimestamp());
+        _loop.Start();
 
         _services = services;
         _started = true;
     }
 
-    private void ReleaseMouseButtons()
-    {
-        while (_input.TryReleaseMouseButton(out Event released))
-            Dispatch(in released);
-    }
-
-    private void UpdatePause(in Event e)
-    {
-        switch (e)
-        {
-            case WindowMinimized:
-                Pause(PauseCause.Minimized);
-                break;
-
-            case WindowRestored:
-                Resume(PauseCause.Minimized);
-                break;
-
-            case WindowHidden when !_window.HiddenByGame:
-                Pause(PauseCause.Hidden);
-                break;
-
-            case WindowShown:
-                Resume(PauseCause.Hidden);
-                break;
-        }
-    }
-
-    private void RunFixedSteps(int count)
-    {
-        for (int i = 0; i < count; i++)
-        {
-            GameTime step = _loop.NextStep();
-
-            _input.BeginStep();
-            _game.FixedUpdate(in step);
-            _input.EndStep();
-        }
-    }
-
-    private void DrawFrame(in GameTime time)
-    {
-        Frame frame = new(_loop.Alpha, in time);
-
-        _canvas.Clear(_game.Background);
-        _game.Draw(_canvas, in frame);
-
-        _renderer.Present();
-        _canvas.EndFrame();
-    }
-
-    private void HandleNativeEvent(SDL_EventType type)
-    {
-        switch (type)
-        {
-            case SDL_EventType.RenderDeviceLost:
-                throw new PlatformException("The graphics card stopped and could not start again, so the game cannot draw anymore.");
-
-            case SDL_EventType.RenderDeviceReset:
-                _assets.Reload();
-                GraphicsCardReset(_logger);
-                break;
-
-            case SDL_EventType.WindowDisplayScaleChanged:
-                _window.ReapplyLimits();
-                break;
-
-            case SDL_EventType.WindowOccluded:
-                Pause(PauseCause.Occluded);
-                break;
-
-            case SDL_EventType.WindowExposed:
-                Resume(PauseCause.Occluded);
-                break;
-        }
-    }
-
-    private static void CleanupAfter(in Event e)
-    {
-        switch (e)
-        {
-            case CustomEvent custom:
-                custom.Release();
-                break;
-
-            case DisplayRemoved removed:
-                _ = Display.Forget(removed.Display);
-                break;
-        }
-    }
-
-    private void Pause(PauseCause cause) => _ = _pacing.Pause(cause);
-
-    private void Resume(PauseCause cause)
-    {
-        if (!_pacing.Resume(cause))
-            return;
-
-        _input.ForgetPresses();
-        _loop.Start(_clock.GetTimestamp());
-    }
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "The graphics card was reset, so Khaos loaded the images of the game again.")]
-    private static partial void GraphicsCardReset(ILogger logger);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The assets are not followed, so a change needs a new start of the game. {Reason}")]
+    private static partial void AssetsNotFollowed(ILogger logger, string reason);
 }
