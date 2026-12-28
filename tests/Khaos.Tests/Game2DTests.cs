@@ -1,6 +1,9 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Assets;
+using KappaDuck.Khaos.Hosting.Engine;
+using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Mathematics;
 using KappaDuck.Khaos.Windowing;
 
@@ -8,7 +11,14 @@ namespace KappaDuck.Khaos.Tests;
 
 internal sealed class Game2DTests
 {
+    private readonly GameContext _context;
     private readonly Game2D _game = Game2D.Mock(1280, 720);
+    private readonly InputDevices _input = new(new Keyboard(), new Mouse());
+
+    public Game2DTests()
+    {
+        _context = new GameContext(new AssetLibrary(), new GameClock(SteppedClock.Frequency), _input, new Window());
+    }
 
     [Test]
     public async Task ExitShouldAskTheGameToStop()
@@ -61,7 +71,7 @@ internal sealed class Game2DTests
     public async Task WindowShouldThrowBeforeTheWindowOpens()
     {
         await Assert.That(() => _game.Window)
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The game is still being created, so Window is not ready yet. Use it from Initialize or later.");
     }
 
@@ -69,7 +79,7 @@ internal sealed class Game2DTests
     public async Task AssetsShouldThrowBeforeTheGameStarts()
     {
         await Assert.That(() => _game.Assets)
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The game is still being created, so Assets is not ready yet. Use it from Initialize or later.");
     }
 
@@ -77,7 +87,7 @@ internal sealed class Game2DTests
     public async Task ClockShouldThrowBeforeTheGameStarts()
     {
         await Assert.That(() => _game.Clock)
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The game is still being created, so Clock is not ready yet. Use it from Initialize or later.");
     }
 
@@ -85,7 +95,7 @@ internal sealed class Game2DTests
     public async Task KeyboardShouldThrowBeforeTheGameStarts()
     {
         await Assert.That(() => _game.Keyboard)
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The game is still being created, so Keyboard is not ready yet. Use it from Initialize or later.");
     }
 
@@ -93,36 +103,76 @@ internal sealed class Game2DTests
     public async Task MouseShouldThrowBeforeTheGameStarts()
     {
         await Assert.That(() => _game.Mouse)
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The game is still being created, so Mouse is not ready yet. Use it from Initialize or later.");
+    }
+
+    [Test]
+    public async Task AttachShouldGiveTheAssets()
+    {
+        _game.Attach(_context);
+
+        await _game.Assets.Should().BeSameReferenceAs(_context.Assets);
+    }
+
+    [Test]
+    public async Task AttachShouldGiveTheClock()
+    {
+        _game.Attach(_context);
+
+        await _game.Clock.Should().BeSameReferenceAs(_context.Clock);
+    }
+
+    [Test]
+    public async Task AttachShouldGiveTheKeyboard()
+    {
+        _game.Attach(_context);
+
+        await _game.Keyboard.Should().BeSameReferenceAs(_input.Keyboard);
+    }
+
+    [Test]
+    public async Task AttachShouldGiveTheMouse()
+    {
+        _game.Attach(_context);
+
+        await _game.Mouse.Should().BeSameReferenceAs(_input.Mouse);
+    }
+
+    [Test]
+    public async Task AttachShouldGiveTheWindow()
+    {
+        _game.Attach(_context);
+
+        await _game.Window.Should().BeSameReferenceAs(_context.Window);
     }
 
     [Test]
     public async Task ConstructorShouldRejectAWidthOfZero()
     {
         await Assert.That(static () => Game2D.Mock(0, 720))
-                    .Throws<ArgumentOutOfRangeException>();
+                    .ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]
     public async Task ConstructorShouldRejectANegativeHeight()
     {
         await Assert.That(static () => Game2D.Mock(1280, -720))
-                    .Throws<ArgumentOutOfRangeException>();
+                    .ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]
     public async Task ConstructorWithATitleShouldRejectAWidthOfZero()
     {
         await Assert.That(static () => Game2D.Mock("Title", 0, 720))
-                    .Throws<ArgumentOutOfRangeException>();
+                    .ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]
     public async Task ConstructorWithATitleShouldRejectANegativeHeight()
     {
         await Assert.That(static () => Game2D.Mock("Title", 1280, -720))
-                    .Throws<ArgumentOutOfRangeException>();
+                    .ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]

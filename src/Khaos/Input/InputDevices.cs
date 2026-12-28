@@ -8,6 +8,10 @@ namespace KappaDuck.Khaos.Input;
 
 internal sealed class InputDevices(Keyboard keyboard, Mouse mouse)
 {
+    internal Keyboard Keyboard => keyboard;
+
+    internal Mouse Mouse => mouse;
+
     internal void Apply(in Event e)
     {
         keyboard.Apply(in e);
@@ -34,12 +38,6 @@ internal sealed class InputDevices(Keyboard keyboard, Mouse mouse)
         mouse.EndStep();
     }
 
-    internal void GiveTo(Game2D game)
-    {
-        game.Keyboard = keyboard;
-        game.Mouse = mouse;
-    }
-
     internal bool Ignores(in Event e) => e.TryGetValue(out MouseButtonReleased released) && !mouse.IsDown(released.Button);
 
     internal void ForgetPresses()
@@ -48,7 +46,7 @@ internal sealed class InputDevices(Keyboard keyboard, Mouse mouse)
         mouse.ForgetPresses();
     }
 
-    internal bool TryReleaseAMouseButton(out Event released)
+    internal bool TryReleaseMouseButton(out Event released)
     {
         if (!mouse.TryGetHeldButton(out MouseButton button))
         {

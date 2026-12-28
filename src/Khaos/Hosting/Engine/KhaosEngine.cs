@@ -211,11 +211,7 @@ internal sealed partial class KhaosEngine : IDisposable
         _assets.Ready(_renderer, AppContext.BaseDirectory, args.Loggers.CreateLogger<AssetLibrary>());
 
         _input.Attach(_window);
-        _input.GiveTo(_game);
-
-        _game.Assets = _assets;
-        _game.Clock = _loop.Clock;
-        _game.Window = _window;
+        _game.Attach(new GameContext(_assets, _loop.Clock, _input, _window));
     }
 
     private void Initialize(IDisposable? services)
@@ -232,7 +228,7 @@ internal sealed partial class KhaosEngine : IDisposable
 
     private void ReleaseMouseButtons()
     {
-        while (_input.TryReleaseAMouseButton(out Event released))
+        while (_input.TryReleaseMouseButton(out Event released))
             Dispatch(in released);
     }
 
