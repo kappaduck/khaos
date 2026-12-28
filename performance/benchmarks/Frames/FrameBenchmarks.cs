@@ -8,12 +8,14 @@ namespace KappaDuck.Khaos.Benchmarks.Frames;
 
 public class FrameBenchmarks
 {
+    private readonly FrameGame _game = new();
+
     private KhaosEngine _engine = null!;
 
     private int _frame;
 
     [GlobalSetup]
-    public void StartEngine() => _engine = Headless.Start(new FrameGame());
+    public void StartEngine() => _engine = Headless.Start(_game);
 
     [GlobalCleanup]
     public void StopEngine() => _engine.Dispose();
@@ -24,14 +26,14 @@ public class FrameBenchmarks
     [Benchmark]
     public void FrameWithTitleCounter()
     {
-        _engine.Window.SetTitle($"Benchmarks - frame {_frame++}");
+        _game.Window.SetTitle($"Benchmarks - frame {_frame++}");
         _engine.Iterate();
     }
 
     [Benchmark]
     public void FrameWithTitleString()
     {
-        _engine.Window.Title = "Benchmarks - frame " + _frame++;
+        _game.Window.Title = "Benchmarks - frame " + _frame++;
         _engine.Iterate();
     }
 }

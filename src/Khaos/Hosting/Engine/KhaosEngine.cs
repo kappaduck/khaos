@@ -28,6 +28,7 @@ internal sealed partial class KhaosEngine : IDisposable
     private readonly Renderer _renderer;
     private readonly NativeSession _session;
     private readonly ILogger _logger;
+    private readonly Window _window;
 
     private bool _disposed;
     private IDisposable? _services;
@@ -47,10 +48,8 @@ internal sealed partial class KhaosEngine : IDisposable
         _session = session;
         _logger = logger;
 
-        Window = args.Window;
+        _window = args.Window;
     }
-
-    internal Window Window { get; }
 
     public void Dispose()
     {
@@ -158,7 +157,7 @@ internal sealed partial class KhaosEngine : IDisposable
         finally
         {
             _renderer.Dispose();
-            Window.Close();
+            _window.Close();
 
             _session.Dispose();
         }
@@ -211,12 +210,12 @@ internal sealed partial class KhaosEngine : IDisposable
     {
         _assets.Ready(_renderer, AppContext.BaseDirectory, args.Loggers.CreateLogger<AssetLibrary>());
 
-        _input.Attach(Window);
+        _input.Attach(_window);
         _input.GiveTo(_game);
 
         _game.Assets = _assets;
         _game.Clock = _loop.Clock;
-        _game.Window = Window;
+        _game.Window = _window;
     }
 
     private void Initialize(IDisposable? services)
@@ -249,7 +248,7 @@ internal sealed partial class KhaosEngine : IDisposable
                 Resume(PauseCause.Minimized);
                 break;
 
-            case WindowHidden when !Window.HiddenByGame:
+            case WindowHidden when !_window.HiddenByGame:
                 Pause(PauseCause.Hidden);
                 break;
 
@@ -295,7 +294,7 @@ internal sealed partial class KhaosEngine : IDisposable
                 break;
 
             case SDL_EventType.WindowDisplayScaleChanged:
-                Window.ReapplyLimits();
+                _window.ReapplyLimits();
                 break;
 
             case SDL_EventType.WindowOccluded:

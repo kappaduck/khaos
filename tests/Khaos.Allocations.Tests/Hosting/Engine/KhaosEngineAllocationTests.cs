@@ -112,7 +112,7 @@ internal sealed class KhaosEngineAllocationTests : IDisposable
     [Test]
     public async Task ReceiveShouldNotAllocateForAMouseMotion()
     {
-        SDL_Event moved = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_engine.Window), 320f, 180f));
+        SDL_Event moved = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_game.Window), 320f, 180f));
 
         long allocated = Allocated.By((_engine, moved), static state => state._engine.Receive(in state.moved));
 
@@ -122,7 +122,7 @@ internal sealed class KhaosEngineAllocationTests : IDisposable
     [Test]
     public async Task ReceiveShouldNotAllocateForAMouseButton()
     {
-        SDL_Event pressed = new(new SDL_MouseButtonEvent(SDL_EventType.MouseButtonDown, SDLVideo.IdOf(_engine.Window), LeftButton, 1, 320f, 180f));
+        SDL_Event pressed = new(new SDL_MouseButtonEvent(SDL_EventType.MouseButtonDown, SDLVideo.IdOf(_game.Window), LeftButton, 1, 320f, 180f));
 
         long allocated = Allocated.By((_engine, pressed), static state => state._engine.Receive(in state.pressed));
 
@@ -132,7 +132,7 @@ internal sealed class KhaosEngineAllocationTests : IDisposable
     [Test]
     public async Task ReceiveShouldNotAllocateForAMouseWheel()
     {
-        SDL_Event scrolled = new(new SDL_MouseWheelEvent(SDLVideo.IdOf(_engine.Window), 0f, 1f, 320f, 180f));
+        SDL_Event scrolled = new(new SDL_MouseWheelEvent(SDLVideo.IdOf(_game.Window), 0f, 1f, 320f, 180f));
 
         long allocated = Allocated.By((_engine, scrolled), static state => state._engine.Receive(in state.scrolled));
 

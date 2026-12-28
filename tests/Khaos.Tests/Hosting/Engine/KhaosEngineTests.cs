@@ -49,7 +49,7 @@ internal sealed class KhaosEngineTests : IDisposable
 
         using KhaosEngine engine = TestEngine.Start(_game, graphics);
 
-        await SDLRender.NameOf(engine.Window).Should().BeEqualTo(NativeNames.SoftwareRenderer);
+        await SDLRender.NameOf(_game.Object.Window).Should().BeEqualTo(NativeNames.SoftwareRenderer);
     }
 
     [Test]
@@ -688,55 +688,55 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         using KhaosEngine engine = TestEngine.Start(_game, _unscaled);
 
-        await SDLRender.ReadScale(engine.Window).Should().BeEqualTo(new Vector2(engine.Window.PixelDensity));
+        await SDLRender.ReadScale(_game.Object.Window).Should().BeEqualTo(new Vector2(_game.Object.Window.PixelDensity));
     }
 
     [Test]
     public async Task ReceiveShouldFollowThePixelDensityWhenTheWindowIsResized()
     {
         using KhaosEngine engine = TestEngine.Start(_game, _unscaled);
-        SDLRender.WriteScale(engine.Window, 3f);
+        SDLRender.WriteScale(_game.Object.Window, 3f);
         SDL_Event native = new(new SDL_WindowEvent(SDL_EventType.WindowResized, 1280, 720));
 
         engine.Receive(in native);
 
-        await SDLRender.ReadScale(engine.Window).Should().BeEqualTo(new Vector2(engine.Window.PixelDensity));
+        await SDLRender.ReadScale(_game.Object.Window).Should().BeEqualTo(new Vector2(_game.Object.Window.PixelDensity));
     }
 
     [Test]
     public async Task ReceiveShouldFollowThePixelDensityWhenThePixelSizeChanges()
     {
         using KhaosEngine engine = TestEngine.Start(_game, _unscaled);
-        SDLRender.WriteScale(engine.Window, 3f);
+        SDLRender.WriteScale(_game.Object.Window, 3f);
         SDL_Event native = new(SDL_EventType.WindowPixelSizeChanged);
 
         engine.Receive(in native);
 
-        await SDLRender.ReadScale(engine.Window).Should().BeEqualTo(new Vector2(engine.Window.PixelDensity));
+        await SDLRender.ReadScale(_game.Object.Window).Should().BeEqualTo(new Vector2(_game.Object.Window.PixelDensity));
     }
 
     [Test]
     public async Task ReceiveShouldFollowThePixelDensityWhenTheDisplayScaleChanges()
     {
         using KhaosEngine engine = TestEngine.Start(_game, _unscaled);
-        SDLRender.WriteScale(engine.Window, 3f);
+        SDLRender.WriteScale(_game.Object.Window, 3f);
         SDL_Event native = new(SDL_EventType.WindowDisplayScaleChanged);
 
         engine.Receive(in native);
 
-        await SDLRender.ReadScale(engine.Window).Should().BeEqualTo(new Vector2(engine.Window.PixelDensity));
+        await SDLRender.ReadScale(_game.Object.Window).Should().BeEqualTo(new Vector2(_game.Object.Window.PixelDensity));
     }
 
     [Test]
     public async Task ReceiveShouldKeepTheScaleForAnEventThatDoesNotChangeIt()
     {
         using KhaosEngine engine = TestEngine.Start(_game, _unscaled);
-        SDLRender.WriteScale(engine.Window, 3f);
+        SDLRender.WriteScale(_game.Object.Window, 3f);
         SDL_Event native = new(new SDL_KeyboardEvent(SDL_EventType.KeyDown, (int)Scancode.Escape, 0));
 
         engine.Receive(in native);
 
-        await SDLRender.ReadScale(engine.Window).Should().BeEqualTo(new Vector2(3f));
+        await SDLRender.ReadScale(_game.Object.Window).Should().BeEqualTo(new Vector2(3f));
     }
 
     [Test]
@@ -744,7 +744,7 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
 
-        await SDLRender.ReadGameSize(engine.Window).Should().BeEqualTo(new SizeI(320, 180));
+        await SDLRender.ReadGameSize(_dig.Object.Window).Should().BeEqualTo(new SizeI(320, 180));
     }
 
     [Test]
@@ -752,7 +752,7 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         using KhaosEngine engine = TestEngine.Start(_game);
 
-        await SDLRender.ReadPresentation(engine.Window).Should().BeEqualTo(SDL_RendererLogicalPresentation.Letterbox);
+        await SDLRender.ReadPresentation(_game.Object.Window).Should().BeEqualTo(SDL_RendererLogicalPresentation.Letterbox);
     }
 
     [Test]
@@ -762,7 +762,7 @@ internal sealed class KhaosEngineTests : IDisposable
 
         using KhaosEngine engine = TestEngine.Start(_game, graphics);
 
-        await SDLRender.ReadPresentation(engine.Window).Should().BeEqualTo(SDL_RendererLogicalPresentation.IntegerScale);
+        await SDLRender.ReadPresentation(_game.Object.Window).Should().BeEqualTo(SDL_RendererLogicalPresentation.IntegerScale);
     }
 
     [Test]
@@ -770,19 +770,19 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         using KhaosEngine engine = TestEngine.Start(_game);
 
-        await SDLRender.ReadScale(engine.Window).Should().BeEqualTo(Vector2.One);
+        await SDLRender.ReadScale(_game.Object.Window).Should().BeEqualTo(Vector2.One);
     }
 
     [Test]
     public async Task ReceiveShouldLeaveThePixelDensityToTheScalingWhenTheWindowIsResized()
     {
         using KhaosEngine engine = TestEngine.Start(_game);
-        SDLRender.WriteScale(engine.Window, 3f);
+        SDLRender.WriteScale(_game.Object.Window, 3f);
         SDL_Event native = new(new SDL_WindowEvent(SDL_EventType.WindowResized, 1280, 720));
 
         engine.Receive(in native);
 
-        await SDLRender.ReadScale(engine.Window).Should().BeEqualTo(Vector2.One);
+        await SDLRender.ReadScale(_game.Object.Window).Should().BeEqualTo(Vector2.One);
     }
 
     [Test]
@@ -817,7 +817,7 @@ internal sealed class KhaosEngineTests : IDisposable
     public void ReceiveShouldGiveAMouseMotionToTheGame()
     {
         using KhaosEngine engine = TestEngine.Start(_game);
-        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(engine.Window), 320f, 180f));
+        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_game.Object.Window), 320f, 180f));
 
         engine.Receive(in native);
 
@@ -829,7 +829,7 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         using KhaosEngine engine = TestEngine.Start(_game);
         SDL_Event native = new(SDL_EventType.WindowDisplayScaleChanged);
-        WindowPixelDensityChanged expected = new(engine.Window.PixelDensity);
+        WindowPixelDensityChanged expected = new(_game.Object.Window.PixelDensity);
 
         engine.Receive(in native);
 
@@ -852,14 +852,14 @@ internal sealed class KhaosEngineTests : IDisposable
     public async Task ReceiveShouldApplyTheLimitsOfTheWindowAgainWhenTheScaleChanges()
     {
         using KhaosEngine engine = TestEngine.Start(_game);
-        engine.Window.MaximumSize = new SizeI(1920, 1080);
-        SizeI limit = SDLVideo.MaximumSizeOf(engine.Window);
+        _game.Object.Window.MaximumSize = new SizeI(1920, 1080);
+        SizeI limit = SDLVideo.MaximumSizeOf(_game.Object.Window);
         SDL_Event native = new(SDL_EventType.WindowDisplayScaleChanged);
 
-        SDL3.ThrowIfFailed(unsafe (SDL3.SetWindowMaximumSize(engine.Window.Handle, 0, 0)));
+        SDL3.ThrowIfFailed(unsafe (SDL3.SetWindowMaximumSize(_game.Object.Window.Handle, 0, 0)));
         engine.Receive(in native);
 
-        await SDLVideo.MaximumSizeOf(engine.Window).Should().BeEqualTo(limit);
+        await SDLVideo.MaximumSizeOf(_game.Object.Window).Should().BeEqualTo(limit);
     }
 
     [Test]
@@ -940,7 +940,7 @@ internal sealed class KhaosEngineTests : IDisposable
 
         using KhaosEngine engine = TestEngine.Start(_game, options);
 
-        await engine.Window.Title.Should().BeEqualTo("Rubber Duck!");
+        await _game.Object.Window.Title.Should().BeEqualTo("Rubber Duck!");
     }
 
     [Test]
@@ -951,7 +951,7 @@ internal sealed class KhaosEngineTests : IDisposable
 
         using KhaosEngine engine = TestEngine.Start(_game, options);
 
-        await engine.Window.Title.Should().BeEqualTo("Rubber Duck! Not Deluxe");
+        await _game.Object.Window.Title.Should().BeEqualTo("Rubber Duck! Not Deluxe");
     }
 
     [Test]
@@ -961,7 +961,7 @@ internal sealed class KhaosEngineTests : IDisposable
 
         using KhaosEngine engine = TestEngine.Start(_game, new WindowOptions());
 
-        await engine.Window.Title.Should().BeEqualTo("Rubber Duck! Deluxe");
+        await _game.Object.Window.Title.Should().BeEqualTo("Rubber Duck! Deluxe");
     }
 
     [Test]
@@ -969,7 +969,7 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         using KhaosEngine engine = TestEngine.Start(_game, new WindowOptions());
 
-        await engine.Window.Title.Should().BeEmpty();
+        await _game.Object.Window.Title.Should().BeEmpty();
     }
 
     [Test]
@@ -1567,7 +1567,7 @@ internal sealed class KhaosEngineTests : IDisposable
     public void ReceiveShouldGiveAMouseMotionInTheSizeOfTheGame()
     {
         using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
-        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(engine.Window), 320f, 180f, 20f, 10f));
+        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_dig.Object.Window), 320f, 180f, 20f, 10f));
 
         engine.Receive(in native);
 
@@ -1579,7 +1579,7 @@ internal sealed class KhaosEngineTests : IDisposable
     public void ReceiveShouldGiveTheDeltaOfAMouseMotionInUnitsOfTheGame()
     {
         using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
-        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(engine.Window), 320f, 180f, 20f, 10f));
+        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_dig.Object.Window), 320f, 180f, 20f, 10f));
 
         engine.Receive(in native);
 
@@ -1591,7 +1591,7 @@ internal sealed class KhaosEngineTests : IDisposable
     public void ReceiveShouldGiveTheDeltaOfALockedMouseInItsOwnUnits()
     {
         using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
-        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(engine.Window), 320f, 180f, 20f, 10f, 3));
+        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_dig.Object.Window), 320f, 180f, 20f, 10f, 3));
 
         engine.Receive(in native);
 
@@ -1603,7 +1603,7 @@ internal sealed class KhaosEngineTests : IDisposable
     public void ReceiveShouldGiveThePositionOfALockedMouseInTheSizeOfTheGame()
     {
         using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
-        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(engine.Window), 320f, 180f, 20f, 10f, 3));
+        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_dig.Object.Window), 320f, 180f, 20f, 10f, 3));
 
         engine.Receive(in native);
 
@@ -1617,7 +1617,7 @@ internal sealed class KhaosEngineTests : IDisposable
     public void ReceiveShouldGiveTheDeltaOfAFingerOrAPenInUnitsOfTheGame(uint which)
     {
         using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
-        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(engine.Window), 320f, 180f, 20f, 10f, which));
+        SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_dig.Object.Window), 320f, 180f, 20f, 10f, which));
 
         engine.Receive(in native);
 
@@ -1629,7 +1629,7 @@ internal sealed class KhaosEngineTests : IDisposable
     public void ReceiveShouldGiveAMouseButtonInTheSizeOfTheGame()
     {
         using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
-        SDL_Event native = new(new SDL_MouseButtonEvent(SDL_EventType.MouseButtonDown, SDLVideo.IdOf(engine.Window), LeftButton, 1, 320f, 180f));
+        SDL_Event native = new(new SDL_MouseButtonEvent(SDL_EventType.MouseButtonDown, SDLVideo.IdOf(_dig.Object.Window), LeftButton, 1, 320f, 180f));
 
         engine.Receive(in native);
 
@@ -1641,7 +1641,7 @@ internal sealed class KhaosEngineTests : IDisposable
     public void ReceiveShouldGiveTheMouseOfAWheelInTheSizeOfTheGame()
     {
         using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
-        SDL_Event native = new(new SDL_MouseWheelEvent(SDLVideo.IdOf(engine.Window), 0f, 1f, 320f, 180f));
+        SDL_Event native = new(new SDL_MouseWheelEvent(SDLVideo.IdOf(_dig.Object.Window), 0f, 1f, 320f, 180f));
 
         engine.Receive(in native);
 
@@ -1653,7 +1653,7 @@ internal sealed class KhaosEngineTests : IDisposable
     public void ReceiveShouldLeaveTheDeltaOfAWheelAsItIs()
     {
         using KhaosEngine engine = TestEngine.Start(_dig, _largeWindow);
-        SDL_Event native = new(new SDL_MouseWheelEvent(SDLVideo.IdOf(engine.Window), 0f, 1f, 320f, 180f));
+        SDL_Event native = new(new SDL_MouseWheelEvent(SDLVideo.IdOf(_dig.Object.Window), 0f, 1f, 320f, 180f));
 
         engine.Receive(in native);
 
@@ -1707,7 +1707,7 @@ internal sealed class KhaosEngineTests : IDisposable
     {
         SteppedClock clock = new();
         using KhaosEngine engine = TestEngine.Start(_game, clock);
-        engine.Window.Hide();
+        _game.Object.Window.Hide();
 
         SDLEvents.Dispatch(engine);
         clock.Advance(SteppedClock.TicksPerStepAt60Hz);
