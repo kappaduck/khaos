@@ -58,6 +58,12 @@ internal sealed class NativeEventReader
 
     private static bool IsKeyRepeat(in SDL_Event native) => native.Type == SDL_EventType.KeyDown && native.Key.Repeat != 0;
 
+    private static bool MovesLockedMouse(in SDL_Event native)
+        => native.Type == SDL_EventType.MouseMotion && native.Motion.Which is not (0 or SDL3.PenMouseID or SDL3.TouchMouseID);
+
+    private static SDL_Event WithMoveOf(in SDL_Event native, in SDL_MouseMotionEvent converted)
+        => new(new SDL_MouseMotionEvent(converted.WindowID, converted.X, converted.Y, native.Motion.XRel, native.Motion.YRel));
+
     private void UpdateContext()
     {
         float pixelDensity = _window.PixelDensity;
@@ -71,6 +77,6 @@ internal sealed class NativeEventReader
         SDL_Event converted = native;
         _renderer.ToDrawUnits(ref converted);
 
-        return converted;
+        return MovesLockedMouse(in native) ? WithMoveOf(in native, in converted.Motion) : converted;
     }
 }
