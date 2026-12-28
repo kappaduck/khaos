@@ -1,12 +1,16 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Assets;
 using KappaDuck.Khaos.Events;
 using KappaDuck.Khaos.Graphics;
+using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Interop.SDL;
 using KappaDuck.Khaos.Interop.SDL.Primitives;
+using KappaDuck.Khaos.Tests.Fixtures.Ponds;
+using KappaDuck.Khaos.Windowing;
 
 namespace KappaDuck.Khaos.Tests.Hosting.Engine;
 
@@ -281,6 +285,269 @@ internal sealed class GameRunnerTests
         TestEngine.Run(_game);
 
         _game.Draw(Any(), Any()).WasCalled(Times.Once);
+    }
+
+    [Test]
+    public async Task EndShouldStopTheNativeSession()
+    {
+        GameRunner runner = TestEngine.ArgumentsOf(_game).ToRunner();
+        GameLoop loop = runner.Start();
+
+        runner.End(loop);
+
+        await SDL3.WasInit(SDL_InitFlags.None).Should().BeEqualTo(SDL_InitFlags.None);
+    }
+
+    [Test]
+    public async Task EndShouldGiveTheNativeLogBack()
+    {
+        GameRunner runner = TestEngine.ArgumentsOf(_game).ToRunner();
+        GameLoop loop = runner.Start();
+
+        runner.End(loop);
+
+        await SDLLog.OutputFunction().Should().BeEqualTo(SDLLog.DefaultOutputFunction());
+    }
+
+    [Test]
+    public void EndShouldLetAnotherGameStart()
+    {
+        GameRunner runner = TestEngine.ArgumentsOf(_game).ToRunner();
+        GameLoop loop = runner.Start();
+        runner.End(loop);
+
+        Mock<Game2D> next = Game2D.Mock("next", 1280, 720);
+
+        using RunningLoop _ = TestEngine.Start(next);
+
+        next.Initialize().WasCalled(Times.Once);
+    }
+
+    [Test]
+    public async Task EndShouldNotStopTheEngineStartedAfterIt()
+    {
+        GameRunner firstRunner = TestEngine.ArgumentsOf(Game2D.Mock("first", 10, 10)).ToRunner();
+        GameLoop firstLoop = firstRunner.Start();
+        firstRunner.End(firstLoop);
+
+        using RunningLoop _ = TestEngine.Start(_game);
+
+        firstRunner.End(firstLoop);
+
+        await NativeSession.Started.Should().BeTrue();
+    }
+
+    [Test]
+    public void StartShouldLeaveTheServicesToItsCallerWhenInitializeThrows()
+    {
+        IDisposableMock services = IDisposable.Mock();
+        _game.Initialize().Throws(new InvalidOperationException("The level file is missing."));
+        GameRunner runner = (TestEngine.ArgumentsOf(_game) with { Services = services.Object }).ToRunner();
+
+        _ = Assert.ThrowsExactly<InvalidOperationException>(() => runner.Start());
+
+        services.Dispose().WasNeverCalled();
+    }
+
+    [Test]
+    public void EndShouldDisposeTheServices()
+    {
+        IDisposableMock services = IDisposable.Mock();
+        GameRunner runner = (TestEngine.ArgumentsOf(_game) with { Services = services.Object }).ToRunner();
+        GameLoop loop = runner.Start();
+
+        runner.End(loop);
+
+        services.Dispose().WasCalled();
+    }
+
+    [Test]
+    public async Task EndShouldDisposeTheServicesWhileTheWindowIsOpen()
+    {
+        Window window = new();
+        string? titleSeen = null;
+        IDisposableMock services = IDisposable.Mock();
+        services.Dispose().Callback(() => titleSeen = window.Title);
+        GameRunner runner = (TestEngine.ArgumentsOf(_game) with { Window = window, Services = services.Object }).ToRunner();
+        GameLoop loop = runner.Start();
+
+        runner.End(loop);
+
+        await titleSeen.Should().BeEqualTo("Test");
+    }
+
+    [Test]
+    public async Task EndShouldStopTheNativeSessionWhenTheServicesThrow()
+    {
+        IDisposableMock services = IDisposable.Mock();
+        services.Dispose().Throws(new InvalidOperationException("A save file is locked."));
+        GameRunner runner = (TestEngine.ArgumentsOf(_game) with { Services = services.Object }).ToRunner();
+        GameLoop loop = runner.Start();
+
+        _ = Assert.ThrowsExactly<InvalidOperationException>(() => runner.End(loop));
+
+        await NativeSession.Started.Should().BeFalse();
+    }
+
+    [Test]
+    public async Task EndShouldStopTheNativeSessionWhenAnAssetThrows()
+    {
+        GameRunner runner = TestEngine.ArgumentsOf(_game).ToRunner();
+        GameLoop loop = runner.Start();
+        _ = _game.Object.Assets.Load(Asset.Custom<FrozenPond, FrozenPondLoader>(TestAssets.Harbor));
+
+        _ = Assert.ThrowsExactly<InvalidOperationException>(() => runner.End(loop));
+
+        await NativeSession.Started.Should().BeFalse();
+    }
+
+    [Test]
+    public void EndShouldCallShutdownOnce()
+    {
+        GameRunner runner = TestEngine.ArgumentsOf(_game).ToRunner();
+        GameLoop loop = runner.Start();
+
+        runner.End(loop);
+        runner.End(loop);
+
+        _game.Shutdown().WasCalled(Times.Once);
+    }
+
+    [Test]
+    public async Task EndShouldCallShutdownWhileTheWindowIsOpen()
+    {
+        string? titleSeen = null;
+        _game.Shutdown().Callback(() => titleSeen = _game.Object.Window.Title);
+        GameRunner runner = TestEngine.ArgumentsOf(_game).ToRunner();
+        GameLoop loop = runner.Start();
+
+        runner.End(loop);
+
+        await titleSeen.Should().BeEqualTo("Test");
+    }
+
+    [Test]
+    public async Task EndShouldCallShutdownBeforeDisposingTheServices()
+    {
+        bool disposed = false;
+        bool disposedBeforeShutdown = true;
+        IDisposableMock services = IDisposable.Mock();
+        services.Dispose().Callback(() => disposed = true);
+        _game.Shutdown().Callback(() => disposedBeforeShutdown = disposed);
+        GameRunner runner = (TestEngine.ArgumentsOf(_game) with { Services = services.Object }).ToRunner();
+        GameLoop loop = runner.Start();
+
+        runner.End(loop);
+
+        await disposedBeforeShutdown.Should().BeFalse();
+    }
+
+    [Test]
+    public void StartShouldNotCallShutdownWhenInitializeThrows()
+    {
+        _game.Initialize().Throws(new InvalidOperationException("The level file is missing."));
+        GameRunner runner = TestEngine.ArgumentsOf(_game).ToRunner();
+
+        _ = Assert.ThrowsExactly<InvalidOperationException>(() => runner.Start());
+
+        _game.Shutdown().WasNeverCalled();
+    }
+
+    [Test]
+    public void EndShouldDisposeTheServicesWhenShutdownThrows()
+    {
+        IDisposableMock services = IDisposable.Mock();
+        _game.Shutdown().Throws(new InvalidOperationException("The save file is locked."));
+        GameRunner runner = (TestEngine.ArgumentsOf(_game) with { Services = services.Object }).ToRunner();
+        GameLoop loop = runner.Start();
+
+        _ = Assert.ThrowsExactly<InvalidOperationException>(() => runner.End(loop));
+
+        services.Dispose().WasCalled();
+    }
+
+    [Test]
+    public async Task EndShouldStopTheNativeSessionWhenShutdownThrows()
+    {
+        _game.Shutdown().Throws(new InvalidOperationException("The save file is locked."));
+        GameRunner runner = TestEngine.ArgumentsOf(_game).ToRunner();
+        GameLoop loop = runner.Start();
+
+        _ = Assert.ThrowsExactly<InvalidOperationException>(() => runner.End(loop));
+
+        await NativeSession.Started.Should().BeFalse();
+    }
+
+    [Test]
+    public async Task EndShouldCloseTheWindow()
+    {
+        Window window = new();
+        GameRunner runner = (TestEngine.ArgumentsOf(_game) with { Window = window }).ToRunner();
+        GameLoop loop = runner.Start();
+
+        runner.End(loop);
+
+        await Assert.That(() => window.Title)
+                    .ThrowsExactly<InvalidOperationException>();
+    }
+
+    [Test]
+    public async Task EndShouldCallShutdownWhileTheTexturesAreLoaded()
+    {
+        Texture? texture = null;
+        bool loadedAtShutdown = false;
+        _game.Initialize().Callback(() => texture = _game.Object.Assets.Load(Asset.Image(TestAssets.Quadrants)));
+        _game.Shutdown().Callback(() => loadedAtShutdown = unsafe (texture!.Handle is not null));
+        GameRunner runner = TestEngine.ArgumentsOf(_game).ToRunner();
+        GameLoop loop = runner.Start();
+
+        runner.End(loop);
+
+        await loadedAtShutdown.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task EndShouldDisposeTheServicesWhileTheTexturesAreLoaded()
+    {
+        Texture? texture = null;
+        bool loadedAtDispose = false;
+        IDisposableMock services = IDisposable.Mock();
+        _game.Initialize().Callback(() => texture = _game.Object.Assets.Load(Asset.Image(TestAssets.Quadrants)));
+        services.Dispose().Callback(() => loadedAtDispose = unsafe (texture!.Handle is not null));
+        GameRunner runner = (TestEngine.ArgumentsOf(_game) with { Services = services.Object }).ToRunner();
+        GameLoop loop = runner.Start();
+
+        runner.End(loop);
+
+        await loadedAtDispose.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task EndShouldReleaseTheTexturesOfTheGame()
+    {
+        Texture? texture = null;
+        _game.Initialize().Callback(() => texture = _game.Object.Assets.Load(Asset.Image(TestAssets.Quadrants)));
+        GameRunner runner = TestEngine.ArgumentsOf(_game).ToRunner();
+        GameLoop loop = runner.Start();
+
+        runner.End(loop);
+
+        await Assert.That(() => unsafe (texture!.Handle is not null))
+                    .ThrowsExactly<InvalidOperationException>()
+                    .WithMessage("The texture is gone: the game has exited.");
+    }
+
+    [Test]
+    public async Task EndShouldClearTheFrameRateWhilePaused()
+    {
+        GameRunner runner = TestEngine.ArgumentsOf(_game).ToRunner();
+        GameLoop loop = runner.Start();
+        Event minimized = new(new WindowMinimized());
+        loop.Dispatch(in minimized);
+
+        runner.End(loop);
+
+        await SDLHints.Get(NativeNames.MainCallbackRate).Should().BeNull();
     }
 
     private static void FallOffMap() => throw new InvalidOperationException("The duck fell off the map.");

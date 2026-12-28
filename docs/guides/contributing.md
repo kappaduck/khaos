@@ -232,6 +232,23 @@ Each rule says where it is checked. A rule the build checks needs no reviewer.
 - Never wait for a task with `.Wait()`, `.Result` or `GetAwaiter().GetResult()` (VSTHRD002).
 - A method that returns a task ends with `Async`, and one that does not, never does (VSTHRD200, RCS1047).
 
+### How an object ends
+
+The word says who holds the object.
+
+| The object | The word | Such as |
+| :--- | :--- | :--- |
+| Internal, so only Khaos holds it | `Dispose`, with `IDisposable` | `Renderer`, `NativeSession` |
+| Internal, and created by the container | `Start` and `Stop`, without `IDisposable`. The container would dispose it before the services of the game | `KhaosEngine` |
+| Internal, and what ends is the run of a game | `Start` and `End` | `GameRunner`, `GameLoop` |
+| Public, and Khaos ends it | An `internal` method, the opposite of how it starts | `Open` and `Close` for `Window`, `Load` and `Unload` for `Texture` |
+| A place given back, and the object goes on | `Release` | The slot of a custom event |
+| A native function | The word of SDL | `SDL3.DestroyRenderer` |
+
+- A public type that Khaos ends is never `IDisposable`. A game could dispose a texture that its other sprites share.
+- A public type has a `Dispose` when the game ends it itself, such as the scope of `Canvas.Push`.
+- Ending an object twice does nothing the second time.
+
 ### Interop
 
 - Nothing from `src/Khaos/Interop/` reaches the public API. KHI005 (a type in Interop is not `internal`) and KHI008

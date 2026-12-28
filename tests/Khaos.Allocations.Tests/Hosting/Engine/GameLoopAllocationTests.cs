@@ -9,7 +9,7 @@ using KappaDuck.Khaos.Mathematics;
 namespace KappaDuck.Khaos.Allocations.Tests.Hosting.Engine;
 
 [NotInParallel(Sequential.Engine)]
-internal sealed class KhaosEngineAllocationTests : IDisposable
+internal sealed class GameLoopAllocationTests : IDisposable
 {
     private const byte LeftButton = 1;
 
@@ -25,7 +25,7 @@ internal sealed class KhaosEngineAllocationTests : IDisposable
     private readonly RunningLoop _loop;
     private readonly SpyGame _game = new();
 
-    public KhaosEngineAllocationTests()
+    public GameLoopAllocationTests()
     {
         _loop = TestEngine.Start(_game, _clock);
     }
