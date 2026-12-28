@@ -29,7 +29,7 @@ It is a suggestion, so your editor shows it, and a build does not.
 
 ## Fix
 
-Use the name:
+Use the name. A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) writes it for you, for this path or for all of them:
 
 ```csharp
 _duck = new Sprite(Assets.Load(Assets.Duck));

@@ -29,7 +29,7 @@ internal static partial class Assets;
 
 ## Fix
 
-Remove the attribute.
+Remove the attribute. A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) does it, for this image or for every one that is there.
 
 ## Suppressing
 
