@@ -27,7 +27,7 @@ _boss = new Sprite(Assets.Load(Assets.Sprites.Boss));
 ## Fix
 
 When the message says that no class names the files, your game does not have the class that Khaos completes. Add it once, in a file
-`Assets.cs`:
+`Assets.cs`. A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) does it for you:
 
 ```csharp
 [AssetFolder("assets")]
@@ -36,8 +36,11 @@ internal static partial class Assets;
 
 Otherwise, add the file, or correct the name. The editor lists the names that exist after the dot.
 
-For an image that is not drawn yet, say that it is on its way, with the size it will have. Your game shows a magenta checker until the
-file is there:
+When you renamed the file, open the quick actions of your editor on the name (<kbd>Ctrl</kbd>+<kbd>.</kbd>). It proposes the names of the folder that your code does
+not use yet, and replaces the old one in the whole project.
+
+For an image that is not drawn yet, say that it is on its way, with the size it will have. A quick action adds the line for you, and you only
+change the size. Your game shows a magenta checker until the file is there:
 
 ```csharp
 [AssetFolder("assets")]

@@ -24,7 +24,7 @@ _ball = new Sprite(Assets.Load("assets/ball.png"));
 
 ## Fix
 
-Use the name of the file:
+Use the name of the file. A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) writes it for you:
 
 ```csharp
 _ball = new Sprite(Assets.Load(Assets.Ball));

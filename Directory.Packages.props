@@ -3,6 +3,13 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <KhaosNativeVersion>1.2.3</KhaosNativeVersion>
+
+    <!--
+    Roslyn: shared by the analyzer projects and their tests, so the tests compile like the SDK does.
+    Pinned to the compiler of the minimum supported SDK (.NET 11.0.100 ships 5.12): a newer minor version fails to
+    load for users (CS9057). A patch keeps the assembly version of its minor (5.12.x is 5.12.0.0), so 5.12.x is fine.
+    -->
+    <CodeAnalysisVersion>5.12.0</CodeAnalysisVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Global analyzers">
@@ -40,13 +47,9 @@
     <PackageVersion Include="Microsoft.TypeScript.MSBuild" Version="7.0.1" />
   </ItemGroup>
 
-  <!--
-    Roslyn: shared by the analyzer projects and their tests, so the tests compile like the SDK does.
-    Pinned to the compiler of the minimum supported SDK (.NET 11.0.100 ships 5.12): a newer minor version fails to
-    load for users (CS9057). A patch keeps the assembly version of its minor (5.12.x is 5.12.0.0), so 5.12.x is fine.
-  -->
   <ItemGroup Label="Roslyn">
-    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.12.0" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="$(CodeAnalysisVersion)" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="$(CodeAnalysisVersion)" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="$(CodeAnalysisVersion)" />
   </ItemGroup>
 </Project>

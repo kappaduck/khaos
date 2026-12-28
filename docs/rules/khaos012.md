@@ -26,7 +26,8 @@ internal static class Assets;
 
 ## Fix
 
-Declare the class with `static partial`, outside of any other type:
+Declare the class with `static partial`, outside of any other type. A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) writes the words
+that are missing:
 
 ```csharp
 [AssetFolder("assets")]

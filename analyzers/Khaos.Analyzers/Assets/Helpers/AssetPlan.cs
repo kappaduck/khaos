@@ -42,7 +42,7 @@ internal sealed class AssetPlan
         List<KeyValuePair<INamedTypeSymbol, AssetKind>> loaders = [];
         bool hasClass = false;
 
-        foreach (INamedTypeSymbol type in TypesOf(compilation.Assembly.GlobalNamespace))
+        foreach (INamedTypeSymbol type in TypesOf(compilation))
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -92,18 +92,30 @@ internal sealed class AssetPlan
         ];
     }
 
-    private static IEnumerable<INamedTypeSymbol> TypesOf(INamespaceOrTypeSymbol container)
+    private static List<INamedTypeSymbol> TypesOf(Compilation compilation)
     {
+        List<INamedTypeSymbol> types = [];
+        AddTypes(types, compilation.Assembly.GlobalNamespace);
+
+        return types;
+    }
+
+    private static void AddTypes(List<INamedTypeSymbol> types, INamespaceSymbol @namespace)
+    {
+        foreach (INamespaceSymbol child in @namespace.GetNamespaceMembers())
+            AddTypes(types, child);
+
         // GetMembers would build every property of the generated names, on each key.
-        IEnumerable<INamespaceOrTypeSymbol> namespaces = container is INamespaceSymbol @namespace ? @namespace.GetNamespaceMembers() : [];
+        foreach (INamedTypeSymbol type in @namespace.GetTypeMembers())
+            AddWithNested(types, type);
+    }
 
-        foreach (INamespaceOrTypeSymbol member in namespaces.Concat(container.GetTypeMembers()))
-        {
-            if (member is INamedTypeSymbol { TypeKind: TypeKind.Class } type)
-                yield return type;
+    private static void AddWithNested(List<INamedTypeSymbol> types, INamedTypeSymbol type)
+    {
+        if (type.TypeKind == TypeKind.Class)
+            types.Add(type);
 
-            foreach (INamedTypeSymbol nested in TypesOf(member))
-                yield return nested;
-        }
+        foreach (INamedTypeSymbol nested in type.GetTypeMembers())
+            AddWithNested(types, nested);
     }
 }
