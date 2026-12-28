@@ -6,6 +6,7 @@ using KappaDuck.Khaos.Events.Internals;
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Hosting.Logging;
+using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.Logging;
 
@@ -18,6 +19,7 @@ internal sealed class KhaosEngine : IDisposable
     private readonly Canvas _canvas;
     private readonly TimeProvider _clock;
     private readonly Game2D _game;
+    private readonly InputDevices _input;
     private readonly LoopClock _loop;
     private readonly FramePacing _pacing;
     private readonly NativeEventReader _reader;
@@ -33,6 +35,7 @@ internal sealed class KhaosEngine : IDisposable
         _canvas = new Canvas(renderer);
         _clock = args.Clock;
         _game = args.Game;
+        _input = new InputDevices(args.Keyboard);
         _loop = new LoopClock(args.Loop, args.Clock.TimestampFrequency);
         _pacing = new FramePacing(args.Graphics, args.Loop, logger);
         _reader = new NativeEventReader(args.Window, renderer);
@@ -92,6 +95,7 @@ internal sealed class KhaosEngine : IDisposable
 
     internal void Dispatch(in Event e)
     {
+        _input.Apply(in e);
         _game.OnEvent(in e);
 
         if (e is QuitRequested)
@@ -108,6 +112,8 @@ internal sealed class KhaosEngine : IDisposable
         if (_pacing.Paused)
             return SDL_AppResult.Continue;
 
+        bool stopped = _loop.Clock.Speed == 0f;
+
         int steps = _loop.Advance(_clock.GetTimestamp());
         GameTime time = _loop.Frame;
 
@@ -115,6 +121,11 @@ internal sealed class KhaosEngine : IDisposable
 
         _game.Update(in time);
         DrawFrame(in time);
+
+        _input.EndFrame();
+
+        if (stopped)
+            _input.ForgetPresses();
 
         return SDL_AppResult.Continue;
     }
@@ -175,6 +186,8 @@ internal sealed class KhaosEngine : IDisposable
 
     private void PrepareGame()
     {
+        _input.GiveTo(_game);
+
         _game.Clock = _loop.Clock;
         _game.Window = Window;
     }
@@ -218,7 +231,10 @@ internal sealed class KhaosEngine : IDisposable
         for (int i = 0; i < count; i++)
         {
             GameTime step = _loop.NextStep();
+
+            _input.BeginStep();
             _game.FixedUpdate(in step);
+            _input.EndStep();
         }
     }
 
@@ -275,6 +291,7 @@ internal sealed class KhaosEngine : IDisposable
         if (!_pacing.Resume(cause))
             return;
 
+        _input.ForgetPresses();
         _loop.Start(_clock.GetTimestamp());
     }
 }

@@ -3,6 +3,7 @@
 
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Hosting.Engine;
+using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -14,6 +15,9 @@ internal static class TestEngine
     internal static int Run(Game2D game) => GameRunner.Run(ArgumentsOf(game));
 
     internal static KhaosEngine Start(Game2D game) => KhaosEngine.Start(ArgumentsOf(game));
+
+    internal static KhaosEngine Start(Game2D game, Keyboard keyboard)
+        => KhaosEngine.Start(ArgumentsOf(game) with { Keyboard = keyboard });
 
     internal static KhaosEngine Start(Game2D game, GraphicsOptions graphics)
         => KhaosEngine.Start(ArgumentsOf(game) with { Graphics = graphics });

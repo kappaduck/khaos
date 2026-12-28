@@ -3,6 +3,7 @@
 
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Hosting.Engine;
+using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -65,6 +66,7 @@ public sealed class KhaosApplication
 
                 Game = _resolveGame(_provider),
                 Window = _provider.GetRequiredService<Window>(),
+                Keyboard = _provider.GetRequiredService<Keyboard>(),
 
                 WindowOptions = _provider.GetRequiredService<IOptions<WindowOptions>>().Value,
                 Graphics = _provider.GetRequiredService<GraphicsOptions>(),

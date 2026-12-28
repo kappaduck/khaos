@@ -9,14 +9,11 @@ return KhaosApplication.CreateBuilder(args)
 
 internal sealed class Sunset() : Game2D(960, 540)
 {
-    protected override void OnEvent(in Event e)
-    {
-        if (e is KeyPressed { Code: Scancode.Escape })
-            Exit();
-    }
-
     protected override void Update(in GameTime time)
     {
+        if (Keyboard.WasPressed(Scancode.Escape))
+            Exit();
+
         float amount = (float)(0.5 + (0.5 * Math.Sin(time.Total * Math.PI)));
         Background = Color.Lerp(Color.Teal, Color.Crimson, amount);
     }

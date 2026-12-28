@@ -12,3 +12,7 @@
       href: events/keys/readme.md
     - name: Custom events
       href: events/custom-events/readme.md
+- name: Input
+  items:
+    - name: Keyboard
+      href: input/keyboard/readme.md
