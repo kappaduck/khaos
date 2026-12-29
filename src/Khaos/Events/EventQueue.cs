@@ -40,7 +40,7 @@ public static class EventQueue
     /// <typeparamref name="T"/> as its capacity are already waiting, or when the game is not running.
     /// </returns>
     /// <exception cref="InvalidOperationException">The game already uses every type of custom event.</exception>
-    public static bool TryPush<T>(in T payload) where T : struct
+    public static bool TryPush<T>(T payload) where T : struct
     {
         CustomEventSlots<T> slots = CustomEventSlots<T>.GetOrRegister();
 

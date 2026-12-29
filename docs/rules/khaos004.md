@@ -35,4 +35,4 @@ Give the group a name that says what its events are about, such as `LevelEvents`
 
 ## Suppressing
 
-Only if you never match the group in a pattern and read it with `LevelEvents.From(in custom)` instead.
+Only if you never match the group in a pattern and read it with `LevelEvents.From(custom)` instead.

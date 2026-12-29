@@ -5,13 +5,13 @@ public sealed class Game() : Game2D(1280, 720)
 {
     protected override void Initialize() => Background = new Color(0x12, 0x43, 0x3D);
 
-    protected override void Update(in GameTime time)
+    protected override void Update(GameTime time)
     {
         if (Keyboard.WasPressed(Scancode.Escape))
             Exit();
     }
 
-    protected override void Draw(Canvas canvas, in Frame frame)
+    protected override void Draw(Canvas canvas, Frame frame)
     {
     }
 }
@@ -41,7 +41,7 @@ public sealed class Game() : Game2D(1280, 720)
         Add(Bounds.Center);
     }
 
-    protected override void FixedUpdate(in GameTime time)
+    protected override void FixedUpdate(GameTime time)
     {
         if (Mouse.WasPressed(MouseButton.Left, out Point click))
             Add(click);
@@ -59,13 +59,13 @@ public sealed class Game() : Game2D(1280, 720)
         }
     }
 
-    protected override void Update(in GameTime time)
+    protected override void Update(GameTime time)
     {
         if (Keyboard.WasPressed(Scancode.Escape))
             Exit();
     }
 
-    protected override void Draw(Canvas canvas, in Frame frame)
+    protected override void Draw(Canvas canvas, Frame frame)
     {
         foreach (Duck duck in _ducks.AsSpan(0, _count))
         {

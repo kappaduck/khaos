@@ -11,7 +11,7 @@ public record struct KeyReleased;
     Descriptor: {
       Id: KHI013,
       Title: event case is not a public readonly record struct,
-      Description: Every case is copied into Event and handed to OnEvent by in, so it has to be an immutable value the game can read and match: a public, non-generic, top-level readonly record struct.,
+      Description: Every case is copied into Event, which Khaos hands around by in, so it has to be an immutable value the game can read and match: a public, non-generic, top-level readonly record struct.,
       HelpLink: https://github.com/kappaduck/khaos/blob/main/docs/rules/khi013.md,
       MessageFormat: '{0}' is marked [KhaosEvent]; declare it as a public, non-generic, top-level readonly record struct,
       Category: Events,

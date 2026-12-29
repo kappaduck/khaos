@@ -23,7 +23,7 @@ internal sealed class Levels() : Game2D(960, 540)
 
     protected override void Initialize() => _ = Task.Run(LoadLevelsAsync);
 
-    protected override void OnEvent(in Event e)
+    protected override void OnEvent(Event e)
     {
         switch (e)
         {
@@ -45,13 +45,13 @@ internal sealed class Levels() : Game2D(960, 540)
         }
     }
 
-    protected override void Update(in GameTime time)
+    protected override void Update(GameTime time)
     {
         float amount = (float)(0.5 + (0.5 * Math.Sin(time.Total * Math.PI * 2)));
         Background = _levelCount == 0 ? Color.Lerp(Color.DimGray, Color.Silver, amount) : _levels[_level];
     }
 
-    protected override void Draw(Canvas canvas, in Frame frame)
+    protected override void Draw(Canvas canvas, Frame frame)
     {
         for (int i = 0; i < _levelCount; i++)
             canvas.Fill(new Circle(new Point(420f + (60f * i), 270f), i == _level ? 20f : 10f), Color.White);

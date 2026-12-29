@@ -21,7 +21,7 @@ internal sealed class Lantern() : Game2D(960, 540)
         _lantern = Bounds.Center;
     }
 
-    protected override void FixedUpdate(in GameTime time)
+    protected override void FixedUpdate(GameTime time)
     {
         Vector2 direction = Vector2.Zero;
 
@@ -46,13 +46,13 @@ internal sealed class Lantern() : Game2D(960, 540)
         _flash = MathF.Max(0f, _flash - (3f * time.Delta));
     }
 
-    protected override void Update(in GameTime time)
+    protected override void Update(GameTime time)
     {
         if (Keyboard.WasPressed(Scancode.Escape))
             Exit();
     }
 
-    protected override void Draw(Canvas canvas, in Frame frame)
+    protected override void Draw(Canvas canvas, Frame frame)
     {
         canvas.Fill(new Circle(_lantern, Radius + (72f * _flash)), Color.DarkGoldenrod);
         canvas.Fill(new Circle(_lantern, Radius), Keyboard.IsDown(Scancode.LeftShift) ? Color.Orange : Color.Gold);

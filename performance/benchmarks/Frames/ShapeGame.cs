@@ -70,7 +70,7 @@ internal sealed class ShapeGame : Game2D
 
     internal ShapeDraw Draws { get; set; }
 
-    protected internal override void Draw(Canvas canvas, in Frame frame)
+    protected internal override void Draw(Canvas canvas, Frame frame)
     {
         switch (Draws)
         {

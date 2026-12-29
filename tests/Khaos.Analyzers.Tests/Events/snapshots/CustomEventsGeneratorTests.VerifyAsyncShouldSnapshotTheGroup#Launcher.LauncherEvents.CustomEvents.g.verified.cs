@@ -113,7 +113,7 @@ public readonly partial struct LauncherEvents
     /// </summary>
     /// <param name="e">The custom event that <c>OnEvent</c> received.</param>
     /// <returns>The event it carries, or a value that holds none when it carries none of the events of this group.</returns>
-    public static global::Launcher.LauncherEvents From(in global::KappaDuck.Khaos.Events.CustomEvent e)
+    public static global::Launcher.LauncherEvents From(global::KappaDuck.Khaos.Events.CustomEvent e)
     {
         if (e.TryGet(out global::Launcher.LevelCompleted value1))
             return new global::Launcher.LauncherEvents(value1);
@@ -159,11 +159,11 @@ public readonly partial struct LauncherEvents
 /// </summary>
 public static class LauncherEventsExtensions
 {
-    extension(in global::KappaDuck.Khaos.Events.CustomEvent e)
+    extension(global::KappaDuck.Khaos.Events.CustomEvent e)
     {
         /// <summary>
         /// Gets the event as a <see cref="Launcher.LauncherEvents"/>, which holds no value when the event is none of its events.
         /// </summary>
-        public global::Launcher.LauncherEvents LauncherEvents => global::Launcher.LauncherEvents.From(in e);
+        public global::Launcher.LauncherEvents LauncherEvents => global::Launcher.LauncherEvents.From(e);
     }
 }

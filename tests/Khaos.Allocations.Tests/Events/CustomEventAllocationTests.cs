@@ -60,7 +60,7 @@ internal sealed class CustomEventAllocationTests : IDisposable
     [Test]
     public async Task TryPushShouldNotAllocate()
     {
-        long allocated = Allocated.By(new MapFound(2), static payload => EventQueue.TryPush(in payload));
+        long allocated = Allocated.By(new MapFound(2), static payload => EventQueue.TryPush(payload));
 
         await allocated.Should().BeZero();
     }

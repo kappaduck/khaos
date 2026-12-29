@@ -11,5 +11,5 @@ internal sealed class OptionsReadingGame : Game2D
 {
     public OptionsReadingGame(IOptions<WindowOptions> options) : base(320, 180) => _ = options.Value;
 
-    protected internal override void Draw(Canvas canvas, in Frame frame) => Exit();
+    protected internal override void Draw(Canvas canvas, Frame frame) => Exit();
 }

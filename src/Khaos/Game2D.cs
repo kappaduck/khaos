@@ -161,14 +161,14 @@ public abstract class Game2D
     /// </summary>
     /// <param name="canvas">The canvas to draw the frame on.</param>
     /// <param name="frame">The frame, with its time and how far it is between two fixed steps.</param>
-    protected internal abstract void Draw(Canvas canvas, in Frame frame);
+    protected internal abstract void Draw(Canvas canvas, Frame frame);
 
     /// <summary>
     /// Moves the game forward by one fixed step. Khaos calls it at a steady rate, 60 times per second by default, so
     /// zero, one or several times per frame.
     /// </summary>
     /// <param name="time">The fixed clock, whose <see cref="GameTime.Delta"/> never changes.</param>
-    protected internal virtual void FixedUpdate(in GameTime time)
+    protected internal virtual void FixedUpdate(GameTime time)
     {
     }
 
@@ -184,7 +184,7 @@ public abstract class Game2D
     /// draws.
     /// </summary>
     /// <param name="e">The event. Match it with a <see langword="switch"/> or <see langword="is"/>.</param>
-    protected internal virtual void OnEvent(in Event e)
+    protected internal virtual void OnEvent(Event e)
     {
     }
 
@@ -210,7 +210,7 @@ public abstract class Game2D
     /// Updates what follows the frames, such as an animation. Khaos calls it once per frame, after the fixed steps.
     /// </summary>
     /// <param name="time">The frame clock, with the time since the last frame.</param>
-    protected internal virtual void Update(in GameTime time)
+    protected internal virtual void Update(GameTime time)
     {
     }
 

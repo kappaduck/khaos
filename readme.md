@@ -58,25 +58,25 @@ public sealed class PongGame() : Game2D("Pong!", 1280, 720)
         _previous = _position = Bounds.Center;
     }
 
-    protected override void OnEvent(in Event e)
+    protected override void OnEvent(Event e)
     {
         if (e is KeyPressed { Code: Scancode.Escape })
             Exit();
     }
 
-    protected override void FixedUpdate(in GameTime time)
+    protected override void FixedUpdate(GameTime time)
     {
         _previous = _position;
         _position += _velocity * time.Delta;
     }
 
-    protected override void Update(in GameTime time)
+    protected override void Update(GameTime time)
     {
         // Cosmetic only, so it follows the real clock and stays smooth whatever the simulation rate.
         _ball.Rotation += Angle.FromDegrees(180f * time.Delta);
     }
 
-    protected override void Draw(Canvas canvas, in Frame frame)
+    protected override void Draw(Canvas canvas, Frame frame)
     {
         _ball.Position = Point.Lerp(_previous, _position, frame.Alpha);
 

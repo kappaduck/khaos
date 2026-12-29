@@ -16,13 +16,13 @@ internal sealed class Sandbox() : Game2D(1280, 720)
 
     protected override void Initialize() => Background = new Color(0x12, 0x43, 0x3D);
 
-    protected override void OnEvent(in Event e)
+    protected override void OnEvent(Event e)
     {
         if (e is KeyPressed { Code: Scancode.Escape })
             Exit();
     }
 
-    protected override void Draw(Canvas canvas, in Frame frame)
+    protected override void Draw(Canvas canvas, Frame frame)
     {
         Angle turn = Angle.FromDegrees(45f * (float)frame.Time.Total);
 

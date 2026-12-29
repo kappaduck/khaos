@@ -49,7 +49,7 @@ internal sealed partial class GameLoop
             ReleaseMouseButtons();
 
         _input.Apply(in e);
-        _game.OnEvent(in e);
+        _game.OnEvent(e);
 
         if (e is QuitRequested)
             _game.OnQuitRequested();
@@ -76,7 +76,7 @@ internal sealed partial class GameLoop
         _input.AdvanceRumble(time.Real.Delta);
 
         RunFixedSteps(steps);
-        _game.Update(in time);
+        _game.Update(time);
         DrawFrame(in time);
 
         _input.EndFrame();
@@ -145,7 +145,7 @@ internal sealed partial class GameLoop
             GameTime step = _loop.NextStep();
 
             _input.BeginStep();
-            _game.FixedUpdate(in step);
+            _game.FixedUpdate(step);
             _input.EndStep();
         }
     }
@@ -155,7 +155,7 @@ internal sealed partial class GameLoop
         Frame frame = new(_loop.Alpha, in time);
 
         _canvas.Clear(_game.Background);
-        _game.Draw(_canvas, in frame);
+        _game.Draw(_canvas, frame);
         _renderer.Present();
         _canvas.EndFrame();
     }

@@ -39,7 +39,7 @@ internal sealed class ForestEventsTests
     {
         CustomEvent e = Waiting(new AcornDropped(2));
 
-        ForestEvents forest = ForestEvents.From(in e);
+        ForestEvents forest = ForestEvents.From(e);
 
         await forest.HasValue.Should().BeFalse();
     }
@@ -49,7 +49,7 @@ internal sealed class ForestEventsTests
     {
         CustomEvent e = Waiting(new RangerNamed("Robin"));
 
-        _ = ForestEvents.From(in e).TryGetValue(out RangerNamed named);
+        _ = ForestEvents.From(e).TryGetValue(out RangerNamed named);
 
         await named.Should().BeEqualTo(new RangerNamed("Robin"));
     }
@@ -59,7 +59,7 @@ internal sealed class ForestEventsTests
     {
         CustomEvent e = Waiting(new TreeFelled(4));
 
-        _ = ForestEvents.From(in e).TryGetValue(out TreeFelled felled);
+        _ = ForestEvents.From(e).TryGetValue(out TreeFelled felled);
 
         await felled.Should().BeEqualTo(new TreeFelled(4));
     }
@@ -69,7 +69,7 @@ internal sealed class ForestEventsTests
     {
         CustomEvent e = Waiting(new RangerNamed("Robin"));
 
-        string text = ForestEvents.From(in e).ToString();
+        string text = ForestEvents.From(e).ToString();
 
         await text.Should().BeEqualTo("RangerNamed { Name = Robin }");
     }

@@ -26,7 +26,7 @@ internal sealed class RockingDuck() : Game2D(960, 540)
         };
     }
 
-    protected override void Update(in GameTime time)
+    protected override void Update(GameTime time)
     {
         float wave = (float)Math.Sin(time.Total * Math.PI);
 
@@ -34,7 +34,7 @@ internal sealed class RockingDuck() : Game2D(960, 540)
         _duck.Color = Color.Lerp(Color.White, Color.Gold, (wave + 1f) / 2f);
     }
 
-    protected override void Draw(Canvas canvas, in Frame frame) => canvas.Draw(_duck);
+    protected override void Draw(Canvas canvas, Frame frame) => canvas.Draw(_duck);
 }
 
 [AssetFolder("assets")]
