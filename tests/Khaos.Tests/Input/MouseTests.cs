@@ -157,6 +157,19 @@ internal sealed class MouseTests
     }
 
     [Test]
+    public async Task DeltaShouldBeZeroInTheFirstStepAfterAPause()
+    {
+        _mouse.Apply(new Event(new MouseMoved(_corner, _toRight)));
+
+        _mouse.ForgetPresses();
+        _mouse.BeginStep();
+
+        Vector2 delta = _mouse.Delta;
+
+        await delta.Should().BeEqualTo(Vector2.Zero);
+    }
+
+    [Test]
     public async Task DeltaShouldKeepTheMovesForTheNextStep()
     {
         _mouse.Apply(new Event(new MouseMoved(_corner, _toRight)));
@@ -244,6 +257,29 @@ internal sealed class MouseTests
     }
 
     [Test]
+    public async Task WheelShouldBeZeroAfterAPause()
+    {
+        _mouse.Apply(new Event(new MouseWheelScrolled(_oneNotch, _corner)));
+        _mouse.ForgetPresses();
+
+        Vector2 wheel = _mouse.Wheel;
+
+        await wheel.Should().BeEqualTo(Vector2.Zero);
+    }
+
+    [Test]
+    public async Task WheelShouldBeZeroInTheFirstStepAfterAPause()
+    {
+        _mouse.Apply(new Event(new MouseWheelScrolled(_oneNotch, _corner)));
+        _mouse.ForgetPresses();
+        _mouse.BeginStep();
+
+        Vector2 wheel = _mouse.Wheel;
+
+        await wheel.Should().BeEqualTo(Vector2.Zero);
+    }
+
+    [Test]
     public async Task WheelNotchesShouldCountTheNotchesOfTheFrame()
     {
         _mouse.Apply(new Event(new MouseWheelScrolled(_oneNotch, _corner)));
@@ -319,6 +355,30 @@ internal sealed class MouseTests
         _mouse.BeginStep();
         _mouse.EndStep();
 
+        _mouse.BeginStep();
+
+        int notches = _mouse.WheelNotches;
+
+        await notches.Should().BeZero();
+    }
+
+    [Test]
+    public async Task WheelNotchesShouldBeZeroAfterAPause()
+    {
+        _mouse.Apply(new Event(new MouseWheelScrolled(_oneNotch, _corner)));
+        _mouse.ForgetPresses();
+
+        int notches = _mouse.WheelNotches;
+
+        await notches.Should().BeZero();
+    }
+
+    [Test]
+    public async Task WheelNotchesShouldBeZeroInTheFirstStepAfterAPause()
+    {
+        _mouse.Apply(new Event(new MouseWheelScrolled(_oneNotch, _corner)));
+
+        _mouse.ForgetPresses();
         _mouse.BeginStep();
 
         int notches = _mouse.WheelNotches;
@@ -448,6 +508,18 @@ internal sealed class MouseTests
     }
 
     [Test]
+    public async Task WasPressedShouldReadTheFrameAgainOnceTheStepEnds()
+    {
+        _mouse.Apply(new Event(new MouseButtonPressed(MouseButton.Left, _corner, 1)));
+        _mouse.BeginStep();
+        _mouse.EndStep();
+
+        bool pressed = _mouse.WasPressed(MouseButton.Left);
+
+        await pressed.Should().BeTrue();
+    }
+
+    [Test]
     public async Task WasPressedShouldWaitForTheNextStepThroughAFrameWithoutOne()
     {
         _mouse.Apply(new Event(new MouseButtonPressed(MouseButton.Left, _corner, 1)));
@@ -458,6 +530,29 @@ internal sealed class MouseTests
         bool pressed = _mouse.WasPressed(MouseButton.Left);
 
         await pressed.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task WasPressedShouldBeFalseAfterAPause()
+    {
+        _mouse.Apply(new Event(new MouseButtonPressed(MouseButton.Left, _corner, 1)));
+        _mouse.ForgetPresses();
+
+        bool pressed = _mouse.WasPressed(MouseButton.Left);
+
+        await pressed.Should().BeFalse();
+    }
+
+    [Test]
+    public async Task WasPressedShouldBeFalseInTheFirstStepAfterAPause()
+    {
+        _mouse.Apply(new Event(new MouseButtonPressed(MouseButton.Left, _corner, 1)));
+        _mouse.ForgetPresses();
+        _mouse.BeginStep();
+
+        bool pressed = _mouse.WasPressed(MouseButton.Left);
+
+        await pressed.Should().BeFalse();
     }
 
     [Test]
@@ -549,6 +644,20 @@ internal sealed class MouseTests
         bool released = _mouse.WasReleased(MouseButton.Left);
 
         await released.Should().BeFalse();
+    }
+
+    [Test]
+    public async Task WasReleasedShouldBeTrueInTheFirstStepAfterTheRelease()
+    {
+        _mouse.Apply(new Event(new MouseButtonPressed(MouseButton.Left, _corner, 1)));
+        _mouse.Apply(new Event(new MouseButtonReleased(MouseButton.Left, _corner)));
+
+        _mouse.EndFrame();
+        _mouse.BeginStep();
+
+        bool released = _mouse.WasReleased(MouseButton.Left);
+
+        await released.Should().BeTrue();
     }
 
     [Test]
