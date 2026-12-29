@@ -26,6 +26,9 @@ internal static class TestEngine
     internal static RunningLoop Start(Game2D game, GamepadSeats gamepads)
         => RunningLoop.Start(ArgumentsOf(game) with { Input = Devices(gamepads) });
 
+    internal static RunningLoop Start(Game2D game, GamepadSeats gamepads, ILoggerFactory loggers)
+        => RunningLoop.Start(ArgumentsOf(game) with { Input = Devices(gamepads), Loggers = loggers });
+
     internal static RunningLoop Start(Game2D game, TimeProvider clock)
         => RunningLoop.Start(ArgumentsOf(game) with { Input = Devices(new GamepadSeats()), Clock = clock });
 
