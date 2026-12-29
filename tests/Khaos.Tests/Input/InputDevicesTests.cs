@@ -19,7 +19,7 @@ internal sealed class InputDevicesTests
 
     public InputDevicesTests()
     {
-        _input = new InputDevices(_keyboard, _mouse);
+        _input = new InputDevices(_keyboard, _mouse, new GamepadSeats());
     }
 
     [Test]

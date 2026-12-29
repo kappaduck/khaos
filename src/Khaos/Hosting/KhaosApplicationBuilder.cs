@@ -42,6 +42,7 @@ public sealed class KhaosApplicationBuilder
         WindowSettings.Register(_services, Configuration);
         GraphicsSettings.Register(_services, Configuration);
         LoopSettings.Register(_services, Configuration);
+        InputSettings.Register(_services, Configuration);
         EngineSettings.Register(_services, Configuration);
         ConsoleLogSettings.Register(_services, Configuration);
 
@@ -98,15 +99,16 @@ public sealed class KhaosApplicationBuilder
 
         _ = Services.AddSingleton<IConfiguration>(Configuration);
         _ = Services.AddSingleton<TGame>();
+
         _ = Services.AddSingleton<KhaosEngine>();
+        _ = Services.AddSingleton(new AssetLibrary());
+        _ = Services.AddSingleton<InputDevices>();
 
         _ = Services.AddSingleton(new Window());
 
-        _ = Services.AddSingleton(new AssetLibrary());
         _ = Services.AddSingleton(new Keyboard());
         _ = Services.AddSingleton(new Mouse());
-
-        _ = Services.AddSingleton<InputDevices>();
+        _ = Services.AddSingleton(new GamepadSeats());
 
         Services.Insert(0, ServiceDescriptor.Singleton<IConfigureOptions<WindowOptions>, WindowConfigureOptions<TGame>>());
 

@@ -24,7 +24,9 @@ internal sealed record EngineArguments
 
     internal GraphicsOptions Graphics { get; init; } = new();
 
-    internal InputDevices Input { get; init; } = new(new Keyboard(), new Mouse());
+    internal InputDevices Input { get; init; } = new(new Keyboard(), new Mouse(), new GamepadSeats());
+
+    internal InputOptions InputOptions { get; init; } = new();
 
     internal ILoggerFactory Loggers { get; init; } = NullLoggerFactory.Instance;
 
@@ -38,7 +40,7 @@ internal sealed record EngineArguments
 
     internal GameRunner ToRunner()
     {
-        KhaosEngine engine = new(Assets, Input, Window, Engine, Graphics, Loop, Options.Create(WindowOptions), Loggers, Clock);
+        KhaosEngine engine = new(Assets, Input, Window, Engine, Graphics, InputOptions, Loop, Options.Create(WindowOptions), Loggers, Clock);
         return new GameRunner(engine, Game, Services);
     }
 }

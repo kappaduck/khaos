@@ -84,6 +84,17 @@ public abstract class Game2D
     }
 
     /// <summary>
+    /// Gets the seats of the gamepads, to read their buttons and their sticks. Use it from <see cref="Initialize"/> or
+    /// later.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The gamepads are not ready yet: the game is still being created.</exception>
+    public GamepadSeats Gamepads
+    {
+        get => field ?? throw NotReady();
+        private set;
+    }
+
+    /// <summary>
     /// Gets the keyboard of the player, to read its keys. Use it from <see cref="Initialize"/> or later.
     /// </summary>
     /// <exception cref="InvalidOperationException">The keyboard is not ready yet: the game is still being created.</exception>
@@ -137,6 +148,7 @@ public abstract class Game2D
 
         Assets = context.Assets;
         Clock = context.Clock;
+        Gamepads = input.Gamepads;
         Keyboard = input.Keyboard;
         Mouse = input.Mouse;
         Window = context.Window;

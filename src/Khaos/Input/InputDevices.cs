@@ -3,12 +3,15 @@
 
 using KappaDuck.Khaos.Events;
 using KappaDuck.Khaos.Windowing;
+using Microsoft.Extensions.Logging;
 
 namespace KappaDuck.Khaos.Input;
 
-internal sealed class InputDevices(Keyboard keyboard, Mouse mouse)
+internal sealed class InputDevices(Keyboard keyboard, Mouse mouse, GamepadSeats gamepads)
 {
     internal Keyboard Keyboard => keyboard;
+
+    internal GamepadSeats Gamepads => gamepads;
 
     internal Mouse Mouse => mouse;
 
@@ -16,26 +19,36 @@ internal sealed class InputDevices(Keyboard keyboard, Mouse mouse)
     {
         keyboard.Apply(in e);
         mouse.Apply(in e);
+        gamepads.Apply(in e);
     }
 
-    internal void Attach(Window window) => mouse.Attach(window);
+    internal void Attach(Window window, InputOptions options, ILoggerFactory loggers)
+    {
+        mouse.Attach(window);
+        gamepads.Configure(options.Gamepads, loggers.CreateLogger<GamepadSeats>());
+    }
 
     internal void BeginStep()
     {
         keyboard.BeginStep();
         mouse.BeginStep();
+        gamepads.BeginStep();
     }
+
+    internal void Detach() => gamepads.DetachAll();
 
     internal void EndFrame()
     {
         keyboard.EndFrame();
         mouse.EndFrame();
+        gamepads.EndFrame();
     }
 
     internal void EndStep()
     {
         keyboard.EndStep();
         mouse.EndStep();
+        gamepads.EndStep();
     }
 
     internal bool Ignores(in Event e) => e.TryGetValue(out MouseButtonReleased released) && !mouse.IsDown(released.Button);
@@ -44,7 +57,10 @@ internal sealed class InputDevices(Keyboard keyboard, Mouse mouse)
     {
         keyboard.ForgetPresses();
         mouse.ForgetPresses();
+        gamepads.ForgetPresses();
     }
+
+    internal void Release(int seat) => gamepads.Release(seat);
 
     internal bool TryReleaseMouseButton(out Event released)
     {

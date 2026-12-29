@@ -13,7 +13,7 @@ internal sealed class Game2DTests
 {
     private readonly GameContext _context;
     private readonly Game2D _game = Game2D.Mock(1280, 720);
-    private readonly InputDevices _input = new(new Keyboard(), new Mouse());
+    private readonly InputDevices _input = new(new Keyboard(), new Mouse(), new GamepadSeats());
 
     public Game2DTests()
     {

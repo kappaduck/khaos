@@ -390,6 +390,27 @@ internal sealed class KhaosApplicationTests : IDisposable
     }
 
     [Test]
+    public async Task ConfigureInputShouldChangeTheInput()
+    {
+        KhaosApplicationBuilder builder = _host.Create();
+        builder.ConfigureInput(static input => input.Gamepads.DeadZone = 0.3f);
+
+        _ = builder.Build<HostedGame>().Run();
+
+        await _host.Game.Gamepads[0].DeadZone.Should().BeEqualTo(0.3f);
+    }
+
+    [Test]
+    public async Task ConfigureInputShouldReturnTheBuilder()
+    {
+        KhaosApplicationBuilder builder = _host.Create();
+
+        KhaosApplicationBuilder returned = builder.ConfigureInput(static _ => { });
+
+        await returned.Should().BeSameReferenceAs(builder);
+    }
+
+    [Test]
     public async Task RunShouldTimeTheLoopWithTheClockOfTheServices()
     {
         KhaosApplicationBuilder builder = _host.Create();
