@@ -101,6 +101,12 @@ public sealed partial class GamepadSeats : IReadOnlyList<Gamepad>
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
+    internal void AdvanceRumble(float seconds)
+    {
+        foreach (Gamepad gamepad in _gamepads)
+            gamepad.AdvanceRumble(seconds);
+    }
+
     internal void Apply(in Event e)
     {
         if (e.TryGetValue(out GamepadAxisMoved moved))
@@ -136,14 +142,19 @@ public sealed partial class GamepadSeats : IReadOnlyList<Gamepad>
         _logger = logger;
 
         foreach (Gamepad gamepad in _gamepads)
+        {
             gamepad.DeadZone = options.DeadZone;
+            gamepad.RumbleStrength = options.RumbleStrength;
+        }
     }
 
     internal void DetachAll()
     {
         for (int seat = 0; seat < SeatAssigner.Count; seat++)
         {
+            _gamepads[seat].StopRumble();
             _gamepads[seat].Disconnect();
+
             Release(seat);
         }
     }
@@ -164,6 +175,12 @@ public sealed partial class GamepadSeats : IReadOnlyList<Gamepad>
     {
         foreach (Gamepad gamepad in _gamepads)
             gamepad.ForgetPresses();
+    }
+
+    internal void PauseRumble()
+    {
+        foreach (Gamepad gamepad in _gamepads)
+            gamepad.PauseRumble();
     }
 
     internal void Release(int seat)
@@ -266,7 +283,7 @@ public sealed partial class GamepadSeats : IReadOnlyList<Gamepad>
     [LoggerMessage(Level = LogLevel.Warning, Message = "A gamepad was plugged in, but the {Seats} seats are taken. The game does not read it.")]
     private static partial void NoFreeSeat(ILogger logger, int seats);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "A gamepad was plugged in, but it could not be opened ({Reason}). The game does not read it.")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "A gamepad was plugged in, but it could not be opened ({Reason}). The game reads it if it connects again.")]
     private static partial void NotOpened(ILogger logger, string reason);
 
     /// <summary>

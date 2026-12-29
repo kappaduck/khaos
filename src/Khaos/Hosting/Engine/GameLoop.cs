@@ -73,6 +73,8 @@ internal sealed partial class GameLoop
         int steps = _loop.Advance(_clock.GetTimestamp());
         GameTime time = _loop.Frame;
 
+        _input.AdvanceRumble(time.Real.Delta);
+
         RunFixedSteps(steps);
         _game.Update(in time);
         DrawFrame(in time);
@@ -202,7 +204,11 @@ internal sealed partial class GameLoop
         }
     }
 
-    private void Pause(PauseCause cause) => _pacing.Pause(cause);
+    private void Pause(PauseCause cause)
+    {
+        if (_pacing.Pause(cause))
+            _input.PauseRumble();
+    }
 
     private void Resume(PauseCause cause)
     {

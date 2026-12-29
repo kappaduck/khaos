@@ -15,6 +15,8 @@ internal sealed class InputDevices(Keyboard keyboard, Mouse mouse, GamepadSeats 
 
     internal Mouse Mouse => mouse;
 
+    internal void AdvanceRumble(float seconds) => gamepads.AdvanceRumble(seconds);
+
     internal void Apply(in Event e)
     {
         keyboard.Apply(in e);
@@ -59,6 +61,8 @@ internal sealed class InputDevices(Keyboard keyboard, Mouse mouse, GamepadSeats 
         mouse.ForgetPresses();
         gamepads.ForgetPresses();
     }
+
+    internal void PauseRumble() => gamepads.PauseRumble();
 
     internal void Release(int seat) => gamepads.Release(seat);
 

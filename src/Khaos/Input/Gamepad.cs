@@ -24,6 +24,7 @@ public sealed class Gamepad
     private readonly GamepadButtonLabel[] _labels = new GamepadButtonLabel[FaceButtons];
 
     private SDL_Gamepad* _handle;
+    private CurrentRumble _rumble;
     private Color? _light;
     private uint _down;
     private Vector2 _leftStick;
@@ -36,6 +37,18 @@ public sealed class Gamepad
     private uint _releasedInStep;
 
     internal Gamepad(int seat) => Seat = seat;
+
+    /// <summary>
+    /// Gets a value indicating whether the gamepad in this seat has motors, so <see cref="Rumble(float, float, TimeSpan)"/>
+    /// can shake it.
+    /// </summary>
+    public bool CanRumble { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether the gamepad in this seat has motors in its triggers, so
+    /// <see cref="RumbleTriggers"/> can shake them. Few gamepads do.
+    /// </summary>
+    public bool CanRumbleTriggers { get; private set; }
 
     /// <summary>
     /// Gets a value indicating whether a gamepad sits in this seat right now.
@@ -92,6 +105,23 @@ public sealed class Gamepad
     public float RightTrigger { get; private set; }
 
     /// <summary>
+    /// Gets or sets how strong every rumble of this seat is, from 0, which is none, to 1, the default. Offer it to the player.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value is below 0, above 1, or not a number.</exception>
+    public float RumbleStrength
+    {
+        get;
+        set
+        {
+            if (float.IsNaN(value) || value is < 0f or > 1f)
+                throw new ArgumentOutOfRangeException(nameof(value), value, "The strength of the rumble goes from 0 to 1.");
+
+            field = value;
+            _rumble.SendAgain();
+        }
+    } = 1f;
+
+    /// <summary>
     /// Gets the number of the seat, from 0. It is where this gamepad sits in <see cref="Game2D.Gamepads"/>.
     /// </summary>
     public int Seat { get; }
@@ -115,6 +145,49 @@ public sealed class Gamepad
     public bool IsDown(GamepadButton button) => (_down & MaskOf(button)) != 0;
 
     /// <summary>
+    /// Shakes the gamepad for a while. It does nothing while the seat is empty or when the gamepad has no motor.
+    /// </summary>
+    /// <param name="strong">The strength of the big motor, from 0 to 1. It gives a deep rumble.</param>
+    /// <param name="weak">The strength of the small motor, from 0 to 1. It gives a fine buzz.</param>
+    /// <param name="duration">How long the gamepad shakes.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The duration is below zero.</exception>
+    public void Rumble(float strong, float weak, TimeSpan duration)
+        => Rumble(RumbleEffect.Constant(strong, weak, duration));
+
+    /// <summary>
+    /// Plays a rumble that changes over time, in place of the one that plays. It does nothing while the seat is empty or
+    /// when the gamepad has no motor.
+    /// </summary>
+    /// <param name="effect">The effect to play, from its start.</param>
+    public void Rumble(RumbleEffect effect)
+    {
+        GameThread.ThrowIfNotCurrent();
+
+        if (!CanRumble)
+            return;
+
+        _rumble.Start(in effect);
+        AdvanceRumble(0f);
+    }
+
+    /// <summary>
+    /// Shakes the triggers of the gamepad for a while, up to about a minute. It does nothing while the seat is empty or
+    /// when the triggers have no motor.
+    /// </summary>
+    /// <param name="left">The strength of the left trigger, from 0 to 1.</param>
+    /// <param name="right">The strength of the right trigger, from 0 to 1.</param>
+    /// <param name="duration">How long the triggers shake.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The duration is below zero.</exception>
+    public void RumbleTriggers(float left, float right, TimeSpan duration)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(duration, TimeSpan.Zero);
+        GameThread.ThrowIfNotCurrent();
+
+        if (CanRumbleTriggers)
+            DriveTriggers(MotorCommand.For(new MotorStrengths(left, right), duration));
+    }
+
+    /// <summary>
     /// Changes the color of the light of the gamepad. It does nothing on a gamepad without one.
     /// </summary>
     /// <remarks>
@@ -123,10 +196,23 @@ public sealed class Gamepad
     /// <param name="color">The color of the light. Its transparency is ignored.</param>
     public void SetLight(Color color)
     {
+        GameThread.ThrowIfNotCurrent();
+
         _light = color;
 
         if (HasLight)
             DriveLight(color);
+    }
+
+    /// <summary>
+    /// Stops shaking the gamepad and its triggers right away.
+    /// </summary>
+    public void StopRumble()
+    {
+        GameThread.ThrowIfNotCurrent();
+
+        _rumble.Stop();
+        StopMotors();
     }
 
     /// <summary>
@@ -151,6 +237,12 @@ public sealed class Gamepad
     /// <returns><see langword="true"/> once for each release of the button.</returns>
     public bool WasReleased(GamepadButton button) => ((_inStep ? _releasedInStep : _releasedInFrame) & MaskOf(button)) != 0;
 
+    internal void AdvanceRumble(float seconds)
+    {
+        if (_rumble.TryAdvance(seconds, out MotorCommand command))
+            DriveMotors(command);
+    }
+
     /// <safety>
     /// <paramref name="handle"/> must be a gamepad SDL opened that is not closed yet.
     /// This seat becomes its only owner and closes it in Detach: nothing else closes it.
@@ -163,6 +255,9 @@ public sealed class Gamepad
         {
             _ = SDL3.SetGamepadPlayerIndex(handle, Seat);
             uint properties = SDL3.GetGamepadProperties(handle);
+
+            CanRumble = SDL3.GetBooleanProperty(properties, SDL3.GamepadCapRumble, false);
+            CanRumbleTriggers = SDL3.GetBooleanProperty(properties, SDL3.GamepadCapTriggerRumble, false);
 
             HasLight = SDL3.GetBooleanProperty(properties, SDL3.GamepadCapRgbLed, false);
             Name = SDL3.GetGamepadName(handle) ?? string.Empty;
@@ -192,6 +287,10 @@ public sealed class Gamepad
         _handle = null;
         HasLight = false;
         Name = string.Empty;
+
+        _rumble.Stop();
+        CanRumble = false;
+        CanRumbleTriggers = false;
 
         Array.Clear(_labels);
     }
@@ -258,6 +357,12 @@ public sealed class Gamepad
         }
     }
 
+    internal void PauseRumble()
+    {
+        _rumble.SendAgain();
+        StopMotors();
+    }
+
     internal void Press(GamepadButton button)
     {
         uint mask = MaskOf(button);
@@ -278,12 +383,39 @@ public sealed class Gamepad
 
     private void DriveLight(Color color)
     {
-        GameThread.ThrowIfNotCurrent();
-
         unsafe
         {
             _ = SDL3.SetGamepadLED(_handle, color.R, color.G, color.B);
         }
+    }
+
+    private void DriveMotors(MotorCommand command)
+    {
+        MotorCommand scaled = command.ScaledBy(RumbleStrength);
+
+        unsafe
+        {
+            _ = SDL3.RumbleGamepad(_handle, scaled.Strong, scaled.Weak, scaled.Milliseconds);
+        }
+    }
+
+    private void DriveTriggers(MotorCommand command)
+    {
+        MotorCommand scaled = command.ScaledBy(RumbleStrength);
+
+        unsafe
+        {
+            _ = SDL3.RumbleGamepadTriggers(_handle, scaled.Strong, scaled.Weak, scaled.Milliseconds);
+        }
+    }
+
+    private void StopMotors()
+    {
+        if (CanRumble)
+            DriveMotors(MotorCommand.Stop);
+
+        if (CanRumbleTriggers)
+            DriveTriggers(MotorCommand.Stop);
     }
 
     private static uint MaskOf(GamepadButton button) => (int)button is >= 0 and <= LastButton ? 1u << (int)button : 0;

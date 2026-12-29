@@ -524,4 +524,22 @@ internal sealed class GamepadTests
         await Assert.That(() => _gamepad.DeadZone = positiveNaN)
                     .ThrowsExactly<ArgumentOutOfRangeException>();
     }
+
+    [Test]
+    public async Task RumbleStrengthShouldBeFullByDefault()
+    {
+        float strength = _gamepad.RumbleStrength;
+
+        await strength.Should().BeEqualTo(1f);
+    }
+
+    [Test]
+    [Arguments(-0.1f)]
+    [Arguments(1.1f)]
+    [Arguments(float.NaN)]
+    public async Task RumbleStrengthShouldRejectWhatIsNotBetweenZeroAndOne(float strength)
+    {
+        await Assert.That(() => _gamepad.RumbleStrength = strength)
+                    .ThrowsExactly<ArgumentOutOfRangeException>();
+    }
 }

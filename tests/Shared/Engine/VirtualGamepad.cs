@@ -39,19 +39,19 @@ internal sealed partial class VirtualGamepad : IDisposable
         _joystick = SDLVirtualJoystick.Open(Id);
     }
 
-    internal ushort HighFrequencyRumble { get; private set; }
+    internal ushort WeakMotor { get; private set; }
 
     internal uint Id { get; }
 
-    internal ushort LeftTriggerRumble { get; private set; }
+    internal ushort LeftTriggerMotor { get; private set; }
 
     internal Color? Light { get; private set; }
 
-    internal ushort LowFrequencyRumble { get; private set; }
+    internal ushort StrongMotor { get; private set; }
 
     internal int PlayerIndex => unsafe (SDLVirtualJoystick.PlayerIndexOf(_joystick));
 
-    internal ushort RightTriggerRumble { get; private set; }
+    internal ushort RightTriggerMotor { get; private set; }
 
     internal int RumbleCalls { get; private set; }
 
@@ -163,12 +163,12 @@ internal sealed partial class VirtualGamepad : IDisposable
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    private static byte OnRumble(void* userData, ushort lowFrequency, ushort highFrequency)
+    private static byte OnRumble(void* userData, ushort strong, ushort weak)
     {
         VirtualGamepad gamepad = unsafe (From(userData));
 
-        gamepad.LowFrequencyRumble = lowFrequency;
-        gamepad.HighFrequencyRumble = highFrequency;
+        gamepad.StrongMotor = strong;
+        gamepad.WeakMotor = weak;
         gamepad.RumbleCalls++;
 
         return 1;
@@ -179,8 +179,8 @@ internal sealed partial class VirtualGamepad : IDisposable
     {
         VirtualGamepad gamepad = unsafe (From(userData));
 
-        gamepad.LeftTriggerRumble = left;
-        gamepad.RightTriggerRumble = right;
+        gamepad.LeftTriggerMotor = left;
+        gamepad.RightTriggerMotor = right;
         gamepad.TriggerRumbleCalls++;
 
         return 1;
