@@ -12,13 +12,8 @@ internal sealed class UnitCircleTests
     [MethodDataSource(nameof(EverySize))]
     public async Task DirectionsOfShouldGoAroundTheCircle(int segments)
     {
-        Vector2[] expected = new Vector2[segments];
-
-        for (int segment = 0; segment < segments; segment++)
-        {
-            (float sin, float cos) = MathF.SinCos(segment * MathF.Tau / segments);
-            expected[segment] = new Vector2(cos, sin);
-        }
+        IEnumerable<(float Sin, float Cos)> turns = Enumerable.Range(0, segments).Select(segment => MathF.SinCos(segment * MathF.Tau / segments));
+        Vector2[] expected = [.. turns.Select(static turn => new Vector2(turn.Cos, turn.Sin))];
 
         bool same = UnitCircle.DirectionsOf(segments).SequenceEqual(expected);
 
