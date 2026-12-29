@@ -209,6 +209,7 @@ internal sealed class FramePacingTests : IDisposable
         _ = pacing.Pause(PauseCause.Minimized);
         _ = pacing.Pause(PauseCause.Hidden);
         _ = pacing.Resume(PauseCause.Minimized);
+
         bool resumed = pacing.Resume(PauseCause.Hidden);
 
         await resumed.Should().BeTrue();
@@ -218,8 +219,8 @@ internal sealed class FramePacingTests : IDisposable
     public async Task ResumeShouldReturnFalseForACauseThatDidNotPause()
     {
         FramePacing pacing = new(_graphics, _loop, NullLogger.Instance);
-
         _ = pacing.Pause(PauseCause.Minimized);
+
         bool resumed = pacing.Resume(PauseCause.Hidden);
 
         await resumed.Should().BeFalse();

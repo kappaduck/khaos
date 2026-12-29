@@ -73,13 +73,17 @@ internal sealed class Vector2ExtensionsTests
     [Test]
     public async Task PerpendicularClockwiseShouldTurnAQuarterTurnClockwise()
     {
-        await new Vector2(3f, 4f).PerpendicularClockwise.Should().BeEqualTo(new Vector2(-4f, 3f));
+        Vector2 turned = new Vector2(3f, 4f).PerpendicularClockwise;
+
+        await turned.Should().BeEqualTo(new Vector2(-4f, 3f));
     }
 
     [Test]
     public async Task PerpendicularCounterClockwiseShouldTurnAQuarterTurnCounterClockwise()
     {
-        await new Vector2(3f, 4f).PerpendicularCounterClockwise.Should().BeEqualTo(new Vector2(4f, -3f));
+        Vector2 turned = new Vector2(3f, 4f).PerpendicularCounterClockwise;
+
+        await turned.Should().BeEqualTo(new Vector2(4f, -3f));
     }
 
     [Test]
@@ -96,7 +100,9 @@ internal sealed class Vector2ExtensionsTests
     [Test]
     public async Task NormalizeOrZeroShouldGiveZeroForAZeroVector()
     {
-        await Vector2.Zero.NormalizeOrZero().Should().BeEqualTo(Vector2.Zero);
+        Vector2 direction = Vector2.Zero.NormalizeOrZero();
+
+        await direction.Should().BeEqualTo(Vector2.Zero);
     }
 
     [Test]
@@ -118,19 +124,23 @@ internal sealed class Vector2ExtensionsTests
     [Test]
     public async Task ClampLengthShouldLeaveAShortVectorUnchanged()
     {
-        await new Vector2(3f, 4f).ClampLength(6f).Should().BeEqualTo(new Vector2(3f, 4f));
+        Vector2 clamped = new Vector2(3f, 4f).ClampLength(6f);
+
+        await clamped.Should().BeEqualTo(new Vector2(3f, 4f));
     }
 
     [Test]
     public async Task ClampLengthShouldRejectANegativeLength()
     {
-        await Assert.That(() => new Vector2(1f, 1f).ClampLength(-1f)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => new Vector2(1f, 1f).ClampLength(-1f))
+                    .Throws<ArgumentOutOfRangeException>();
     }
 
     [Test]
     public async Task ClampLengthShouldRejectNaN()
     {
-        await Assert.That(() => new Vector2(1f, 1f).ClampLength(float.NaN)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => new Vector2(1f, 1f).ClampLength(float.NaN))
+                    .Throws<ArgumentOutOfRangeException>();
     }
 
     [Test]
@@ -138,7 +148,8 @@ internal sealed class Vector2ExtensionsTests
     {
         float positiveNaN = BitConverter.Int32BitsToSingle(0x7FC00000);
 
-        await Assert.That(() => new Vector2(1f, 1f).ClampLength(positiveNaN)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => new Vector2(1f, 1f).ClampLength(positiveNaN))
+                    .Throws<ArgumentOutOfRangeException>();
     }
 
     [Test]
@@ -188,7 +199,9 @@ internal sealed class Vector2ExtensionsTests
     {
         Vector2 target = new(10f, 0f);
 
-        await target.MoveTowards(target, 3f).Should().BeEqualTo(target);
+        Vector2 moved = target.MoveTowards(target, 3f);
+
+        await moved.Should().BeEqualTo(target);
     }
 
     [Test]

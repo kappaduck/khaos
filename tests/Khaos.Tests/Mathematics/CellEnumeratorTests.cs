@@ -66,8 +66,9 @@ internal sealed class CellEnumeratorTests
         CellEnumerator cells = new RectI(0, 0, 1, 1).Cells;
 
         cells.MoveNext();
+        bool moved = cells.MoveNext();
 
-        await cells.MoveNext().Should().BeFalse();
+        await moved.Should().BeFalse();
     }
 
     [Test]
@@ -79,7 +80,9 @@ internal sealed class CellEnumeratorTests
         {
         }
 
-        await cells.MoveNext().Should().BeFalse();
+        bool moved = cells.MoveNext();
+
+        await moved.Should().BeFalse();
     }
 
     [Test]

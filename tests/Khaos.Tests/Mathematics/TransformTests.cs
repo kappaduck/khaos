@@ -38,7 +38,9 @@ internal sealed partial class TransformTests
     {
         Transform unset = default;
 
-        await (unset == Transform.Identity).Should().BeFalse();
+        bool equal = unset == Transform.Identity;
+
+        await equal.Should().BeFalse();
     }
 
     [Test]
@@ -546,7 +548,9 @@ internal sealed partial class TransformTests
     {
         Matrix3x2 matrix = Matrix3x2.CreateRotation(0.3f) * Matrix3x2.CreateTranslation(5f, 6f);
 
-        await new Transform(matrix).Matrix.Should().BeEqualTo(matrix);
+        Transform transform = new(matrix);
+
+        await transform.Matrix.Should().BeEqualTo(matrix);
     }
 
     [Test]

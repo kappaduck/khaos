@@ -55,7 +55,9 @@ internal sealed class NativeEventReaderTests : IDisposable
         NativeEventReader reader = new(_window, _renderer);
         SDL_Event native = new(new SDL_KeyboardEvent(SDL_EventType.KeyDown, (int)Scancode.Escape, 1));
 
-        await reader.TryRead(in native, out _).Should().BeFalse();
+        bool read = reader.TryRead(in native, out _);
+
+        await read.Should().BeFalse();
     }
 
     [Test]
@@ -64,7 +66,9 @@ internal sealed class NativeEventReaderTests : IDisposable
         NativeEventReader reader = new(_window, _renderer);
         SDL_Event native = new(SDL_EventType.WindowPixelSizeChanged);
 
-        await reader.TryRead(in native, out _).Should().BeFalse();
+        bool read = reader.TryRead(in native, out _);
+
+        await read.Should().BeFalse();
     }
 
     [Test]

@@ -25,7 +25,9 @@ internal sealed partial class SizeTests
     {
         Size size = new(width, height);
 
-        await size.IsEmpty.Should().BeEqualTo(expected);
+        bool empty = size.IsEmpty;
+
+        await empty.Should().BeEqualTo(expected);
     }
 
     [Test]
@@ -33,7 +35,9 @@ internal sealed partial class SizeTests
     {
         Size size = new(2.5f, 4f);
 
-        await size.Area.Should().BeEqualTo(10f);
+        float area = size.Area;
+
+        await area.Should().BeEqualTo(10f);
     }
 
     [Test]
@@ -47,31 +51,25 @@ internal sealed partial class SizeTests
     [Test]
     public async Task FloorShouldRoundEachDimensionDown()
     {
-        Size size = new(7.5f, 2.6f);
+        SizeI floored = new Size(7.5f, 2.6f).Floor();
 
-        SizeI floor = size.Floor();
-
-        await floor.Should().BeEqualTo(new SizeI(7, 2));
+        await floored.Should().BeEqualTo(new SizeI(7, 2));
     }
 
     [Test]
     public async Task RoundShouldSendHalvesAwayFromZero()
     {
-        Size size = new(7.5f, 2.4f);
+        SizeI rounded = new Size(7.5f, 2.4f).Round();
 
-        SizeI round = size.Round();
-
-        await round.Should().BeEqualTo(new SizeI(8, 2));
+        await rounded.Should().BeEqualTo(new SizeI(8, 2));
     }
 
     [Test]
     public async Task TruncateShouldRoundEachDimensionTowardZero()
     {
-        Size size = new(7.9f, 2.6f);
+        SizeI truncated = new Size(7.9f, 2.6f).Truncate();
 
-        SizeI truncate = size.Truncate();
-
-        await truncate.Should().BeEqualTo(new SizeI(7, 2));
+        await truncated.Should().BeEqualTo(new SizeI(7, 2));
     }
 
     [Test]

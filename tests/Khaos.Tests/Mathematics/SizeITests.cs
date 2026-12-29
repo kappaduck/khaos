@@ -22,7 +22,9 @@ internal sealed partial class SizeITests
     {
         SizeI size = new(width, height);
 
-        await size.IsEmpty.Should().BeEqualTo(expected);
+        bool empty = size.IsEmpty;
+
+        await empty.Should().BeEqualTo(expected);
     }
 
     [Test]

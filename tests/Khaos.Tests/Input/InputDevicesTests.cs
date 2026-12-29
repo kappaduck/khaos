@@ -74,7 +74,9 @@ internal sealed class InputDevicesTests
     [Test]
     public async Task IgnoresShouldBeTrueForAReleaseOfAButtonThatIsUp()
     {
-        await _input.Ignores(in _leftReleased).Should().BeTrue();
+        bool ignored = _input.Ignores(in _leftReleased);
+
+        await ignored.Should().BeTrue();
     }
 
     [Test]
@@ -82,17 +84,21 @@ internal sealed class InputDevicesTests
     {
         _input.Apply(in _leftPressed);
 
-        await _input.Ignores(in _leftReleased).Should().BeFalse();
+        bool ignored = _input.Ignores(in _leftReleased);
+
+        await ignored.Should().BeFalse();
     }
 
     [Test]
     public async Task IgnoresShouldBeFalseForAnotherEvent()
     {
-        await _input.Ignores(in _spacePressed).Should().BeFalse();
+        bool ignored = _input.Ignores(in _spacePressed);
+
+        await ignored.Should().BeFalse();
     }
 
     [Test]
-    public async Task TryReleaseMouseButtonShouldGiveTheReleaseOfAHeldButton()
+    public async Task TryReleaseAMouseButtonShouldGiveTheReleaseOfAHeldButton()
     {
         _input.Apply(in _leftPressed);
 
@@ -102,8 +108,10 @@ internal sealed class InputDevicesTests
     }
 
     [Test]
-    public async Task TryReleaseMouseButtonShouldReturnFalseWhenNoButtonIsHeld()
+    public async Task TryReleaseAMouseButtonShouldReturnFalseWhenNoButtonIsHeld()
     {
-        await _input.TryReleaseMouseButton(out _).Should().BeFalse();
+        bool released = _input.TryReleaseMouseButton(out _);
+
+        await released.Should().BeFalse();
     }
 }

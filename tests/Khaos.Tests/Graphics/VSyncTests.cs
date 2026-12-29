@@ -37,7 +37,14 @@ internal sealed class VSyncTests
         VSync vsync = VSync.Every(2);
 
         await vsync.Should().BeEqualTo(VSync.Every(2));
-        await (vsync != VSync.Enabled).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task EveryShouldNotBeEnabledForMoreThanOneRefresh()
+    {
+        VSync vsync = VSync.Every(2);
+
+        await vsync.Should().NotBeEqualTo(VSync.Enabled);
     }
 
     [Test]

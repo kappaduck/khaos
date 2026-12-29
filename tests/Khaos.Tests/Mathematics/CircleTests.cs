@@ -62,7 +62,9 @@ internal sealed partial class CircleTests
     {
         Circle circle = new(new Point(10f, 20f), radius);
 
-        await circle.Contains(new Point(10f, 20f)).Should().BeFalse();
+        bool contains = circle.Contains(new Point(10f, 20f));
+
+        await contains.Should().BeFalse();
     }
 
     [Test]
@@ -72,8 +74,9 @@ internal sealed partial class CircleTests
     {
         Circle other = new(new Point(x, y), 10f);
 
-        await _circle.Intersects(other).Should().BeTrue();
-        await other.Intersects(_circle).Should().BeTrue();
+        bool intersects = _circle.Intersects(other);
+
+        await intersects.Should().BeTrue();
     }
 
     [Test]
@@ -84,7 +87,9 @@ internal sealed partial class CircleTests
     {
         Circle other = new(new Point(x, y), 10f);
 
-        await _circle.Intersects(other).Should().BeFalse();
+        bool intersects = _circle.Intersects(other);
+
+        await intersects.Should().BeFalse();
     }
 
     [Test]
@@ -95,8 +100,25 @@ internal sealed partial class CircleTests
     {
         Circle other = new(new Point(10f, 20f), radius);
 
-        await _circle.Intersects(other).Should().BeFalse();
-        await other.Intersects(_circle).Should().BeFalse();
+        bool intersects = _circle.Intersects(other);
+
+        await intersects.Should().BeFalse();
+    }
+
+    [Test]
+    [Arguments(49f, 10f)]
+    [Arguments(50f, 10f)]
+    [Arguments(10f, 0f)]
+    [Arguments(10f, -5f)]
+    [Arguments(10f, float.NaN)]
+    public async Task IntersectsShouldGiveTheSameAnswerFromTheOtherCircle(float x, float radius)
+    {
+        Circle other = new(new Point(x, 20f), radius);
+        bool expected = _circle.Intersects(other);
+
+        bool intersects = other.Intersects(_circle);
+
+        await intersects.Should().BeEqualTo(expected);
     }
 
     [Test]
@@ -108,8 +130,9 @@ internal sealed partial class CircleTests
     {
         Rect rectangle = new(x, y, width, height);
 
-        await _circle.Intersects(rectangle).Should().BeTrue();
-        await rectangle.Intersects(_circle).Should().BeTrue();
+        bool intersects = _circle.Intersects(rectangle);
+
+        await intersects.Should().BeTrue();
     }
 
     [Test]
@@ -123,8 +146,27 @@ internal sealed partial class CircleTests
     {
         Rect rectangle = new(x, y, width, height);
 
-        await _circle.Intersects(rectangle).Should().BeFalse();
-        await rectangle.Intersects(_circle).Should().BeFalse();
+        bool intersects = _circle.Intersects(rectangle);
+
+        await intersects.Should().BeFalse();
+    }
+
+    [Test]
+    [Arguments(39f, 0f, 20f, 40f)]
+    [Arguments(30f, 40f, 20f, 20f)]
+    [Arguments(40f, 0f, 20f, 40f)]
+    [Arguments(35f, 45f, 20f, 20f)]
+    [Arguments(5f, 15f, 0f, 10f)]
+    [Arguments(5f, 15f, 10f, -10f)]
+    [Arguments(5f, 15f, float.NaN, 10f)]
+    public async Task IntersectsShouldGiveTheSameAnswerFromTheRect(float x, float y, float width, float height)
+    {
+        Rect rectangle = new(x, y, width, height);
+        bool expected = _circle.Intersects(rectangle);
+
+        bool intersects = rectangle.Intersects(_circle);
+
+        await intersects.Should().BeEqualTo(expected);
     }
 
     [Test]
