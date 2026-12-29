@@ -13,8 +13,10 @@ namespace KappaDuck.Khaos.Tests.Events;
 
 internal sealed class EventConverterTests
 {
+    private const byte EastButton = 1;
     private const int EscapeScancode = 41;
     private const byte RightButton = 3;
+    private const byte RightXAxis = 2;
 
     private static readonly EventContext _unscaled = new(1f, 1f);
 
@@ -283,9 +285,10 @@ internal sealed class EventConverterTests
     [Test]
     public async Task TryConvertShouldReturnGamepadConnectedWithItsSeat()
     {
-        SDL_Event native = new(new SDL_GamepadDeviceEvent(SDL_EventType.GamepadAdded, 2));
+        SDL_Event native = new(new SDL_GamepadDeviceEvent(SDL_EventType.GamepadAdded, 7));
+        EventContext context = new(1f, 1f) { Seat = 2 };
 
-        _ = EventConverter.TryConvert(in native, in _unscaled, out Event e);
+        _ = EventConverter.TryConvert(in native, in context, out Event e);
 
         await (e is GamepadConnected { Seat: 2 }).Should().BeTrue();
     }
@@ -293,11 +296,105 @@ internal sealed class EventConverterTests
     [Test]
     public async Task TryConvertShouldReturnGamepadDisconnectedWithItsSeat()
     {
-        SDL_Event native = new(new SDL_GamepadDeviceEvent(SDL_EventType.GamepadRemoved, 2));
+        SDL_Event native = new(new SDL_GamepadDeviceEvent(SDL_EventType.GamepadRemoved, 7));
+        EventContext context = new(1f, 1f) { Seat = 2 };
+
+        _ = EventConverter.TryConvert(in native, in context, out Event e);
+
+        await (e is GamepadDisconnected { Seat: 2 }).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task TryConvertShouldReturnGamepadButtonPressedWithItsSeat()
+    {
+        SDL_Event native = new(new SDL_GamepadButtonEvent(SDL_EventType.GamepadButtonDown, 7, EastButton));
+        EventContext context = new(1f, 1f) { Seat = 1 };
+
+        _ = EventConverter.TryConvert(in native, in context, out Event e);
+
+        await (e is GamepadButtonPressed { Seat: 1 }).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task TryConvertShouldReturnGamepadButtonPressedWithItsButton()
+    {
+        SDL_Event native = new(new SDL_GamepadButtonEvent(SDL_EventType.GamepadButtonDown, 1, EastButton));
 
         _ = EventConverter.TryConvert(in native, in _unscaled, out Event e);
 
-        await (e is GamepadDisconnected { Seat: 2 }).Should().BeTrue();
+        await (e is GamepadButtonPressed { Button: GamepadButton.East }).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task TryConvertShouldReturnGamepadButtonReleasedWithItsSeat()
+    {
+        SDL_Event native = new(new SDL_GamepadButtonEvent(SDL_EventType.GamepadButtonUp, 7, EastButton));
+        EventContext context = new(1f, 1f) { Seat = 1 };
+
+        _ = EventConverter.TryConvert(in native, in context, out Event e);
+
+        await (e is GamepadButtonReleased { Seat: 1 }).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task TryConvertShouldReturnGamepadButtonReleasedWithItsButton()
+    {
+        SDL_Event native = new(new SDL_GamepadButtonEvent(SDL_EventType.GamepadButtonUp, 1, EastButton));
+
+        _ = EventConverter.TryConvert(in native, in _unscaled, out Event e);
+
+        await (e is GamepadButtonReleased { Button: GamepadButton.East }).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task TryConvertShouldReturnGamepadAxisMovedWithItsSeat()
+    {
+        SDL_Event native = new(new SDL_GamepadAxisEvent(7, RightXAxis, 32767));
+        EventContext context = new(1f, 1f) { Seat = 3 };
+
+        _ = EventConverter.TryConvert(in native, in context, out Event e);
+
+        await (e is GamepadAxisMoved { Seat: 3 }).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task TryConvertShouldReturnGamepadAxisMovedWithItsAxis()
+    {
+        SDL_Event native = new(new SDL_GamepadAxisEvent(3, RightXAxis, 32767));
+
+        _ = EventConverter.TryConvert(in native, in _unscaled, out Event e);
+
+        await (e is GamepadAxisMoved { Axis: GamepadAxis.RightX }).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task TryConvertShouldReturnGamepadAxisMovedWithOneForAStickPushedAllTheWayRight()
+    {
+        SDL_Event native = new(new SDL_GamepadAxisEvent(3, RightXAxis, 32767));
+
+        _ = EventConverter.TryConvert(in native, in _unscaled, out Event e);
+
+        await (e is GamepadAxisMoved { Value: 1f }).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task TryConvertShouldReturnGamepadAxisMovedWithMinusOneForAStickPushedAllTheWayLeft()
+    {
+        SDL_Event native = new(new SDL_GamepadAxisEvent(3, RightXAxis, -32768));
+
+        _ = EventConverter.TryConvert(in native, in _unscaled, out Event e);
+
+        await (e is GamepadAxisMoved { Value: -1f }).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task TryConvertShouldReturnGamepadAxisMovedWithZeroForAStickAtRest()
+    {
+        SDL_Event native = new(new SDL_GamepadAxisEvent(3, RightXAxis, 0));
+
+        _ = EventConverter.TryConvert(in native, in _unscaled, out Event e);
+
+        await (e is GamepadAxisMoved { Value: 0f }).Should().BeTrue();
     }
 
     [Test]

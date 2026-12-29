@@ -12,7 +12,7 @@ namespace KappaDuck.Khaos.Events;
 [KhaosEvent(SDL_EventType.GamepadRemoved)]
 public readonly record struct GamepadDisconnected(int Seat)
 {
-    internal GamepadDisconnected(in SDL_GamepadDeviceEvent native) : this((int)native.Which)
+    internal GamepadDisconnected(in SDL_GamepadDeviceEvent _, in EventContext context) : this(context.Seat)
     {
     }
 }

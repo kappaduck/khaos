@@ -8,4 +8,6 @@ internal readonly struct EventContext(float contentScale, float pixelDensity)
     internal float ContentScale { get; } = contentScale;
 
     internal float PixelDensity { get; } = pixelDensity;
+
+    internal int Seat { get; init; }
 }

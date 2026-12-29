@@ -33,6 +33,16 @@ internal sealed class EventAllocationTests
     }
 
     [Test]
+    public async Task DeconstructShouldNotAllocateInAPattern()
+    {
+        Event e = new(new GamepadButtonPressed(1, GamepadButton.Start));
+
+        long allocated = Allocated.By(e, static e => e is GamepadButtonPressed(GamepadButton.Start));
+
+        await allocated.Should().BeZero();
+    }
+
+    [Test]
     public async Task PlayerLookedAwayShouldNotAllocate()
     {
         Event e = new(new WindowMinimized());
