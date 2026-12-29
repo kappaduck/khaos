@@ -98,7 +98,7 @@ internal sealed class InputDevicesTests
     }
 
     [Test]
-    public async Task TryReleaseAMouseButtonShouldGiveTheReleaseOfAHeldButton()
+    public async Task TryReleaseMouseButtonShouldGiveTheReleaseOfAHeldButton()
     {
         _input.Apply(in _leftPressed);
 
@@ -108,7 +108,7 @@ internal sealed class InputDevicesTests
     }
 
     [Test]
-    public async Task TryReleaseAMouseButtonShouldReturnFalseWhenNoButtonIsHeld()
+    public async Task TryReleaseMouseButtonShouldReturnFalseWhenNoButtonIsHeld()
     {
         bool released = _input.TryReleaseMouseButton(out _);
 

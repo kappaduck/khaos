@@ -8,7 +8,7 @@ namespace KappaDuck.Khaos.Tests;
 [NotInParallel(Sequential.Engine)]
 internal sealed class GameClockTests
 {
-    private static readonly TimeSpan _halfASecond = TimeSpan.FromSeconds(0.5);
+    private static readonly TimeSpan _halfSecond = TimeSpan.FromSeconds(0.5);
 
     private readonly GameClock _clock = new LoopClock(new LoopOptions(), SteppedClock.Frequency).Clock;
 
@@ -58,7 +58,7 @@ internal sealed class GameClockTests
     [Test]
     public async Task FreezeShouldFreezeTheClock()
     {
-        _clock.Freeze(_halfASecond);
+        _clock.Freeze(_halfSecond);
 
         await _clock.Frozen.Should().BeTrue();
     }
@@ -74,7 +74,7 @@ internal sealed class GameClockTests
     [Test]
     public async Task FreezeShouldThrowForANegativeDuration()
     {
-        await Assert.That(() => _clock.Freeze(-_halfASecond))
+        await Assert.That(() => _clock.Freeze(-_halfSecond))
                     .ThrowsExactly<ArgumentOutOfRangeException>()
                     .WithParameterName("duration");
     }
@@ -82,7 +82,7 @@ internal sealed class GameClockTests
     [Test]
     public async Task FreezeShouldThrowOnAnotherThread()
     {
-        await Assert.That(() => OtherThread.Call(() => _clock.Freeze(_halfASecond)))
+        await Assert.That(() => OtherThread.Call(() => _clock.Freeze(_halfSecond)))
                     .ThrowsExactly<InvalidOperationException>()
                     .WithMessageContaining("one thread");
     }

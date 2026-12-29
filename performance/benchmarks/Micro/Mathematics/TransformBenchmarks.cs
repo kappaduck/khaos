@@ -74,7 +74,7 @@ public class TransformBenchmarks
     }
 
     [Benchmark]
-    public float CreateRotationAroundACenter()
+    public float CreateRotationAroundCenter()
     {
         float sum = 0f;
 

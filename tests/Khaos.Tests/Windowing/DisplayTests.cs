@@ -289,9 +289,9 @@ internal sealed class DisplayTests : IDisposable
     {
         IReadOnlyList<Display> screens = Display.GetAll();
 
-        bool everyKeyFindsItsScreen = screens.All(static screen => Display.Find(screen.Key) == screen);
+        bool everyKeyFindsScreen = screens.All(static screen => Display.Find(screen.Key) == screen);
 
-        await everyKeyFindsItsScreen.Should().BeTrue();
+        await everyKeyFindsScreen.Should().BeTrue();
     }
 
     [Test]

@@ -100,7 +100,7 @@ public sealed class AssetFolderGenerator : IIncrementalGenerator
         using (builder.AppendBlock($"static partial class {Identifiers.Escape(files.Class.Name)}"))
         {
             EmitNames(builder, tree.Root, "static ");
-            EmitNamesOfTheGame(builder, tree.Root);
+            EmitGameNames(builder, tree.Root);
 
             foreach (AssetFolder folder in tree.AllFolders.Skip(1))
             {
@@ -117,7 +117,7 @@ public sealed class AssetFolderGenerator : IIncrementalGenerator
         return builder.ToString();
     }
 
-    private static void EmitNamesOfTheGame(CodeSourceBuilder builder, AssetFolder root)
+    private static void EmitGameNames(CodeSourceBuilder builder, AssetFolder root)
     {
         if (!AssetPaths.IsGameName(root.Name) || (root.Folders.Count == 0 && root.Files.Count == 0))
             return;

@@ -217,9 +217,9 @@ internal sealed class GameRunnerTests
     public void RunShouldDisposeTheServicesWhenTheEngineCannotStart()
     {
         IDisposableMock services = IDisposable.Mock();
-        GraphicsOptions notAScaling = new() { VSync = VSync.Disabled, Scaling = (Scaling)99 };
+        GraphicsOptions unknownScaling = new() { VSync = VSync.Disabled, Scaling = (Scaling)99 };
 
-        EngineArguments arguments = TestEngine.ArgumentsOf(_game) with { Graphics = notAScaling, Services = services.Object };
+        EngineArguments arguments = TestEngine.ArgumentsOf(_game) with { Graphics = unknownScaling, Services = services.Object };
 
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => arguments.ToRunner().Run());
 

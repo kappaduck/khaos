@@ -87,7 +87,7 @@ internal static class CustomEventRules
         if (cases.Count > MaxEvents)
             problems.Add(Diagnostic.Create(Descriptors.EventGroupTooLarge, location, type.Name, cases.Count));
 
-        if (IsNamedLikeACustomEventMember(type.Name, compilation))
+        if (IsNamedLikeCustomEventMember(type.Name, compilation))
             problems.Add(Diagnostic.Create(Descriptors.EventGroupName, location, type.Name));
 
         if (cases.Count == 0)
@@ -128,7 +128,7 @@ internal static class CustomEventRules
     private static AttributeData? FindAttribute(INamedTypeSymbol type)
         => type.GetAttributes().FirstOrDefault(static attribute => string.Equals(attribute.AttributeClass?.ToDisplayString(), AttributeName, StringComparison.Ordinal));
 
-    private static bool IsNamedLikeACustomEventMember(string name, Compilation compilation)
+    private static bool IsNamedLikeCustomEventMember(string name, Compilation compilation)
     {
         INamedTypeSymbol? customEvent = compilation.GetTypeByMetadataName(CustomEventName);
 
