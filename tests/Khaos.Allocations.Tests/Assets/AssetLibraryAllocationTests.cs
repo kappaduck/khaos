@@ -46,6 +46,16 @@ internal sealed class AssetLibraryAllocationTests : IDisposable
     }
 
     [Test]
+    public async Task RefreshShouldNotAllocateWithoutAChange()
+    {
+        _assets.Follow(new ChangedAssetQueue(TimeProvider.System));
+
+        long allocated = Allocated.By(_assets, static assets => assets.Refresh());
+
+        await allocated.Should().BeZero();
+    }
+
+    [Test]
     public async Task LoadShouldNotAllocateForATextAlreadyLoaded()
     {
         _ = _assets.Load(Asset.Text(TestAssets.Harbor));

@@ -24,6 +24,7 @@ public sealed partial class AssetLibrary
     private readonly List<IDisposable> _replaced = [];
     private readonly Dictionary<string, Texture> _textures = [];
 
+    private ChangedAssetQueue? _changedAssets;
     private ILogger _logger = NullLogger.Instance;
     private Renderer? _renderer;
     private string _root = string.Empty;
@@ -70,6 +71,17 @@ public sealed partial class AssetLibrary
         _logger = logger;
     }
 
+    internal void Follow(ChangedAssetQueue queue) => _changedAssets = queue;
+
+    internal void Refresh()
+    {
+        if (!DiagnosticsFeature.IsSupported || _changedAssets is not { Pending: true } queue || _renderer is not { } renderer)
+            return;
+
+        foreach (ChangedAsset asset in queue.TakeQuiet())
+            Refresh(renderer, queue, asset);
+    }
+
     internal void Reload()
     {
         if (_renderer is not { } renderer)
@@ -94,6 +106,43 @@ public sealed partial class AssetLibrary
         _unloaded = true;
 
         DisposeAll(disposables);
+    }
+
+    private void Refresh(Renderer renderer, ChangedAssetQueue queue, ChangedAsset asset)
+    {
+        string copy = Path.Combine(_root, asset.Key);
+
+        (object Loader, string Path)[] names = [.. _files.Keys.Where(name => string.Equals(KeyOf(name.Path), asset.Key, StringComparison.Ordinal))];
+        bool loaded = _textures.TryGetValue(asset.Key, out Texture? texture) || names.Length > 0;
+
+        if (!File.Exists(asset.File) || (!loaded && !File.Exists(copy)))
+            return;
+
+        try
+        {
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+            File.Copy(asset.File, copy, true);
+
+            texture?.Reload(renderer);
+        }
+        catch (IOException) when (queue.TryAgain(asset))
+        {
+            return;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or KhaosException)
+        {
+            NotLoadedAgain(_logger, asset.Key, exception.Message);
+            return;
+        }
+
+        foreach ((object Loader, string Path) name in names)
+        {
+            if (_files.Remove(name, out object? replaced) && replaced is IDisposable disposable)
+                _replaced.Add(disposable);
+        }
+
+        if (loaded)
+            LoadedAgain(_logger, asset.Key);
     }
 
     private static void DisposeAll(IDisposable[] disposables)
@@ -289,6 +338,12 @@ public sealed partial class AssetLibrary
 
         return part;
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "{Path} changed, so the game uses the new one.")]
+    private static partial void LoadedAgain(ILogger logger, string path);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "{Path} changed, but the game keeps the old one. {Reason}")]
+    private static partial void NotLoadedAgain(ILogger logger, string path, string reason);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The image {Path} is not there yet, so the game shows a placeholder of {Width} × {Height}.")]
     private static partial void PlaceholderShown(ILogger logger, string path, int width, int height);
