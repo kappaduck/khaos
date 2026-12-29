@@ -32,4 +32,13 @@ public sealed class GamepadOptions
     /// In the settings, the key is <c>input:gamepads:mappingsPath</c>. A relative path starts from the folder of the game.
     /// </remarks>
     public string? MappingsPath { get; set; }
+
+    /// <summary>
+    /// Gets or sets how strong every rumble is, from 0, which is none, to 1, the default.
+    /// </summary>
+    /// <remarks>
+    /// In the settings, the key is <c>input:gamepads:rumbleStrength</c>. A game can change it for one gamepad while it runs,
+    /// with <see cref="Gamepad.RumbleStrength"/>.
+    /// </remarks>
+    public float RumbleStrength { get; set; } = 1f;
 }

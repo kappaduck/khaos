@@ -29,19 +29,23 @@ internal sealed class InputSettings(IConfigurationSection section) : SettingRead
 
         gamepads.DeadZone = ReadSingle("gamepads:deadZone", gamepads.DeadZone);
         gamepads.Enabled = ReadBoolean("gamepads:enabled", gamepads.Enabled);
+        gamepads.RumbleStrength = ReadSingle("gamepads:rumbleStrength", gamepads.RumbleStrength);
 
         if (Section["gamepads:mappingsPath"] is string mappings)
             gamepads.MappingsPath = string.IsNullOrWhiteSpace(mappings) ? null : mappings;
 
         options.ActionBindings = ActionsOf(Section.GetSection(ActionsSection)) ?? options.ActionBindings;
 
-        if (gamepads.DeadZone is >= 0f and <= RadialDeadZone.Largest)
+        CheckRange("gamepads:deadZone", gamepads.DeadZone, RadialDeadZone.Largest);
+        CheckRange("gamepads:rumbleStrength", gamepads.RumbleStrength, 1f);
+    }
+
+    private void CheckRange(string key, float value, float largest)
+    {
+        if (value >= 0f && value <= largest)
             return;
 
-        string value = gamepads.DeadZone.ToString(CultureInfo.InvariantCulture);
-        string largest = RadialDeadZone.Largest.ToString(CultureInfo.InvariantCulture);
-
-        Fail($"The setting {InputOptions.Section}:gamepads:deadZone must be between 0 and {largest}, but it is {value}");
+        Fail(string.Create(CultureInfo.InvariantCulture, $"The setting {InputOptions.Section}:{key} must be between 0 and {largest}, but it is {value}"));
     }
 
     private static Dictionary<string, string?[]>? ActionsOf(IConfigurationSection section)

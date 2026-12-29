@@ -8,6 +8,8 @@ namespace KappaDuck.Khaos.Allocations.Tests.Input;
 
 internal sealed class GamepadAllocationTests
 {
+    private static readonly RumbleEffect _fade = RumbleEffect.Fade(1f, 0f, TimeSpan.FromMinutes(1));
+
     private readonly GamepadSeats _gamepads = new();
 
     [Test]
@@ -86,6 +88,14 @@ internal sealed class GamepadAllocationTests
     public async Task GetLabelShouldNotAllocate()
     {
         long allocated = Allocated.By(_gamepads[0], static gamepad => gamepad.GetLabel(GamepadButton.South));
+
+        await allocated.Should().BeZero();
+    }
+
+    [Test]
+    public async Task RumbleShouldNotAllocateOnAnEmptySeat()
+    {
+        long allocated = Allocated.By(_gamepads[0], static gamepad => gamepad.Rumble(in _fade));
 
         await allocated.Should().BeZero();
     }
@@ -185,6 +195,14 @@ internal sealed class GamepadAllocationTests
     public async Task EndFrameShouldNotAllocate()
     {
         long allocated = Allocated.By(_gamepads, static gamepads => gamepads.EndFrame());
+
+        await allocated.Should().BeZero();
+    }
+
+    [Test]
+    public async Task AdvanceRumbleShouldNotAllocate()
+    {
+        long allocated = Allocated.By(_gamepads, static gamepads => gamepads.AdvanceRumble(0.016f));
 
         await allocated.Should().BeZero();
     }

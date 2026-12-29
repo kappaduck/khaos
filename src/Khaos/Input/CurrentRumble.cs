@@ -39,7 +39,7 @@ internal struct CurrentRumble
 
         _elapsed += seconds;
 
-        if (_elapsed > _effect.Seconds)
+        if (_elapsed >= _effect.Seconds)
         {
             _playing = false;
             return true;

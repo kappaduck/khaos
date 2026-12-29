@@ -12,6 +12,10 @@ internal sealed class GameLoopGamepadAllocationTests : IDisposable
 {
     private const short HalfWay = 16384;
 
+    private static readonly RumbleEffect _fade = RumbleEffect.Fade(1f, 0f, TimeSpan.FromMinutes(1));
+    private static readonly TimeSpan _oneSecond = TimeSpan.FromSeconds(1);
+    private static readonly RumbleEffect _pulses = RumbleEffect.Pulse(1f, TimeSpan.FromSeconds(0.25), 1000);
+
     private readonly SteppedClock _clock = new();
     private readonly SpyGame _game = new();
 
@@ -79,9 +83,69 @@ internal sealed class GameLoopGamepadAllocationTests : IDisposable
     }
 
     [Test]
+    public async Task IterateShouldNotAllocateWhileAFadePlays()
+    {
+        _game.Gamepads[0].Rumble(in _fade);
+
+        long allocated = Allocated.By((_loop, _clock), static state =>
+        {
+            state._clock.Advance(SteppedClock.Frequency / 4);
+            state._loop.Iterate();
+        });
+
+        await allocated.Should().BeZero();
+    }
+
+    [Test]
+    public async Task IterateShouldNotAllocateWhilePulsesPlay()
+    {
+        _game.Gamepads[0].Rumble(in _pulses);
+
+        long allocated = Allocated.By((_loop, _clock), static state =>
+        {
+            state._clock.Advance(SteppedClock.Frequency / 4);
+            state._loop.Iterate();
+        });
+
+        await allocated.Should().BeZero();
+    }
+
+    [Test]
     public async Task SetLightShouldNotAllocate()
     {
         long allocated = Allocated.By(_game.Gamepads[0], static gamepad => gamepad.SetLight(Color.Gold));
+
+        await allocated.Should().BeZero();
+    }
+
+    [Test]
+    public async Task RumbleShouldNotAllocate()
+    {
+        long allocated = Allocated.By((_game.Gamepads[0], _oneSecond), static state => state.Item1.Rumble(1f, 0.5f, state._oneSecond));
+
+        await allocated.Should().BeZero();
+    }
+
+    [Test]
+    public async Task RumbleShouldNotAllocateWithAnEffect()
+    {
+        long allocated = Allocated.By(_game.Gamepads[0], static gamepad => gamepad.Rumble(in _fade));
+
+        await allocated.Should().BeZero();
+    }
+
+    [Test]
+    public async Task RumbleTriggersShouldNotAllocate()
+    {
+        long allocated = Allocated.By((_game.Gamepads[0], _oneSecond), static state => state.Item1.RumbleTriggers(1f, 0.5f, state._oneSecond));
+
+        await allocated.Should().BeZero();
+    }
+
+    [Test]
+    public async Task StopRumbleShouldNotAllocate()
+    {
+        long allocated = Allocated.By(_game.Gamepads[0], static gamepad => gamepad.StopRumble());
 
         await allocated.Should().BeZero();
     }

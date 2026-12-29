@@ -93,6 +93,26 @@ internal sealed class InputOptionsTests
     }
 
     [Test]
+    public async Task ValueShouldThrowWhenTheRumbleStrengthIsAboveOne()
+    {
+        IConfiguration configuration = Configuration(new() { ["input:gamepads:rumbleStrength"] = "1.5" });
+
+        OptionsValidationException exception = Assert.ThrowsExactly<OptionsValidationException>(() => Resolve(configuration, static _ => { }));
+
+        await exception.Message.Should().Contain("input:gamepads:rumbleStrength must be between 0 and 1, but it is 1.5");
+    }
+
+    [Test]
+    public async Task PostConfigureShouldLetConfigurationReplaceTheRumbleStrength()
+    {
+        IConfiguration configuration = Configuration(new() { ["input:gamepads:rumbleStrength"] = "0.2" });
+
+        InputOptions options = Resolve(configuration, static input => input.Gamepads.RumbleStrength = 0.3f);
+
+        await options.Gamepads.RumbleStrength.Should().BeEqualTo(0.2f);
+    }
+
+    [Test]
     public async Task ValueShouldThrowWhenTheDeadZoneIsNegative()
     {
         IConfiguration configuration = Configuration(new() { ["input:gamepads:deadZone"] = "-0.1" });

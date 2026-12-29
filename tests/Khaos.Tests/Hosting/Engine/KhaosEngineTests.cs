@@ -363,4 +363,16 @@ internal sealed class KhaosEngineTests : IDisposable
 
         await gamepads.Min(static gamepad => gamepad.DeadZone).Should().BeEqualTo(0.3f);
     }
+
+    [Test]
+    public async Task StartShouldGiveTheRumbleStrengthOfTheOptionsToEveryGamepad()
+    {
+        GamepadSeats gamepads = new();
+        InputOptions input = new();
+        input.Gamepads.RumbleStrength = 0.3f;
+
+        using RunningLoop loop = TestEngine.Start(_game, gamepads, input);
+
+        await gamepads.Min(static gamepad => gamepad.RumbleStrength).Should().BeEqualTo(0.3f);
+    }
 }
