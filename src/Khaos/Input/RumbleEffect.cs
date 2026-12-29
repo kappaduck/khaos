@@ -5,7 +5,7 @@ namespace KappaDuck.Khaos.Input;
 
 /// <summary>
 /// A rumble that changes over time, such as a few short hits or a rumble that dies out. Play it with
-/// <see cref="Gamepad.Rumble(in RumbleEffect)"/>.
+/// <see cref="Gamepad.Rumble(RumbleEffect)"/>.
 /// </summary>
 public readonly record struct RumbleEffect
 {

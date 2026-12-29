@@ -85,7 +85,7 @@ internal sealed class GameLoopGamepadAllocationTests : IDisposable
     [Test]
     public async Task IterateShouldNotAllocateWhileAFadePlays()
     {
-        _game.Gamepads[0].Rumble(in _fade);
+        _game.Gamepads[0].Rumble(_fade);
 
         long allocated = Allocated.By((_loop, _clock), static state =>
         {
@@ -99,7 +99,7 @@ internal sealed class GameLoopGamepadAllocationTests : IDisposable
     [Test]
     public async Task IterateShouldNotAllocateWhilePulsesPlay()
     {
-        _game.Gamepads[0].Rumble(in _pulses);
+        _game.Gamepads[0].Rumble(_pulses);
 
         long allocated = Allocated.By((_loop, _clock), static state =>
         {
@@ -129,7 +129,7 @@ internal sealed class GameLoopGamepadAllocationTests : IDisposable
     [Test]
     public async Task RumbleShouldNotAllocateWithAnEffect()
     {
-        long allocated = Allocated.By(_game.Gamepads[0], static gamepad => gamepad.Rumble(in _fade));
+        long allocated = Allocated.By(_game.Gamepads[0], static gamepad => gamepad.Rumble(_fade));
 
         await allocated.Should().BeZero();
     }

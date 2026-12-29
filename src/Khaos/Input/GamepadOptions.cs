@@ -4,7 +4,7 @@
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>
-/// How the game reads gamepads: whether they are on, the dead zone of their sticks, and extra mappings.
+/// Whether the game reads gamepads, the dead zone of their sticks, the strength of their rumble, and extra mappings.
 /// </summary>
 public sealed class GamepadOptions
 {

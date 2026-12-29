@@ -31,7 +31,7 @@ internal sealed class GameLoopRumbleTests : IDisposable
         using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
         using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
 
-        _gamepads[0].Rumble(in _fade);
+        _gamepads[0].Rumble(_fade);
 
         await (plugged.StrongMotor, plugged.WeakMotor).Should().BeEqualTo((Full, Full));
     }
@@ -41,7 +41,7 @@ internal sealed class GameLoopRumbleTests : IDisposable
     {
         using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
         using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
-        _gamepads[0].Rumble(in _fade);
+        _gamepads[0].Rumble(_fade);
 
         _gamepads[0].Rumble(0f, 1f, _oneSecond);
 
@@ -53,7 +53,7 @@ internal sealed class GameLoopRumbleTests : IDisposable
     {
         using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
 
-        await Assert.That(() => _gamepads[0].Rumble(in _fade))
+        await Assert.That(() => _gamepads[0].Rumble(_fade))
                     .ThrowsNothing();
     }
 
@@ -62,7 +62,7 @@ internal sealed class GameLoopRumbleTests : IDisposable
     {
         using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
         using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
-        _gamepads[0].Rumble(in _fade);
+        _gamepads[0].Rumble(_fade);
 
         _clock.Advance(QuarterSecond);
         _ = loop.Iterate();
@@ -75,7 +75,7 @@ internal sealed class GameLoopRumbleTests : IDisposable
     {
         using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
         using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
-        _gamepads[0].Rumble(in _fade);
+        _gamepads[0].Rumble(_fade);
         _game.Object.Clock.Freeze(_oneSecond);
 
         _clock.Advance(QuarterSecond);
@@ -89,7 +89,7 @@ internal sealed class GameLoopRumbleTests : IDisposable
     {
         using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
         using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
-        _gamepads[0].Rumble(in _twoPulses);
+        _gamepads[0].Rumble(_twoPulses);
 
         _clock.Advance(QuarterSecond);
         _ = loop.Iterate();
@@ -102,7 +102,7 @@ internal sealed class GameLoopRumbleTests : IDisposable
     {
         using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
         using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
-        _gamepads[0].Rumble(in _twoPulses);
+        _gamepads[0].Rumble(_twoPulses);
         _clock.Advance(QuarterSecond);
         _ = loop.Iterate();
 
@@ -117,7 +117,7 @@ internal sealed class GameLoopRumbleTests : IDisposable
     {
         using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
         using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
-        _gamepads[0].Rumble(in _halfSecond);
+        _gamepads[0].Rumble(_halfSecond);
         _clock.Advance(QuarterSecond);
         _ = loop.Iterate();
 
@@ -132,7 +132,7 @@ internal sealed class GameLoopRumbleTests : IDisposable
     {
         using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
         using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
-        _gamepads[0].Rumble(in _halfSecond);
+        _gamepads[0].Rumble(_halfSecond);
 
         _clock.Advance(QuarterSecond);
         _ = loop.Iterate();
@@ -145,7 +145,7 @@ internal sealed class GameLoopRumbleTests : IDisposable
     {
         using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
         using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
-        _gamepads[0].Rumble(in _twoPulses);
+        _gamepads[0].Rumble(_twoPulses);
         _gamepads[0].StopRumble();
 
         _clock.Advance(QuarterSecond);
@@ -161,7 +161,7 @@ internal sealed class GameLoopRumbleTests : IDisposable
     {
         using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
         using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
-        _gamepads[0].Rumble(in _halfSecond);
+        _gamepads[0].Rumble(_halfSecond);
         Event minimized = new(new WindowMinimized());
 
         loop.Dispatch(in minimized);
@@ -187,7 +187,7 @@ internal sealed class GameLoopRumbleTests : IDisposable
     {
         using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
         using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
-        _gamepads[0].Rumble(in _halfSecond);
+        _gamepads[0].Rumble(_halfSecond);
         Event minimized = new(new WindowMinimized());
         Event restored = new(new WindowRestored());
         loop.Dispatch(in minimized);
@@ -203,7 +203,7 @@ internal sealed class GameLoopRumbleTests : IDisposable
     {
         using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
         using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
-        _gamepads[0].Rumble(in _fade);
+        _gamepads[0].Rumble(_fade);
         _clock.Advance(QuarterSecond);
         _ = loop.Iterate();
         Event minimized = new(new WindowMinimized());
@@ -238,7 +238,7 @@ internal sealed class GameLoopRumbleTests : IDisposable
     {
         using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
         using VirtualGamepad first = VirtualGamepad.AttachTo(loop);
-        _gamepads[0].Rumble(in _twoPulses);
+        _gamepads[0].Rumble(_twoPulses);
         first.Detach();
         VirtualGamepad.DeliverEventsTo(loop);
         using VirtualGamepad second = VirtualGamepad.AttachTo(loop);
@@ -256,7 +256,7 @@ internal sealed class GameLoopRumbleTests : IDisposable
     {
         RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
         using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
-        _gamepads[0].Rumble(in _halfSecond);
+        _gamepads[0].Rumble(_halfSecond);
 
         loop.Dispose();
 
@@ -280,7 +280,7 @@ internal sealed class GameLoopRumbleTests : IDisposable
     {
         using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
         using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
-        _gamepads[0].Rumble(in _halfSecond);
+        _gamepads[0].Rumble(_halfSecond);
         Event hidden = new(new WindowHidden());
 
         loop.Dispatch(in hidden);

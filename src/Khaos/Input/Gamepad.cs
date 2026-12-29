@@ -159,7 +159,7 @@ public sealed class Gamepad
     /// when the gamepad has no motor.
     /// </summary>
     /// <param name="effect">The effect to play, from its start.</param>
-    public void Rumble(in RumbleEffect effect)
+    public void Rumble(RumbleEffect effect)
     {
         GameThread.ThrowIfNotCurrent();
 

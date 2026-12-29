@@ -95,7 +95,7 @@ internal sealed class GamepadAllocationTests
     [Test]
     public async Task RumbleShouldNotAllocateOnAnEmptySeat()
     {
-        long allocated = Allocated.By(_gamepads[0], static gamepad => gamepad.Rumble(in _fade));
+        long allocated = Allocated.By(_gamepads[0], static gamepad => gamepad.Rumble(_fade));
 
         await allocated.Should().BeZero();
     }

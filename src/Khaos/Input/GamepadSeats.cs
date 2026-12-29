@@ -283,7 +283,7 @@ public sealed partial class GamepadSeats : IReadOnlyList<Gamepad>
     [LoggerMessage(Level = LogLevel.Warning, Message = "A gamepad was plugged in, but the {Seats} seats are taken. The game does not read it.")]
     private static partial void NoFreeSeat(ILogger logger, int seats);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "A gamepad was plugged in, but it could not be opened ({Reason}). The game does not read it.")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "A gamepad was plugged in, but it could not be opened ({Reason}). The game reads it if it connects again.")]
     private static partial void NotOpened(ILogger logger, string reason);
 
     /// <summary>
