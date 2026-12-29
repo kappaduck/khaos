@@ -26,13 +26,13 @@ internal sealed class Comet() : Game2D(960, 540)
         Background = Color.DimGray;
     }
 
-    protected override void OnEvent(in Event e)
+    protected override void OnEvent(Event e)
     {
         if (e is GamepadConnected or GamepadDisconnected)
             Background = Gamepads.ConnectedCount > 0 ? Color.MidnightBlue : Color.DimGray;
     }
 
-    protected override void FixedUpdate(in GameTime time)
+    protected override void FixedUpdate(GameTime time)
     {
         Point moved = _comet + (Pad.LeftStick * Speed * time.Delta);
         _comet = moved.Clamp(Bounds.Grow(-Radius));
@@ -49,13 +49,13 @@ internal sealed class Comet() : Game2D(960, 540)
         _flash = MathF.Max(0f, _flash - (3f * time.Delta));
     }
 
-    protected override void Update(in GameTime time)
+    protected override void Update(GameTime time)
     {
         if (Keyboard.WasPressed(Scancode.Escape))
             Exit();
     }
 
-    protected override void Draw(Canvas canvas, in Frame frame)
+    protected override void Draw(Canvas canvas, Frame frame)
     {
         float radius = Radius * (1f + (2f * Pad.RightTrigger));
 

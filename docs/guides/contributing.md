@@ -208,6 +208,10 @@ Each rule says where it is checked. A rule the build checks needs no reviewer.
   RCS1126 and IDE0011.
 - No article in a name, `HasGame` rather than `HasAGame`, and `EmitGameNames` rather than `EmitNamesOfTheGame`. The name
   of a test keeps its articles, since it reads as a sentence. Checked in review.
+- A struct goes by value in the public API. `in` is accepted there only when a benchmark proves that it makes a game faster,
+  and the pull request shows it. Inside Khaos, `in` is for a `readonly struct` over 16 bytes that goes through
+  several calls on a hot path, such as an event, for the constructor of an event (KHI015), and for a P/Invoke that wants an
+  address. Checked in review.
 - Members in this order, checked in review: constants and fields, constructors, properties, operators, methods, then
   nested types. Within each, public first and private last, static before instance. Public and internal properties and
   methods are sorted A–Z. Private methods come in the order they are needed, each one near the first that calls it. In a

@@ -139,7 +139,8 @@ on that hot path, and picks signatures that keep it free:
 - `IReadOnlyList<T>`, `IReadOnlyCollection<T>` or `IEnumerable<T>` only on cold paths. Never `List<T>`, nor an array
   that exposes internal state. A `foreach` over an interface boxes its enumerator: one allocation per loop, per frame.
 - `ReadOnlyMemory<T>` only for an `async` method, where a span cannot go.
-- `readonly struct` for small values, passed with `in` when they are large.
+- `readonly struct` for small values. A struct goes by value in the public API, even a large one. `in` there is the
+  exception, only when a measure proves that it makes a game faster; the design keeps the proof.
 
 ## Questions about the code
 

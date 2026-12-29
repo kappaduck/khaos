@@ -36,9 +36,9 @@ internal sealed class HostedGame : Game2D, IDisposable
 
     protected internal override void Initialize() => TitleAtStart = Window.Title;
 
-    protected internal override void FixedUpdate(in GameTime time) => FixedSteps++;
+    protected internal override void FixedUpdate(GameTime time) => FixedSteps++;
 
-    protected internal override void Draw(Canvas canvas, in Frame frame)
+    protected internal override void Draw(Canvas canvas, Frame frame)
     {
         VSync = SDLRender.ReadVSync(Window);
         Exit();

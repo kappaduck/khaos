@@ -25,7 +25,7 @@ internal sealed class Stamps() : Game2D(960, 540)
         Mouse.CursorVisible = false;
     }
 
-    protected override void Update(in GameTime time)
+    protected override void Update(GameTime time)
     {
         _brush = Math.Clamp(_brush + (4f * Mouse.Wheel.Y), SmallestBrush, LargestBrush);
 
@@ -45,7 +45,7 @@ internal sealed class Stamps() : Game2D(960, 540)
         _stamps = Math.Min(_stamps + 1, _centers.Length);
     }
 
-    protected override void Draw(Canvas canvas, in Frame frame)
+    protected override void Draw(Canvas canvas, Frame frame)
     {
         for (int i = 0; i < _stamps; i++)
             canvas.Fill(new Circle(_centers[i], _radii[i]), Color.Coral);

@@ -18,16 +18,16 @@ internal sealed class SpyGame() : Game2D("Rubber Duck!", 320, 180)
 
     internal Action<SpyGame, Event>? OnEventReceived { get; init; }
 
-    protected internal override void Draw(Canvas canvas, in Frame frame)
+    protected internal override void Draw(Canvas canvas, Frame frame)
     {
         Draws++;
 
         OnDraw?.Invoke(this);
     }
 
-    protected internal override void FixedUpdate(in GameTime time) => FixedSteps++;
+    protected internal override void FixedUpdate(GameTime time) => FixedSteps++;
 
-    protected internal override void OnEvent(in Event e) => OnEventReceived?.Invoke(this, e);
+    protected internal override void OnEvent(Event e) => OnEventReceived?.Invoke(this, e);
 
-    protected internal override void Update(in GameTime time) => Updates++;
+    protected internal override void Update(GameTime time) => Updates++;
 }

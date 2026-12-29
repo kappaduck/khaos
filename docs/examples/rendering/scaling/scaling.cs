@@ -20,9 +20,9 @@ internal sealed class Harbor() : Game2D(320, 180)
 
     protected override void Initialize() => Background = Color.MidnightBlue;
 
-    protected override void Update(in GameTime time) => _swell = 3f * (float)Math.Sin(time.Total * 2.0);
+    protected override void Update(GameTime time) => _swell = 3f * (float)Math.Sin(time.Total * 2.0);
 
-    protected override void Draw(Canvas canvas, in Frame frame)
+    protected override void Draw(Canvas canvas, Frame frame)
     {
         canvas.Fill(new Circle(new Point(262f, 38f), 14f), Color.Khaki);
         canvas.Fill(new Rect(0f, 128f, 320f, 52f), Color.Teal);

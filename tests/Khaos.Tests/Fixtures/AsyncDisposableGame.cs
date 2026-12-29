@@ -17,5 +17,5 @@ internal sealed class AsyncDisposableGame : Game2D, IAsyncDisposable
         return ValueTask.CompletedTask;
     }
 
-    protected internal override void Draw(Canvas canvas, in Frame frame) => Exit();
+    protected internal override void Draw(Canvas canvas, Frame frame) => Exit();
 }

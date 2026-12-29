@@ -6,7 +6,7 @@ using KappaDuck.Khaos.Events.Internals;
 namespace KappaDuck.Khaos.Events;
 
 /// <summary>
-/// An event the game sent itself with <see cref="EventQueue.TryPush{T}(in T)"/>. Read what it carries with
+/// An event the game sent itself with <see cref="EventQueue.TryPush{T}(T)"/>. Read what it carries with
 /// <see cref="TryGet{T}(out T)"/>, inside <c>OnEvent</c>.
 /// </summary>
 [KhaosEvent(SDL_EventType.User, SDL_EventType.Last)]

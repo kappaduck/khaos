@@ -13,7 +13,7 @@ internal sealed class Lamp() : Game2D(960, 540)
 
     protected override void Initialize() => Background = Color.DarkSlateGray;
 
-    protected override void OnEvent(in Event e)
+    protected override void OnEvent(Event e)
     {
         switch (e)
         {
@@ -47,5 +47,5 @@ internal sealed class Lamp() : Game2D(960, 540)
         }
     }
 
-    protected override void Draw(Canvas canvas, in Frame frame) => canvas.Fill(new Circle(Bounds.Center, 120f), _light);
+    protected override void Draw(Canvas canvas, Frame frame) => canvas.Fill(new Circle(Bounds.Center, 120f), _light);
 }

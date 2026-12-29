@@ -9,7 +9,7 @@ return KhaosApplication.CreateBuilder(args)
 
 internal sealed class Sunset() : Game2D(960, 540)
 {
-    protected override void Update(in GameTime time)
+    protected override void Update(GameTime time)
     {
         if (Keyboard.WasPressed(Scancode.Escape))
             Exit();
@@ -18,5 +18,5 @@ internal sealed class Sunset() : Game2D(960, 540)
         Background = Color.Lerp(Color.Teal, Color.Crimson, amount);
     }
 
-    protected override void Draw(Canvas canvas, in Frame frame) => canvas.Fill(new Circle(Bounds.Center, 60f), Color.White);
+    protected override void Draw(Canvas canvas, Frame frame) => canvas.Fill(new Circle(Bounds.Center, 60f), Color.White);
 }

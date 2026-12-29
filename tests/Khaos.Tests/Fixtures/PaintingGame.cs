@@ -10,7 +10,7 @@ internal sealed class PaintingGame() : Game2D("Painting", 320, 180)
 {
     internal Color? Corner { get; private set; }
 
-    protected internal override void Draw(Canvas canvas, in Frame frame)
+    protected internal override void Draw(Canvas canvas, Frame frame)
     {
         canvas.Clear(Color.Teal);
         Corner = SDLRender.ReadPixel(Window, 0, 0);

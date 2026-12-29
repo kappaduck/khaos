@@ -20,13 +20,13 @@ internal sealed class FrameGame() : Game2D("Benchmarks", 1280, 720)
 
     internal SizeI WindowSize { get; private set; }
 
-    protected internal override void Draw(Canvas canvas, in Frame frame)
+    protected internal override void Draw(Canvas canvas, Frame frame)
     {
     }
 
-    protected internal override void FixedUpdate(in GameTime time) => Height += 9.81f * time.Delta;
+    protected internal override void FixedUpdate(GameTime time) => Height += 9.81f * time.Delta;
 
-    protected internal override void OnEvent(in Event e)
+    protected internal override void OnEvent(Event e)
     {
         switch (e)
         {
@@ -44,5 +44,5 @@ internal sealed class FrameGame() : Game2D("Benchmarks", 1280, 720)
         }
     }
 
-    protected internal override void Update(in GameTime time) => Seconds = time.Total;
+    protected internal override void Update(GameTime time) => Seconds = time.Total;
 }

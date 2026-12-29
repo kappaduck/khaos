@@ -36,7 +36,7 @@ internal sealed class KhaosFrameworkTests
         {
             protected override void Initialize() => _ = Assets.Load(Assets.Sprites.Duck);
 
-            protected override void Draw(Canvas canvas, in KappaDuck.Khaos.Frame frame) => canvas.Draw(Assets.Load(Assets.Ball), Bounds.Center);
+            protected override void Draw(Canvas canvas, KappaDuck.Khaos.Frame frame) => canvas.Draw(Assets.Load(Assets.Ball), Bounds.Center);
         }
         """;
 
@@ -82,7 +82,7 @@ internal sealed class KhaosFrameworkTests
                     Background = grass;
                 }
 
-                protected override void Draw(Canvas canvas, in Frame frame)
+                protected override void Draw(Canvas canvas, Frame frame)
                 {
                 }
             }
