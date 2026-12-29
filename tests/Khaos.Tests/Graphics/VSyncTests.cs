@@ -53,7 +53,7 @@ internal sealed class VSyncTests
     [Arguments(5)]
     public async Task EveryShouldRejectWhatIsNotFrom1To4(int refreshes)
     {
-        ArgumentOutOfRangeException exception = Assert.Throws<ArgumentOutOfRangeException>(() => VSync.Every(refreshes));
+        ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => VSync.Every(refreshes));
 
         await exception.ParamName.Should().BeEqualTo("refreshes");
     }

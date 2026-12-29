@@ -196,6 +196,6 @@ internal sealed class ShapeTextureTests : IDisposable
         _rectangle.Texture = _texture;
         _texture.Unload();
 
-        await Assert.That(() => _rectangle.Draw(_canvas)).Throws<InvalidOperationException>().WithMessage("The texture is gone: the game has exited.");
+        await Assert.That(() => _rectangle.Draw(_canvas)).ThrowsExactly<InvalidOperationException>().WithMessage("The texture is gone: the game has exited.");
     }
 }

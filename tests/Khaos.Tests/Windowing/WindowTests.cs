@@ -109,7 +109,7 @@ internal sealed class WindowTests : IDisposable
     {
         WindowOptions empty = new() { Title = "Rubber Duck!", Width = 0 };
 
-        await Assert.That(() => _window.Open(null, empty)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => _window.Open(null, empty)).ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]
@@ -307,7 +307,7 @@ internal sealed class WindowTests : IDisposable
     {
         _session.Dispose();
 
-        await Assert.That(() => _window.Open(null, _options)).Throws<InvalidOperationException>();
+        await Assert.That(() => _window.Open(null, _options)).ThrowsExactly<InvalidOperationException>();
     }
 
     [Test]
@@ -388,7 +388,7 @@ internal sealed class WindowTests : IDisposable
     public async Task SizeShouldRejectAnEmptySize()
     {
         _window.Open(null, _options);
-        await Assert.That(() => _window.Size = new SizeI(0, 600)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => _window.Size = new SizeI(0, 600)).ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]
@@ -425,7 +425,7 @@ internal sealed class WindowTests : IDisposable
     public async Task MinimumSizeShouldRejectANegativeSize()
     {
         _window.Open(null, _options);
-        await Assert.That(() => _window.MinimumSize = new SizeI(-1, 180)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => _window.MinimumSize = new SizeI(-1, 180)).ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]
@@ -433,7 +433,7 @@ internal sealed class WindowTests : IDisposable
     {
         _window.Open(null, _options);
 
-        ArgumentOutOfRangeException exception = Assert.Throws<ArgumentOutOfRangeException>(() => _window.MinimumSize = new SizeI(-1, 180));
+        ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _window.MinimumSize = new SizeI(-1, 180));
 
         await exception.ParamName.Should().BeEqualTo("value.Width");
     }
@@ -442,7 +442,7 @@ internal sealed class WindowTests : IDisposable
     public async Task MaximumSizeShouldRejectANegativeSize()
     {
         _window.Open(null, _options);
-        await Assert.That(() => _window.MaximumSize = new SizeI(640, -1)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => _window.MaximumSize = new SizeI(640, -1)).ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]
@@ -451,7 +451,7 @@ internal sealed class WindowTests : IDisposable
         _window.Open(null, _options);
         _window.MaximumSize = new SizeI(800, 600);
 
-        await Assert.That(() => _window.MinimumSize = new SizeI(1024, 480)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => _window.MinimumSize = new SizeI(1024, 480)).ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]
@@ -460,7 +460,7 @@ internal sealed class WindowTests : IDisposable
         _window.Open(null, _options);
         _window.MinimumSize = new SizeI(320, 180);
 
-        await Assert.That(() => _window.MaximumSize = new SizeI(640, 120)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => _window.MaximumSize = new SizeI(640, 120)).ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]
@@ -574,14 +574,14 @@ internal sealed class WindowTests : IDisposable
     public async Task OpacityShouldRejectAValueAboveOne()
     {
         _window.Open(null, _options);
-        await Assert.That(() => _window.Opacity = 1.5f).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => _window.Opacity = 1.5f).ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]
     public async Task OpacityShouldRejectNaN()
     {
         _window.Open(null, _options);
-        await Assert.That(() => _window.Opacity = float.NaN).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => _window.Opacity = float.NaN).ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]
@@ -590,7 +590,7 @@ internal sealed class WindowTests : IDisposable
         _window.Open(null, _options);
         float positiveNaN = BitConverter.Int32BitsToSingle(0x7FC00000);
 
-        await Assert.That(() => _window.Opacity = positiveNaN).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => _window.Opacity = positiveNaN).ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]
@@ -606,7 +606,7 @@ internal sealed class WindowTests : IDisposable
     public async Task OpacityShouldThrowWhenTheScreenCannotChangeIt()
     {
         _window.Open(null, _options);
-        await Assert.That(() => _window.Opacity = 0.5f).Throws<PlatformException>();
+        await Assert.That(() => _window.Opacity = 0.5f).ThrowsExactly<PlatformException>();
     }
 
     [Test]
@@ -649,12 +649,12 @@ internal sealed class WindowTests : IDisposable
 
         _window.Close();
 
-        await Assert.That(() => _window.Title).Throws<InvalidOperationException>();
-        await Assert.That(() => _window.SetTitle("Rubber Duck!")).Throws<InvalidOperationException>();
-        await Assert.That(() => _window.Size).Throws<InvalidOperationException>();
-        await Assert.That(() => _window.MaximumSize).Throws<InvalidOperationException>();
-        await Assert.That(() => _window.MinimumSize).Throws<InvalidOperationException>();
-        await Assert.That(_window.Show).Throws<InvalidOperationException>();
+        await Assert.That(() => _window.Title).ThrowsExactly<InvalidOperationException>();
+        await Assert.That(() => _window.SetTitle("Rubber Duck!")).ThrowsExactly<InvalidOperationException>();
+        await Assert.That(() => _window.Size).ThrowsExactly<InvalidOperationException>();
+        await Assert.That(() => _window.MaximumSize).ThrowsExactly<InvalidOperationException>();
+        await Assert.That(() => _window.MinimumSize).ThrowsExactly<InvalidOperationException>();
+        await Assert.That(_window.Show).ThrowsExactly<InvalidOperationException>();
     }
 
     [Test]
@@ -665,7 +665,7 @@ internal sealed class WindowTests : IDisposable
         _window.Close();
 
         await Assert.That(() => _window.Title)
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The window is closed: the game has exited.");
     }
 
@@ -682,7 +682,7 @@ internal sealed class WindowTests : IDisposable
     public async Task WindowShouldSayItIsNotOpenYetBeforeItOpens()
     {
         await Assert.That(() => _window.Title)
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The window is not open yet. Use it from Initialize or later.");
     }
 
@@ -692,7 +692,7 @@ internal sealed class WindowTests : IDisposable
         _window.Open(null, _options);
         _window.Close();
 
-        await Assert.That(() => _window.Open(null, _options)).Throws<InvalidOperationException>();
+        await Assert.That(() => _window.Open(null, _options)).ThrowsExactly<InvalidOperationException>();
     }
 
     [Test]
@@ -711,7 +711,7 @@ internal sealed class WindowTests : IDisposable
         _window.Open(null, _options);
 
         await Assert.That(() => OtherThread.Call(() => _ = _window.Title))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessageContaining("one thread");
     }
 

@@ -116,7 +116,7 @@ internal sealed class AssetLibraryPathTests : IDisposable
     [RunOn(OS.Windows)]
     public async Task LoadShouldNameTheFileAsOnTheDiskOnWindows()
     {
-        AssetLoadException exception = Assert.Throws<AssetLoadException>(() => _assets.Load(Asset.Image("Assets/Quadrants.png")));
+        AssetLoadException exception = Assert.ThrowsExactly<AssetLoadException>(() => _assets.Load(Asset.Image("Assets/Quadrants.png")));
 
         await exception.Message.Should().Contain($"'{TestAssets.Quadrants}'");
     }

@@ -41,7 +41,7 @@ internal sealed partial class OwnedBufferMarshallerTests
         {
             byte* native = SDLMemory.Copy<byte>([1, 2, 3, 4]);
             using OwnedBuffer<int> buffer = unsafe (OwnedBufferMarshaller<int, byte>.AllocateContainerForManagedElements(native, 4));
-        }).Throws<InvalidOperationException>();
+        }).ThrowsExactly<InvalidOperationException>();
     }
 
     [Test]
@@ -53,7 +53,7 @@ internal sealed partial class OwnedBufferMarshallerTests
         {
             byte* native = SDLMemory.Copy<byte>([1, 2, 3, 4]);
             using OwnedBuffer<int> buffer = unsafe (OwnedBufferMarshaller<int, byte>.AllocateContainerForManagedElements(native, 4));
-        }).Throws<InvalidOperationException>();
+        }).ThrowsExactly<InvalidOperationException>();
 
         await allocations.Should().BeFreed();
     }

@@ -93,7 +93,7 @@ internal sealed class PolygonShapeTests : IDisposable
 
     [Test]
     public async Task ConstructorShouldRejectFewerThanThreeSides()
-        => await Assert.That(static () => new PolygonShape(20f, 2)).Throws<ArgumentOutOfRangeException>().WithParameterName("sides");
+        => await Assert.That(static () => new PolygonShape(20f, 2)).ThrowsExactly<ArgumentOutOfRangeException>().WithParameterName("sides");
 
     [Test]
     public async Task DrawShouldFillThePolygon()

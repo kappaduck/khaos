@@ -15,13 +15,13 @@ internal sealed class InteropAreasTests
     public async Task GetBoolConventionShouldRejectAnUnlistedArea()
     {
         await Assert.That(static () => InteropAreas.GetBoolConvention(Unlisted))
-                    .Throws<ArgumentOutOfRangeException>();
+                    .ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]
     public async Task GetBoolStorageShouldRejectAnUnlistedArea()
     {
         await Assert.That(static () => InteropAreas.GetBoolStorage(Unlisted))
-                    .Throws<ArgumentOutOfRangeException>();
+                    .ThrowsExactly<ArgumentOutOfRangeException>();
     }
 }

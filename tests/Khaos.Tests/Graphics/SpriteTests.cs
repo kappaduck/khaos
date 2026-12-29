@@ -373,7 +373,7 @@ internal sealed class SpriteTests : IDisposable
         _texture.Unload();
 
         await Assert.That(() => _sprite.Draw(_canvas))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The texture is gone: the game has exited.");
     }
 }

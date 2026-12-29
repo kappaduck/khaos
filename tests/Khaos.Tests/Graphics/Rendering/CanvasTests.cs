@@ -63,7 +63,7 @@ internal sealed class CanvasTests : IDisposable
         _renderer.Dispose();
 
         await Assert.That(() => _canvas.Clear(Color.Black))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The game has exited, so it cannot draw anymore.");
     }
 
@@ -92,7 +92,7 @@ internal sealed class CanvasTests : IDisposable
     public async Task DrawShouldRejectAMissingDrawable()
     {
         await Assert.That(() => _canvas.Draw(null!))
-                    .Throws<ArgumentNullException>();
+                    .ThrowsExactly<ArgumentNullException>();
     }
 
     [Test]
@@ -178,7 +178,7 @@ internal sealed class CanvasTests : IDisposable
     public async Task ClearShouldThrowFromAnotherThread()
     {
         await Assert.That(() => OtherThread.Call(() => _canvas.Clear(Color.Black)))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessageContaining("one thread");
     }
 

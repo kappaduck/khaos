@@ -58,7 +58,7 @@ internal sealed class AssetLibraryMissingFileTests : IDisposable
     [Test]
     public async Task LoadShouldNameTheMissingFile()
     {
-        AssetLoadException exception = Assert.Throws<AssetLoadException>(() => _assets.Load(Asset.Image(TestAssets.Missing)));
+        AssetLoadException exception = Assert.ThrowsExactly<AssetLoadException>(() => _assets.Load(Asset.Image(TestAssets.Missing)));
 
         await exception.Message.Should().Contain(TestAssets.Missing);
     }
@@ -66,7 +66,7 @@ internal sealed class AssetLibraryMissingFileTests : IDisposable
     [Test]
     public async Task LoadShouldGiveTheKeyOfTheMissingFile()
     {
-        AssetLoadException exception = Assert.Throws<AssetLoadException>(() => _assets.Load(Asset.Image("./assets\\missing.png")));
+        AssetLoadException exception = Assert.ThrowsExactly<AssetLoadException>(() => _assets.Load(Asset.Image("./assets\\missing.png")));
 
         await exception.Path.Should().BeEqualTo(TestAssets.Missing);
     }
@@ -74,7 +74,7 @@ internal sealed class AssetLibraryMissingFileTests : IDisposable
     [Test]
     public async Task LoadShouldKeepTheFileNotFoundExceptionOfTheMissingFile()
     {
-        AssetLoadException exception = Assert.Throws<AssetLoadException>(() => _assets.Load(Asset.Image(TestAssets.Missing)));
+        AssetLoadException exception = Assert.ThrowsExactly<AssetLoadException>(() => _assets.Load(Asset.Image(TestAssets.Missing)));
 
         string? file = (exception.InnerException as FileNotFoundException)?.FileName;
         await file.Should().BeEqualTo(TestAssets.FullPathOf(TestAssets.Missing));
@@ -90,7 +90,7 @@ internal sealed class AssetLibraryMissingFileTests : IDisposable
     [Test]
     public async Task LoadShouldTryAgainAfterAFileThatIsNotAnImage()
     {
-        _ = Assert.Throws<AssetLoadException>(() => _assets.Load(Asset.Image(TestAssets.Broken)));
+        _ = Assert.ThrowsExactly<AssetLoadException>(() => _assets.Load(Asset.Image(TestAssets.Broken)));
 
         await Assert.That(() => _assets.Load(Asset.Image(TestAssets.Broken)))
                     .ThrowsExactly<AssetLoadException>();

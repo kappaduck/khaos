@@ -80,7 +80,7 @@ internal sealed class SettingReaderTests
     [Arguments("single", "0,5", "a number, such as 0.5")]
     public async Task ApplyToShouldNameTheSettingAndTheValueItRefuses(string key, string value, string expected)
     {
-        OptionsValidationException exception = Assert.Throws<OptionsValidationException>(() => Apply(new() { [$"game:{key}"] = value }));
+        OptionsValidationException exception = Assert.ThrowsExactly<OptionsValidationException>(() => Apply(new() { [$"game:{key}"] = value }));
 
         await exception.Message.Should().BeEqualTo($"The setting game:{key} must be {expected}, but it is '{value}'");
     }
@@ -88,7 +88,7 @@ internal sealed class SettingReaderTests
     [Test]
     public async Task ApplyToShouldReportEveryFailureInOrder()
     {
-        OptionsValidationException exception = Assert.Throws<OptionsValidationException>(() => Apply(new() { ["game:integer"] = "ten", ["game:boolean"] = "yes", ["game:text"] = "refused" }));
+        OptionsValidationException exception = Assert.ThrowsExactly<OptionsValidationException>(() => Apply(new() { ["game:integer"] = "ten", ["game:boolean"] = "yes", ["game:text"] = "refused" }));
 
         string[] expected =
         [

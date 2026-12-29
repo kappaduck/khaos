@@ -36,13 +36,13 @@ internal sealed class GameClockTests
     [Arguments(float.PositiveInfinity)]
     public async Task SpeedShouldThrowForAValueItCannotFollow(float speed)
     {
-        await Assert.That(() => _clock.Speed = speed).Throws<ArgumentOutOfRangeException>().WithMessageContaining("from 0 to 100");
+        await Assert.That(() => _clock.Speed = speed).ThrowsExactly<ArgumentOutOfRangeException>().WithMessageContaining("from 0 to 100");
     }
 
     [Test]
     public async Task SpeedShouldThrowOnAnotherThread()
     {
-        await Assert.That(() => OtherThread.Call(() => _clock.Speed = 0.5f)).Throws<InvalidOperationException>().WithMessageContaining("one thread");
+        await Assert.That(() => OtherThread.Call(() => _clock.Speed = 0.5f)).ThrowsExactly<InvalidOperationException>().WithMessageContaining("one thread");
     }
 
     [Test]
@@ -70,12 +70,12 @@ internal sealed class GameClockTests
     [Test]
     public async Task FreezeShouldThrowForANegativeDuration()
     {
-        await Assert.That(() => _clock.Freeze(-_halfASecond)).Throws<ArgumentOutOfRangeException>().WithParameterName("duration");
+        await Assert.That(() => _clock.Freeze(-_halfASecond)).ThrowsExactly<ArgumentOutOfRangeException>().WithParameterName("duration");
     }
 
     [Test]
     public async Task FreezeShouldThrowOnAnotherThread()
     {
-        await Assert.That(() => OtherThread.Call(() => _clock.Freeze(_halfASecond))).Throws<InvalidOperationException>().WithMessageContaining("one thread");
+        await Assert.That(() => OtherThread.Call(() => _clock.Freeze(_halfASecond))).ThrowsExactly<InvalidOperationException>().WithMessageContaining("one thread");
     }
 }

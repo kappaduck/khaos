@@ -47,7 +47,7 @@ internal sealed class DisplayTests : IDisposable
     {
         Display unplugged = new(SDLVideo.UnpluggedDisplayId);
 
-        await Assert.That(() => unplugged.Name).Throws<PlatformException>();
+        await Assert.That(() => unplugged.Name).ThrowsExactly<PlatformException>();
     }
 
     [Test]
@@ -387,7 +387,7 @@ internal sealed class DisplayTests : IDisposable
         Display primary = Display.Primary;
 
         await Assert.That(() => OtherThread.Call(() => _ = primary.Name))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessageContaining("one thread");
     }
 

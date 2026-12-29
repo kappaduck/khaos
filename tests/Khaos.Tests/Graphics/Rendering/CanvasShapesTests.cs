@@ -113,7 +113,7 @@ internal sealed class CanvasShapesTests : IDisposable
         _renderer.Dispose();
 
         await Assert.That(() => _canvas.Fill(_box, Color.Teal))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The game has exited, so it cannot draw anymore.");
     }
 
@@ -376,7 +376,7 @@ internal sealed class CanvasShapesTests : IDisposable
     {
         Vertex vertex = new(Point.Zero, Color.Teal);
 
-        await Assert.That(() => _canvas.DrawTriangles(vertex, vertex, vertex, vertex)).Throws<ArgumentException>().WithParameterName("vertices");
+        await Assert.That(() => _canvas.DrawTriangles(vertex, vertex, vertex, vertex)).ThrowsExactly<ArgumentException>().WithParameterName("vertices");
     }
 
     [Test]
@@ -385,7 +385,7 @@ internal sealed class CanvasShapesTests : IDisposable
         Vertex vertex = new(Point.Zero, Color.Teal);
         _renderer.Dispose();
 
-        await Assert.That(() => _canvas.DrawTriangles(vertex, vertex, vertex)).Throws<InvalidOperationException>().WithMessage("The game has exited, so it cannot draw anymore.");
+        await Assert.That(() => _canvas.DrawTriangles(vertex, vertex, vertex)).ThrowsExactly<InvalidOperationException>().WithMessage("The game has exited, so it cannot draw anymore.");
     }
 
     [Test]

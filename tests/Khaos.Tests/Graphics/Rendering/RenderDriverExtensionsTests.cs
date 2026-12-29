@@ -24,6 +24,6 @@ internal sealed class RenderDriverExtensionsTests
     public async Task NameShouldThrowForAuto()
     {
         await Assert.That(static () => RenderDriver.Auto.Name)
-                    .Throws<ArgumentOutOfRangeException>();
+                    .ThrowsExactly<ArgumentOutOfRangeException>();
     }
 }

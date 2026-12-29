@@ -76,7 +76,7 @@ internal sealed class OwnedBufferTests
             using OwnedBuffer<int> buffer = unsafe (new OwnedBuffer<int>(native, 3));
 
             _ = buffer[3];
-        }).Throws<IndexOutOfRangeException>();
+        }).ThrowsExactly<IndexOutOfRangeException>();
     }
 
     [Test]
@@ -115,7 +115,7 @@ internal sealed class OwnedBufferTests
         {
             int* native = SDLMemory.Copy([1, 2, 3]);
             using OwnedBuffer<int> buffer = unsafe (new OwnedBuffer<int>(native, -1));
-        }).Throws<ArgumentOutOfRangeException>();
+        }).ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]
@@ -127,7 +127,7 @@ internal sealed class OwnedBufferTests
         {
             int* native = SDLMemory.Copy([1, 2, 3]);
             using OwnedBuffer<int> buffer = unsafe (new OwnedBuffer<int>(native, -1));
-        }).Throws<ArgumentOutOfRangeException>();
+        }).ThrowsExactly<ArgumentOutOfRangeException>();
 
         await allocations.Should().BeFreed();
     }
@@ -138,6 +138,6 @@ internal sealed class OwnedBufferTests
         await Assert.That(static () =>
         {
             using OwnedBuffer<int> buffer = unsafe (new OwnedBuffer<int>(null, -1));
-        }).Throws<ArgumentOutOfRangeException>();
+        }).ThrowsExactly<ArgumentOutOfRangeException>();
     }
 }

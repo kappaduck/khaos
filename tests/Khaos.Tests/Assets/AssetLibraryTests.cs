@@ -83,7 +83,7 @@ internal sealed class AssetLibraryTests : IDisposable
         _assets.Unload();
 
         await Assert.That(() => unsafe (texture.Handle is not null))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The texture is gone: the game has exited.");
     }
 
@@ -131,7 +131,7 @@ internal sealed class AssetLibraryTests : IDisposable
     public async Task LoadShouldThrowFromAnotherThread()
     {
         await Assert.That(() => OtherThread.Call(() => _assets.Load(Asset.Image(TestAssets.Quadrants))))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessageContaining("one thread");
     }
 }

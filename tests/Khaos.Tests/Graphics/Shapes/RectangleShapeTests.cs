@@ -263,6 +263,6 @@ internal sealed class RectangleShapeTests : IDisposable
     {
         _renderer.Dispose();
 
-        await Assert.That(() => _shape.Draw(_canvas)).Throws<InvalidOperationException>().WithMessage("The game has exited, so it cannot draw anymore.");
+        await Assert.That(() => _shape.Draw(_canvas)).ThrowsExactly<InvalidOperationException>().WithMessage("The game has exited, so it cannot draw anymore.");
     }
 }

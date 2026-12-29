@@ -20,6 +20,6 @@ internal sealed class VideoDriverExtensionsTests
     public async Task NameShouldThrowForAuto()
     {
         await Assert.That(static () => VideoDriver.Auto.Name)
-                    .Throws<ArgumentOutOfRangeException>();
+                    .ThrowsExactly<ArgumentOutOfRangeException>();
     }
 }

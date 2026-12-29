@@ -191,7 +191,7 @@ internal sealed class NativeSessionTests : IDisposable
     {
         SDLHints.UseVideoDriver(MissingDriver);
 
-        PlatformException exception = Assert.Throws<PlatformException>(static () =>
+        PlatformException exception = Assert.ThrowsExactly<PlatformException>(static () =>
         {
             using NativeSession _ = TestEngine.StartSession(_metadata);
         });
@@ -204,7 +204,7 @@ internal sealed class NativeSessionTests : IDisposable
     {
         SDLHints.UseVideoDriver(MissingDriver);
 
-        _ = Assert.Throws<PlatformException>(static () =>
+        _ = Assert.ThrowsExactly<PlatformException>(static () =>
         {
             using NativeSession _ = TestEngine.StartSession(_metadata);
         });
@@ -219,7 +219,7 @@ internal sealed class NativeSessionTests : IDisposable
     {
         SDLHints.UseVideoDriver(MissingDriver);
 
-        _ = Assert.Throws<PlatformException>(static () =>
+        _ = Assert.ThrowsExactly<PlatformException>(static () =>
         {
             using NativeSession _ = TestEngine.StartSession(_metadata);
         });

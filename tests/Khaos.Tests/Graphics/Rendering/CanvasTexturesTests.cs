@@ -228,7 +228,7 @@ internal sealed class CanvasTexturesTests : IDisposable
         Vertex vertex = new(Point.Zero, Color.White);
 
         await Assert.That(() => _canvas.DrawTriangles(_texture, vertex, vertex))
-                    .Throws<ArgumentException>()
+                    .ThrowsExactly<ArgumentException>()
                     .WithParameterName("vertices");
     }
 
@@ -239,7 +239,7 @@ internal sealed class CanvasTexturesTests : IDisposable
         _texture.Unload();
 
         await Assert.That(() => _canvas.DrawTriangles(_texture, vertex, vertex, vertex))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The texture is gone: the game has exited.");
     }
 
@@ -256,7 +256,7 @@ internal sealed class CanvasTexturesTests : IDisposable
         _texture.Unload();
 
         await Assert.That(() => _canvas.Draw(_texture, new Point(10f, 10f)))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The texture is gone: the game has exited.");
     }
 

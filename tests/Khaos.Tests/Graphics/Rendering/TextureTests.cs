@@ -57,7 +57,7 @@ internal sealed class TextureTests : IDisposable
     [Test]
     public async Task LoadShouldNameTheKeyOfAFileThatIsNotAnImage()
     {
-        AssetLoadException exception = Assert.Throws<AssetLoadException>(() => Texture.Load(_renderer, TestAssets.Root, TestAssets.Broken));
+        AssetLoadException exception = Assert.ThrowsExactly<AssetLoadException>(() => Texture.Load(_renderer, TestAssets.Root, TestAssets.Broken));
 
         await exception.Path.Should().BeEqualTo(TestAssets.Broken);
     }
@@ -67,7 +67,7 @@ internal sealed class TextureTests : IDisposable
     {
         const string withoutReason = $"The image '{TestAssets.Broken}' could not be read: ";
 
-        AssetLoadException exception = Assert.Throws<AssetLoadException>(() => Texture.Load(_renderer, TestAssets.Root, TestAssets.Broken));
+        AssetLoadException exception = Assert.ThrowsExactly<AssetLoadException>(() => Texture.Load(_renderer, TestAssets.Root, TestAssets.Broken));
 
         await exception.Message.Should().StartWith(withoutReason);
         await exception.Message[withoutReason.Length..].Should().NotBeEmpty();
@@ -92,7 +92,7 @@ internal sealed class TextureTests : IDisposable
         texture.Unload();
 
         await Assert.That(() => unsafe (texture.Handle is not null))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The texture is gone: the game has exited.");
     }
 
@@ -195,7 +195,7 @@ internal sealed class TextureTests : IDisposable
         texture.Unload();
 
         await Assert.That(() => texture.PixelArt = true)
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The texture is gone: the game has exited.");
     }
 
@@ -260,7 +260,7 @@ internal sealed class TextureTests : IDisposable
         texture.Unload();
 
         await Assert.That(() => texture.Reload(_renderer))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The texture is gone: the game has exited.");
     }
 
@@ -270,7 +270,7 @@ internal sealed class TextureTests : IDisposable
         Texture texture = Texture.Load(_renderer, TestAssets.Root, TestAssets.Quadrants);
 
         await Assert.That(() => OtherThread.Call(() => texture.PixelArt = true))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessageContaining("one thread");
     }
 

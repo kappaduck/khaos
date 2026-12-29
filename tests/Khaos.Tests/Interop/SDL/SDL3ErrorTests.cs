@@ -45,7 +45,7 @@ internal sealed partial class SDL3ErrorTests
     [Test]
     public async Task ThrowIfFailedShouldNameTheCallInTheMessage()
     {
-        PlatformException exception = Assert.Throws<PlatformException>(static () => SDL3.ThrowIfFailed(Hide(false)));
+        PlatformException exception = Assert.ThrowsExactly<PlatformException>(static () => SDL3.ThrowIfFailed(Hide(false)));
 
         await exception.Message.Should().StartWith("Hide(false) failed: ");
     }
@@ -108,7 +108,7 @@ internal sealed partial class SDL3ErrorTests
     {
         const string call = "GetWindowIdOfNoWindow() failed: ";
 
-        PlatformException exception = Assert.Throws<PlatformException>(static () => SDL3.ThrowIfZero(GetWindowIdOfNoWindow()));
+        PlatformException exception = Assert.ThrowsExactly<PlatformException>(static () => SDL3.ThrowIfZero(GetWindowIdOfNoWindow()));
 
         string error = exception.Message[call.Length..];
         await error.Should().NotBeEmpty();

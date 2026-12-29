@@ -133,14 +133,14 @@ internal sealed class Vector2ExtensionsTests
     public async Task ClampLengthShouldRejectANegativeLength()
     {
         await Assert.That(() => new Vector2(1f, 1f).ClampLength(-1f))
-                    .Throws<ArgumentOutOfRangeException>();
+                    .ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]
     public async Task ClampLengthShouldRejectNaN()
     {
         await Assert.That(() => new Vector2(1f, 1f).ClampLength(float.NaN))
-                    .Throws<ArgumentOutOfRangeException>();
+                    .ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]
@@ -149,13 +149,13 @@ internal sealed class Vector2ExtensionsTests
         float positiveNaN = BitConverter.Int32BitsToSingle(0x7FC00000);
 
         await Assert.That(() => new Vector2(1f, 1f).ClampLength(positiveNaN))
-                    .Throws<ArgumentOutOfRangeException>();
+                    .ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]
     public async Task ClampLengthShouldSayThatNaNIsNotANumber()
     {
-        ArgumentOutOfRangeException exception = Assert.Throws<ArgumentOutOfRangeException>(static () => new Vector2(1f, 1f).ClampLength(float.NaN));
+        ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(static () => new Vector2(1f, 1f).ClampLength(float.NaN));
 
         await exception.Message.Should().Contain("must be a number");
     }
