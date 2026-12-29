@@ -18,4 +18,10 @@ public readonly record struct MouseButtonReleased(MouseButton Button, Point Posi
     internal MouseButtonReleased(in SDL_MouseButtonEvent native) : this((MouseButton)native.Button, new Point(native.X, native.Y))
     {
     }
+
+    /// <summary>
+    /// Reads the button alone, as in <c>case MouseButtonReleased(MouseButton.Left)</c>.
+    /// </summary>
+    /// <param name="button">The button that went up.</param>
+    public void Deconstruct(out MouseButton button) => button = Button;
 }
