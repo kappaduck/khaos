@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Events.Internals;
+using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.Logging;
 
@@ -49,6 +50,31 @@ internal sealed partial class NativeSession : IDisposable
         }
 
         return new NativeSession();
+    }
+
+    internal static bool StartGamepads(GamepadOptions options, ILogger logger)
+    {
+        if (SDL3.Failed(SDL3.InitSubSystem(SDL_InitFlags.Gamepad), out string? reason))
+        {
+            GamepadsUnavailable(logger, reason);
+            return false;
+        }
+
+        if (options.MappingsPath is not { } mappings)
+            return true;
+
+        int added = SDL3.AddGamepadMappingsFromFile(Path.Combine(AppContext.BaseDirectory, mappings));
+
+        if (SDL3.Failed(added >= 0, out reason))
+        {
+            MappingsNotRead(logger, mappings, reason);
+        }
+        else
+        {
+            MappingsRead(logger, mappings, added);
+        }
+
+        return true;
     }
 
     private static void Stop()
@@ -101,6 +127,15 @@ internal sealed partial class NativeSession : IDisposable
 
         SDL3.ThrowIfFailed(SDL3.Init(SDL_InitFlags.Video));
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The gamepads could not start ({Reason}). The game runs without them.")]
+    private static partial void GamepadsUnavailable(ILogger logger, string reason);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The gamepad mappings of {Path} could not be read ({Reason}). The game runs without them.")]
+    private static partial void MappingsNotRead(ILogger logger, string path, string reason);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "The gamepad mappings of {Path} added {Count} gamepad(s) Khaos did not know.")]
+    private static partial void MappingsRead(ILogger logger, string path, int count);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The setting engine:videoDriver asks for {Driver}, which this computer does not support ({Reason}). Khaos picks another one.")]
     private static partial void VideoDriverMissing(ILogger logger, string driver, string reason);

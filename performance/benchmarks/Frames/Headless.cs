@@ -19,7 +19,7 @@ internal static class Headless
     {
         UseOffscreenUnlessAsked();
 
-        InputDevices input = new(new Keyboard(), new Mouse());
+        InputDevices input = new(new Keyboard(), new Mouse(), new GamepadSeats());
 
         return RunningLoop.Start(TestEngine.ArgumentsOf(game) with { Clock = clock, Input = input });
     }

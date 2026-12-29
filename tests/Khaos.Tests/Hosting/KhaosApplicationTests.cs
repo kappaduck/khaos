@@ -126,6 +126,17 @@ internal sealed class KhaosApplicationTests : IDisposable
     }
 
     [Test]
+    public async Task RunShouldGiveTheGameTheGamepadsInjectedIntoItsServices()
+    {
+        KhaosApplicationBuilder builder = _host.Create();
+        builder.Services.AddSingleton<InjectedServices>();
+
+        _ = builder.Build<HostedGame>().Run();
+
+        await _host.Game.Gamepads.Should().BeSameReferenceAs(_host.Game.Injected?.Gamepads);
+    }
+
+    [Test]
     public async Task RunShouldOpenTheWindowWithTheTitleOfTheGame()
     {
         KhaosApplication application = _host.Create().Build<HostedGame>();
@@ -385,6 +396,27 @@ internal sealed class KhaosApplicationTests : IDisposable
         KhaosApplicationBuilder builder = _host.Create();
 
         KhaosApplicationBuilder returned = builder.ConfigureLoop(static _ => { });
+
+        await returned.Should().BeSameReferenceAs(builder);
+    }
+
+    [Test]
+    public async Task ConfigureInputShouldChangeTheInput()
+    {
+        KhaosApplicationBuilder builder = _host.Create();
+        builder.ConfigureInput(static input => input.Gamepads.DeadZone = 0.3f);
+
+        _ = builder.Build<HostedGame>().Run();
+
+        await _host.Game.Gamepads[0].DeadZone.Should().BeEqualTo(0.3f);
+    }
+
+    [Test]
+    public async Task ConfigureInputShouldReturnTheBuilder()
+    {
+        KhaosApplicationBuilder builder = _host.Create();
+
+        KhaosApplicationBuilder returned = builder.ConfigureInput(static _ => { });
 
         await returned.Should().BeSameReferenceAs(builder);
     }

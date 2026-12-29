@@ -7,6 +7,9 @@ namespace KappaDuck.Khaos.Input;
 /// A button of a gamepad, named after where it is and not after what is printed on it. <see cref="South"/> is the
 /// bottom face button on every gamepad, so the controls of a game feel the same on all of them.
 /// </summary>
+/// <remarks>
+/// To show the player what is printed on a face button, use <see cref="Gamepad.GetLabel"/>.
+/// </remarks>
 public enum GamepadButton
 {
     /// <summary>The bottom face button. A on an Xbox gamepad, Cross on a PlayStation one, B on a Nintendo one.</summary>

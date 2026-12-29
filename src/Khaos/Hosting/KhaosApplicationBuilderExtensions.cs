@@ -3,6 +3,7 @@
 
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Hosting.Engine;
+using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -36,6 +37,21 @@ public static class KhaosApplicationBuilderExtensions
         /// <param name="configure">Changes the options of the graphics.</param>
         /// <returns>The builder, to keep setting up the game.</returns>
         public KhaosApplicationBuilder ConfigureGraphics(Action<GraphicsOptions> configure)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            ArgumentNullException.ThrowIfNull(configure);
+
+            _ = builder.Services.Configure(configure);
+            return builder;
+        }
+
+        /// <summary>
+        /// Sets how the game reads the player, such as the dead zone of the gamepads. The <c>input</c> section of the
+        /// settings replaces what it sets.
+        /// </summary>
+        /// <param name="configure">Changes the options of the input.</param>
+        /// <returns>The builder, to keep setting up the game.</returns>
+        public KhaosApplicationBuilder ConfigureInput(Action<InputOptions> configure)
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(configure);

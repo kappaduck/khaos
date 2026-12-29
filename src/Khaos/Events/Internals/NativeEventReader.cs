@@ -2,21 +2,24 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Graphics.Rendering;
+using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Windowing;
 
 namespace KappaDuck.Khaos.Events.Internals;
 
 internal sealed class NativeEventReader
 {
+    private readonly GamepadSeats _gamepads;
     private readonly Renderer _renderer;
     private readonly Window _window;
 
     private EventContext _context;
 
-    internal NativeEventReader(Window window, Renderer renderer)
+    internal NativeEventReader(Window window, Renderer renderer, GamepadSeats gamepads)
     {
         _window = window;
         _renderer = renderer;
+        _gamepads = gamepads;
 
         UpdateContext();
     }
@@ -34,6 +37,9 @@ internal sealed class NativeEventReader
 
         if (IsFromGamepad(native.Type))
         {
+            if (_gamepads.TrySeat(in native, out int seat))
+                return EventConverter.TryConvert(in native, _context with { Seat = seat }, out e);
+
             e = default;
             return false;
         }

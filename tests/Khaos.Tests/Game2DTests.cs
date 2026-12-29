@@ -13,7 +13,7 @@ internal sealed class Game2DTests
 {
     private readonly GameContext _context;
     private readonly Game2D _game = Game2D.Mock(1280, 720);
-    private readonly InputDevices _input = new(new Keyboard(), new Mouse());
+    private readonly InputDevices _input = new(new Keyboard(), new Mouse(), new GamepadSeats());
 
     public Game2DTests()
     {
@@ -108,6 +108,14 @@ internal sealed class Game2DTests
     }
 
     [Test]
+    public async Task GamepadsShouldThrowBeforeTheGameStarts()
+    {
+        await Assert.That(() => _game.Gamepads)
+                    .ThrowsExactly<InvalidOperationException>()
+                    .WithMessage("The game is still being created, so Gamepads is not ready yet. Use it from Initialize or later.");
+    }
+
+    [Test]
     public async Task AttachShouldGiveTheAssets()
     {
         _game.Attach(_context);
@@ -121,6 +129,14 @@ internal sealed class Game2DTests
         _game.Attach(_context);
 
         await _game.Clock.Should().BeSameReferenceAs(_context.Clock);
+    }
+
+    [Test]
+    public async Task AttachShouldGiveTheGamepads()
+    {
+        _game.Attach(_context);
+
+        await _game.Gamepads.Should().BeSameReferenceAs(_input.Gamepads);
     }
 
     [Test]

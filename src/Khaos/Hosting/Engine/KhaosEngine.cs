@@ -20,6 +20,7 @@ internal sealed partial class KhaosEngine(
     Window window,
     EngineOptions options,
     GraphicsOptions graphics,
+    InputOptions inputOptions,
     LoopOptions loopOptions,
     IOptions<WindowOptions> windowOptions,
     ILoggerFactory loggers,
@@ -42,6 +43,7 @@ internal sealed partial class KhaosEngine(
             AppMetadata metadata = AppMetadata.FromAppContext();
 
             _session = NativeSession.Start(metadata, options, _logger);
+            bool gamepadsStarted = inputOptions.Gamepads.Enabled && NativeSession.StartGamepads(inputOptions.Gamepads, _logger);
 
             window.Open(metadata.Name, windowOptions.Value);
 
@@ -51,6 +53,9 @@ internal sealed partial class KhaosEngine(
             GameLoop loop = Prepare(game, renderer);
 
             StartupLog.Write(_logger, SDL3.GetCurrentVideoDriver(), renderer.Name);
+
+            if (gamepadsStarted)
+                input.Gamepads.SeatPluggedGamepads();
 
             loop.Start();
             return loop;
@@ -80,6 +85,7 @@ internal sealed partial class KhaosEngine(
             _renderer?.Dispose();
             window.Close();
 
+            input.Detach();
             _session.Dispose();
 
             _assetWatcher = null;
@@ -115,7 +121,7 @@ internal sealed partial class KhaosEngine(
         assets.Ready(renderer, AppContext.BaseDirectory, loggers.CreateLogger<AssetLibrary>());
         FollowAssets(game);
 
-        input.Attach(window);
+        input.Attach(window, inputOptions, loggers);
         game.Attach(context);
 
         return loop;

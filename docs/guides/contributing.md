@@ -209,8 +209,9 @@ Each rule says where it is checked. A rule the build checks needs no reviewer.
 - No article in a name, `HasGame` rather than `HasAGame`, and `EmitGameNames` rather than `EmitNamesOfTheGame`. The name
   of a test keeps its articles, since it reads as a sentence. Checked in review.
 - Members in this order, checked in review: constants and fields, constructors, properties, operators, methods, then
-  nested types. Within each, public first and private last, static before instance. In a struct, the properties
-  that hold its data keep their declaration order, since it sets the layout. Members are not sorted A–Z.
+  nested types. Within each, public first and private last, static before instance. Public and internal properties and
+  methods are sorted A–Z. Private methods come in the order they are needed, each one near the first that calls it. In a
+  struct, the properties that hold its data come first and keep their declaration order, since it sets the layout.
 - Internal and private code has no comments. Two exceptions: the `/// <safety>` contract of an `unsafe` member says
   what its caller must guarantee, and the XML documentation of a test attribute that names an environment says what it
   offers. A member that uses a pointer it receives without being able to check it is `unsafe`.
@@ -302,8 +303,8 @@ The word says who holds the object.
 - The constructor of the test class prepares each test, and `Dispose` cleans up after it. `[Before(Test)]` and
   `[After(Test)]` are for an `async` setup, or for several cleanups that must all run even when one of them fails.
   `Dispose` never runs when the constructor throws, so after a failed setup, read the first error.
-- A case and its twin are both tested: X and Y, left and right, the press and the release, the keyboard and the mouse.
-  Coverage does not show the missing one, since the same line often runs for both.
+- A case and its twin are both tested: X and Y, left and right, the press and the release, the keyboard, the mouse and
+  the gamepad. Coverage does not show the missing one, since the same line often runs for both.
 - A setup that several test classes repeat is a class of `tests/Shared/Engine`, such as `TestGraphics`, which opens the
   window and the renderer. It never creates the object under test.
 - What is costly or shared is a fixture: `[ClassDataSource<T>]` with a `Shared` scope. A test never changes a shared

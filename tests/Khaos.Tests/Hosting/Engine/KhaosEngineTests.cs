@@ -341,4 +341,26 @@ internal sealed class KhaosEngineTests : IDisposable
 
         await _game.Object.Mouse.Should().BeSameReferenceAs(mouse);
     }
+
+    [Test]
+    public async Task StartShouldGiveTheGamepadsToTheGame()
+    {
+        GamepadSeats gamepads = new();
+
+        using RunningLoop loop = TestEngine.Start(_game, gamepads);
+
+        await _game.Object.Gamepads.Should().BeSameReferenceAs(gamepads);
+    }
+
+    [Test]
+    public async Task StartShouldGiveTheDeadZoneOfTheOptionsToEveryGamepad()
+    {
+        GamepadSeats gamepads = new();
+        InputOptions input = new();
+        input.Gamepads.DeadZone = 0.3f;
+
+        using RunningLoop loop = TestEngine.Start(_game, gamepads, input);
+
+        await gamepads.Min(static gamepad => gamepad.DeadZone).Should().BeEqualTo(0.3f);
+    }
 }

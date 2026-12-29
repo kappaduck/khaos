@@ -21,16 +21,34 @@ internal static class TestEngine
         => RunningLoop.Start(ArgumentsOf(game) with { Assets = assets });
 
     internal static RunningLoop Start(Game2D game, Keyboard keyboard, Mouse mouse)
-        => RunningLoop.Start(ArgumentsOf(game) with { Input = new InputDevices(keyboard, mouse) });
+        => RunningLoop.Start(ArgumentsOf(game) with { Input = new InputDevices(keyboard, mouse, new GamepadSeats()) });
+
+    internal static RunningLoop Start(Game2D game, GamepadSeats gamepads)
+        => RunningLoop.Start(ArgumentsOf(game) with { Input = Devices(gamepads) });
+
+    internal static RunningLoop Start(Game2D game, GamepadSeats gamepads, ILoggerFactory loggers)
+        => RunningLoop.Start(ArgumentsOf(game) with { Input = Devices(gamepads), Loggers = loggers });
+
+    internal static RunningLoop Start(Game2D game, TimeProvider clock)
+        => RunningLoop.Start(ArgumentsOf(game) with { Input = Devices(new GamepadSeats()), Clock = clock });
+
+    internal static RunningLoop Start(Game2D game, InputOptions input, ILoggerFactory loggers)
+        => RunningLoop.Start(ArgumentsOf(game) with { Input = Devices(new GamepadSeats()), InputOptions = input, Loggers = loggers });
+
+    internal static RunningLoop Start(Game2D game, GamepadSeats gamepads, InputOptions input)
+        => RunningLoop.Start(ArgumentsOf(game) with { Input = Devices(gamepads), InputOptions = input });
+
+    internal static RunningLoop Start(Game2D game, GamepadSeats gamepads, TimeProvider clock)
+        => RunningLoop.Start(ArgumentsOf(game) with { Input = Devices(gamepads), Clock = clock });
+
+    internal static RunningLoop Start(Game2D game, InputOptions input)
+        => RunningLoop.Start(ArgumentsOf(game) with { InputOptions = input });
 
     internal static RunningLoop Start(Game2D game, GraphicsOptions graphics)
         => RunningLoop.Start(ArgumentsOf(game) with { Graphics = graphics });
 
     internal static RunningLoop Start(Game2D game, GraphicsOptions graphics, ILoggerFactory loggers)
         => RunningLoop.Start(ArgumentsOf(game) with { Graphics = graphics, Loggers = loggers });
-
-    internal static RunningLoop Start(Game2D game, TimeProvider clock)
-        => RunningLoop.Start(ArgumentsOf(game) with { Clock = clock });
 
     internal static RunningLoop Start(Game2D game, LoopOptions loop, TimeProvider clock)
         => RunningLoop.Start(ArgumentsOf(game) with { Loop = loop, Clock = clock });
@@ -69,4 +87,7 @@ internal static class TestEngine
             Clock = new SteppedClock()
         };
     }
+
+    private static InputDevices Devices(GamepadSeats gamepads)
+        => new(new Keyboard(), new Mouse(), gamepads);
 }

@@ -35,18 +35,9 @@ internal sealed partial class GameLoop
         _logger = logger;
         _loop = loop;
         _pacing = pacing;
-        _reader = new NativeEventReader(context.Window, renderer);
+        _reader = new NativeEventReader(context.Window, renderer, context.Input.Gamepads);
         _renderer = renderer;
         _window = context.Window;
-    }
-
-    internal void Start()
-    {
-        _game.Reset();
-        _game.Initialize();
-
-        _pacing.Limit();
-        _loop.Start(_clock.GetTimestamp());
     }
 
     internal void Dispatch(in Event e)
@@ -65,6 +56,8 @@ internal sealed partial class GameLoop
 
         UpdatePause(in e);
     }
+
+    internal void End() => _game.Shutdown();
 
     internal SDL_AppResult Iterate()
     {
@@ -103,12 +96,19 @@ internal sealed partial class GameLoop
         CleanUpAfter(in e);
     }
 
-    internal void End() => _game.Shutdown();
-
     private void ReleaseMouseButtons()
     {
         while (_input.TryReleaseMouseButton(out Event released))
             Dispatch(in released);
+    }
+
+    internal void Start()
+    {
+        _game.Reset();
+        _game.Initialize();
+
+        _pacing.Limit();
+        _loop.Start(_clock.GetTimestamp());
     }
 
     private void UpdatePause(in Event e)
@@ -184,7 +184,7 @@ internal sealed partial class GameLoop
         }
     }
 
-    private static void CleanUpAfter(in Event e)
+    private void CleanUpAfter(in Event e)
     {
         switch (e)
         {
@@ -194,6 +194,10 @@ internal sealed partial class GameLoop
 
             case DisplayRemoved removed:
                 _ = Display.Forget(removed.Display);
+                break;
+
+            case GamepadDisconnected disconnected:
+                _input.Release(disconnected.Seat);
                 break;
         }
     }
