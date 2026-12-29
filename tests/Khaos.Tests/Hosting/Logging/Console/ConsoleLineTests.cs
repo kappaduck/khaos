@@ -10,7 +10,7 @@ internal sealed class ConsoleLineTests
 {
     private const string TimeFormat = "HH:mm:ss.fff";
 
-    private static readonly DateTimeOffset Afternoon = new(2026, 11, 11, 14, 32, 7, 481, TimeSpan.Zero);
+    private static readonly DateTimeOffset _afternoon = new(2026, 11, 11, 14, 32, 7, 481, TimeSpan.Zero);
 
     [Test]
     [Arguments(LogLevel.Trace, "[trace]: ")]
@@ -41,7 +41,7 @@ internal sealed class ConsoleLineTests
     [Test]
     public async Task FormatShouldPutTheTimeBeforeTheTag()
     {
-        ConsoleEntry entry = new(Afternoon, LogLevel.Information, "Level Forest loaded.", null);
+        ConsoleEntry entry = new(_afternoon, LogLevel.Information, "Level Forest loaded.", null);
         string line = ConsoleLine.Format(in entry, TimeFormat, false);
 
         await line.Should().BeEqualTo("14:32:07.481 [info]:  Level Forest loaded.");
@@ -50,7 +50,7 @@ internal sealed class ConsoleLineTests
     [Test]
     public async Task FormatShouldColorTheTagWhenAsked()
     {
-        ConsoleEntry entry = new(Afternoon, LogLevel.Information, "Level Forest loaded.", null);
+        ConsoleEntry entry = new(_afternoon, LogLevel.Information, "Level Forest loaded.", null);
         string line = ConsoleLine.Format(in entry, TimeFormat, true);
 
         await line.Should().BeEqualTo("14:32:07.481 \e[32m[info]\e[39m:  Level Forest loaded.");
