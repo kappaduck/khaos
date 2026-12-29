@@ -105,7 +105,9 @@ internal sealed partial class RectITests
     {
         RectI rect = new(0, 0, 10, 10);
 
-        await rect.Contains(new PointI(x, y)).Should().BeTrue();
+        bool contains = rect.Contains(new PointI(x, y));
+
+        await contains.Should().BeTrue();
     }
 
     [Test]
@@ -117,7 +119,9 @@ internal sealed partial class RectITests
     {
         RectI rect = new(0, 0, 10, 10);
 
-        await rect.Contains(new PointI(x, y)).Should().BeFalse();
+        bool contains = rect.Contains(new PointI(x, y));
+
+        await contains.Should().BeFalse();
     }
 
     [Test]
@@ -125,7 +129,9 @@ internal sealed partial class RectITests
     {
         RectI line = new(5, 0, 0, 10);
 
-        await line.Contains(new PointI(5, 5)).Should().BeFalse();
+        bool contains = line.Contains(new PointI(5, 5));
+
+        await contains.Should().BeFalse();
     }
 
     [Test]
@@ -133,7 +139,9 @@ internal sealed partial class RectITests
     {
         RectI empty = new(0, 0, -1, 10);
 
-        await empty.Contains(new PointI(0, 0)).Should().BeFalse();
+        bool contains = empty.Contains(new PointI(0, 0));
+
+        await contains.Should().BeFalse();
     }
 
     [Test]
@@ -141,7 +149,9 @@ internal sealed partial class RectITests
     {
         RectI rect = new(10, 20, 30, 40);
 
-        await rect.Contains(rect).Should().BeTrue();
+        bool contains = rect.Contains(rect);
+
+        await contains.Should().BeTrue();
     }
 
     [Test]
@@ -150,7 +160,9 @@ internal sealed partial class RectITests
         RectI screen = new(0, 0, 1280, 720);
         RectI rect = new(1200, 700, 80, 20);
 
-        await screen.Contains(rect).Should().BeTrue();
+        bool contains = screen.Contains(rect);
+
+        await contains.Should().BeTrue();
     }
 
     [Test]
@@ -163,7 +175,9 @@ internal sealed partial class RectITests
         RectI screen = new(0, 0, 1280, 720);
         RectI rect = new(x, y, width, height);
 
-        await screen.Contains(rect).Should().BeFalse();
+        bool contains = screen.Contains(rect);
+
+        await contains.Should().BeFalse();
     }
 
     [Test]
@@ -172,7 +186,9 @@ internal sealed partial class RectITests
         RectI screen = new(0, 0, 1280, 720);
         RectI rect = new(10, 10, 0, 10);
 
-        await screen.Contains(rect).Should().BeFalse();
+        bool contains = screen.Contains(rect);
+
+        await contains.Should().BeFalse();
     }
 
     [Test]
@@ -181,7 +197,9 @@ internal sealed partial class RectITests
         RectI empty = new(0, 0, 0, 10);
         RectI rect = new(0, 0, 1, 10);
 
-        await empty.Contains(rect).Should().BeFalse();
+        bool contains = empty.Contains(rect);
+
+        await contains.Should().BeFalse();
     }
 
     [Test]
@@ -189,7 +207,9 @@ internal sealed partial class RectITests
     {
         RectI rect = new(10, 20, 30, 40);
 
-        await rect.ContainsAll([]).Should().BeTrue();
+        bool containsAll = rect.ContainsAll([]);
+
+        await containsAll.Should().BeTrue();
     }
 
     [Test]
@@ -197,7 +217,9 @@ internal sealed partial class RectITests
     {
         RectI rect = new(0, 0, 10, 10);
 
-        await rect.ContainsAll([new PointI(1, 1), new PointI(9, 9)]).Should().BeTrue();
+        bool containsAll = rect.ContainsAll([new PointI(1, 1), new PointI(9, 9)]);
+
+        await containsAll.Should().BeTrue();
     }
 
     [Test]
@@ -205,7 +227,9 @@ internal sealed partial class RectITests
     {
         RectI rect = new(0, 0, 10, 10);
 
-        await rect.ContainsAll([new PointI(1, 1), new PointI(10, 10)]).Should().BeFalse();
+        bool containsAll = rect.ContainsAll([new PointI(1, 1), new PointI(10, 10)]);
+
+        await containsAll.Should().BeFalse();
     }
 
     [Test]
@@ -213,7 +237,9 @@ internal sealed partial class RectITests
     {
         RectI rect = new(10, 20, 30, 40);
 
-        await rect.ContainsAny([]).Should().BeFalse();
+        bool containsAny = rect.ContainsAny([]);
+
+        await containsAny.Should().BeFalse();
     }
 
     [Test]
@@ -221,7 +247,9 @@ internal sealed partial class RectITests
     {
         RectI rect = new(0, 0, 10, 10);
 
-        await rect.ContainsAny([new PointI(20, 20), new PointI(1, 1)]).Should().BeTrue();
+        bool containsAny = rect.ContainsAny([new PointI(20, 20), new PointI(1, 1)]);
+
+        await containsAny.Should().BeTrue();
     }
 
     [Test]
@@ -229,7 +257,9 @@ internal sealed partial class RectITests
     {
         RectI rect = new(0, 0, 10, 10);
 
-        await rect.ContainsAny([new PointI(20, 20), new PointI(10, 5)]).Should().BeFalse();
+        bool containsAny = rect.ContainsAny([new PointI(20, 20), new PointI(10, 5)]);
+
+        await containsAny.Should().BeFalse();
     }
 
     [Test]
@@ -240,7 +270,9 @@ internal sealed partial class RectITests
         RectI rect = new(0, 0, 10, 10);
         RectI other = new(x, y, 10, 10);
 
-        await rect.Intersects(other).Should().BeFalse();
+        bool intersects = rect.Intersects(other);
+
+        await intersects.Should().BeFalse();
     }
 
     [Test]
@@ -267,7 +299,9 @@ internal sealed partial class RectITests
         RectI left = new(0, 0, 10, 10);
         RectI right = new(5, 5, 10, 10);
 
-        await left.Intersects(right).Should().BeTrue();
+        bool intersects = left.Intersects(right);
+
+        await intersects.Should().BeTrue();
     }
 
     [Test]
@@ -294,7 +328,9 @@ internal sealed partial class RectITests
         RectI rect = new(0, 0, 10, 10);
         RectI other = new(x, y, 10, 10);
 
-        await rect.Intersects(other).Should().BeFalse();
+        bool intersects = rect.Intersects(other);
+
+        await intersects.Should().BeFalse();
     }
 
     [Test]
@@ -354,7 +390,9 @@ internal sealed partial class RectITests
     {
         RectI empty = new(100, 100, 0, 0);
 
-        await RectI.Union(empty, empty).Should().BeEqualTo(RectI.Zero);
+        RectI union = RectI.Union(empty, empty);
+
+        await union.Should().BeEqualTo(RectI.Zero);
     }
 
     [Test]
@@ -378,7 +416,9 @@ internal sealed partial class RectITests
 
         RectI bounds = RectI.Union(room, cell);
 
-        await bounds.Contains(cell).Should().BeTrue();
+        bool contains = bounds.Contains(cell);
+
+        await contains.Should().BeTrue();
     }
 
     [Test]
@@ -645,7 +685,9 @@ internal sealed partial class RectITests
         RectI area = new(0, 0, 10, 10);
         List<PointI> points = [new PointI(1, 1), new PointI(9, 9)];
 
-        await area.ContainsAll(points).Should().BeTrue();
+        bool containsAll = area.ContainsAll(points);
+
+        await containsAll.Should().BeTrue();
     }
 
     [Test]
@@ -656,7 +698,9 @@ internal sealed partial class RectITests
         PointI[] array = [new PointI(1, 1), new PointI(9, 9)];
         IEnumerable<PointI> points = array;
 
-        await area.ContainsAll(points).Should().BeTrue();
+        bool containsAll = area.ContainsAll(points);
+
+        await containsAll.Should().BeTrue();
     }
 
     [Test]
@@ -664,7 +708,9 @@ internal sealed partial class RectITests
     {
         RectI area = new(0, 0, 10, 10);
 
-        await area.ContainsAll(Lazily(new PointI(1, 1), new PointI(10, 10))).Should().BeFalse();
+        bool containsAll = area.ContainsAll(Lazily(new PointI(1, 1), new PointI(10, 10)));
+
+        await containsAll.Should().BeFalse();
     }
 
     [Test]
@@ -672,7 +718,9 @@ internal sealed partial class RectITests
     {
         RectI area = new(0, 0, 10, 10);
 
-        await area.ContainsAll(Lazily()).Should().BeTrue();
+        bool containsAll = area.ContainsAll(Lazily());
+
+        await containsAll.Should().BeTrue();
     }
 
     [Test]
@@ -680,7 +728,9 @@ internal sealed partial class RectITests
     {
         RectI area = new(0, 0, 10, 10);
 
-        await area.ContainsAny(Lazily(new PointI(20, 20), new PointI(9, 9))).Should().BeTrue();
+        bool containsAny = area.ContainsAny(Lazily(new PointI(20, 20), new PointI(9, 9)));
+
+        await containsAny.Should().BeTrue();
     }
 
     [Test]
@@ -688,7 +738,9 @@ internal sealed partial class RectITests
     {
         RectI area = new(0, 0, 10, 10);
 
-        await area.ContainsAny(Lazily(new PointI(20, 20), new PointI(10, 5))).Should().BeFalse();
+        bool containsAny = area.ContainsAny(Lazily(new PointI(20, 20), new PointI(10, 5)));
+
+        await containsAny.Should().BeFalse();
     }
 
     [Test]
@@ -697,7 +749,9 @@ internal sealed partial class RectITests
         RectI area = new(0, 0, 10, 10);
         List<PointI> points = [new PointI(20, 20), new PointI(10, 5)];
 
-        await area.ContainsAny(points).Should().BeFalse();
+        bool containsAny = area.ContainsAny(points);
+
+        await containsAny.Should().BeFalse();
     }
 
     [Test]
@@ -732,7 +786,8 @@ internal sealed partial class RectITests
         RectI area = new(0, 0, 10, 10);
         IEnumerable<PointI> points = null!;
 
-        await Assert.That(() => area.ContainsAll(points)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(() => area.ContainsAll(points))
+                    .ThrowsExactly<ArgumentNullException>();
     }
 
     [Test]
@@ -741,7 +796,8 @@ internal sealed partial class RectITests
         RectI area = new(0, 0, 10, 10);
         IEnumerable<PointI> points = null!;
 
-        await Assert.That(() => area.ContainsAny(points)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(() => area.ContainsAny(points))
+                    .ThrowsExactly<ArgumentNullException>();
     }
 
     [Test]
@@ -749,7 +805,8 @@ internal sealed partial class RectITests
     {
         IEnumerable<PointI> points = null!;
 
-        await Assert.That(() => RectI.TryEnclose(points, out _)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(() => RectI.TryEnclose(points, out _))
+                    .ThrowsExactly<ArgumentNullException>();
     }
 
     [Test]

@@ -9,10 +9,10 @@ namespace KappaDuck.Khaos.Tests.Hosting.Logging.Console;
 
 internal sealed class ConsoleQueueTests : IDisposable
 {
-    private static readonly ConsoleEntry Loaded = new(null, LogLevel.Information, "Level Forest loaded.", null);
-    private static readonly ConsoleEntry Scored = new(null, LogLevel.Debug, "Score is now 10.", null);
-    private static readonly ConsoleEntry Fell = new(null, LogLevel.Warning, "The ball fell off the table.", null);
-    private static readonly ConsoleEntry Saved = new(null, LogLevel.Information, "Game saved.", null);
+    private static readonly ConsoleEntry _loaded = new(null, LogLevel.Information, "Level Forest loaded.", null);
+    private static readonly ConsoleEntry _scored = new(null, LogLevel.Debug, "Score is now 10.", null);
+    private static readonly ConsoleEntry _fell = new(null, LogLevel.Warning, "The ball fell off the table.", null);
+    private static readonly ConsoleEntry _saved = new(null, LogLevel.Information, "Game saved.", null);
 
     private readonly GatedWriter _writer = new();
 
@@ -24,10 +24,10 @@ internal sealed class ConsoleQueueTests : IDisposable
         _writer.Open();
         ConsoleQueue queue = new(_writer.Write, _writer.Flush, 10, ConsoleQueueFullMode.Wait);
 
-        queue.Enqueue(in Loaded);
+        queue.Enqueue(in _loaded);
         queue.Dispose();
 
-        await _writer.Written.Single().Should().BeEqualTo(Loaded);
+        await _writer.Written.Single().Should().BeEqualTo(_loaded);
     }
 
     [Test]
@@ -36,12 +36,12 @@ internal sealed class ConsoleQueueTests : IDisposable
         _writer.Open();
         ConsoleQueue queue = new(_writer.Write, _writer.Flush, 10, ConsoleQueueFullMode.Wait);
 
-        queue.Enqueue(in Loaded);
-        queue.Enqueue(in Scored);
-        queue.Enqueue(in Fell);
+        queue.Enqueue(in _loaded);
+        queue.Enqueue(in _scored);
+        queue.Enqueue(in _fell);
         queue.Dispose();
 
-        await _writer.Written.Should().BeEquivalentTo([Loaded, Scored, Fell], EqualityComparer<ConsoleEntry>.Default, CollectionOrdering.Matching);
+        await _writer.Written.Should().BeEquivalentTo([_loaded, _scored, _fell], EqualityComparer<ConsoleEntry>.Default, CollectionOrdering.Matching);
     }
 
     [Test]
@@ -51,9 +51,9 @@ internal sealed class ConsoleQueueTests : IDisposable
         ConsoleQueue queue = new(_writer.Write, _writer.Flush, 10, ConsoleQueueFullMode.Wait);
         queue.Dispose();
 
-        queue.Enqueue(in Loaded);
+        queue.Enqueue(in _loaded);
 
-        await _writer.Written.Single().Should().BeEqualTo(Loaded);
+        await _writer.Written.Single().Should().BeEqualTo(_loaded);
     }
 
     [Test]
@@ -62,9 +62,9 @@ internal sealed class ConsoleQueueTests : IDisposable
         _writer.Open();
         ConsoleQueue queue = new(_writer.Write, _writer.Flush, 1, ConsoleQueueFullMode.Wait);
 
-        queue.Enqueue(in Loaded);
-        queue.Enqueue(in Scored);
-        queue.Enqueue(in Fell);
+        queue.Enqueue(in _loaded);
+        queue.Enqueue(in _scored);
+        queue.Enqueue(in _fell);
         queue.Dispose();
 
         await _writer.Flushes.Should().BeEqualTo(3);
@@ -75,17 +75,17 @@ internal sealed class ConsoleQueueTests : IDisposable
     {
         ConsoleQueue queue = new(_writer.Write, _writer.Flush, 1, ConsoleQueueFullMode.Drop);
 
-        queue.Enqueue(in Loaded);
+        queue.Enqueue(in _loaded);
 
         _writer.WaitUntilWriting();
-        queue.Enqueue(in Scored);
+        queue.Enqueue(in _scored);
 
-        queue.Enqueue(in Fell);
+        queue.Enqueue(in _fell);
 
         _writer.Open();
         queue.Dispose();
 
-        await _writer.Written.Contains(Fell).Should().BeFalse();
+        await _writer.Written.Contains(_fell).Should().BeFalse();
     }
 
     [Test]
@@ -93,16 +93,16 @@ internal sealed class ConsoleQueueTests : IDisposable
     {
         ConsoleQueue queue = new(_writer.Write, _writer.Flush, 1, ConsoleQueueFullMode.Drop);
 
-        queue.Enqueue(in Loaded);
+        queue.Enqueue(in _loaded);
 
         _writer.WaitUntilWriting();
-        queue.Enqueue(in Scored);
-        queue.Enqueue(in Fell);
+        queue.Enqueue(in _scored);
+        queue.Enqueue(in _fell);
 
         _writer.Open();
         _writer.WaitFor(2);
 
-        queue.Enqueue(in Saved);
+        queue.Enqueue(in _saved);
         queue.Dispose();
 
         ConsoleEntry dropped = _writer.Written[2];
@@ -114,11 +114,11 @@ internal sealed class ConsoleQueueTests : IDisposable
     {
         ConsoleQueue queue = new(_writer.Write, _writer.Flush, 1, ConsoleQueueFullMode.Drop);
 
-        queue.Enqueue(in Loaded);
+        queue.Enqueue(in _loaded);
 
         _writer.WaitUntilWriting();
-        queue.Enqueue(in Scored);
-        queue.Enqueue(in Fell);
+        queue.Enqueue(in _scored);
+        queue.Enqueue(in _fell);
 
         _writer.Open();
 
@@ -132,13 +132,13 @@ internal sealed class ConsoleQueueTests : IDisposable
     public async Task DisposeShouldGiveTheReportTheTimeOfTheLastDroppedLog()
     {
         DateTimeOffset fellAt = new(2026, 11, 14, 21, 30, 0, TimeSpan.Zero);
-        ConsoleEntry fell = Fell with { Time = fellAt };
+        ConsoleEntry fell = _fell with { Time = fellAt };
         ConsoleQueue queue = new(_writer.Write, _writer.Flush, 1, ConsoleQueueFullMode.Drop);
 
-        queue.Enqueue(in Loaded);
+        queue.Enqueue(in _loaded);
 
         _writer.WaitUntilWriting();
-        queue.Enqueue(in Scored);
+        queue.Enqueue(in _scored);
         queue.Enqueue(in fell);
 
         _writer.Open();
@@ -153,17 +153,17 @@ internal sealed class ConsoleQueueTests : IDisposable
     public async Task EnqueueShouldKeepWritingAfterAWriteFails()
     {
         _writer.Open();
-        _writer.FailOn(Fell);
+        _writer.FailOn(_fell);
 
         ConsoleQueue queue = new(_writer.Write, _writer.Flush, 10, ConsoleQueueFullMode.Wait);
 
-        queue.Enqueue(in Fell);
-        queue.Enqueue(in Saved);
+        queue.Enqueue(in _fell);
+        queue.Enqueue(in _saved);
 
         _writer.WaitFor(1);
         queue.Dispose();
 
-        await _writer.Written.Single().Should().BeEqualTo(Saved);
+        await _writer.Written.Single().Should().BeEqualTo(_saved);
     }
 
     [Test]
@@ -171,11 +171,11 @@ internal sealed class ConsoleQueueTests : IDisposable
     {
         ConsoleQueue queue = new(_writer.Write, _writer.Flush, 10, ConsoleQueueFullMode.Wait);
 
-        queue.Enqueue(in Loaded);
+        queue.Enqueue(in _loaded);
 
         _writer.WaitUntilWriting();
-        queue.Enqueue(in Scored);
-        queue.Enqueue(in Fell);
+        queue.Enqueue(in _scored);
+        queue.Enqueue(in _fell);
 
         _writer.Open();
         queue.Dispose();

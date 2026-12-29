@@ -37,7 +37,14 @@ internal sealed class VSyncTests
         VSync vsync = VSync.Every(2);
 
         await vsync.Should().BeEqualTo(VSync.Every(2));
-        await (vsync != VSync.Enabled).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task EveryShouldNotBeEnabledForMoreThanOneRefresh()
+    {
+        VSync vsync = VSync.Every(2);
+
+        await vsync.Should().NotBeEqualTo(VSync.Enabled);
     }
 
     [Test]
@@ -46,7 +53,7 @@ internal sealed class VSyncTests
     [Arguments(5)]
     public async Task EveryShouldRejectWhatIsNotFrom1To4(int refreshes)
     {
-        ArgumentOutOfRangeException exception = Assert.Throws<ArgumentOutOfRangeException>(() => VSync.Every(refreshes));
+        ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => VSync.Every(refreshes));
 
         await exception.ParamName.Should().BeEqualTo("refreshes");
     }

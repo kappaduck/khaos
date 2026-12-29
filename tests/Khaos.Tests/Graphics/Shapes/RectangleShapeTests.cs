@@ -4,10 +4,7 @@
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Graphics.Shapes;
-using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Mathematics;
-using KappaDuck.Khaos.Windowing;
-using Microsoft.Extensions.Logging.Abstractions;
 using System.Numerics;
 
 namespace KappaDuck.Khaos.Tests.Graphics.Shapes;
@@ -15,31 +12,21 @@ namespace KappaDuck.Khaos.Tests.Graphics.Shapes;
 [NotInParallel(Sequential.Engine)]
 internal sealed class RectangleShapeTests : IDisposable
 {
-    private readonly WindowOptions _options = new() { Title = "Rubber Duck!", Width = 640, Height = 360 };
     private readonly RectangleShape _shape = new(new Size(20f, 10f)) { Position = new Point(10f, 10f), FillColor = Color.Teal };
 
-    private readonly NativeSession _session = TestEngine.StartSession(new AppMetadata { Name = "Rubber Duck!" });
-    private readonly Window _window = new();
+    private readonly TestGraphics _graphics = new();
 
     private readonly Canvas _canvas;
     private readonly Renderer _renderer;
 
     public RectangleShapeTests()
     {
-        _window.Open(null, _options);
-
-        _renderer = Renderer.Create(_window, VSync.Disabled, RenderDriver.Auto, NullLogger<Renderer>.Instance, NullLogger.Instance);
+        _renderer = _graphics.Renderer;
         _canvas = new Canvas(_renderer);
         _canvas.Clear(Color.Black);
     }
 
-    public void Dispose()
-    {
-        _renderer.Dispose();
-        _window.Close();
-
-        _session.Dispose();
-    }
+    public void Dispose() => _graphics.Dispose();
 
     [Test]
     public async Task SizeShouldBeEmptyWithoutASize()
@@ -263,6 +250,8 @@ internal sealed class RectangleShapeTests : IDisposable
     {
         _renderer.Dispose();
 
-        await Assert.That(() => _shape.Draw(_canvas)).Throws<InvalidOperationException>().WithMessage("The game has exited, so it cannot draw anymore.");
+        await Assert.That(() => _shape.Draw(_canvas))
+                    .ThrowsExactly<InvalidOperationException>()
+                    .WithMessage("The game has exited, so it cannot draw anymore.");
     }
 }

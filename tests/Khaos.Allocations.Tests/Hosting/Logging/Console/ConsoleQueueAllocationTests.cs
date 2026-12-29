@@ -10,7 +10,7 @@ internal sealed class ConsoleQueueAllocationTests : IDisposable
 {
     private const int Capacity = 10;
 
-    private static readonly ConsoleEntry Scored = new(DateTimeOffset.UnixEpoch, LogLevel.Debug, "Score is now 10.", null);
+    private static readonly ConsoleEntry _scored = new(DateTimeOffset.UnixEpoch, LogLevel.Debug, "Score is now 10.", null);
 
     private readonly BusyConsole _console = new();
     private readonly ConsoleQueue _queue;
@@ -18,7 +18,7 @@ internal sealed class ConsoleQueueAllocationTests : IDisposable
     public ConsoleQueueAllocationTests()
     {
         _queue = new ConsoleQueue(_console.Write, static () => { }, Capacity, ConsoleQueueFullMode.Wait);
-        _queue.Enqueue(in Scored);
+        _queue.Enqueue(in _scored);
 
         _console.WaitUntilWriting();
     }
@@ -34,7 +34,7 @@ internal sealed class ConsoleQueueAllocationTests : IDisposable
     [Test]
     public async Task EnqueueShouldNotAllocateOnTheGameThread()
     {
-        long allocated = Allocated.By(_queue, static queue => queue.Enqueue(in Scored));
+        long allocated = Allocated.By(_queue, static queue => queue.Enqueue(in _scored));
 
         await allocated.Should().BeZero();
     }

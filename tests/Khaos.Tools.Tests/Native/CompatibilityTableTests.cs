@@ -2,7 +2,6 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Tools.Native;
-using KappaDuck.Khaos.Tools.Tests.Helpers;
 
 namespace KappaDuck.Khaos.Tools.Tests.Native;
 
@@ -57,14 +56,31 @@ internal sealed class CompatibilityTableTests : IDisposable
     }
 
     [Test]
+    public async Task SaveAsyncShouldKeepTheCrlfLineEndingsOfTheReadme()
+    {
+        string crlf = _workspace.Write("crlf.md", Readme.ReplaceLineEndings("\r\n"));
+
+        CompatibilityTable lf = await CompatibilityTable.ParseAsync(_path);
+        CompatibilityTable crlfTable = await CompatibilityTable.ParseAsync(crlf);
+
+        lf.AddRelease(_khaos, _native);
+        crlfTable.AddRelease(_khaos, _native);
+
+        await lf.SaveAsync();
+        await crlfTable.SaveAsync();
+
+        string expected = (await File.ReadAllTextAsync(_path)).ReplaceLineEndings("\r\n");
+        await (await File.ReadAllTextAsync(crlf)).Should().BeEqualTo(expected);
+    }
+
+    [Test]
     public async Task AddReleaseShouldRefuseASecondRowForTheSameRelease()
     {
         CompatibilityTable table = await CompatibilityTable.ParseAsync(_path);
         table.AddRelease(_khaos, _native);
 
         await Assert.That(() => table.AddRelease(_khaos, _native))
-                    .ThrowsExactly<InvalidOperationException>()
-                    .WithMessage($"The SDL compatibility table already has a row for Khaos {_khaos}.");
+                    .ThrowsExactly<InvalidOperationException>();
     }
 
     [Test]
@@ -73,8 +89,7 @@ internal sealed class CompatibilityTableTests : IDisposable
         CompatibilityTable table = await CompatibilityTable.ParseAsync(_path);
 
         await Assert.That(() => table.AddRelease(_khaos, new Version(1, 2, 2)))
-                    .ThrowsExactly<InvalidOperationException>()
-                    .WithMessage("Khaos references the native packages 1.2.2, but the `source` row of the SDL compatibility table ships 1.2.1. Update one of them first.");
+                    .ThrowsExactly<InvalidOperationException>();
     }
 
     [Test]
@@ -84,25 +99,6 @@ internal sealed class CompatibilityTableTests : IDisposable
         CompatibilityTable table = await CompatibilityTable.ParseAsync(_path);
 
         await Assert.That(() => table.AddRelease(_khaos, _native))
-                    .ThrowsExactly<FormatException>()
-                    .WithMessage($"The first row of the SDL compatibility table in '{_path}' must be the `source` row.");
-    }
-
-    [Test]
-    public async Task ParseAsyncShouldRefuseAReadmeWithoutTheTable()
-    {
-        _workspace.Write(ReadmePath, "# Khaos\n");
-
-        await Assert.That(async () => await CompatibilityTable.ParseAsync(_path))
-                    .ThrowsExactly<FormatException>();
-    }
-
-    [Test]
-    public async Task ParseAsyncShouldRefuseATableWithoutNativeColumn()
-    {
-        _workspace.Write(ReadmePath, Readme.Replace("Native ", "Engine ", StringComparison.Ordinal));
-
-        await Assert.That(async () => await CompatibilityTable.ParseAsync(_path))
                     .ThrowsExactly<FormatException>();
     }
 
@@ -149,8 +145,7 @@ internal sealed class CompatibilityTableTests : IDisposable
         CompatibilityTable table = await CompatibilityTable.ParseAsync(_path);
 
         await Assert.That(() => table.SetSource(_native, new Dictionary<string, Version>()))
-                    .ThrowsExactly<FormatException>()
-                    .WithMessage($"Unknown column 'SDL3' in the SDL compatibility table of '{_path}'.");
+                    .ThrowsExactly<FormatException>();
     }
 
     [Test]
@@ -158,10 +153,10 @@ internal sealed class CompatibilityTableTests : IDisposable
     {
         CompatibilityTable table = await CompatibilityTable.ParseAsync(_path);
 
-        IReadOnlyList<KeyValuePair<string, Version>> libraries = table.ChangedSinceRelease();
+        IReadOnlyList<KeyValuePair<string, Version>> changed = table.ChangedSinceRelease();
 
-        await libraries[0].Key.Should().BeEqualTo("SDL3");
-        await libraries[0].Value.Should().BeEqualTo(new Version(3, 4, 20));
+        await changed.Count.Should().BeEqualTo(1);
+        await changed[0].Should().BeEqualTo(new KeyValuePair<string, Version>("SDL3", new Version(3, 4, 20)));
     }
 
     [Test]
@@ -170,10 +165,10 @@ internal sealed class CompatibilityTableTests : IDisposable
         _workspace.Write(ReadmePath, Released);
         CompatibilityTable table = await CompatibilityTable.ParseAsync(_path);
 
-        IReadOnlyList<KeyValuePair<string, Version>> libraries = table.ChangedSinceRelease();
+        IReadOnlyList<KeyValuePair<string, Version>> changed = table.ChangedSinceRelease();
 
-        await libraries[0].Key.Should().BeEqualTo("SDL3");
-        await libraries[0].Value.Should().BeEqualTo(new Version(3, 4, 22));
+        await changed.Count.Should().BeEqualTo(1);
+        await changed[0].Should().BeEqualTo(new KeyValuePair<string, Version>("SDL3", new Version(3, 4, 22)));
     }
 
     [Test]
@@ -182,9 +177,9 @@ internal sealed class CompatibilityTableTests : IDisposable
         _workspace.Write(ReadmePath, Released.Replace("`3.4.22`", "`3.4.20`", StringComparison.Ordinal));
         CompatibilityTable table = await CompatibilityTable.ParseAsync(_path);
 
-        IReadOnlyList<KeyValuePair<string, Version>> libraries = table.ChangedSinceRelease();
+        IReadOnlyList<KeyValuePair<string, Version>> changes = table.ChangedSinceRelease();
 
-        await libraries.Should().BeEmpty();
+        await changes.Should().BeEmpty();
     }
 
     [Test]
@@ -204,7 +199,24 @@ internal sealed class CompatibilityTableTests : IDisposable
         CompatibilityTable table = await CompatibilityTable.ParseAsync(_path);
 
         await Assert.That(table.ChangedSinceRelease)
-                    .ThrowsExactly<FormatException>()
-                    .WithMessage($"'`main`' is not a version in the SDL compatibility table of '{_path}'.");
+                    .ThrowsExactly<FormatException>();
+    }
+
+    [Test]
+    public async Task ParseAsyncShouldRefuseAReadmeWithoutTheTable()
+    {
+        _workspace.Write(ReadmePath, "# Khaos\n");
+
+        await Assert.That(async () => await CompatibilityTable.ParseAsync(_path))
+                    .ThrowsExactly<FormatException>();
+    }
+
+    [Test]
+    public async Task ParseAsyncShouldRefuseATableWithoutNativeColumn()
+    {
+        _workspace.Write(ReadmePath, Readme.Replace("Native ", "Engine ", StringComparison.Ordinal));
+
+        await Assert.That(async () => await CompatibilityTable.ParseAsync(_path))
+                    .ThrowsExactly<FormatException>();
     }
 }

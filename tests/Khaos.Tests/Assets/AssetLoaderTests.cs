@@ -2,11 +2,7 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Assets;
-using KappaDuck.Khaos.Graphics;
-using KappaDuck.Khaos.Graphics.Rendering;
-using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Tests.Fixtures.Ponds;
-using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.Logging.Abstractions;
 using System.Text.Json;
 using TUnit.Core.Enums;
@@ -17,28 +13,17 @@ namespace KappaDuck.Khaos.Tests.Assets;
 internal sealed class AssetLoaderTests : IDisposable
 {
     private readonly AssetLibrary _assets = new();
-    private readonly WindowOptions _options = new() { Title = "Rubber Duck!", Width = 640, Height = 360 };
-
-    private readonly NativeSession _session = TestEngine.StartSession(new AppMetadata { Name = "Rubber Duck!" });
-    private readonly Window _window = new();
-
-    private readonly Renderer _renderer;
+    private readonly TestGraphics _graphics = new();
 
     public AssetLoaderTests()
     {
-        _window.Open(null, _options);
-
-        _renderer = Renderer.Create(_window, VSync.Disabled, RenderDriver.Auto, NullLogger<Renderer>.Instance, NullLogger.Instance);
-        _assets.Ready(_renderer, TestAssets.Root, NullLogger.Instance);
+        _assets.Ready(_graphics.Renderer, TestAssets.Root, NullLogger.Instance);
     }
 
     public void Dispose()
     {
         _assets.Unload();
-        _renderer.Dispose();
-        _window.Close();
-
-        _session.Dispose();
+        _graphics.Dispose();
     }
 
     [Test]
@@ -83,7 +68,7 @@ internal sealed class AssetLoaderTests : IDisposable
     [Test]
     public async Task LoadShouldGiveTheErrorOfTheJson()
     {
-        AssetLoadException exception = Assert.Throws<AssetLoadException>(() => _assets.Load(Asset.Custom<PondLevel, PondLevelLoader>(TestAssets.Harbor)));
+        AssetLoadException exception = Assert.ThrowsExactly<AssetLoadException>(() => _assets.Load(Asset.Custom<PondLevel, PondLevelLoader>(TestAssets.Harbor)));
         bool kept = exception.InnerException is JsonException;
 
         await kept.Should().BeTrue();
@@ -92,7 +77,7 @@ internal sealed class AssetLoaderTests : IDisposable
     [Test]
     public async Task LoadShouldGiveThePathOfTheFileThatTheLoaderCannotRead()
     {
-        AssetLoadException exception = Assert.Throws<AssetLoadException>(() => _assets.Load(Asset.Custom<Pond, FailingPondLoader>(TestAssets.Harbor)));
+        AssetLoadException exception = Assert.ThrowsExactly<AssetLoadException>(() => _assets.Load(Asset.Custom<Pond, FailingPondLoader>(TestAssets.Harbor)));
 
         await exception.Path.Should().BeEqualTo(TestAssets.Harbor);
     }
@@ -100,7 +85,7 @@ internal sealed class AssetLoaderTests : IDisposable
     [Test]
     public async Task LoadShouldNameTheLoaderThatThrows()
     {
-        AssetLoadException exception = Assert.Throws<AssetLoadException>(() => _assets.Load(Asset.Custom<Pond, FailingPondLoader>(TestAssets.Harbor)));
+        AssetLoadException exception = Assert.ThrowsExactly<AssetLoadException>(() => _assets.Load(Asset.Custom<Pond, FailingPondLoader>(TestAssets.Harbor)));
 
         await exception.Message.Should().BeEqualTo("The file 'assets/harbor.pond' could not be read by FailingPondLoader: The pond has no water.");
     }
@@ -108,7 +93,7 @@ internal sealed class AssetLoaderTests : IDisposable
     [Test]
     public async Task LoadShouldKeepTheExceptionOfTheLoader()
     {
-        AssetLoadException exception = Assert.Throws<AssetLoadException>(() => _assets.Load(Asset.Custom<Pond, FailingPondLoader>(TestAssets.Harbor)));
+        AssetLoadException exception = Assert.ThrowsExactly<AssetLoadException>(() => _assets.Load(Asset.Custom<Pond, FailingPondLoader>(TestAssets.Harbor)));
         bool kept = exception.InnerException is FormatException;
 
         await kept.Should().BeTrue();
@@ -124,7 +109,7 @@ internal sealed class AssetLoaderTests : IDisposable
     [Test]
     public async Task LoadShouldThrowWhenTheFileOfALoaderIsMissing()
     {
-        AssetLoadException exception = Assert.Throws<AssetLoadException>(() => _assets.Load(Asset.Text("assets/missing.txt")));
+        AssetLoadException exception = Assert.ThrowsExactly<AssetLoadException>(() => _assets.Load(Asset.Text("assets/missing.txt")));
         bool kept = exception.InnerException is FileNotFoundException;
 
         await kept.Should().BeTrue();
@@ -162,7 +147,7 @@ internal sealed class AssetLoaderTests : IDisposable
         _ = _assets.Load(Asset.Custom<FrozenPond, FrozenPondLoader>(TestAssets.Harbor));
         Pond pond = _assets.Load(Asset.Custom<Pond, PondLoader>(TestAssets.Harbor));
 
-        _ = Assert.Throws<InvalidOperationException>(_assets.Unload);
+        _ = Assert.ThrowsExactly<InvalidOperationException>(_assets.Unload);
 
         await pond.Disposed.Should().BeEqualTo(1);
     }

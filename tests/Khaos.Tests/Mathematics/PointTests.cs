@@ -112,7 +112,9 @@ internal sealed partial class PointTests
     {
         Rect empty = new(10f, 20f, width, height);
 
-        await Assert.That(() => new Point(15f, 25f).Clamp(empty)).ThrowsExactly<ArgumentException>().WithParameterName("bounds");
+        await Assert.That(() => new Point(15f, 25f).Clamp(empty))
+                    .ThrowsExactly<ArgumentException>()
+                    .WithParameterName("bounds");
     }
 
     [Test]

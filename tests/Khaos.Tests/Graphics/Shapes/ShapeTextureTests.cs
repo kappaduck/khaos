@@ -4,10 +4,7 @@
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Graphics.Shapes;
-using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Mathematics;
-using KappaDuck.Khaos.Windowing;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace KappaDuck.Khaos.Tests.Graphics.Shapes;
 
@@ -15,11 +12,9 @@ namespace KappaDuck.Khaos.Tests.Graphics.Shapes;
 internal sealed class ShapeTextureTests : IDisposable
 {
     private readonly CircleShape _circle = new(40f) { Position = new Point(200f, 100f) };
-    private readonly WindowOptions _options = new() { Title = "Rubber Duck!", Width = 640, Height = 360 };
     private readonly RectangleShape _rectangle = new(new Size(80f, 80f)) { Position = new Point(10f, 10f) };
 
-    private readonly NativeSession _session = TestEngine.StartSession(new AppMetadata { Name = "Rubber Duck!" });
-    private readonly Window _window = new();
+    private readonly TestGraphics _graphics = new();
 
     private readonly Canvas _canvas;
     private readonly Renderer _renderer;
@@ -28,9 +23,7 @@ internal sealed class ShapeTextureTests : IDisposable
 
     public ShapeTextureTests()
     {
-        _window.Open(null, _options);
-
-        _renderer = Renderer.Create(_window, VSync.Disabled, RenderDriver.Auto, NullLogger<Renderer>.Instance, NullLogger.Instance);
+        _renderer = _graphics.Renderer;
         _canvas = new Canvas(_renderer);
         _canvas.Clear(Color.Black);
 
@@ -43,10 +36,7 @@ internal sealed class ShapeTextureTests : IDisposable
     {
         _white.Unload();
         _texture.Unload();
-        _renderer.Dispose();
-        _window.Close();
-
-        _session.Dispose();
+        _graphics.Dispose();
     }
 
     [Test]
@@ -196,6 +186,8 @@ internal sealed class ShapeTextureTests : IDisposable
         _rectangle.Texture = _texture;
         _texture.Unload();
 
-        await Assert.That(() => _rectangle.Draw(_canvas)).Throws<InvalidOperationException>().WithMessage("The texture is gone: the game has exited.");
+        await Assert.That(() => _rectangle.Draw(_canvas))
+                    .ThrowsExactly<InvalidOperationException>()
+                    .WithMessage("The texture is gone: the game has exited.");
     }
 }

@@ -2,39 +2,25 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Assets;
-using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
-using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Interop.SDL.Primitives;
 using KappaDuck.Khaos.Mathematics;
-using KappaDuck.Khaos.Windowing;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace KappaDuck.Khaos.Tests.Graphics.Rendering;
 
 [NotInParallel(Sequential.Engine)]
 internal sealed class TextureTests : IDisposable
 {
-    private readonly WindowOptions _options = new() { Title = "Rubber Duck!", Width = 640, Height = 360 };
-
-    private readonly NativeSession _session = TestEngine.StartSession(new AppMetadata { Name = "Rubber Duck!" });
-    private readonly Window _window = new();
+    private readonly TestGraphics _graphics = new();
 
     private readonly Renderer _renderer;
 
     public TextureTests()
     {
-        _window.Open(null, _options);
-        _renderer = Renderer.Create(_window, VSync.Disabled, RenderDriver.Auto, NullLogger<Renderer>.Instance, NullLogger.Instance);
+        _renderer = _graphics.Renderer;
     }
 
-    public void Dispose()
-    {
-        _renderer.Dispose();
-        _window.Close();
-
-        _session.Dispose();
-    }
+    public void Dispose() => _graphics.Dispose();
 
     [Test]
     public async Task LoadShouldReadTheSizeOfTheImageInPixels()
@@ -57,7 +43,7 @@ internal sealed class TextureTests : IDisposable
     [Test]
     public async Task LoadShouldNameTheKeyOfAFileThatIsNotAnImage()
     {
-        AssetLoadException exception = Assert.Throws<AssetLoadException>(() => Texture.Load(_renderer, TestAssets.Root, TestAssets.Broken));
+        AssetLoadException exception = Assert.ThrowsExactly<AssetLoadException>(() => Texture.Load(_renderer, TestAssets.Root, TestAssets.Broken));
 
         await exception.Path.Should().BeEqualTo(TestAssets.Broken);
     }
@@ -67,7 +53,7 @@ internal sealed class TextureTests : IDisposable
     {
         const string withoutReason = $"The image '{TestAssets.Broken}' could not be read: ";
 
-        AssetLoadException exception = Assert.Throws<AssetLoadException>(() => Texture.Load(_renderer, TestAssets.Root, TestAssets.Broken));
+        AssetLoadException exception = Assert.ThrowsExactly<AssetLoadException>(() => Texture.Load(_renderer, TestAssets.Root, TestAssets.Broken));
 
         await exception.Message.Should().StartWith(withoutReason);
         await exception.Message[withoutReason.Length..].Should().NotBeEmpty();
@@ -92,7 +78,7 @@ internal sealed class TextureTests : IDisposable
         texture.Unload();
 
         await Assert.That(() => unsafe (texture.Handle is not null))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The texture is gone: the game has exited.");
     }
 
@@ -112,7 +98,8 @@ internal sealed class TextureTests : IDisposable
         Texture texture = Texture.Load(_renderer, TestAssets.Root, TestAssets.Quadrants);
         texture.Unload();
 
-        await Assert.That(texture.Unload).ThrowsNothing();
+        await Assert.That(texture.Unload)
+                    .ThrowsNothing();
     }
 
     [Test]
@@ -195,7 +182,7 @@ internal sealed class TextureTests : IDisposable
         texture.Unload();
 
         await Assert.That(() => texture.PixelArt = true)
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The texture is gone: the game has exited.");
     }
 
@@ -248,7 +235,8 @@ internal sealed class TextureTests : IDisposable
         nint before = unsafe ((nint)texture.Handle);
         folder.Delete(recursive: true);
 
-        await Assert.That(() => texture.Reload(_renderer)).ThrowsExactly<AssetLoadException>();
+        await Assert.That(() => texture.Reload(_renderer))
+                    .ThrowsExactly<AssetLoadException>();
         await unsafe ((nint)texture.Handle).Should().BeEqualTo(before);
     }
 
@@ -260,7 +248,7 @@ internal sealed class TextureTests : IDisposable
         texture.Unload();
 
         await Assert.That(() => texture.Reload(_renderer))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The texture is gone: the game has exited.");
     }
 
@@ -270,7 +258,7 @@ internal sealed class TextureTests : IDisposable
         Texture texture = Texture.Load(_renderer, TestAssets.Root, TestAssets.Quadrants);
 
         await Assert.That(() => OtherThread.Call(() => texture.PixelArt = true))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessageContaining("one thread");
     }
 

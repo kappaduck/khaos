@@ -3,10 +3,7 @@
 
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
-using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Mathematics;
-using KappaDuck.Khaos.Windowing;
-using Microsoft.Extensions.Logging.Abstractions;
 using System.Numerics;
 
 namespace KappaDuck.Khaos.Tests.Graphics.Rendering;
@@ -17,31 +14,19 @@ internal sealed class CanvasShapesTests : IDisposable
     private static readonly Rect _box = new(10f, 10f, 20f, 10f);
     private static readonly Point _center = new(50f, 50f);
 
-    private readonly WindowOptions _options = new() { Title = "Rubber Duck!", Width = 640, Height = 360 };
-
-    private readonly NativeSession _session = TestEngine.StartSession(new AppMetadata { Name = "Rubber Duck!" });
-    private readonly Window _window = new();
+    private readonly TestGraphics _graphics = new();
 
     private readonly Canvas _canvas;
     private readonly Renderer _renderer;
 
     public CanvasShapesTests()
     {
-        _window.Open(null, _options);
-
-        _renderer = Renderer.Create(_window, VSync.Disabled, RenderDriver.Auto, NullLogger<Renderer>.Instance, NullLogger.Instance);
-
+        _renderer = _graphics.Renderer;
         _canvas = new Canvas(_renderer);
         _canvas.Clear(Color.Black);
     }
 
-    public void Dispose()
-    {
-        _renderer.Dispose();
-        _window.Close();
-
-        _session.Dispose();
-    }
+    public void Dispose() => _graphics.Dispose();
 
     [Test]
     public async Task FillRectShouldFillFromTheTopLeftCornerToTheBottomRightOne()
@@ -113,7 +98,7 @@ internal sealed class CanvasShapesTests : IDisposable
         _renderer.Dispose();
 
         await Assert.That(() => _canvas.Fill(_box, Color.Teal))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The game has exited, so it cannot draw anymore.");
     }
 
@@ -376,7 +361,9 @@ internal sealed class CanvasShapesTests : IDisposable
     {
         Vertex vertex = new(Point.Zero, Color.Teal);
 
-        await Assert.That(() => _canvas.DrawTriangles(vertex, vertex, vertex, vertex)).Throws<ArgumentException>().WithParameterName("vertices");
+        await Assert.That(() => _canvas.DrawTriangles(vertex, vertex, vertex, vertex))
+                    .ThrowsExactly<ArgumentException>()
+                    .WithParameterName("vertices");
     }
 
     [Test]
@@ -385,7 +372,9 @@ internal sealed class CanvasShapesTests : IDisposable
         Vertex vertex = new(Point.Zero, Color.Teal);
         _renderer.Dispose();
 
-        await Assert.That(() => _canvas.DrawTriangles(vertex, vertex, vertex)).Throws<InvalidOperationException>().WithMessage("The game has exited, so it cannot draw anymore.");
+        await Assert.That(() => _canvas.DrawTriangles(vertex, vertex, vertex))
+                    .ThrowsExactly<InvalidOperationException>()
+                    .WithMessage("The game has exited, so it cannot draw anymore.");
     }
 
     [Test]

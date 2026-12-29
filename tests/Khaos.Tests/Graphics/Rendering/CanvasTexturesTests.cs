@@ -3,10 +3,7 @@
 
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
-using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Mathematics;
-using KappaDuck.Khaos.Windowing;
-using Microsoft.Extensions.Logging.Abstractions;
 using System.Numerics;
 
 namespace KappaDuck.Khaos.Tests.Graphics.Rendering;
@@ -14,10 +11,7 @@ namespace KappaDuck.Khaos.Tests.Graphics.Rendering;
 [NotInParallel(Sequential.Engine)]
 internal sealed class CanvasTexturesTests : IDisposable
 {
-    private readonly WindowOptions _options = new() { Title = "Rubber Duck!", Width = 640, Height = 360 };
-
-    private readonly NativeSession _session = TestEngine.StartSession(new AppMetadata { Name = "Rubber Duck!" });
-    private readonly Window _window = new();
+    private readonly TestGraphics _graphics = new();
 
     private readonly Canvas _canvas;
     private readonly Renderer _renderer;
@@ -25,9 +19,7 @@ internal sealed class CanvasTexturesTests : IDisposable
 
     public CanvasTexturesTests()
     {
-        _window.Open(null, _options);
-
-        _renderer = Renderer.Create(_window, VSync.Disabled, RenderDriver.Auto, NullLogger<Renderer>.Instance, NullLogger.Instance);
+        _renderer = _graphics.Renderer;
         _canvas = new Canvas(_renderer);
         _canvas.Clear(Color.Black);
 
@@ -37,10 +29,7 @@ internal sealed class CanvasTexturesTests : IDisposable
     public void Dispose()
     {
         _texture.Unload();
-        _renderer.Dispose();
-        _window.Close();
-
-        _session.Dispose();
+        _graphics.Dispose();
     }
 
     [Test]
@@ -228,7 +217,7 @@ internal sealed class CanvasTexturesTests : IDisposable
         Vertex vertex = new(Point.Zero, Color.White);
 
         await Assert.That(() => _canvas.DrawTriangles(_texture, vertex, vertex))
-                    .Throws<ArgumentException>()
+                    .ThrowsExactly<ArgumentException>()
                     .WithParameterName("vertices");
     }
 
@@ -239,7 +228,7 @@ internal sealed class CanvasTexturesTests : IDisposable
         _texture.Unload();
 
         await Assert.That(() => _canvas.DrawTriangles(_texture, vertex, vertex, vertex))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The texture is gone: the game has exited.");
     }
 
@@ -256,7 +245,7 @@ internal sealed class CanvasTexturesTests : IDisposable
         _texture.Unload();
 
         await Assert.That(() => _canvas.Draw(_texture, new Point(10f, 10f)))
-                    .Throws<InvalidOperationException>()
+                    .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The texture is gone: the game has exited.");
     }
 

@@ -4,10 +4,7 @@
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Graphics.Shapes;
-using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Mathematics;
-using KappaDuck.Khaos.Windowing;
-using Microsoft.Extensions.Logging.Abstractions;
 using System.Numerics;
 
 namespace KappaDuck.Khaos.Allocations.Tests.Graphics;
@@ -15,10 +12,7 @@ namespace KappaDuck.Khaos.Allocations.Tests.Graphics;
 [NotInParallel(Sequential.Engine)]
 internal sealed class SpriteAllocationTests : IDisposable
 {
-    private readonly WindowOptions _options = new() { Title = "Rubber Duck!", Width = 640, Height = 360 };
-
-    private readonly NativeSession _session = TestEngine.StartSession(new AppMetadata { Name = "Rubber Duck!" });
-    private readonly Window _window = new();
+    private readonly TestGraphics _graphics = new();
     private readonly Canvas _canvas;
     private readonly Renderer _renderer;
     private readonly Sprite _sprite;
@@ -26,8 +20,7 @@ internal sealed class SpriteAllocationTests : IDisposable
 
     public SpriteAllocationTests()
     {
-        _window.Open(null, _options);
-        _renderer = Renderer.Create(_window, VSync.Disabled, RenderDriver.Auto, NullLogger<Renderer>.Instance, NullLogger.Instance);
+        _renderer = _graphics.Renderer;
         _canvas = new Canvas(_renderer);
 
         _texture = Texture.Load(_renderer, TestAssets.Root, TestAssets.Quadrants);
@@ -37,9 +30,7 @@ internal sealed class SpriteAllocationTests : IDisposable
     public void Dispose()
     {
         _texture.Unload();
-        _renderer.Dispose();
-        _window.Close();
-        _session.Dispose();
+        _graphics.Dispose();
     }
 
     [Test]

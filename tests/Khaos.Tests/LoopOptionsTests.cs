@@ -66,7 +66,7 @@ internal sealed class LoopOptionsTests
     [Test]
     public async Task ValueShouldThrowWhenTheFixedRateIsZero()
     {
-        OptionsValidationException exception = Assert.Throws<OptionsValidationException>(() => Resolve(Configuration([]), static loop => loop.FixedRate = 0));
+        OptionsValidationException exception = Assert.ThrowsExactly<OptionsValidationException>(() => Resolve(Configuration([]), static loop => loop.FixedRate = 0));
 
         await exception.Message.Should().Contain("LoopOptions.FixedRate");
     }
@@ -74,7 +74,7 @@ internal sealed class LoopOptionsTests
     [Test]
     public async Task ValueShouldThrowWhenTheFixedRateIsAboveOneThousand()
     {
-        OptionsValidationException exception = Assert.Throws<OptionsValidationException>(() => Resolve(Configuration([]), static loop => loop.FixedRate = 1001));
+        OptionsValidationException exception = Assert.ThrowsExactly<OptionsValidationException>(() => Resolve(Configuration([]), static loop => loop.FixedRate = 1001));
 
         await exception.Message.Should().Contain("LoopOptions.FixedRate");
     }
@@ -90,7 +90,7 @@ internal sealed class LoopOptionsTests
     [Test]
     public async Task ValueShouldThrowWhenTheMaxFrameTimeIsShorterThanAStep()
     {
-        OptionsValidationException exception = Assert.Throws<OptionsValidationException>(() => Resolve(Configuration([]), static loop => loop.MaxFrameTime = TimeSpan.FromSeconds(0.01)));
+        OptionsValidationException exception = Assert.ThrowsExactly<OptionsValidationException>(() => Resolve(Configuration([]), static loop => loop.MaxFrameTime = TimeSpan.FromSeconds(0.01)));
 
         await exception.Message.Should().Contain("loop:maxFrameTime");
     }
@@ -100,7 +100,7 @@ internal sealed class LoopOptionsTests
     {
         IConfiguration configuration = Configuration(new() { ["loop:maxFrameTime"] = "2" });
 
-        OptionsValidationException exception = Assert.Throws<OptionsValidationException>(() => Resolve(configuration, static _ => { }));
+        OptionsValidationException exception = Assert.ThrowsExactly<OptionsValidationException>(() => Resolve(configuration, static _ => { }));
 
         await exception.Message.Should().Contain("loop:maxFrameTime");
     }
@@ -110,7 +110,7 @@ internal sealed class LoopOptionsTests
     {
         IConfiguration configuration = Configuration(new() { ["loop:maxFrameTime"] = "NaN" });
 
-        OptionsValidationException exception = Assert.Throws<OptionsValidationException>(() => Resolve(configuration, static _ => { }));
+        OptionsValidationException exception = Assert.ThrowsExactly<OptionsValidationException>(() => Resolve(configuration, static _ => { }));
 
         await exception.Message.Should().Contain("loop:maxFrameTime");
     }
@@ -120,7 +120,7 @@ internal sealed class LoopOptionsTests
     {
         IConfiguration configuration = Configuration(new() { ["loop:maxFrameTime"] = "Infinity" });
 
-        OptionsValidationException exception = Assert.Throws<OptionsValidationException>(() => Resolve(configuration, static _ => { }));
+        OptionsValidationException exception = Assert.ThrowsExactly<OptionsValidationException>(() => Resolve(configuration, static _ => { }));
 
         await exception.Message.Should().Contain("loop:maxFrameTime");
     }

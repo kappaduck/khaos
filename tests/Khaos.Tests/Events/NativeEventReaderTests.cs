@@ -5,38 +5,28 @@ using KappaDuck.Khaos.Events;
 using KappaDuck.Khaos.Events.Internals;
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
-using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Interop.SDL.Primitives;
 using KappaDuck.Khaos.Mathematics;
 using KappaDuck.Khaos.Windowing;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace KappaDuck.Khaos.Tests.Events;
 
 [NotInParallel(Sequential.Engine)]
 internal sealed class NativeEventReaderTests : IDisposable
 {
-    private readonly WindowOptions _options = new() { Title = "Rubber Duck!", Width = 640, Height = 360 };
+    private readonly TestGraphics _graphics = new();
 
-    private readonly NativeSession _session = TestEngine.StartSession(new AppMetadata { Name = "Rubber Duck!" });
-    private readonly Window _window = new();
     private readonly Renderer _renderer;
+    private readonly Window _window;
 
     public NativeEventReaderTests()
     {
-        _window.Open(null, _options);
-
-        _renderer = Renderer.Create(_window, VSync.Disabled, RenderDriver.Auto, NullLogger<Renderer>.Instance, NullLogger.Instance);
+        _renderer = _graphics.Renderer;
+        _window = _graphics.Window;
     }
 
-    public void Dispose()
-    {
-        _renderer.Dispose();
-        _window.Close();
-
-        _session.Dispose();
-    }
+    public void Dispose() => _graphics.Dispose();
 
     [Test]
     public async Task TryReadShouldReadAnEventThatHasACase()
@@ -55,7 +45,9 @@ internal sealed class NativeEventReaderTests : IDisposable
         NativeEventReader reader = new(_window, _renderer);
         SDL_Event native = new(new SDL_KeyboardEvent(SDL_EventType.KeyDown, (int)Scancode.Escape, 1));
 
-        await reader.TryRead(in native, out _).Should().BeFalse();
+        bool read = reader.TryRead(in native, out _);
+
+        await read.Should().BeFalse();
     }
 
     [Test]
@@ -64,7 +56,9 @@ internal sealed class NativeEventReaderTests : IDisposable
         NativeEventReader reader = new(_window, _renderer);
         SDL_Event native = new(SDL_EventType.WindowPixelSizeChanged);
 
-        await reader.TryRead(in native, out _).Should().BeFalse();
+        bool read = reader.TryRead(in native, out _);
+
+        await read.Should().BeFalse();
     }
 
     [Test]

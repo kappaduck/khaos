@@ -3,10 +3,7 @@
 
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
-using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Mathematics;
-using KappaDuck.Khaos.Windowing;
-using Microsoft.Extensions.Logging.Abstractions;
 using System.Numerics;
 
 namespace KappaDuck.Khaos.Allocations.Tests.Graphics.Rendering;
@@ -15,26 +12,18 @@ namespace KappaDuck.Khaos.Allocations.Tests.Graphics.Rendering;
 internal sealed class CanvasAllocationTests : IDisposable
 {
     private readonly Camera2D _camera = new(new RectI(0, 0, 320, 360)) { Zoom = 2f };
-    private readonly WindowOptions _options = new() { Title = "Rubber Duck!", Width = 640, Height = 360 };
 
-    private readonly NativeSession _session = TestEngine.StartSession(new AppMetadata { Name = "Rubber Duck!" });
-    private readonly Window _window = new();
+    private readonly TestGraphics _graphics = new();
     private readonly Canvas _canvas;
     private readonly Renderer _renderer;
 
     public CanvasAllocationTests()
     {
-        _window.Open(null, _options);
-        _renderer = Renderer.Create(_window, VSync.Disabled, RenderDriver.Auto, NullLogger<Renderer>.Instance, NullLogger.Instance);
+        _renderer = _graphics.Renderer;
         _canvas = new Canvas(_renderer);
     }
 
-    public void Dispose()
-    {
-        _renderer.Dispose();
-        _window.Close();
-        _session.Dispose();
-    }
+    public void Dispose() => _graphics.Dispose();
 
     [Test]
     public async Task PushShouldNotAllocate()

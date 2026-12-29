@@ -250,13 +250,13 @@ internal sealed class ShapeGeometryTests
     [Test]
     public async Task WritePolygonOutlineShouldPairEachOuterCornerWithItsInnerOne()
     {
+        Point[] expected = [_corners[0], _innerCorners[0], _corners[1], _innerCorners[1], _corners[2], _innerCorners[2]];
+
         ShapeGeometry.WritePolygonOutline(_corners, _innerCorners, _teal, _vertices, _indices);
 
-        for (int corner = 0; corner < 3; corner++)
-        {
-            await _vertices[corner * 2].Position.Should().BeEqualTo(_corners[corner]);
-            await _vertices[(corner * 2) + 1].Position.Should().BeEqualTo(_innerCorners[corner]);
-        }
+        Point[] positions = [.. _vertices.Take(6).Select(static vertex => vertex.Position)];
+
+        await positions.Should().BeEquivalentTo(expected, EqualityComparer<Point>.Default, CollectionOrdering.Matching);
     }
 
     [Test]
@@ -405,7 +405,9 @@ internal sealed class ShapeGeometryTests
     {
         Rect rectangle = new(10f, 20f, 30f, 40f);
 
-        await ShapeGeometry.CanBeSeen(rectangle).Should().BeTrue();
+        bool seen = ShapeGeometry.CanBeSeen(rectangle);
+
+        await seen.Should().BeTrue();
     }
 
     [Test]
@@ -413,7 +415,9 @@ internal sealed class ShapeGeometryTests
     {
         Rect rectangle = new(10f, 20f, 0f, 40f);
 
-        await ShapeGeometry.CanBeSeen(rectangle).Should().BeFalse();
+        bool seen = ShapeGeometry.CanBeSeen(rectangle);
+
+        await seen.Should().BeFalse();
     }
 
     [Test]
@@ -421,7 +425,9 @@ internal sealed class ShapeGeometryTests
     {
         Rect rectangle = new(10f, 20f, 30f, 0f);
 
-        await ShapeGeometry.CanBeSeen(rectangle).Should().BeFalse();
+        bool seen = ShapeGeometry.CanBeSeen(rectangle);
+
+        await seen.Should().BeFalse();
     }
 
     [Test]
@@ -429,6 +435,8 @@ internal sealed class ShapeGeometryTests
     {
         Rect rectangle = new(10f, 20f, float.NaN, 40f);
 
-        await ShapeGeometry.CanBeSeen(rectangle).Should().BeFalse();
+        bool seen = ShapeGeometry.CanBeSeen(rectangle);
+
+        await seen.Should().BeFalse();
     }
 }

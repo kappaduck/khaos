@@ -4,10 +4,7 @@
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Graphics.Shapes;
-using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Mathematics;
-using KappaDuck.Khaos.Windowing;
-using Microsoft.Extensions.Logging.Abstractions;
 using System.Numerics;
 
 namespace KappaDuck.Khaos.Allocations.Tests.Graphics.Shapes;
@@ -16,28 +13,20 @@ namespace KappaDuck.Khaos.Allocations.Tests.Graphics.Shapes;
 internal sealed class ShapeAllocationTests : IDisposable
 {
     private readonly CircleShape _circle = new(40f) { Position = new Point(320f, 180f), OutlineThickness = 3f };
-    private readonly WindowOptions _options = new() { Title = "Rubber Duck!", Width = 640, Height = 360 };
     private readonly PolygonShape _polygon = new(new Point(0f, -24f), new Point(16f, 20f), new Point(0f, 12f), new Point(-16f, 20f)) { Position = new Point(320f, 180f), OutlineThickness = 2f };
     private readonly RectangleShape _rectangle = new(new Size(200f, 100f)) { Position = new Point(10f, 10f), OutlineThickness = 3f };
 
-    private readonly NativeSession _session = TestEngine.StartSession(new AppMetadata { Name = "Rubber Duck!" });
-    private readonly Window _window = new();
+    private readonly TestGraphics _graphics = new();
     private readonly Canvas _canvas;
     private readonly Renderer _renderer;
 
     public ShapeAllocationTests()
     {
-        _window.Open(null, _options);
-        _renderer = Renderer.Create(_window, VSync.Disabled, RenderDriver.Auto, NullLogger<Renderer>.Instance, NullLogger.Instance);
+        _renderer = _graphics.Renderer;
         _canvas = new Canvas(_renderer);
     }
 
-    public void Dispose()
-    {
-        _renderer.Dispose();
-        _window.Close();
-        _session.Dispose();
-    }
+    public void Dispose() => _graphics.Dispose();
 
     [Test]
     public async Task TransformShouldNotAllocate()

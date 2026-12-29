@@ -43,7 +43,7 @@ internal sealed partial class BorrowedSpanMarshallerTests
             {
                 _ = BorrowedSpanMarshaller<int, byte>.AllocateContainerForManagedElements(null, 0);
             }
-        }).Throws<InvalidOperationException>();
+        }).ThrowsExactly<InvalidOperationException>();
     }
 
     [Test]
