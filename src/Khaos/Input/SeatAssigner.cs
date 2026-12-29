@@ -35,6 +35,10 @@ internal sealed class SeatAssigner
         return seat;
     }
 
+    internal int SeatOf(uint device) => device == 0 ? None : Array.IndexOf(_devices, device);
+
+    internal void Vacate(int seat) => _devices[seat] = 0;
+
     private int SeatLeftBy(in GamepadIdentity identity)
     {
         int sameModel = None;
@@ -53,10 +57,6 @@ internal sealed class SeatAssigner
 
         return sameModel;
     }
-
-    internal int SeatOf(uint device) => device == 0 ? None : Array.IndexOf(_devices, device);
-
-    internal void Vacate(int seat) => _devices[seat] = 0;
 
     private int FirstUnusedSeat() => Array.IndexOf(_lastSeated, null);
 
