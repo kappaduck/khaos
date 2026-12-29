@@ -1,6 +1,8 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Graphics;
+using KappaDuck.Khaos.Hosting.Engine;
 using System.Numerics;
 
 namespace KappaDuck.Khaos.Input;
@@ -18,6 +20,8 @@ public sealed class Gamepad
 {
     private const int LastButton = 31;
 
+    private SDL_Gamepad* _handle;
+    private Color? _light;
     private uint _down;
     private Vector2 _leftStick;
     private Vector2 _rightStick;
@@ -52,6 +56,12 @@ public sealed class Gamepad
     } = RadialDeadZone.Default;
 
     /// <summary>
+    /// Gets a value indicating whether the gamepad in this seat has a light that takes a color, so <see cref="SetLight"/>
+    /// can change it. The ones of PlayStation have one since the PlayStation 4.
+    /// </summary>
+    public bool HasLight { get; private set; }
+
+    /// <summary>
     /// Gets where the left stick is, each direction from -1 to 1, with the dead zone removed. X is positive to the
     /// right and Y is positive downward, as on the screen.
     /// </summary>
@@ -61,6 +71,11 @@ public sealed class Gamepad
     /// Gets how far the left trigger is pressed, from 0 to 1.
     /// </summary>
     public float LeftTrigger { get; private set; }
+
+    /// <summary>
+    /// Gets the name of the gamepad in this seat, such as "Xbox Series X Controller". It is empty while the seat is.
+    /// </summary>
+    public string Name { get; private set; } = string.Empty;
 
     /// <summary>
     /// Gets where the right stick is, each direction from -1 to 1, with the dead zone removed. X is positive to the
@@ -86,6 +101,27 @@ public sealed class Gamepad
     public bool IsDown(GamepadButton button) => (_down & MaskOf(button)) != 0;
 
     /// <summary>
+    /// Changes the color of the light of the gamepad. It does nothing on a gamepad without one.
+    /// </summary>
+    /// <remarks>
+    /// The seat keeps the color, so a gamepad that takes it later has it too. Until the game sets one, each seat has its own.
+    /// </remarks>
+    /// <param name="color">The color of the light. Its transparency is ignored.</param>
+    public void SetLight(Color color)
+    {
+        _light = color;
+
+        if (HasLight)
+            DriveLight(color);
+    }
+
+    /// <summary>
+    /// Describes the gamepad for the debugger and the logs, such as <c>Gamepad #0 Xbox Series Controller</c>.
+    /// </summary>
+    /// <returns>Its seat and its name, or whether the seat is empty.</returns>
+    public override string ToString() => Connected ? $"Gamepad #{Seat} {Name}" : $"Gamepad #{Seat}, empty";
+
+    /// <summary>
     /// Tells whether the button went down since the last frame, or since the last fixed step in
     /// <see cref="Game2D.FixedUpdate"/>. It is true once per press, even when the button is already up again.
     /// </summary>
@@ -101,7 +137,45 @@ public sealed class Gamepad
     /// <returns><see langword="true"/> once for each release of the button.</returns>
     public bool WasReleased(GamepadButton button) => ((_inStep ? _releasedInStep : _releasedInFrame) & MaskOf(button)) != 0;
 
+    /// <safety>
+    /// <paramref name="handle"/> must be a gamepad SDL opened that is not closed yet.
+    /// This seat becomes its only owner and closes it in Detach: nothing else closes it.
+    /// </safety>
+    internal unsafe void Attach(SDL_Gamepad* handle)
+    {
+        _handle = handle;
+
+        unsafe
+        {
+            _ = SDL3.SetGamepadPlayerIndex(handle, Seat);
+            uint properties = SDL3.GetGamepadProperties(handle);
+
+            HasLight = SDL3.GetBooleanProperty(properties, SDL3.GamepadCapRgbLed, false);
+            Name = SDL3.GetGamepadName(handle) ?? string.Empty;
+        }
+
+        if (HasLight && _light is { } color)
+            DriveLight(color);
+    }
+
+    internal void BeginStep() => _inStep = true;
+
     internal void Connect() => Connected = true;
+
+    internal void Detach()
+    {
+        if (_handle is null)
+            return;
+
+        unsafe
+        {
+            SDL3.CloseGamepad(_handle);
+        }
+
+        _handle = null;
+        HasLight = false;
+        Name = string.Empty;
+    }
 
     internal void Disconnect()
     {
@@ -115,22 +189,24 @@ public sealed class Gamepad
         RightTrigger = 0f;
     }
 
-    internal void Press(GamepadButton button)
+    internal void EndFrame()
     {
-        uint mask = MaskOf(button);
-
-        _down |= mask;
-        _pressedInFrame |= mask;
-        _pressedInStep |= mask;
+        _pressedInFrame = 0;
+        _releasedInFrame = 0;
     }
 
-    internal void Release(GamepadButton button)
+    internal void EndStep()
     {
-        uint mask = MaskOf(button);
+        _inStep = false;
 
-        _down &= ~mask;
-        _releasedInFrame |= mask;
-        _releasedInStep |= mask;
+        _pressedInStep = 0;
+        _releasedInStep = 0;
+    }
+
+    internal void ForgetPresses()
+    {
+        _pressedInFrame = 0;
+        _pressedInStep = 0;
     }
 
     internal void Move(GamepadAxis axis, float value)
@@ -160,32 +236,35 @@ public sealed class Gamepad
             case GamepadAxis.RightTrigger:
                 RightTrigger = value;
                 break;
-
-            default:
-                break;
         }
     }
 
-    internal void BeginStep() => _inStep = true;
-
-    internal void EndFrame()
+    internal void Press(GamepadButton button)
     {
-        _pressedInFrame = 0;
-        _releasedInFrame = 0;
+        uint mask = MaskOf(button);
+
+        _down |= mask;
+        _pressedInFrame |= mask;
+        _pressedInStep |= mask;
     }
 
-    internal void EndStep()
+    internal void Release(GamepadButton button)
     {
-        _inStep = false;
+        uint mask = MaskOf(button);
 
-        _pressedInStep = 0;
-        _releasedInStep = 0;
+        _down &= ~mask;
+        _releasedInFrame |= mask;
+        _releasedInStep |= mask;
     }
 
-    internal void ForgetPresses()
+    private void DriveLight(Color color)
     {
-        _pressedInFrame = 0;
-        _pressedInStep = 0;
+        GameThread.ThrowIfNotCurrent();
+
+        unsafe
+        {
+            _ = SDL3.SetGamepadLED(_handle, color.R, color.G, color.B);
+        }
     }
 
     private static uint MaskOf(GamepadButton button) => (int)button is >= 0 and <= LastButton ? 1u << (int)button : 0;

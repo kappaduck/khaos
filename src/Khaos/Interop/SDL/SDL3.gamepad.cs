@@ -7,6 +7,8 @@ namespace KappaDuck.Khaos.Interop.SDL;
 
 internal static partial class SDL3
 {
+    internal const string GamepadCapRgbLed = "SDL.joystick.cap.rgb_led";
+
     [LibraryImport(nameof(SDL3), EntryPoint = "SDL_AddGamepadMappingsFromFile", StringMarshalling = StringMarshalling.Utf8)]
     internal static safe partial int AddGamepadMappingsFromFile(string file);
 
