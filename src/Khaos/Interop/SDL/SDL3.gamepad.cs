@@ -22,6 +22,12 @@ internal static partial class SDL3
     /// <safety>
     /// <paramref name="gamepad"/> must be a gamepad SDL opened that is not closed yet.
     /// </safety>
+    [LibraryImport(nameof(SDL3), EntryPoint = "SDL_GetGamepadButtonLabel")]
+    internal static unsafe partial int GetGamepadButtonLabel(SDL_Gamepad* gamepad, int button);
+
+    /// <safety>
+    /// <paramref name="gamepad"/> must be a gamepad SDL opened that is not closed yet.
+    /// </safety>
     [LibraryImport(nameof(SDL3), EntryPoint = "SDL_GetGamepadName")]
     [return: MarshalUsing(typeof(BorrowedUtf8StringMarshaller))]
     internal static unsafe partial string? GetGamepadName(SDL_Gamepad* gamepad);

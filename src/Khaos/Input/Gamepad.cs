@@ -18,7 +18,10 @@ namespace KappaDuck.Khaos.Input;
 /// </remarks>
 public sealed class Gamepad
 {
+    private const int FaceButtons = 4;
     private const int LastButton = 31;
+
+    private readonly GamepadButtonLabel[] _labels = new GamepadButtonLabel[FaceButtons];
 
     private SDL_Gamepad* _handle;
     private Color? _light;
@@ -73,7 +76,7 @@ public sealed class Gamepad
     public float LeftTrigger { get; private set; }
 
     /// <summary>
-    /// Gets the name of the gamepad in this seat, such as "Xbox Series X Controller". It is empty while the seat is.
+    /// Gets the name of the gamepad in this seat, such as "DualSense Wireless Controller". It is empty while the seat is.
     /// </summary>
     public string Name { get; private set; } = string.Empty;
 
@@ -89,7 +92,7 @@ public sealed class Gamepad
     public float RightTrigger { get; private set; }
 
     /// <summary>
-    /// Gets the number of the seat, from 0.
+    /// Gets the number of the seat, from 0. It is where this gamepad sits in <see cref="Game2D.Gamepads"/>.
     /// </summary>
     public int Seat { get; }
 
@@ -99,6 +102,17 @@ public sealed class Gamepad
     /// <param name="button">The button to read.</param>
     /// <returns><see langword="true"/> while the player holds the button.</returns>
     public bool IsDown(GamepadButton button) => (_down & MaskOf(button)) != 0;
+
+    /// <summary>
+    /// Tells what is printed on a face button of the gamepad in this seat, to show the right prompt to the player.
+    /// </summary>
+    /// <param name="button">The button to read.</param>
+    /// <returns>
+    /// The label of the button, or <see cref="GamepadButtonLabel.Unknown"/> for a button that is not a face button, or
+    /// while the seat is empty.
+    /// </returns>
+    public GamepadButtonLabel GetLabel(GamepadButton button)
+        => (int)button is >= 0 and < FaceButtons ? _labels[(int)button] : GamepadButtonLabel.Unknown;
 
     /// <summary>
     /// Changes the color of the light of the gamepad. It does nothing on a gamepad without one.
@@ -116,7 +130,7 @@ public sealed class Gamepad
     }
 
     /// <summary>
-    /// Describes the gamepad for the debugger and the logs, such as <c>Gamepad #0 Xbox Series Controller</c>.
+    /// Describes the gamepad for the debugger and the logs, such as <c>Gamepad #0 DualSense Wireless Controller</c>.
     /// </summary>
     /// <returns>Its seat and its name, or whether the seat is empty.</returns>
     public override string ToString() => Connected ? $"Gamepad #{Seat} {Name}" : $"Gamepad #{Seat}, empty";
@@ -152,6 +166,9 @@ public sealed class Gamepad
 
             HasLight = SDL3.GetBooleanProperty(properties, SDL3.GamepadCapRgbLed, false);
             Name = SDL3.GetGamepadName(handle) ?? string.Empty;
+
+            for (int button = 0; button < FaceButtons; button++)
+                _labels[button] = (GamepadButtonLabel)SDL3.GetGamepadButtonLabel(handle, button);
         }
 
         if (HasLight && _light is { } color)
@@ -175,6 +192,8 @@ public sealed class Gamepad
         _handle = null;
         HasLight = false;
         Name = string.Empty;
+
+        Array.Clear(_labels);
     }
 
     internal void Disconnect()
