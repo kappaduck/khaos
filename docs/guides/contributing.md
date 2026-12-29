@@ -262,16 +262,48 @@ The word says who holds the object.
   first, then each case that extends it. They are not sorted A–Z.
 - A test is named after the member it tests, then what it does in that case, in PascalCase:
   `FromDegreesShouldStoreTheAngleInRadians`. A `bool` result reads `…ShouldReturnTrue…` or `…ShouldReturnFalse…`.
+- One type per file, in the tests too, named after the type. When a test needs several small types that go together,
+  such as a loader and what it gives, they share a folder of `Fixtures/`. A type that only one test class uses can be
+  nested in it, and a group of events keeps its events beside it.
+- When a test class covers several subjects, each subject has its own class, named after the type and the subject:
+  `AssetLibraryPathTests` beside `AssetLibraryTests`.
 - One case per test, with one act. A generator's output is one test (its snapshot with `Verify`), its diagnostics
-  another.
+  another. `Equals`, `==` and `!=` are three tests.
+- Each input and the result of the act are variables, whose names say what they are for. The act is a line of its own,
+  and the assertion only reads the result:
+
+  ```csharp
+  Asset<Texture> duck = Asset.Image("assets/duck.png");
+  Asset<Texture> frog = Asset.Image("assets/frog.png");
+
+  bool equal = duck.Equals(frog);
+
+  await equal.Should().BeFalse();
+  ```
+
+- When the act throws, it stays in the lambda of `Assert.That`, with `ThrowsExactly`, since `Throws` also accepts a
+  class that inherits from the one it names. Each call of the chain goes on its own line, aligned under `.That`, even
+  when there is only one:
+
+  ```csharp
+  await Assert.That(() => Asset.Image(path))
+              .ThrowsExactly<ArgumentException>()
+              .WithParameterName("path");
+  ```
+
 - Many inputs for one behavior use `[Arguments]` or `[MethodDataSource]`. A test has no `if`, `for`, `foreach` or
-  `while`; what holds for every element is one `All(…)` or `SequenceEqual`.
+  `while`; what holds for every element is one `All(…)` or `SequenceEqual`. A loop stays only when it is the act,
+  such as the `foreach` of a type that gives its own enumerator.
 - The object under test is a field of the test class, created where it is declared or in the constructor, and each
   test changes it for its case. TUnit creates a new instance of the class for every test, so the field starts the
   same every time.
 - The constructor of the test class prepares each test, and `Dispose` cleans up after it. `[Before(Test)]` and
   `[After(Test)]` are for an `async` setup, or for several cleanups that must all run even when one of them fails.
   `Dispose` never runs when the constructor throws, so after a failed setup, read the first error.
+- A case and its twin are both tested: X and Y, left and right, the press and the release, the keyboard and the mouse.
+  Coverage does not show the missing one, since the same line often runs for both.
+- A setup that several test classes repeat is a class of `tests/Shared/Engine`, such as `TestGraphics`, which opens the
+  window and the renderer. It never creates the object under test.
 - What is costly or shared is a fixture: `[ClassDataSource<T>]` with a `Shared` scope. A test never changes a shared
   fixture, since tests run at the same time.
 - A test double the test asserts on is a mock; one that only feeds the code is a stub. Its name says which.
@@ -280,6 +312,9 @@ The word says who holds the object.
   `return` in its body.
 - On the offscreen driver, a test asserts exact values: one screen of 1024 × 768 at (0, 0), a pixel density of 1, a
   refresh rate of 0, its whole area usable. On a real screen, it asserts what holds on any screen.
+- The offscreen driver draws with SDL's software renderer, and Vulkan stays out of the process: SDL would try it for
+  every renderer, and NVIDIA's driver sometimes crashes when that attempt ends. A test about the choice of the render
+  driver unsets `SDL_RENDER_DRIVER` first, and its `Dispose` calls `VideoDriverSetup.RestoreRenderDriver()`.
 - Allocation tests pass in Debug too. Keep constant data in a `static readonly` field outside the lambda of
   `Allocated.By`.
 - A `[Test]` method always has a block body, never `=>`.
