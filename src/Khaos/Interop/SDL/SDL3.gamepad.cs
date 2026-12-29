@@ -8,6 +8,8 @@ namespace KappaDuck.Khaos.Interop.SDL;
 internal static partial class SDL3
 {
     internal const string GamepadCapRgbLed = "SDL.joystick.cap.rgb_led";
+    internal const string GamepadCapRumble = "SDL.joystick.cap.rumble";
+    internal const string GamepadCapTriggerRumble = "SDL.joystick.cap.trigger_rumble";
 
     [LibraryImport(nameof(SDL3), EntryPoint = "SDL_AddGamepadMappingsFromFile", StringMarshalling = StringMarshalling.Utf8)]
     internal static safe partial int AddGamepadMappingsFromFile(string file);
@@ -63,6 +65,20 @@ internal static partial class SDL3
 
     [LibraryImport(nameof(SDL3), EntryPoint = "SDL_OpenGamepad")]
     internal static safe partial SDL_Gamepad* OpenGamepad(uint instanceId);
+
+    /// <safety>
+    /// <paramref name="gamepad"/> must be a gamepad SDL opened that is not closed yet.
+    /// </safety>
+    [LibraryImport(nameof(SDL3), EntryPoint = "SDL_RumbleGamepad")]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static unsafe partial bool RumbleGamepad(SDL_Gamepad* gamepad, ushort lowFrequencyRumble, ushort highFrequencyRumble, uint durationMs);
+
+    /// <safety>
+    /// <paramref name="gamepad"/> must be a gamepad SDL opened that is not closed yet.
+    /// </safety>
+    [LibraryImport(nameof(SDL3), EntryPoint = "SDL_RumbleGamepadTriggers")]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static unsafe partial bool RumbleGamepadTriggers(SDL_Gamepad* gamepad, ushort leftRumble, ushort rightRumble, uint durationMs);
 
     /// <safety>
     /// <paramref name="gamepad"/> must be a gamepad SDL opened that is not closed yet.
