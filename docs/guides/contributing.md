@@ -206,6 +206,8 @@ Each rule says where it is checked. A rule the build checks needs no reviewer.
   IDE0036 and IDE0040.
 - An `if` with an `else` or an `else if` has braces on every branch. An `if` alone, with one line, has none. Checked by
   RCS1126 and IDE0011.
+- No article in a name, `HasGame` rather than `HasAGame`, and `EmitGameNames` rather than `EmitNamesOfTheGame`. The name
+  of a test keeps its articles, since it reads as a sentence. Checked in review.
 - Members in this order, checked in review: constants and fields, constructors, properties, operators, methods, then
   nested types. Within each, public first and private last, static before instance. In a struct, the properties
   that hold its data keep their declaration order, since it sets the layout. Members are not sorted A–Z.

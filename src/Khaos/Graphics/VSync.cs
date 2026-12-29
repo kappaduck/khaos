@@ -16,7 +16,7 @@ public readonly struct VSync : IEqualityOperators<VSync, VSync, bool>, IEquatabl
 {
     private const int AdaptiveInterval = -1;
     private const string AdaptiveName = "adaptive";
-    private const int MostRefreshes = 4;
+    private const int MaxRefreshes = 4;
 
     private VSync(int interval) => Interval = interval;
 
@@ -61,7 +61,7 @@ public readonly struct VSync : IEqualityOperators<VSync, VSync, bool>, IEquatabl
     public static VSync Every(int refreshes)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(refreshes);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(refreshes, MostRefreshes);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(refreshes, MaxRefreshes);
 
         return new(refreshes);
     }
@@ -103,7 +103,7 @@ public readonly struct VSync : IEqualityOperators<VSync, VSync, bool>, IEquatabl
             return true;
         }
 
-        if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int refreshes) && refreshes <= MostRefreshes)
+        if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int refreshes) && refreshes <= MaxRefreshes)
         {
             vsync = new VSync(refreshes);
             return true;

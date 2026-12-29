@@ -9,10 +9,10 @@ namespace KappaDuck.Khaos.Testing.Engine;
 [AttributeUsage(AttributeTargets.Method)]
 internal sealed class MultipleScreensOnlyAttribute() : SkipAttribute("The test needs a second screen.")
 {
-    private static readonly Lazy<bool> _hasASecondScreen = new(CountScreens);
+    private static readonly Lazy<bool> _hasSecondScreen = new(CountScreens);
 
     public override Task<bool> ShouldSkip(TestRegisteredContext context)
-        => Task.FromResult(VideoDriverSetup.Offscreen || !_hasASecondScreen.Value);
+        => Task.FromResult(VideoDriverSetup.Offscreen || !_hasSecondScreen.Value);
 
     private static bool CountScreens()
     {

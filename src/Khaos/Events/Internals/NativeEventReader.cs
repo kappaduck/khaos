@@ -32,20 +32,20 @@ internal sealed class NativeEventReader
             return false;
         }
 
-        if (ComesFromAGamepad(native.Type))
+        if (IsFromGamepad(native.Type))
         {
             e = default;
             return false;
         }
 
-        if (!CarriesAPosition(native.Type))
+        if (!HasPosition(native.Type))
             return EventConverter.TryConvert(in native, in _context, out e);
 
         SDL_Event inGameUnits = ToGameUnits(in native);
         return EventConverter.TryConvert(in inGameUnits, in _context, out e);
     }
 
-    private static bool CarriesAPosition(SDL_EventType type) => type
+    private static bool HasPosition(SDL_EventType type) => type
         is (>= SDL_EventType.MouseMotion and <= SDL_EventType.MouseWheel)
         or (>= SDL_EventType.FingerDown and <= SDL_EventType.FingerCanceled)
         or (>= SDL_EventType.DropFile and <= SDL_EventType.DropPosition)
@@ -54,7 +54,7 @@ internal sealed class NativeEventReader
     private static bool ChangesContentScale(SDL_EventType type)
         => type is SDL_EventType.WindowResized or SDL_EventType.WindowPixelSizeChanged or SDL_EventType.WindowDisplayScaleChanged;
 
-    private static bool ComesFromAGamepad(SDL_EventType type) => type is >= SDL_EventType.GamepadAxisMotion and <= SDL_EventType.GamepadRemoved;
+    private static bool IsFromGamepad(SDL_EventType type) => type is >= SDL_EventType.GamepadAxisMotion and <= SDL_EventType.GamepadRemoved;
 
     private static bool IsKeyRepeat(in SDL_Event native) => native.Type == SDL_EventType.KeyDown && native.Key.Repeat != 0;
 

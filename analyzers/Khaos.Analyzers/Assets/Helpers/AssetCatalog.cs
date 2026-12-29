@@ -36,7 +36,7 @@ internal sealed class AssetCatalog
 
     internal static AssetCatalog Of(SourceText[] lists, EquatableArray<AssetClass> classes, EquatableArray<AssetKind> loaders)
     {
-        if (_last is { } last && last._classes.Equals(classes) && last._loaders.Equals(loaders) && HaveTheSameFiles(last._lists, lists))
+        if (_last is { } last && last._classes.Equals(classes) && last._loaders.Equals(loaders) && HaveSameFiles(last._lists, lists))
             return last;
 
         AssetCatalog catalog = new(lists, classes, loaders);
@@ -45,6 +45,6 @@ internal sealed class AssetCatalog
         return catalog;
     }
 
-    private static bool HaveTheSameFiles(SourceText[] left, SourceText[] right)
+    private static bool HaveSameFiles(SourceText[] left, SourceText[] right)
         => left.Length == right.Length && left.Zip(right, static (one, other) => ReferenceEquals(one, other) || one.ContentEquals(other)).All(static same => same);
 }

@@ -176,8 +176,8 @@ public sealed class AssetFolderAnalyzer : DiagnosticAnalyzer
 
         if (FolderOf(context, plan, library, access, owner) is not var (tree, folder))
         {
-            if (IsReadFromTheLibrary(access, owner, library) && !plan.Value.HasClass)
-                ReportWithoutAClass(context, access);
+            if (IsReadFromLibrary(access, owner, library) && !plan.Value.HasClass)
+                ReportMissingClass(context, access);
 
             return;
         }
@@ -194,7 +194,7 @@ public sealed class AssetFolderAnalyzer : DiagnosticAnalyzer
         context.ReportDiagnostic(Diagnostic.Create(Descriptors.AssetWithoutFile, access.Name.GetLocation(), properties, $"{folder.FullName}.{name}", advice));
     }
 
-    private static void ReportWithoutAClass(SyntaxNodeAnalysisContext context, MemberAccessExpressionSyntax access)
+    private static void ReportMissingClass(SyntaxNodeAnalysisContext context, MemberAccessExpressionSyntax access)
     {
         ImmutableDictionary<string, string?> properties = ImmutableDictionary<string, string?>.Empty.Add(MissingClassProperty, AssetPaths.GameName);
 
@@ -206,7 +206,7 @@ public sealed class AssetFolderAnalyzer : DiagnosticAnalyzer
             $"no class names the files of '{AssetPaths.Root}' yet, so add '[AssetFolder(\"{AssetPaths.Root}\")] internal static partial class {AssetPaths.GameName};'"));
     }
 
-    private static bool IsReadFromTheLibrary(MemberAccessExpressionSyntax access, ISymbol owner, INamedTypeSymbol? library)
+    private static bool IsReadFromLibrary(MemberAccessExpressionSyntax access, ISymbol owner, INamedTypeSymbol? library)
         => access.Parent is not InvocationExpressionSyntax && TypeOf(owner) is { } type && SymbolEqualityComparer.Default.Equals(type, library);
 
     private static (AssetTree Tree, AssetFolder Folder)? FolderOf(SyntaxNodeAnalysisContext context, Lazy<AssetPlan> plan, INamedTypeSymbol? library, MemberAccessExpressionSyntax access, ISymbol owner)

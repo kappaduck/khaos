@@ -57,7 +57,7 @@ public class RectBenchmarks
     public bool ContainsAll() => _viewport.ContainsAll(_inside.AsSpan());
 
     [Benchmark]
-    public bool ContainsAllFromASequence() => _viewport.ContainsAll(_insideSequence);
+    public bool ContainsAllFromSequence() => _viewport.ContainsAll(_insideSequence);
 
     [Benchmark]
     public bool ContainsAny() => _viewport.ContainsAny(_outside.AsSpan());

@@ -11,10 +11,10 @@ namespace KappaDuck.Khaos;
 
 internal sealed class LoopSettings(IConfigurationSection section) : SettingReader<LoopOptions>(section)
 {
-    private const int MostFixedRate = 1000;
-    private const double MostFrameTime = 1;
+    private const int MaxFixedRate = 1000;
+    private const double MaxFrameSeconds = 1;
 
-    private static readonly string _frameTimeRange = $"between one fixed step and {MostFrameTime} second";
+    private static readonly string _frameTimeRange = $"between one fixed step and {MaxFrameSeconds} second";
 
     internal static void Register(IServiceCollection services, IConfiguration configuration)
     {
@@ -31,15 +31,15 @@ internal sealed class LoopSettings(IConfigurationSection section) : SettingReade
         options.MaxFrameTime = ReadFrameTime("maxFrameTime", options.MaxFrameTime);
         options.PauseWhenMinimized = ReadBoolean("pauseWhenMinimized", options.PauseWhenMinimized);
 
-        if (options.FixedRate is <= 0 or > MostFixedRate)
+        if (options.FixedRate is <= 0 or > MaxFixedRate)
         {
-            Fail($"{nameof(LoopOptions)}.{nameof(LoopOptions.FixedRate)} must be between 1 and {MostFixedRate}, but it is {options.FixedRate}");
+            Fail($"{nameof(LoopOptions)}.{nameof(LoopOptions.FixedRate)} must be between 1 and {MaxFixedRate}, but it is {options.FixedRate}");
             return;
         }
 
         TimeSpan step = TimeSpan.FromTicks(TimeSpan.TicksPerSecond / options.FixedRate);
 
-        if (options.MaxFrameTime < step || options.MaxFrameTime > TimeSpan.FromSeconds(MostFrameTime))
+        if (options.MaxFrameTime < step || options.MaxFrameTime > TimeSpan.FromSeconds(MaxFrameSeconds))
         {
             string seconds = options.MaxFrameTime.TotalSeconds.ToString(CultureInfo.InvariantCulture);
             Fail($"The setting {LoopOptions.Section}:maxFrameTime must be {_frameTimeRange}, but it is {seconds}");
@@ -54,6 +54,6 @@ internal sealed class LoopSettings(IConfigurationSection section) : SettingReade
         if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double seconds))
             return Refuse(key, value, Number, current);
 
-        return seconds is >= 0 and <= MostFrameTime ? TimeSpan.FromSeconds(seconds) : Refuse(key, value, _frameTimeRange, current);
+        return seconds is >= 0 and <= MaxFrameSeconds ? TimeSpan.FromSeconds(seconds) : Refuse(key, value, _frameTimeRange, current);
     }
 }
