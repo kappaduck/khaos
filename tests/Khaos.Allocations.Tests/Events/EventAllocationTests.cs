@@ -33,6 +33,16 @@ internal sealed class EventAllocationTests
     }
 
     [Test]
+    public async Task PlayerLookedAwayShouldNotAllocate()
+    {
+        Event e = new(new WindowMinimized());
+
+        long allocated = Allocated.By(e, static e => e.PlayerLookedAway);
+
+        await allocated.Should().BeZero();
+    }
+
+    [Test]
     public async Task SwitchShouldNotAllocate()
     {
         Event e = new(new WindowResized(new SizeI(640, 360)));

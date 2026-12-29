@@ -34,6 +34,66 @@ internal sealed class EventTests
     }
 
     [Test]
+    public async Task PlayerLookedAwayShouldBeTrueWhenAnotherWindowTakesTheKeyboard()
+    {
+        Event e = new(new WindowFocusLost());
+
+        bool lookedAway = e.PlayerLookedAway;
+
+        await lookedAway.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task PlayerLookedAwayShouldBeTrueWhenTheWindowIsHidden()
+    {
+        Event e = new(new WindowHidden());
+
+        bool lookedAway = e.PlayerLookedAway;
+
+        await lookedAway.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task PlayerLookedAwayShouldBeTrueWhenTheWindowIsMinimized()
+    {
+        Event e = new(new WindowMinimized());
+
+        bool lookedAway = e.PlayerLookedAway;
+
+        await lookedAway.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task PlayerLookedAwayShouldBeFalseWhenThePlayerComesBack()
+    {
+        Event e = new(new WindowFocusGained());
+
+        bool lookedAway = e.PlayerLookedAway;
+
+        await lookedAway.Should().BeFalse();
+    }
+
+    [Test]
+    public async Task PlayerLookedAwayShouldBeFalseForAnEmptyEvent()
+    {
+        Event e = default;
+
+        bool lookedAway = e.PlayerLookedAway;
+
+        await lookedAway.Should().BeFalse();
+    }
+
+    [Test]
+    public async Task PlayerLookedAwayShouldWorkInAPattern()
+    {
+        Event e = new(new WindowHidden());
+
+        bool matches = e is { PlayerLookedAway: true };
+
+        await matches.Should().BeTrue();
+    }
+
+    [Test]
     public async Task PropertyPatternShouldMatchTheValueItHolds()
     {
         Event e = new(new KeyPressed(Scancode.Escape));
