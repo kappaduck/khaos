@@ -2,10 +2,6 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Assets;
-using KappaDuck.Khaos.Graphics;
-using KappaDuck.Khaos.Graphics.Rendering;
-using KappaDuck.Khaos.Hosting.Engine;
-using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace KappaDuck.Khaos.Allocations.Tests.Assets;
@@ -14,27 +10,18 @@ namespace KappaDuck.Khaos.Allocations.Tests.Assets;
 internal sealed class AssetLibraryAllocationTests : IDisposable
 {
     private readonly AssetLibrary _assets = new();
-    private readonly WindowOptions _options = new() { Title = "Rubber Duck!", Width = 640, Height = 360 };
-
-    private readonly NativeSession _session = TestEngine.StartSession(new AppMetadata { Name = "Rubber Duck!" });
-    private readonly Window _window = new();
-    private readonly Renderer _renderer;
+    private readonly TestGraphics _graphics = new();
 
     public AssetLibraryAllocationTests()
     {
-        _window.Open(null, _options);
-        _renderer = Renderer.Create(_window, VSync.Disabled, RenderDriver.Auto, NullLogger<Renderer>.Instance, NullLogger.Instance);
-
-        _assets.Ready(_renderer, TestAssets.Root, NullLogger.Instance);
+        _assets.Ready(_graphics.Renderer, TestAssets.Root, NullLogger.Instance);
         _ = _assets.Load(Asset.Image(TestAssets.Quadrants));
     }
 
     public void Dispose()
     {
         _assets.Unload();
-        _renderer.Dispose();
-        _window.Close();
-        _session.Dispose();
+        _graphics.Dispose();
     }
 
     [Test]

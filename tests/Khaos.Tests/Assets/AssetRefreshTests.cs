@@ -5,11 +5,8 @@ using KappaDuck.Khaos.Assets;
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Graphics.Shapes;
-using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Mathematics;
 using KappaDuck.Khaos.Tests.Fixtures.Ponds;
-using KappaDuck.Khaos.Windowing;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace KappaDuck.Khaos.Tests.Assets;
 
@@ -24,12 +21,9 @@ internal sealed class AssetRefreshTests : IDisposable
     private readonly SteppedClock _clock = new();
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("khaos-refresh-");
     private readonly LogRecorder _logs = new();
-    private readonly WindowOptions _options = new() { Title = "Rubber Duck!", Width = 640, Height = 360 };
     private readonly string _root;
-
-    private readonly NativeSession _session = TestEngine.StartSession(new AppMetadata { Name = "Rubber Duck!" });
+    private readonly TestGraphics _graphics = new();
     private readonly string _source;
-    private readonly Window _window = new();
 
     private readonly Renderer _renderer;
 
@@ -44,8 +38,7 @@ internal sealed class AssetRefreshTests : IDisposable
         File.Copy(TestAssets.FullPathOf(TestAssets.Quadrants), Path.Combine(_root, Duck));
         File.WriteAllText(Path.Combine(_root, Story), "Once upon a pond");
 
-        _window.Open(null, _options);
-        _renderer = Renderer.Create(_window, VSync.Disabled, RenderDriver.Auto, NullLogger<Renderer>.Instance, NullLogger.Instance);
+        _renderer = _graphics.Renderer;
 
         _queue = new ChangedAssetQueue(_clock);
         _assets.Ready(_renderer, _root, _logs.CreateLogger("Assets"));
@@ -55,10 +48,7 @@ internal sealed class AssetRefreshTests : IDisposable
     public void Dispose()
     {
         _assets.Unload();
-        _renderer.Dispose();
-        _window.Close();
-
-        _session.Dispose();
+        _graphics.Dispose();
         _logs.Dispose();
         _folder.Delete(true);
     }

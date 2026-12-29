@@ -3,10 +3,7 @@
 
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
-using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Mathematics;
-using KappaDuck.Khaos.Windowing;
-using Microsoft.Extensions.Logging.Abstractions;
 using System.Numerics;
 
 namespace KappaDuck.Khaos.Tests.Graphics;
@@ -14,10 +11,7 @@ namespace KappaDuck.Khaos.Tests.Graphics;
 [NotInParallel(Sequential.Engine)]
 internal sealed class SpriteTests : IDisposable
 {
-    private readonly WindowOptions _options = new() { Title = "Rubber Duck!", Width = 640, Height = 360 };
-
-    private readonly NativeSession _session = TestEngine.StartSession(new AppMetadata { Name = "Rubber Duck!" });
-    private readonly Window _window = new();
+    private readonly TestGraphics _graphics = new();
 
     private readonly Texture _large;
     private readonly Canvas _canvas;
@@ -28,9 +22,7 @@ internal sealed class SpriteTests : IDisposable
 
     public SpriteTests()
     {
-        _window.Open(null, _options);
-
-        _renderer = Renderer.Create(_window, VSync.Disabled, RenderDriver.Auto, NullLogger<Renderer>.Instance, NullLogger.Instance);
+        _renderer = _graphics.Renderer;
         _canvas = new Canvas(_renderer);
         _canvas.Clear(Color.Black);
 
@@ -45,10 +37,7 @@ internal sealed class SpriteTests : IDisposable
         _white.Unload();
         _large.Unload();
         _texture.Unload();
-        _renderer.Dispose();
-        _window.Close();
-
-        _session.Dispose();
+        _graphics.Dispose();
     }
 
     [Test]

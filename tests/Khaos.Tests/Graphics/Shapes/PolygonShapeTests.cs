@@ -4,10 +4,7 @@
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Graphics.Shapes;
-using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Mathematics;
-using KappaDuck.Khaos.Windowing;
-using Microsoft.Extensions.Logging.Abstractions;
 using System.Numerics;
 using TUnit.Assertions.Enums;
 
@@ -18,31 +15,21 @@ internal sealed class PolygonShapeTests : IDisposable
 {
     private static readonly Point[] _arrow = [new(0f, -24f), new(16f, 20f), new(0f, 4f), new(-16f, 20f)];
 
-    private readonly WindowOptions _options = new() { Title = "Rubber Duck!", Width = 640, Height = 360 };
     private readonly PolygonShape _shape = new(_arrow) { Position = new Point(100f, 100f), FillColor = Color.Teal };
 
-    private readonly NativeSession _session = TestEngine.StartSession(new AppMetadata { Name = "Rubber Duck!" });
-    private readonly Window _window = new();
+    private readonly TestGraphics _graphics = new();
 
     private readonly Canvas _canvas;
     private readonly Renderer _renderer;
 
     public PolygonShapeTests()
     {
-        _window.Open(null, _options);
-
-        _renderer = Renderer.Create(_window, VSync.Disabled, RenderDriver.Auto, NullLogger<Renderer>.Instance, NullLogger.Instance);
+        _renderer = _graphics.Renderer;
         _canvas = new Canvas(_renderer);
         _canvas.Clear(Color.Black);
     }
 
-    public void Dispose()
-    {
-        _renderer.Dispose();
-        _window.Close();
-
-        _session.Dispose();
-    }
+    public void Dispose() => _graphics.Dispose();
 
     [Test]
     public async Task PointsShouldBeEmptyWithoutPoints()
