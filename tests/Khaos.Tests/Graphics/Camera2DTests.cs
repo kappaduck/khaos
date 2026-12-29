@@ -235,11 +235,17 @@ internal sealed class Camera2DTests
     }
 
     [Test]
-    [Arguments(float.NaN)]
-    [Arguments(float.PositiveInfinity)]
-    public async Task ViewportShouldRejectANumberThatIsNotFinite(float x)
+    [Arguments(float.NaN, 0f, 640f, 360f)]
+    [Arguments(0f, float.NaN, 640f, 360f)]
+    [Arguments(0f, 0f, float.NaN, 360f)]
+    [Arguments(0f, 0f, 640f, float.NaN)]
+    [Arguments(float.PositiveInfinity, 0f, 640f, 360f)]
+    [Arguments(0f, float.PositiveInfinity, 640f, 360f)]
+    [Arguments(0f, 0f, float.PositiveInfinity, 360f)]
+    [Arguments(0f, 0f, 640f, float.PositiveInfinity)]
+    public async Task ViewportShouldRejectANumberThatIsNotFinite(float x, float y, float width, float height)
     {
-        await Assert.That(() => _camera.Viewport = new Rect(x, 0f, 640f, 360f))
+        await Assert.That(() => _camera.Viewport = new Rect(x, y, width, height))
                     .ThrowsExactly<ArgumentOutOfRangeException>();
     }
 

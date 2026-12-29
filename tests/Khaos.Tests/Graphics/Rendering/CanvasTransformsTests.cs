@@ -352,6 +352,21 @@ internal sealed class CanvasTransformsTests : IDisposable
         await pixelsPerUnit.Should().BeEqualTo(3f);
     }
 
+    [Test]
+    [Arguments(3f, 1f)]
+    [Arguments(1f, 3f)]
+    public async Task PixelsPerUnitShouldFollowTheSideThatIsStretchedTheMost(float width, float height)
+    {
+        float pixelsPerUnit;
+
+        using (_canvas.Push(Transform.CreateScale(new Vector2(width, height))))
+        {
+            pixelsPerUnit = _canvas.PixelsPerUnit;
+        }
+
+        await pixelsPerUnit.Should().BeEqualTo(3f);
+    }
+
     private Point OriginInside(int pushes)
     {
         if (pushes == 0)
