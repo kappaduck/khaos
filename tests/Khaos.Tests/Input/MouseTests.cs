@@ -677,6 +677,19 @@ internal sealed class MouseTests
     }
 
     [Test]
+    public async Task WasReleasedShouldStayTrueAfterAPause()
+    {
+        _mouse.Apply(new Event(new MouseButtonPressed(MouseButton.Left, _corner, 1)));
+        _mouse.Apply(new Event(new MouseButtonReleased(MouseButton.Left, _corner)));
+
+        _mouse.ForgetPresses();
+
+        bool released = _mouse.WasReleased(MouseButton.Left);
+
+        await released.Should().BeTrue();
+    }
+
+    [Test]
     public async Task TryGetHeldButtonShouldReturnFalseWhenNoButtonIsHeld()
     {
         bool held = _mouse.TryGetHeldButton(out _);
