@@ -72,7 +72,8 @@ internal sealed class MutationSummaryTests : IDisposable
     {
         string report = _workspace.Write(Report, "{}");
 
-        await Assert.That(() => MutationSummary.Write(report, _output)).ThrowsExactly<JsonException>();
+        await Assert.That(() => MutationSummary.Write(report, _output))
+                    .ThrowsExactly<JsonException>();
     }
 
     [Test]

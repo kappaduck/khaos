@@ -248,7 +248,8 @@ internal sealed class NativeSessionTests : IDisposable
         NativeSession session = TestEngine.StartSession(_metadata);
         session.Dispose();
 
-        await Assert.That(session.Dispose).ThrowsNothing();
+        await Assert.That(session.Dispose)
+                    .ThrowsNothing();
     }
 
     [Test]

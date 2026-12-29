@@ -47,7 +47,8 @@ internal sealed class DisplayTests : IDisposable
     {
         Display unplugged = new(SDLVideo.UnpluggedDisplayId);
 
-        await Assert.That(() => unplugged.Name).ThrowsExactly<PlatformException>();
+        await Assert.That(() => unplugged.Name)
+                    .ThrowsExactly<PlatformException>();
     }
 
     [Test]
@@ -304,7 +305,8 @@ internal sealed class DisplayTests : IDisposable
     [Test]
     public async Task FindShouldThrowForANullKey()
     {
-        await Assert.That(static () => Display.Find(null!)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(static () => Display.Find(null!))
+                    .ThrowsExactly<ArgumentNullException>();
     }
 
     [Test]

@@ -174,7 +174,8 @@ internal sealed class Camera2DTests
     [Test]
     public async Task BoundsShouldRejectANegativeSize()
     {
-        await Assert.That(() => _camera.Bounds = new Rect(0f, 0f, -1f, 100f)).ThrowsExactly<ArgumentException>();
+        await Assert.That(() => _camera.Bounds = new Rect(0f, 0f, -1f, 100f))
+                    .ThrowsExactly<ArgumentException>();
     }
 
     [Test]
@@ -184,7 +185,8 @@ internal sealed class Camera2DTests
     [Arguments(float.PositiveInfinity)]
     public async Task ZoomShouldRejectANumberThatIsNotPositiveAndFinite(float zoom)
     {
-        await Assert.That(() => _camera.Zoom = zoom).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(() => _camera.Zoom = zoom)
+                    .ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     [Test]

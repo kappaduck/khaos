@@ -174,7 +174,8 @@ internal sealed class ColorTests
     [Test]
     public async Task FromHexTextShouldThrowForAnInvalidValue()
     {
-        await Assert.That(static () => Color.FromHex("#nope")).ThrowsExactly<FormatException>();
+        await Assert.That(static () => Color.FromHex("#nope"))
+                    .ThrowsExactly<FormatException>();
     }
 
     [Test]

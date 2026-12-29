@@ -361,7 +361,9 @@ internal sealed class CanvasShapesTests : IDisposable
     {
         Vertex vertex = new(Point.Zero, Color.Teal);
 
-        await Assert.That(() => _canvas.DrawTriangles(vertex, vertex, vertex, vertex)).ThrowsExactly<ArgumentException>().WithParameterName("vertices");
+        await Assert.That(() => _canvas.DrawTriangles(vertex, vertex, vertex, vertex))
+                    .ThrowsExactly<ArgumentException>()
+                    .WithParameterName("vertices");
     }
 
     [Test]
@@ -370,7 +372,9 @@ internal sealed class CanvasShapesTests : IDisposable
         Vertex vertex = new(Point.Zero, Color.Teal);
         _renderer.Dispose();
 
-        await Assert.That(() => _canvas.DrawTriangles(vertex, vertex, vertex)).ThrowsExactly<InvalidOperationException>().WithMessage("The game has exited, so it cannot draw anymore.");
+        await Assert.That(() => _canvas.DrawTriangles(vertex, vertex, vertex))
+                    .ThrowsExactly<InvalidOperationException>()
+                    .WithMessage("The game has exited, so it cannot draw anymore.");
     }
 
     [Test]

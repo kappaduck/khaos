@@ -98,7 +98,8 @@ internal sealed class TextureTests : IDisposable
         Texture texture = Texture.Load(_renderer, TestAssets.Root, TestAssets.Quadrants);
         texture.Unload();
 
-        await Assert.That(texture.Unload).ThrowsNothing();
+        await Assert.That(texture.Unload)
+                    .ThrowsNothing();
     }
 
     [Test]
@@ -234,7 +235,8 @@ internal sealed class TextureTests : IDisposable
         nint before = unsafe ((nint)texture.Handle);
         folder.Delete(recursive: true);
 
-        await Assert.That(() => texture.Reload(_renderer)).ThrowsExactly<AssetLoadException>();
+        await Assert.That(() => texture.Reload(_renderer))
+                    .ThrowsExactly<AssetLoadException>();
         await unsafe ((nint)texture.Handle).Should().BeEqualTo(before);
     }
 

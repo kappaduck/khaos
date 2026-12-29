@@ -53,7 +53,8 @@ internal sealed class RendererTests : IDisposable
         _canvas.Clear(Color.MidnightBlue);
         _renderer.Present();
 
-        await Assert.That(_renderer.Present).ThrowsNothing();
+        await Assert.That(_renderer.Present)
+                    .ThrowsNothing();
     }
 
     [Test]
@@ -132,7 +133,8 @@ internal sealed class RendererTests : IDisposable
 
         renderer.Dispose();
 
-        await Assert.That(renderer.Dispose).ThrowsNothing();
+        await Assert.That(renderer.Dispose)
+                    .ThrowsNothing();
     }
 
     [Test]
@@ -140,7 +142,8 @@ internal sealed class RendererTests : IDisposable
     {
         _window.Close();
 
-        await Assert.That(() => Renderer.Create(_window, VSync.Disabled, RenderDriver.Auto, _logger, NullLogger.Instance)).ThrowsExactly<InvalidOperationException>();
+        await Assert.That(() => Renderer.Create(_window, VSync.Disabled, RenderDriver.Auto, _logger, NullLogger.Instance))
+                    .ThrowsExactly<InvalidOperationException>();
     }
 
     [Test]
@@ -241,7 +244,9 @@ internal sealed class RendererTests : IDisposable
 
         renderer.Dispose();
 
-        await Assert.That(() => renderer.ToDrawUnits(ref native)).ThrowsExactly<InvalidOperationException>().WithMessage("The game has exited, so it cannot draw anymore.");
+        await Assert.That(() => renderer.ToDrawUnits(ref native))
+                    .ThrowsExactly<InvalidOperationException>()
+                    .WithMessage("The game has exited, so it cannot draw anymore.");
     }
 
     [Test]
