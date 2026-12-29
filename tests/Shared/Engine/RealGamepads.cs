@@ -1,6 +1,8 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+namespace KappaDuck.Khaos.Testing.Engine;
+
 internal static class RealGamepads
 {
     [Before(TestSession)]

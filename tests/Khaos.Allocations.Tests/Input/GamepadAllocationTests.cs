@@ -83,6 +83,14 @@ internal sealed class GamepadAllocationTests
     }
 
     [Test]
+    public async Task GetLabelShouldNotAllocate()
+    {
+        long allocated = Allocated.By(_gamepads[0], static gamepad => gamepad.GetLabel(GamepadButton.South));
+
+        await allocated.Should().BeZero();
+    }
+
+    [Test]
     public async Task IndexerShouldNotAllocate()
     {
         long allocated = Allocated.By(_gamepads, static gamepads => gamepads[3]);

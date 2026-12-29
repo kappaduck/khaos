@@ -97,13 +97,6 @@ public sealed class Gamepad
     public int Seat { get; }
 
     /// <summary>
-    /// Tells whether the button is held down right now.
-    /// </summary>
-    /// <param name="button">The button to read.</param>
-    /// <returns><see langword="true"/> while the player holds the button.</returns>
-    public bool IsDown(GamepadButton button) => (_down & MaskOf(button)) != 0;
-
-    /// <summary>
     /// Tells what is printed on a face button of the gamepad in this seat, to show the right prompt to the player.
     /// </summary>
     /// <param name="button">The button to read.</param>
@@ -113,6 +106,13 @@ public sealed class Gamepad
     /// </returns>
     public GamepadButtonLabel GetLabel(GamepadButton button)
         => (int)button is >= 0 and < FaceButtons ? _labels[(int)button] : GamepadButtonLabel.Unknown;
+
+    /// <summary>
+    /// Tells whether the button is held down right now.
+    /// </summary>
+    /// <param name="button">The button to read.</param>
+    /// <returns><see langword="true"/> while the player holds the button.</returns>
+    public bool IsDown(GamepadButton button) => (_down & MaskOf(button)) != 0;
 
     /// <summary>
     /// Changes the color of the light of the gamepad. It does nothing on a gamepad without one.

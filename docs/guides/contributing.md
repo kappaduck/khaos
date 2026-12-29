@@ -303,8 +303,8 @@ The word says who holds the object.
 - The constructor of the test class prepares each test, and `Dispose` cleans up after it. `[Before(Test)]` and
   `[After(Test)]` are for an `async` setup, or for several cleanups that must all run even when one of them fails.
   `Dispose` never runs when the constructor throws, so after a failed setup, read the first error.
-- A case and its twin are both tested: X and Y, left and right, the press and the release, the keyboard and the mouse.
-  Coverage does not show the missing one, since the same line often runs for both.
+- A case and its twin are both tested: X and Y, left and right, the press and the release, the keyboard, the mouse and
+  the gamepad. Coverage does not show the missing one, since the same line often runs for both.
 - A setup that several test classes repeat is a class of `tests/Shared/Engine`, such as `TestGraphics`, which opens the
   window and the renderer. It never creates the object under test.
 - What is costly or shared is a fixture: `[ClassDataSource<T>]` with a `Shared` scope. A test never changes a shared
