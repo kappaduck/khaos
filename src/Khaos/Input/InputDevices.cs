@@ -7,8 +7,10 @@ using Microsoft.Extensions.Logging;
 
 namespace KappaDuck.Khaos.Input;
 
-internal sealed class InputDevices(Keyboard keyboard, Mouse mouse, GamepadSeats gamepads)
+internal sealed class InputDevices(Keyboard keyboard, Mouse mouse, GamepadSeats gamepads, InputActionTable actions)
 {
+    internal InputActions Actions => actions.Everyone;
+
     internal GamepadSeats Gamepads => gamepads;
 
     internal Keyboard Keyboard => keyboard;
@@ -22,6 +24,7 @@ internal sealed class InputDevices(Keyboard keyboard, Mouse mouse, GamepadSeats 
         keyboard.Apply(in e);
         mouse.Apply(in e);
         gamepads.Apply(in e);
+        actions.Apply(in e);
     }
 
     internal void Attach(Window window, InputOptions options, ILoggerFactory loggers)
@@ -30,11 +33,14 @@ internal sealed class InputDevices(Keyboard keyboard, Mouse mouse, GamepadSeats 
         gamepads.Configure(options.Gamepads, loggers.CreateLogger<GamepadSeats>());
     }
 
-    internal void BeginStep()
+    internal void BeginFrame(float seconds) => actions.BeginFrame(seconds);
+
+    internal void BeginStep(float seconds)
     {
         keyboard.BeginStep();
         mouse.BeginStep();
         gamepads.BeginStep();
+        actions.BeginStep(seconds);
     }
 
     internal void Detach() => gamepads.DetachAll();
@@ -44,6 +50,7 @@ internal sealed class InputDevices(Keyboard keyboard, Mouse mouse, GamepadSeats 
         keyboard.EndFrame();
         mouse.EndFrame();
         gamepads.EndFrame();
+        actions.EndFrame();
     }
 
     internal void EndStep()
@@ -51,6 +58,7 @@ internal sealed class InputDevices(Keyboard keyboard, Mouse mouse, GamepadSeats 
         keyboard.EndStep();
         mouse.EndStep();
         gamepads.EndStep();
+        actions.EndStep();
     }
 
     internal void ForgetPresses()
@@ -58,6 +66,7 @@ internal sealed class InputDevices(Keyboard keyboard, Mouse mouse, GamepadSeats 
         keyboard.ForgetPresses();
         mouse.ForgetPresses();
         gamepads.ForgetPresses();
+        actions.ForgetPresses();
     }
 
     internal bool Ignores(in Event e) => e.TryGetValue(out MouseButtonReleased released) && !mouse.IsDown(released.Button);

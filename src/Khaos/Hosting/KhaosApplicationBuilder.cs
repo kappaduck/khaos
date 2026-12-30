@@ -95,6 +95,11 @@ public sealed class KhaosApplicationBuilder
 
         _built = true;
 
+        Keyboard keyboard = new();
+        Mouse mouse = new();
+        GamepadSeats gamepads = new();
+        InputActionTable actions = new([], keyboard, mouse, gamepads);
+
         _ = Logging.AddConfiguration(Configuration.GetSection("logging"));
 
         _ = Services.AddSingleton<IConfiguration>(Configuration);
@@ -106,9 +111,10 @@ public sealed class KhaosApplicationBuilder
 
         _ = Services.AddSingleton(new Window());
 
-        _ = Services.AddSingleton(new Keyboard());
-        _ = Services.AddSingleton(new Mouse());
-        _ = Services.AddSingleton(new GamepadSeats());
+        _ = Services.AddSingleton(keyboard);
+        _ = Services.AddSingleton(mouse);
+        _ = Services.AddSingleton(gamepads);
+        _ = Services.AddSingleton(actions);
 
         Services.Insert(0, ServiceDescriptor.Singleton<IConfigureOptions<WindowOptions>, WindowConfigureOptions<TGame>>());
 

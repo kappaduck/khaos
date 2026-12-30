@@ -24,7 +24,7 @@ internal sealed record EngineArguments
 
     internal GraphicsOptions Graphics { get; init; } = new();
 
-    internal InputDevices Input { get; init; } = new(new Keyboard(), new Mouse(), new GamepadSeats());
+    internal InputDevices Input { get; init; } = TestEngine.DevicesWith(new GamepadSeats());
 
     internal InputOptions InputOptions { get; init; } = new();
 

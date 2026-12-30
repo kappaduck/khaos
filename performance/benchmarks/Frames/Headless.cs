@@ -15,11 +15,15 @@ internal static class Headless
 
     internal static RunningLoop Start(Game2D game) => Start(game, TimeProvider.System);
 
-    internal static RunningLoop Start(Game2D game, TimeProvider clock)
+    internal static RunningLoop Start(Game2D game, ReadOnlySpan<InputActionDefinition> actions) => Start(game, TimeProvider.System, actions);
+
+    internal static RunningLoop Start(Game2D game, TimeProvider clock) => Start(game, clock, []);
+
+    internal static RunningLoop Start(Game2D game, TimeProvider clock, ReadOnlySpan<InputActionDefinition> actions)
     {
         UseOffscreenUnlessAsked();
 
-        InputDevices input = new(new Keyboard(), new Mouse(), new GamepadSeats());
+        InputDevices input = TestEngine.DevicesWith(new GamepadSeats(), actions);
 
         return RunningLoop.Start(TestEngine.ArgumentsOf(game) with { Clock = clock, Input = input });
     }

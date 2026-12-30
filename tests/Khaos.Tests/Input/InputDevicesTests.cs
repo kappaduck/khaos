@@ -19,7 +19,8 @@ internal sealed class InputDevicesTests
 
     public InputDevicesTests()
     {
-        _input = new InputDevices(_keyboard, _mouse, new GamepadSeats());
+        GamepadSeats gamepads = new();
+        _input = new InputDevices(_keyboard, _mouse, gamepads, new InputActionTable([], _keyboard, _mouse, gamepads));
     }
 
     [Test]
@@ -54,7 +55,7 @@ internal sealed class InputDevicesTests
         _input.Apply(in _spacePressed);
         _input.EndFrame();
 
-        _input.BeginStep();
+        _input.BeginStep(1f / 60);
 
         await _keyboard.WasPressed(Scancode.Space).Should().BeTrue();
     }
@@ -64,7 +65,7 @@ internal sealed class InputDevicesTests
     {
         _input.Apply(in _spacePressed);
         _input.EndFrame();
-        _input.BeginStep();
+        _input.BeginStep(1f / 60);
 
         _input.EndStep();
 
