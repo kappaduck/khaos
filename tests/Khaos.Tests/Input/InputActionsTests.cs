@@ -40,9 +40,11 @@ internal sealed class InputActionsTests
     public async Task ButtonShouldRefuseAnActionThatDoesNotExist()
     {
         InputActions actions = _input.Everyone;
+        int missing = _input.Table.Count;
 
-        await Assert.That(() => actions.Button(4))
-                    .ThrowsExactly<InvalidOperationException>();
+        await Assert.That(() => actions.Button(missing))
+                    .ThrowsExactly<InvalidOperationException>()
+                    .WithMessageContaining($"there is no action {missing}");
     }
 
     [Test]
@@ -53,5 +55,14 @@ internal sealed class InputActionsTests
         await Assert.That(() => actions.Button(0))
                     .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The game declares no input actions. Mark an enum of the game with [InputActions], one value per action.");
+    }
+
+    [Test]
+    public async Task TableShouldRefuseMoreThan64Actions()
+    {
+        InputActionDefinition[] actions = [.. Enumerable.Range(0, 65).Select(static action => InputActionDefinition.Button($"Action{action}", Scancode.Space))];
+
+        await Assert.That(() => new InputActionTable(actions, new Keyboard(), new Mouse(), new GamepadSeats()))
+                    .ThrowsExactly<ArgumentOutOfRangeException>();
     }
 }

@@ -15,6 +15,15 @@ internal sealed class GamepadSeatsTests
 
     private readonly GamepadSeats _gamepads = new();
 
+    public static IEnumerable<Func<Event>> EventsPastTheLastSeat { get; } =
+    [
+        static () => new Event(new GamepadAxisMoved(4, GamepadAxis.LeftX, 1f)),
+        static () => new Event(new GamepadButtonPressed(4, GamepadButton.South)),
+        static () => new Event(new GamepadButtonReleased(4, GamepadButton.South)),
+        static () => new Event(new GamepadConnected(4)),
+        static () => new Event(new GamepadDisconnected(4))
+    ];
+
     [Test]
     public async Task CountShouldBeFour()
     {
@@ -191,13 +200,11 @@ internal sealed class GamepadSeatsTests
     }
 
     [Test]
-    public async Task ApplyShouldIgnoreASeatThatDoesNotExist()
+    [MethodDataSource(nameof(EventsPastTheLastSeat))]
+    public async Task ApplyShouldIgnoreASeatThatDoesNotExist(Event e)
     {
-        _gamepads.Apply(new Event(new GamepadButtonPressed(9, GamepadButton.South)));
-
-        bool anyDown = _gamepads.Any(static gamepad => gamepad.IsDown(GamepadButton.South));
-
-        await anyDown.Should().BeFalse();
+        await Assert.That(() => _gamepads.Apply(in e))
+                    .ThrowsNothing();
     }
 
     [Test]

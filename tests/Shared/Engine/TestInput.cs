@@ -9,6 +9,7 @@ namespace KappaDuck.Khaos.Testing.Engine;
 
 internal sealed class TestInput
 {
+    internal const int Aim = 4;
     internal const int Fire = 1;
     internal const int Jump = 0;
     internal const int Move = 3;
@@ -23,7 +24,8 @@ internal sealed class TestInput
             InputActionDefinition.Button("Jump", Scancode.Space, GamepadButton.South),
             InputActionDefinition.Button("Fire", MouseButton.Left),
             InputActionDefinition.Axis("Turn", InputBinding.Keys(Scancode.A, Scancode.D), GamepadAxis.LeftX),
-            InputActionDefinition.Stick("Move", InputBinding.Keys(Scancode.A, Scancode.D, Scancode.W, Scancode.S), GamepadStick.Left)
+            InputActionDefinition.Stick("Move", InputBinding.Keys(Scancode.A, Scancode.D, Scancode.W, Scancode.S), GamepadStick.Left),
+            InputActionDefinition.Stick("Aim", GamepadStick.Right)
         ], Keyboard, Mouse, Gamepads);
 
         _devices = new InputDevices(Keyboard, Mouse, Gamepads, Table);

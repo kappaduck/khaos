@@ -151,6 +151,16 @@ internal sealed class InputAnyPressedTests
     }
 
     [Test]
+    public async Task AnyPressedShouldIgnoreASeatThatDoesNotExist()
+    {
+        _input.Press(4, GamepadButton.South);
+
+        bool pressed = _input.Everyone.AnyPressed;
+
+        await pressed.Should().BeFalse();
+    }
+
+    [Test]
     public async Task AnyPressedShouldFollowTheKeyboard()
     {
         _input.Table.Players[1].TakeKeyboard();

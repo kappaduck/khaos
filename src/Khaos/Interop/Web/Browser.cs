@@ -7,6 +7,7 @@ using System.Runtime.Versioning;
 namespace KappaDuck.Khaos.Interop.Web;
 
 [SupportedOSPlatform("browser")]
+[ExcludeFromCodeCoverage(Justification = "It runs in the browser only, where the tests never run.")]
 internal static partial class Browser
 {
 #if NET12_0_OR_GREATER

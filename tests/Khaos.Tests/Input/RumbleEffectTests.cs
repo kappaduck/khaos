@@ -176,6 +176,16 @@ internal sealed class RumbleEffectTests
     }
 
     [Test]
+    public async Task FadeShouldBeHalfwayAtHalfALongerDuration()
+    {
+        RumbleEffect effect = RumbleEffect.Fade(1f, 0f, TimeSpan.FromSeconds(4));
+
+        (float strong, float weak) = effect.StrengthsAt(2d);
+
+        await (strong, weak).Should().BeEqualTo((0.5f, 0.5f));
+    }
+
+    [Test]
     public async Task FadeShouldGrowWhenItsLastStrengthIsTheHighest()
     {
         RumbleEffect effect = RumbleEffect.Fade(0f, 1f, _oneSecond);
@@ -275,5 +285,14 @@ internal sealed class RumbleEffectTests
         string text = RumbleEffect.Pulse(0.8f, TimeSpan.FromSeconds(0.1), 3).ToString();
 
         await text.Should().BeEqualTo("3 pulses of 0.8, 0.1 s each");
+    }
+
+    [Test]
+    [Culture("en-US")]
+    public async Task ToStringShouldDescribeOnePulseInTheSingular()
+    {
+        string text = RumbleEffect.Pulse(0.8f, TimeSpan.FromSeconds(0.1), 1).ToString();
+
+        await text.Should().BeEqualTo("1 pulse of 0.8, 0.1 s each");
     }
 }

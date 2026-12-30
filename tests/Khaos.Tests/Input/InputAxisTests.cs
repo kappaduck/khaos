@@ -181,6 +181,17 @@ internal sealed class InputAxisTests
     }
 
     [Test]
+    public async Task ValueShouldBeZeroWhileItsOneButtonIsUp()
+    {
+        _input.Connect(0);
+        Turn.Rebind(GamepadButton.South);
+
+        float value = Turn.Value;
+
+        await value.Should().BeZero();
+    }
+
+    [Test]
     public async Task ValueShouldReadTwoButtonsOfAGamepad()
     {
         _input.Connect(0);
