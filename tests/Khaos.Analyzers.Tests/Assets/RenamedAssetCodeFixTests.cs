@@ -129,10 +129,5 @@ internal sealed class RenamedAssetCodeFixTests
     }
 
     private static Task<CodeFixResult> RunAsync(ListedFiles files, params ReadOnlySpan<string> sources)
-    {
-        string[] written = [AssetSources.Framework, AssetSources.Names, .. sources];
-        GeneratorResult generated = GeneratorRunner<AssetFolderGenerator>.Run(files, written);
-
-        return CodeFixRunner<AssetFolderAnalyzer, RenamedAssetCodeFix>.RunAsync(files, Id, [.. written, .. generated.GeneratedFiles.Values]);
-    }
+        => CodeFixRunner<AssetFolderAnalyzer, RenamedAssetCodeFix>.RunAsync(files, Id, AssetProject.SourcesOf(files, [AssetSources.Names, .. sources]));
 }

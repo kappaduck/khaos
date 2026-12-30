@@ -130,10 +130,5 @@ internal sealed class PlaceholderImageCodeFixTests
     }
 
     private static Task<CodeFixResult> RunAsync(ListedFiles files, params ReadOnlySpan<string> sources)
-    {
-        string[] written = [AssetSources.Framework, .. sources];
-        GeneratorResult generated = GeneratorRunner<AssetFolderGenerator>.Run(files, written);
-
-        return CodeFixRunner<AssetFolderAnalyzer, PlaceholderImageCodeFix>.RunAsync(files, Id, [.. written, .. generated.GeneratedFiles.Values]);
-    }
+        => CodeFixRunner<AssetFolderAnalyzer, PlaceholderImageCodeFix>.RunAsync(files, Id, AssetProject.SourcesOf(files, sources));
 }

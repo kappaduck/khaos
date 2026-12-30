@@ -7,6 +7,7 @@ using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Mathematics;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using LogLevel = Microsoft.Extensions.Logging.LogLevel;
 
 namespace KappaDuck.Khaos.Tests.Assets;
 
@@ -46,7 +47,7 @@ internal sealed class AssetLibraryPlaceholderTests : IDisposable
         Canvas canvas = new(_renderer);
 
         canvas.Draw(_assets.Load(Asset.PlaceholderImage(TestAssets.Missing, 20, 12)));
-        Color pixel = SDLRender.ReadPixel(_renderer, x, y);
+        Color pixel = _renderer.ReadPixel(x, y);
 
         await pixel.Should().BeEqualTo(Color.Magenta);
     }
@@ -59,7 +60,7 @@ internal sealed class AssetLibraryPlaceholderTests : IDisposable
         Canvas canvas = new(_renderer);
 
         canvas.Draw(_assets.Load(Asset.PlaceholderImage(TestAssets.Missing, 20, 12)));
-        Color pixel = SDLRender.ReadPixel(_renderer, x, y);
+        Color pixel = _renderer.ReadPixel(x, y);
 
         await pixel.Should().BeEqualTo(Color.Black);
     }
