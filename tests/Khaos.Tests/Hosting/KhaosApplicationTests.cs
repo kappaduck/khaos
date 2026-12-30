@@ -3,6 +3,7 @@
 
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Hosting;
+using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -134,6 +135,64 @@ internal sealed class KhaosApplicationTests : IDisposable
         _ = builder.Build<HostedGame>().Run();
 
         await _host.Game.Gamepads.Should().BeSameReferenceAs(_host.Game.Injected?.Gamepads);
+    }
+
+    [Test]
+    public async Task RunShouldGiveTheGameTheActionsInjectedIntoItsServices()
+    {
+        KhaosApplicationBuilder builder = _host.Create();
+        builder.Services.AddSingleton<InjectedServices>();
+
+        _ = builder.Build<HostedGame>().Run();
+
+        await _host.Game.Actions.Should().BeSameReferenceAs(_host.Game.Injected?.Actions);
+    }
+
+    [Test]
+    public async Task RunShouldGiveTheGameThePlayersInjectedIntoItsServices()
+    {
+        KhaosApplicationBuilder builder = _host.Create();
+        builder.Services.AddSingleton<InjectedServices>();
+
+        _ = builder.Build<HostedGame>().Run();
+
+        PlayerInput player = _host.Game.Players[1];
+
+        await player.Should().BeSameReferenceAs(_host.Game.Injected?.Players[1]);
+    }
+
+    [Test]
+    public async Task RunShouldGiveTheActionsDeclaredOnTheAssemblyOfTheGame()
+    {
+        _ = _host.Create().Build<HostedGame>().Run();
+
+        string bindings = string.Join(' ', _host.Game.Actions.Button(0).Bindings.ToArray());
+
+        await bindings.Should().BeEqualTo("Key.Space Gamepad.South");
+    }
+
+    [Test]
+    public async Task RunShouldLetTheSettingsReplaceTheBindingsOfAnAction()
+    {
+        _host.Write("appsettings.json", """{ "input": { "actions": { "Jump": [ "Key.Up" ] } } }""");
+
+        _ = _host.Create().Build<HostedGame>().Run();
+
+        string bindings = string.Join(' ', _host.Game.Actions.Button(0).Bindings.ToArray());
+
+        await bindings.Should().BeEqualTo("Key.Up");
+    }
+
+    [Test]
+    public async Task RunShouldLetTheCommandLineWinOverTheSettingsForABinding()
+    {
+        _host.Write("appsettings.json", """{ "input": { "actions": { "Jump": [ "Key.Up" ] } } }""");
+
+        _ = _host.Create("--input:actions:Jump:0", "Key.Enter").Build<HostedGame>().Run();
+
+        string bindings = string.Join(' ', _host.Game.Actions.Button(0).Bindings.ToArray());
+
+        await bindings.Should().BeEqualTo("Key.Enter");
     }
 
     [Test]
