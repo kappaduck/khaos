@@ -17,6 +17,7 @@ internal sealed class NativeEventReaderTests : IDisposable
 {
     private readonly TestGraphics _graphics = new();
 
+    private readonly NativeEventReader _reader;
     private readonly Renderer _renderer;
     private readonly Window _window;
 
@@ -24,6 +25,7 @@ internal sealed class NativeEventReaderTests : IDisposable
     {
         _renderer = _graphics.Renderer;
         _window = _graphics.Window;
+        _reader = new NativeEventReader(_window, _renderer, new GamepadSeats());
     }
 
     public void Dispose() => _graphics.Dispose();
@@ -31,10 +33,9 @@ internal sealed class NativeEventReaderTests : IDisposable
     [Test]
     public async Task TryReadShouldReadAnEventThatHasACase()
     {
-        NativeEventReader reader = new(_window, _renderer, new GamepadSeats());
         SDL_Event native = new(new SDL_KeyboardEvent(SDL_EventType.KeyDown, (int)Scancode.Escape, 0));
 
-        _ = reader.TryRead(in native, out Event e);
+        _ = _reader.TryRead(in native, out Event e);
 
         await (e is KeyPressed { Code: Scancode.Escape }).Should().BeTrue();
     }
@@ -42,10 +43,9 @@ internal sealed class NativeEventReaderTests : IDisposable
     [Test]
     public async Task TryReadShouldIgnoreAKeyRepeat()
     {
-        NativeEventReader reader = new(_window, _renderer, new GamepadSeats());
         SDL_Event native = new(new SDL_KeyboardEvent(SDL_EventType.KeyDown, (int)Scancode.Escape, 1));
 
-        bool read = reader.TryRead(in native, out _);
+        bool read = _reader.TryRead(in native, out _);
 
         await read.Should().BeFalse();
     }
@@ -53,10 +53,9 @@ internal sealed class NativeEventReaderTests : IDisposable
     [Test]
     public async Task TryReadShouldIgnoreATypeWithoutACase()
     {
-        NativeEventReader reader = new(_window, _renderer, new GamepadSeats());
         SDL_Event native = new(SDL_EventType.WindowPixelSizeChanged);
 
-        bool read = reader.TryRead(in native, out _);
+        bool read = _reader.TryRead(in native, out _);
 
         await read.Should().BeFalse();
     }
@@ -64,11 +63,10 @@ internal sealed class NativeEventReaderTests : IDisposable
     [Test]
     public async Task TryReadShouldGiveTheSizeOfAResizeInLogicalUnits()
     {
-        NativeEventReader reader = new(_window, _renderer, new GamepadSeats());
         SDL_Event native = new(new SDL_WindowEvent(SDL_EventType.WindowResized, 640, 360));
         SizeI expected = WindowScale.ToLogical(new SizeI(640, 360), _window.ContentScale);
 
-        _ = reader.TryRead(in native, out Event e);
+        _ = _reader.TryRead(in native, out Event e);
 
         await (e is WindowResized { Size: var size } && size == expected).Should().BeTrue();
     }
@@ -78,10 +76,9 @@ internal sealed class NativeEventReaderTests : IDisposable
     public async Task TryReadShouldGiveAMousePositionInTheSizeOfTheGame()
     {
         _renderer.UseGameSize(new SizeI(320, 180), Scaling.Letterbox, Color.Black);
-        NativeEventReader reader = new(_window, _renderer, new GamepadSeats());
         SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_window), 320f, 180f));
 
-        _ = reader.TryRead(in native, out Event e);
+        _ = _reader.TryRead(in native, out Event e);
 
         await (e is MouseMoved { Position: var position } && position == new Point(160f, 90f)).Should().BeTrue();
     }
@@ -91,10 +88,9 @@ internal sealed class NativeEventReaderTests : IDisposable
     public async Task TryReadShouldLeaveTheNativeEventAsItIs()
     {
         _renderer.UseGameSize(new SizeI(320, 180), Scaling.Letterbox, Color.Black);
-        NativeEventReader reader = new(_window, _renderer, new GamepadSeats());
         SDL_Event native = new(new SDL_MouseMotionEvent(SDLVideo.IdOf(_window), 320f, 180f));
 
-        _ = reader.TryRead(in native, out _);
+        _ = _reader.TryRead(in native, out _);
 
         await new Point(native.Motion.X, native.Motion.Y).Should().BeEqualTo(new Point(320f, 180f));
     }

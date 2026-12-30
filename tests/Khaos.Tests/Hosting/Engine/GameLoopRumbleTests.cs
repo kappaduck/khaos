@@ -16,237 +16,220 @@ internal sealed class GameLoopRumbleTests : IDisposable
 
     private static readonly RumbleEffect _fade = RumbleEffect.Fade(1f, 0f, TimeSpan.FromSeconds(1));
     private static readonly RumbleEffect _halfSecond = RumbleEffect.Constant(1f, 1f, TimeSpan.FromSeconds(0.5));
+    private static readonly Event _hidden = new(new WindowHidden());
+    private static readonly Event _minimized = new(new WindowMinimized());
     private static readonly TimeSpan _oneSecond = TimeSpan.FromSeconds(1);
+    private static readonly Event _restored = new(new WindowRestored());
     private static readonly RumbleEffect _twoPulses = RumbleEffect.Pulse(1f, TimeSpan.FromSeconds(0.25), 2);
 
     private readonly SteppedClock _clock = new();
     private readonly Mock<Game2D> _game = Game2D.Mock("Test", 1280, 720);
     private readonly GamepadSeats _gamepads = new();
 
-    public void Dispose() => GameMetadata.Clear();
+    private readonly RunningLoop _loop;
+    private readonly VirtualGamepad _plugged;
+
+    public GameLoopRumbleTests()
+    {
+        _loop = TestEngine.Start(_game, _gamepads, _clock);
+        _plugged = VirtualGamepad.AttachTo(_loop);
+    }
+
+    public void Dispose()
+    {
+        _plugged.Dispose();
+        _loop.Dispose();
+        GameMetadata.Clear();
+    }
 
     [Test]
     public async Task RumbleShouldStartAnEffectRightAway()
     {
-        using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
-        using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
-
         _gamepads[0].Rumble(_fade);
 
-        await (plugged.StrongMotor, plugged.WeakMotor).Should().BeEqualTo((Full, Full));
+        await (_plugged.StrongMotor, _plugged.WeakMotor).Should().BeEqualTo((Full, Full));
     }
 
     [Test]
     public async Task RumbleShouldReplaceTheEffectThatPlays()
     {
-        using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
-        using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
         _gamepads[0].Rumble(_fade);
 
         _gamepads[0].Rumble(0f, 1f, _oneSecond);
 
-        await (plugged.StrongMotor, plugged.WeakMotor).Should().BeEqualTo((Silent, Full));
+        await (_plugged.StrongMotor, _plugged.WeakMotor).Should().BeEqualTo((Silent, Full));
     }
 
     [Test]
     public async Task RumbleShouldDoNothingWithAnEffectOnAnEmptySeat()
     {
-        using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
-
-        await Assert.That(() => _gamepads[0].Rumble(_fade))
+        await Assert.That(() => _gamepads[1].Rumble(_fade))
                     .ThrowsNothing();
     }
 
     [Test]
     public async Task IterateShouldFollowTheEffectAsTimePasses()
     {
-        using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
-        using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
         _gamepads[0].Rumble(_fade);
 
         _clock.Advance(QuarterSecond);
-        _ = loop.Iterate();
+        _ = _loop.Iterate();
 
-        await plugged.StrongMotor.Should().BeEqualTo(ThreeQuarters);
+        await _plugged.StrongMotor.Should().BeEqualTo(ThreeQuarters);
     }
 
     [Test]
     public async Task IterateShouldFollowTheEffectInRealTimeWhileTheClockIsFrozen()
     {
-        using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
-        using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
         _gamepads[0].Rumble(_fade);
         _game.Object.Clock.Freeze(_oneSecond);
 
         _clock.Advance(QuarterSecond);
-        _ = loop.Iterate();
+        _ = _loop.Iterate();
 
-        await plugged.StrongMotor.Should().BeEqualTo(ThreeQuarters);
+        await _plugged.StrongMotor.Should().BeEqualTo(ThreeQuarters);
     }
 
     [Test]
     public async Task IterateShouldRestTheMotorsBetweenTwoPulses()
     {
-        using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
-        using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
         _gamepads[0].Rumble(_twoPulses);
 
         _clock.Advance(QuarterSecond);
-        _ = loop.Iterate();
+        _ = _loop.Iterate();
 
-        await plugged.StrongMotor.Should().BeEqualTo(Silent);
+        await _plugged.StrongMotor.Should().BeEqualTo(Silent);
     }
 
     [Test]
     public async Task IterateShouldDriveTheMotorsAgainAtTheNextPulse()
     {
-        using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
-        using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
         _gamepads[0].Rumble(_twoPulses);
         _clock.Advance(QuarterSecond);
-        _ = loop.Iterate();
+
+        _ = _loop.Iterate();
 
         _clock.Advance(QuarterSecond);
-        _ = loop.Iterate();
+        _ = _loop.Iterate();
 
-        await plugged.StrongMotor.Should().BeEqualTo(Full);
+        await _plugged.StrongMotor.Should().BeEqualTo(Full);
     }
 
     [Test]
     public async Task IterateShouldStopTheMotorsAtTheEndOfTheEffect()
     {
-        using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
-        using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
         _gamepads[0].Rumble(_halfSecond);
         _clock.Advance(QuarterSecond);
-        _ = loop.Iterate();
+
+        _ = _loop.Iterate();
 
         _clock.Advance(QuarterSecond);
-        _ = loop.Iterate();
+        _ = _loop.Iterate();
 
-        await (plugged.StrongMotor, plugged.WeakMotor).Should().BeEqualTo((Silent, Silent));
+        await (_plugged.StrongMotor, _plugged.WeakMotor).Should().BeEqualTo((Silent, Silent));
     }
 
     [Test]
     public async Task IterateShouldLeaveTheMotorsAloneWhileTheStrengthsStay()
     {
-        using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
-        using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
         _gamepads[0].Rumble(_halfSecond);
 
         _clock.Advance(QuarterSecond);
-        _ = loop.Iterate();
+        _ = _loop.Iterate();
 
-        await plugged.RumbleCalls.Should().BeEqualTo(1);
+        await _plugged.RumbleCalls.Should().BeEqualTo(1);
     }
 
     [Test]
     public async Task IterateShouldLeaveTheMotorsAloneOnceTheEffectWasStopped()
     {
-        using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
-        using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
         _gamepads[0].Rumble(_twoPulses);
         _gamepads[0].StopRumble();
 
         _clock.Advance(QuarterSecond);
-        _ = loop.Iterate();
-        _clock.Advance(QuarterSecond);
-        _ = loop.Iterate();
+        _ = _loop.Iterate();
 
-        await plugged.StrongMotor.Should().BeEqualTo(Silent);
+        _clock.Advance(QuarterSecond);
+        _ = _loop.Iterate();
+
+        await _plugged.StrongMotor.Should().BeEqualTo(Silent);
     }
 
     [Test]
     public async Task DispatchShouldStopTheMotorsWhenTheWindowIsMinimized()
     {
-        using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
-        using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
         _gamepads[0].Rumble(_halfSecond);
-        Event minimized = new(new WindowMinimized());
 
-        loop.Dispatch(in minimized);
+        _loop.Dispatch(in _minimized);
 
-        await (plugged.StrongMotor, plugged.WeakMotor).Should().BeEqualTo((Silent, Silent));
+        await (_plugged.StrongMotor, _plugged.WeakMotor).Should().BeEqualTo((Silent, Silent));
     }
 
     [Test]
     public async Task DispatchShouldStopTheTriggersWhenTheWindowIsMinimized()
     {
-        using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
-        using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
         _gamepads[0].RumbleTriggers(1f, 1f, _oneSecond);
-        Event minimized = new(new WindowMinimized());
 
-        loop.Dispatch(in minimized);
+        _loop.Dispatch(in _minimized);
 
-        await (plugged.LeftTriggerMotor, plugged.RightTriggerMotor).Should().BeEqualTo((Silent, Silent));
+        await (_plugged.LeftTriggerMotor, _plugged.RightTriggerMotor).Should().BeEqualTo((Silent, Silent));
     }
 
     [Test]
     public async Task IterateShouldDriveTheMotorsAgainOnceTheWindowIsRestored()
     {
-        using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
-        using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
         _gamepads[0].Rumble(_halfSecond);
-        Event minimized = new(new WindowMinimized());
-        Event restored = new(new WindowRestored());
-        loop.Dispatch(in minimized);
+        _loop.Dispatch(in _minimized);
 
-        loop.Dispatch(in restored);
-        _ = loop.Iterate();
+        _loop.Dispatch(in _restored);
+        _ = _loop.Iterate();
 
-        await (plugged.StrongMotor, plugged.WeakMotor).Should().BeEqualTo((Full, Full));
+        await (_plugged.StrongMotor, _plugged.WeakMotor).Should().BeEqualTo((Full, Full));
     }
 
     [Test]
     public async Task IterateShouldGoOnWithTheEffectFromWhereItWasOnceTheWindowIsRestored()
     {
-        using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
-        using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
         _gamepads[0].Rumble(_fade);
         _clock.Advance(QuarterSecond);
-        _ = loop.Iterate();
-        Event minimized = new(new WindowMinimized());
-        Event restored = new(new WindowRestored());
-        loop.Dispatch(in minimized);
+
+        _ = _loop.Iterate();
+
+        _loop.Dispatch(in _minimized);
         _clock.Advance(4 * QuarterSecond);
 
-        loop.Dispatch(in restored);
-        _ = loop.Iterate();
+        _loop.Dispatch(in _restored);
+        _ = _loop.Iterate();
 
-        await plugged.StrongMotor.Should().BeEqualTo(ThreeQuarters);
+        await _plugged.StrongMotor.Should().BeEqualTo(ThreeQuarters);
     }
 
     [Test]
     public async Task IterateShouldLeaveTheTriggersStoppedOnceTheWindowIsRestored()
     {
-        using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
-        using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
         _gamepads[0].RumbleTriggers(1f, 1f, _oneSecond);
-        Event minimized = new(new WindowMinimized());
-        Event restored = new(new WindowRestored());
-        loop.Dispatch(in minimized);
+        _loop.Dispatch(in _minimized);
 
-        loop.Dispatch(in restored);
-        _ = loop.Iterate();
+        _loop.Dispatch(in _restored);
+        _ = _loop.Iterate();
 
-        await (plugged.LeftTriggerMotor, plugged.RightTriggerMotor).Should().BeEqualTo((Silent, Silent));
+        await (_plugged.LeftTriggerMotor, _plugged.RightTriggerMotor).Should().BeEqualTo((Silent, Silent));
     }
 
     [Test]
     public async Task ReceiveShouldDropTheEffectOfAGamepadThatLeft()
     {
-        using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
-        using VirtualGamepad first = VirtualGamepad.AttachTo(loop);
         _gamepads[0].Rumble(_twoPulses);
-        first.Detach();
-        VirtualGamepad.DeliverEventsTo(loop);
-        using VirtualGamepad second = VirtualGamepad.AttachTo(loop);
+        _plugged.Detach();
+
+        VirtualGamepad.DeliverEventsTo(_loop);
+        using VirtualGamepad second = VirtualGamepad.AttachTo(_loop);
 
         _clock.Advance(QuarterSecond);
-        _ = loop.Iterate();
+        _ = _loop.Iterate();
+
         _clock.Advance(QuarterSecond);
-        _ = loop.Iterate();
+        _ = _loop.Iterate();
 
         await second.RumbleCalls.Should().BeZero();
     }
@@ -254,37 +237,30 @@ internal sealed class GameLoopRumbleTests : IDisposable
     [Test]
     public async Task DisposeShouldStopTheMotors()
     {
-        RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
-        using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
         _gamepads[0].Rumble(_halfSecond);
 
-        loop.Dispose();
+        _loop.Dispose();
 
-        await (plugged.StrongMotor, plugged.WeakMotor).Should().BeEqualTo((Silent, Silent));
+        await (_plugged.StrongMotor, _plugged.WeakMotor).Should().BeEqualTo((Silent, Silent));
     }
 
     [Test]
     public async Task DisposeShouldStopTheTriggers()
     {
-        RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
-        using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
         _gamepads[0].RumbleTriggers(1f, 1f, _oneSecond);
 
-        loop.Dispose();
+        _loop.Dispose();
 
-        await (plugged.LeftTriggerMotor, plugged.RightTriggerMotor).Should().BeEqualTo((Silent, Silent));
+        await (_plugged.LeftTriggerMotor, _plugged.RightTriggerMotor).Should().BeEqualTo((Silent, Silent));
     }
 
     [Test]
     public async Task DispatchShouldStopTheMotorsWhenTheWindowIsHidden()
     {
-        using RunningLoop loop = TestEngine.Start(_game, _gamepads, _clock);
-        using VirtualGamepad plugged = VirtualGamepad.AttachTo(loop);
         _gamepads[0].Rumble(_halfSecond);
-        Event hidden = new(new WindowHidden());
 
-        loop.Dispatch(in hidden);
+        _loop.Dispatch(in _hidden);
 
-        await (plugged.StrongMotor, plugged.WeakMotor).Should().BeEqualTo((Silent, Silent));
+        await (_plugged.StrongMotor, _plugged.WeakMotor).Should().BeEqualTo((Silent, Silent));
     }
 }
