@@ -38,6 +38,12 @@ public readonly struct InputStick
     public string Name => Table.NameOf(_action);
 
     /// <summary>
+    /// Gets one step each time the player pushes a direction, for a game on a grid, and none while the direction is held.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The action is empty: it was never read from <c>Actions</c>.</exception>
+    public InputStep Step => Table.StepOf(_slot, _action);
+
+    /// <summary>
     /// Gets the direction right now, each axis from -1 to 1 and a length of at most 1. X is positive to the right and Y
     /// is positive downward, as on the screen.
     /// </summary>
@@ -62,6 +68,20 @@ public readonly struct InputStick
     /// </summary>
     /// <exception cref="InvalidOperationException">The action is empty: it was never read from <c>Actions</c>.</exception>
     public void ResetBindings() => Table.ResetBindings(_action);
+
+    /// <summary>
+    /// Gets one step each time the player pushes a direction, then one more at each interval while it is held.
+    /// </summary>
+    /// <param name="interval">The time between two steps, on the clock of the game.</param>
+    /// <returns>The step to make now, or none.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The interval is zero or less.</exception>
+    /// <exception cref="InvalidOperationException">The action is empty: it was never read from <c>Actions</c>.</exception>
+    public InputStep StepEvery(TimeSpan interval)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(interval, TimeSpan.Zero);
+
+        return Table.StepOf(_slot, _action, (float)interval.TotalSeconds);
+    }
 
     /// <summary>
     /// Describes the action for the debugger and the logs, such as <c>Move: &lt;0.7, 0&gt;</c>.

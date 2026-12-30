@@ -11,14 +11,20 @@ internal sealed class InputActionTable
     private const int MaxActions = 64;
 
     private readonly InputBinding[][] _bindings;
-    private readonly ulong[] _down = new ulong[InputSlots.Count];
+    private readonly InputBinding[][] _started;
+
     private readonly ActionChanges _frame;
+    private readonly ActionChanges _step;
+
     private readonly InputActionIndex _index = new();
+    private readonly InputActionReader _reader;
     private readonly InputActionKind[] _kinds;
     private readonly string[] _names;
-    private readonly InputActionReader _reader;
-    private readonly InputBinding[][] _started;
-    private readonly ActionChanges _step;
+    private readonly ulong[] _down = new ulong[InputSlots.Count];
+
+    private readonly PushedSticks _pushed = new(InputSlots.Seats);
+    private readonly StickSteps _steps;
+    private readonly ulong _sticks;
 
     private bool _inStep;
 
@@ -38,12 +44,17 @@ internal sealed class InputActionTable
 
         for (int action = 0; action < definitions.Length; action++)
         {
-            _names[action] = definitions[action].Name;
-            _kinds[action] = definitions[action].Kind;
             _bindings[action] = definitions[action].Bindings;
             _started[action] = definitions[action].Bindings;
+
+            _names[action] = definitions[action].Name;
+            _kinds[action] = definitions[action].Kind;
+
+            if (definitions[action].Kind == InputActionKind.Stick)
+                _sticks |= MaskOf(action);
         }
 
+        _steps = new StickSteps(InputSlots.Count, BitOperations.PopCount(_sticks));
         Everyone = new InputActions(this, InputSlots.Everyone);
 
         _index.Rebuild(_bindings);
@@ -100,34 +111,48 @@ internal sealed class InputActionTable
         }
         else if (e.TryGetValue(out GamepadDisconnected disconnected))
         {
+            FollowSticks();
             Refresh(disconnected.Seat, AllActions);
         }
     }
 
     internal float AxisValue(int slot, int action) => _reader.AxisValue(slot, action);
 
-    internal void BeginFrame(float seconds) => _ = _frame.Begin(seconds);
+    internal void BeginFrame(float seconds)
+    {
+        if (_frame.Begin(seconds))
+            _steps.BeginFrame(_frame.Clock);
+    }
 
     internal void BeginStep(float seconds)
     {
         _inStep = true;
-        _ = _step.Begin(seconds);
+
+        if (_step.Begin(seconds))
+            _steps.BeginStep(_step.Clock);
     }
 
     internal ReadOnlySpan<InputBinding> BindingsOf(int action) => _bindings[action];
 
-    internal void EndFrame() => _ = _frame.End();
+    internal void EndFrame()
+    {
+        if (_frame.End())
+            _steps.EndFrame();
+    }
 
     internal void EndStep()
     {
         _inStep = false;
-        _ = _step.End();
+
+        if (_step.End())
+            _steps.EndStep();
     }
 
     internal void ForgetPresses()
     {
         _frame.ForgetPresses();
         _step.ForgetPresses();
+        _steps.Forget();
     }
 
     internal void GiveKeyboardTo(int seat)
@@ -163,7 +188,22 @@ internal sealed class InputActionTable
     {
         _bindings[action] = bindings;
         _started[action] = bindings;
+
         Settle();
+    }
+
+    internal InputStep StepOf(int slot, int action)
+    {
+        int stick = StickOf(action);
+
+        return _inStep ? _steps.StepInStep(slot, stick) : _steps.StepInFrame(slot, stick);
+    }
+
+    internal InputStep StepOf(int slot, int action, float interval)
+    {
+        int stick = StickOf(action);
+
+        return _inStep ? _steps.StepInStep(slot, stick, interval, _step.Clock) : _steps.StepInFrame(slot, stick, interval, _frame.Clock);
     }
 
     internal Vector2 StickValue(int slot, int action) => _reader.StickValue(slot, action);
@@ -208,8 +248,10 @@ internal sealed class InputActionTable
         ulong after = (before & ~actions) | DownIn(slot, actions);
 
         _down[slot] = after;
+
         Press(slot, after & ~before);
         Release(slot, before & ~after);
+        Push(slot, actions, true);
     }
 
     private ulong DownIn(int slot, ulong actions)
@@ -239,13 +281,34 @@ internal sealed class InputActionTable
         _step.Release(slot, released);
     }
 
+    private void Push(int slot, ulong actions, bool counts)
+    {
+        for (actions &= _sticks; actions != 0; actions &= actions - 1)
+        {
+            int action = BitOperations.TrailingZeroCount(actions);
+
+            _steps.Move(slot, StickOf(action), StickValue(slot, action), counts, _frame.Clock, _step.Clock);
+        }
+    }
+
+    private int StickOf(int action) => BitOperations.PopCount(_sticks & (MaskOf(action) - 1));
+
     private void MoveStick(int seat, GamepadAxis axis)
     {
         if ((uint)seat >= InputSlots.Seats || axis is GamepadAxis.LeftTrigger or GamepadAxis.RightTrigger)
             return;
 
+        GamepadStick stick = axis is GamepadAxis.LeftX or GamepadAxis.LeftY ? GamepadStick.Left : GamepadStick.Right;
+        ulong actions = _index.Of(stick);
+
+        if (!_pushed.Move(seat, stick, _reader.StickOf(seat, stick)) && (actions & _index.OfBothSticks) == 0)
+            return;
+
         _frame.MarkChanged();
         _step.MarkChanged();
+
+        Push(InputSlots.Everyone, actions, true);
+        Push(seat, actions, true);
     }
 
     private void Turn(int notches)
@@ -267,9 +330,19 @@ internal sealed class InputActionTable
         Release(slot, tapped);
     }
 
+    private void FollowSticks()
+    {
+        for (int seat = 0; seat < InputSlots.Seats; seat++)
+        {
+            _ = _pushed.Move(seat, GamepadStick.Left, _reader.StickOf(seat, GamepadStick.Left));
+            _ = _pushed.Move(seat, GamepadStick.Right, _reader.StickOf(seat, GamepadStick.Right));
+        }
+    }
+
     private void Settle()
     {
         _index.Rebuild(_bindings);
+        FollowSticks();
 
         for (int slot = 0; slot < InputSlots.Count; slot++)
         {
@@ -282,6 +355,7 @@ internal sealed class InputActionTable
             _step.Start(slot, after & ~before);
 
             Release(slot, before & ~after);
+            Push(slot, _sticks, false);
         }
     }
 
