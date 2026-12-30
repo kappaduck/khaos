@@ -64,14 +64,14 @@ public sealed partial class AssetLibrary
             : (T)(object)LoadTexture(renderer, asset.Path, asset.Placeholder);
     }
 
+    internal void Follow(ChangedAssetQueue queue) => _changedAssets = queue;
+
     internal void Ready(Renderer renderer, string root, ILogger logger)
     {
         _renderer = renderer;
         _root = root;
         _logger = logger;
     }
-
-    internal void Follow(ChangedAssetQueue queue) => _changedAssets = queue;
 
     internal void Refresh()
     {

@@ -98,12 +98,6 @@ internal sealed partial class GameLoop
         CleanUpAfter(in e);
     }
 
-    private void ReleaseMouseButtons()
-    {
-        while (_input.TryReleaseMouseButton(out Event released))
-            Dispatch(in released);
-    }
-
     internal void Start()
     {
         _game.Reset();
@@ -111,6 +105,12 @@ internal sealed partial class GameLoop
 
         _pacing.Limit();
         _loop.Start(_clock.GetTimestamp());
+    }
+
+    private void ReleaseMouseButtons()
+    {
+        while (_input.TryReleaseMouseButton(out Event released))
+            Dispatch(in released);
     }
 
     private void UpdatePause(in Event e)

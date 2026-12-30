@@ -38,14 +38,14 @@ public readonly record struct GameTime
     public GameTime Real => _fromLoop ? new GameTime(_realDelta, _realTotal, Tick) : this;
 
     /// <summary>
-    /// Gets the time this clock has counted since the game started, in seconds.
-    /// </summary>
-    public double Total { get; init; }
-
-    /// <summary>
     /// Gets how many times this clock has ticked, this tick included.
     /// </summary>
     public long Tick { get; init; }
+
+    /// <summary>
+    /// Gets the time this clock has counted since the game started, in seconds.
+    /// </summary>
+    public double Total { get; init; }
 
     private float RealDelta => _fromLoop ? _realDelta : Delta;
 

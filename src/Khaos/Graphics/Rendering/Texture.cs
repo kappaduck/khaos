@@ -84,9 +84,9 @@ public sealed class Texture
         return _handle is null ? $"Texture {file}, gone" : $"Texture {file} {Size.Width} × {Size.Height}";
     }
 
-    internal static Texture Load(Renderer renderer, string root, string key) => Create(renderer, root, key, default);
-
     internal static Texture CreatePlaceholder(Renderer renderer, string root, string key, SizeI size) => Create(renderer, root, key, size);
+
+    internal static Texture Load(Renderer renderer, string root, string key) => Create(renderer, root, key, default);
 
     internal void Reload(Renderer renderer)
     {

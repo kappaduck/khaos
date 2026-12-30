@@ -23,13 +23,6 @@ internal sealed class AssetKinds(IEnumerable<AssetKind> loaders)
 
     private readonly AssetKind[] _kinds = [.. loaders.Concat(_known).OrderByDescending(static kind => kind.Extension.Length)];
 
-    internal AssetKind? Of(string path)
-    {
-        int length = path.Length - path.LastIndexOf('/') - 1;
-
-        return Array.Find(_kinds, kind => length > kind.Extension.Length && path.EndsWith(kind.Extension, StringComparison.OrdinalIgnoreCase));
-    }
-
     internal bool IsUnread(string path)
         => Of(path) is null && Path.GetExtension(path).Length > 1 && !_readByPath.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
 
@@ -38,5 +31,12 @@ internal sealed class AssetKinds(IEnumerable<AssetKind> loaders)
         int extension = Of(file)?.Extension.Length ?? Path.GetExtension(file).Length;
 
         return AssetPaths.NameOf(file[..^extension]);
+    }
+
+    internal AssetKind? Of(string path)
+    {
+        int length = path.Length - path.LastIndexOf('/') - 1;
+
+        return Array.Find(_kinds, kind => length > kind.Extension.Length && path.EndsWith(kind.Extension, StringComparison.OrdinalIgnoreCase));
     }
 }

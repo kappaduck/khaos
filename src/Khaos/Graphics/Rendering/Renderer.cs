@@ -81,6 +81,11 @@ internal sealed partial class Renderer : IDisposable
 
     internal static SDL_ScaleMode ScaleModeOf(bool pixelArt) => pixelArt ? SDL_ScaleMode.PixelArt : SDL_ScaleMode.Linear;
 
+    internal void Present() => SDL3.ThrowIfFailed(unsafe (SDL3.RenderPresent(Handle)));
+
+    internal void ToDrawUnits(ref SDL_Event native)
+        => SDL3.ThrowIfFailed(unsafe (SDL3.ConvertEventToRenderCoordinates(Handle, ref native)));
+
     internal void UpdateScale(float pixelDensity)
     {
         if (_scaling == Scaling.Disabled)
@@ -93,11 +98,6 @@ internal sealed partial class Renderer : IDisposable
 
         MeasureGame();
     }
-
-    internal void Present() => SDL3.ThrowIfFailed(unsafe (SDL3.RenderPresent(Handle)));
-
-    internal void ToDrawUnits(ref SDL_Event native)
-        => SDL3.ThrowIfFailed(unsafe (SDL3.ConvertEventToRenderCoordinates(Handle, ref native)));
 
     internal void UseGameSize(SizeI size, Scaling scaling, Color letterboxColor)
     {

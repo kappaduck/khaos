@@ -9,9 +9,9 @@ namespace KappaDuck.Khaos.Input;
 
 internal sealed class InputDevices(Keyboard keyboard, Mouse mouse, GamepadSeats gamepads)
 {
-    internal Keyboard Keyboard => keyboard;
-
     internal GamepadSeats Gamepads => gamepads;
+
+    internal Keyboard Keyboard => keyboard;
 
     internal Mouse Mouse => mouse;
 
@@ -53,14 +53,14 @@ internal sealed class InputDevices(Keyboard keyboard, Mouse mouse, GamepadSeats 
         gamepads.EndStep();
     }
 
-    internal bool Ignores(in Event e) => e.TryGetValue(out MouseButtonReleased released) && !mouse.IsDown(released.Button);
-
     internal void ForgetPresses()
     {
         keyboard.ForgetPresses();
         mouse.ForgetPresses();
         gamepads.ForgetPresses();
     }
+
+    internal bool Ignores(in Event e) => e.TryGetValue(out MouseButtonReleased released) && !mouse.IsDown(released.Button);
 
     internal void PauseRumble() => gamepads.PauseRumble();
 

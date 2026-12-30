@@ -61,6 +61,9 @@ internal sealed class AssetPlan
         return new AssetPlan(AssetList.TextsOf(lists, cancellationToken), InSourceOrder(classes), InSourceOrder(loaders), hasClass);
     }
 
+    internal (string? FullName, string? Qualifier) FullNameOf(string path)
+        => _trees.Values.Select(tree => (FullName: tree.FullNameOf(path), tree.Qualifier)).FirstOrDefault(static name => name.FullName is not null);
+
     internal AssetTree? GameTreeAt(SemanticModel model, int position)
     {
         return model.LookupNamespacesAndTypes(position, name: AssetPaths.GameName)
@@ -68,11 +71,6 @@ internal sealed class AssetPlan
             .Select(TreeOf)
             .FirstOrDefault(static tree => tree is not null);
     }
-
-    internal AssetTree? TreeOf(INamedTypeSymbol type) => _trees.TryGetValue(type, out AssetTree? tree) ? tree : null;
-
-    internal (string? FullName, string? Qualifier) FullNameOf(string path)
-        => _trees.Values.Select(tree => (FullName: tree.FullNameOf(path), tree.Qualifier)).FirstOrDefault(static name => name.FullName is not null);
 
     internal string? OwnerOf(string path)
     {
@@ -82,6 +80,8 @@ internal sealed class AssetPlan
             .Select(static @class => @class.Value.Name)
             .FirstOrDefault();
     }
+
+    internal AssetTree? TreeOf(INamedTypeSymbol type) => _trees.TryGetValue(type, out AssetTree? tree) ? tree : null;
 
     private static KeyValuePair<INamedTypeSymbol, T>[] InSourceOrder<T>(IEnumerable<KeyValuePair<INamedTypeSymbol, T>> types)
     {

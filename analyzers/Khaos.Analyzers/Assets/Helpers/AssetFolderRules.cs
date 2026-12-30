@@ -15,6 +15,9 @@ internal static class AssetFolderRules
     internal const string KeepName = "KappaDuck.Khaos.Assets.KeepAssetAttribute";
     internal const string PlaceholderName = "KappaDuck.Khaos.Assets.PlaceholderImageAttribute";
 
+    internal static IEnumerable<AttributeData> AttributesOf(INamedTypeSymbol type, string name)
+        => type.GetAttributes().Where(attribute => attribute.AttributeClass is { } @class && name.EndsWith(@class.Name, StringComparison.Ordinal) && string.Equals(@class.ToDisplayString(), name, StringComparison.Ordinal));
+
     internal static Checked<AssetClass> Check(INamedTypeSymbol type)
     {
         string? path = AttributesOf(type, AttributeName).Select(static attribute => TextOf(attribute, 0)).FirstOrDefault();
@@ -38,13 +41,10 @@ internal static class AssetFolderRules
         return Checked<AssetClass>.From(new AssetClass(type.Name, @namespace, folder!, placeholders.ToEquatableArray()), []);
     }
 
-    internal static AssetClass? Read(INamedTypeSymbol type) => Check(type) is Valid<AssetClass> valid ? valid.Value : null;
-
-    internal static IEnumerable<AttributeData> AttributesOf(INamedTypeSymbol type, string name)
-        => type.GetAttributes().Where(attribute => attribute.AttributeClass is { } @class && name.EndsWith(@class.Name, StringComparison.Ordinal) && string.Equals(@class.ToDisplayString(), name, StringComparison.Ordinal));
-
     internal static int NumberOf(AttributeData attribute, int index)
         => attribute.ConstructorArguments.Length > index && attribute.ConstructorArguments[index].Value is int number ? number : 0;
+
+    internal static AssetClass? Read(INamedTypeSymbol type) => Check(type) is Valid<AssetClass> valid ? valid.Value : null;
 
     internal static string? TextOf(AttributeData attribute, int index)
         => attribute.ConstructorArguments.Length > index ? attribute.ConstructorArguments[index].Value as string : null;

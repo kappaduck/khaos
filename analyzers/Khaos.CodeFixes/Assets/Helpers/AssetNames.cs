@@ -12,6 +12,17 @@ internal static class AssetNames
 {
     private const string LibraryName = "KappaDuck.Khaos.Assets.AssetLibrary";
 
+    internal static INamedTypeSymbol? FolderOf(MemberAccessExpressionSyntax access, SemanticModel model, CancellationToken cancellationToken)
+    {
+        ISymbol? owner = model.GetSymbolInfo(access.Expression, cancellationToken).Symbol;
+        INamedTypeSymbol? type = owner as INamedTypeSymbol ?? model.GetTypeInfo(access.Expression, cancellationToken).Type as INamedTypeSymbol;
+
+        if (!string.Equals(type?.ToDisplayString(), LibraryName, StringComparison.Ordinal))
+            return type;
+
+        return model.LookupNamespacesAndTypes(access.SpanStart, name: AssetPaths.GameName).OfType<INamedTypeSymbol>().FirstOrDefault();
+    }
+
     internal static async Task<MemberAccessExpressionSyntax[]> UsesOfAsync(Document document, INamedTypeSymbol folder, Func<string, bool> isWanted, CancellationToken cancellationToken)
     {
         if (await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false) is not { } root)
@@ -23,16 +34,5 @@ internal static class AssetNames
             return [];
 
         return [.. uses.Where(access => SymbolEqualityComparer.Default.Equals(FolderOf(access, model, cancellationToken), folder))];
-    }
-
-    internal static INamedTypeSymbol? FolderOf(MemberAccessExpressionSyntax access, SemanticModel model, CancellationToken cancellationToken)
-    {
-        ISymbol? owner = model.GetSymbolInfo(access.Expression, cancellationToken).Symbol;
-        INamedTypeSymbol? type = owner as INamedTypeSymbol ?? model.GetTypeInfo(access.Expression, cancellationToken).Type as INamedTypeSymbol;
-
-        if (!string.Equals(type?.ToDisplayString(), LibraryName, StringComparison.Ordinal))
-            return type;
-
-        return model.LookupNamespacesAndTypes(access.SpanStart, name: AssetPaths.GameName).OfType<INamedTypeSymbol>().FirstOrDefault();
     }
 }
