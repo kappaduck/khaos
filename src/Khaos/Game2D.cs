@@ -23,6 +23,8 @@ public abstract class Game2D
 {
     private readonly string? _title;
 
+    private InputDevices? _input;
+
     /// <summary>
     /// Creates a game of this size, with the name of the game as the title of its window.
     /// </summary>
@@ -46,6 +48,21 @@ public abstract class Game2D
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> or <paramref name="height"/> is less than 1.</exception>
     protected Game2D(string title, int width, int height) : this(width, height)
         => _title = title;
+
+    /// <summary>
+    /// Gets the input actions of the game, such as <c>Actions.Jump</c>, read from the keyboard, the mouse and every
+    /// gamepad. Use it from <see cref="Initialize"/> or later.
+    /// </summary>
+    /// <remarks>
+    /// The actions are the values of the enum marked <see cref="InputActionsAttribute"/>. For a game played together,
+    /// read each player's own with <see cref="Players"/>.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">The actions are not ready yet: the game is still being created.</exception>
+    public InputActions Actions
+    {
+        get => field ?? throw NotReady();
+        private set;
+    }
 
     /// <summary>
     /// Gets the assets of the game, to load its files, such as <c>Assets.Load(Assets.Sprites.Duck)</c>. Use it from
@@ -115,6 +132,13 @@ public abstract class Game2D
     }
 
     /// <summary>
+    /// Gets the input of each player of a game played together, one per seat of gamepad, whether someone plays or not. Use
+    /// it from <see cref="Initialize"/> or later.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The players are not ready yet: the game is still being created.</exception>
+    public ReadOnlySpan<PlayerInput> Players => _input is null ? throw NotReady() : _input.Players;
+
+    /// <summary>
     /// Gets the window the game runs in. Use it from <see cref="Initialize"/> or later.
     /// </summary>
     /// <exception cref="InvalidOperationException">The window is not open yet: the game is still being created.</exception>
@@ -144,14 +168,16 @@ public abstract class Game2D
 
     internal void Attach(GameContext context)
     {
-        InputDevices input = context.Input;
+        _input = context.Input;
 
         Assets = context.Assets;
         Clock = context.Clock;
-        Gamepads = input.Gamepads;
-        Keyboard = input.Keyboard;
-        Mouse = input.Mouse;
         Window = context.Window;
+
+        Actions = _input.Actions;
+        Gamepads = _input.Gamepads;
+        Keyboard = _input.Keyboard;
+        Mouse = _input.Mouse;
     }
 
     internal void Reset() => ExitRequested = false;

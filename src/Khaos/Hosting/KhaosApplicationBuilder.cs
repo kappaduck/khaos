@@ -98,7 +98,7 @@ public sealed class KhaosApplicationBuilder
         Keyboard keyboard = new();
         Mouse mouse = new();
         GamepadSeats gamepads = new();
-        InputActionTable actions = new([], keyboard, mouse, gamepads);
+        InputActionTable actions = new(InputActionSetAttribute.Find(typeof(TGame).Assembly), keyboard, mouse, gamepads);
 
         _ = Logging.AddConfiguration(Configuration.GetSection("logging"));
 
@@ -107,14 +107,15 @@ public sealed class KhaosApplicationBuilder
 
         _ = Services.AddSingleton<KhaosEngine>();
         _ = Services.AddSingleton(new AssetLibrary());
-        _ = Services.AddSingleton<InputDevices>();
-
         _ = Services.AddSingleton(new Window());
 
+        _ = Services.AddSingleton<InputDevices>();
         _ = Services.AddSingleton(keyboard);
         _ = Services.AddSingleton(mouse);
         _ = Services.AddSingleton(gamepads);
         _ = Services.AddSingleton(actions);
+        _ = Services.AddSingleton(actions.Everyone);
+        _ = Services.AddSingleton(actions.PlayerList);
 
         Services.Insert(0, ServiceDescriptor.Singleton<IConfigureOptions<WindowOptions>, WindowConfigureOptions<TGame>>());
 

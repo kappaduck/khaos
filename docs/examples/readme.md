@@ -29,6 +29,6 @@ Every example is in the menu, in the order to read them:
 | :-------- | :-------------------------------------- |
 | Rendering | The background, a sprite, scaling       |
 | Events    | Keys, custom events                     |
-| Input     | Keyboard, mouse, gamepad                |
+| Input     | Keyboard, mouse, gamepad, input actions |
 
 Examples arrive with the features they show: a feature is finished when its example runs in the browser.

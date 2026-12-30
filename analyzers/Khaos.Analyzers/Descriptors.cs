@@ -35,6 +35,12 @@ internal static class Descriptors
     private const string Hosting = "Hosting";
     private const string RedundantServiceDescription = "Game2D already gives a game its window, its keyboard, its assets and the rest through its properties, usable from Initialize on. A parameter of the same type on the game's constructor receives the same instance, so it is a second way to reach it, and it is there before it is ready, such as a window that opens later.";
 
+    private const string Input = "Input";
+    private const string ActionKindDescription = "Khaos reads each value of the enum as an action of one kind: a button that is held or not, an axis from -1 to 1, or a stick that reads a direction. The attribute on the value gives that kind, so a value needs one attribute kind, used once or more.";
+    private const string ActionNamedLikeMemberDescription = "The game reads an action through a property of InputActions named after it. When InputActions already has a member with that name, Actions.Name reads that member instead, and the action is out of reach.";
+    private const string InputActionsTwiceDescription = "Khaos gives the game one set of input actions, read through Actions and Players. A second enum marked [InputActions] puts a second set on the assembly of the game, and Khaos cannot tell which one the game reads, so the game stops when it starts.";
+    private const string TooManyActionsDescription = "Khaos keeps the state of every action of a player in one 64-bit mask, so that reading an action costs one test of a bit. A game has at most 64 input actions.";
+
     internal static readonly DiagnosticDescriptor EventGroupShape = new(
         "KHAOS001",
         "[CustomEvents] is not on a readonly partial struct",
@@ -109,6 +115,50 @@ internal static class Descriptors
         true,
         RedundantServiceDescription,
         $"{Documentation}khaos007.html");
+
+    internal static readonly DiagnosticDescriptor InputActionsTwice = new(
+        "KHAOS008",
+        "[InputActions] is on more than one enum",
+        "'{0}' is marked [InputActions], and so is '{1}'; a game declares its input actions on one enum",
+        Input,
+        DiagnosticSeverity.Error,
+        true,
+        InputActionsTwiceDescription,
+        $"{Documentation}khaos008.html",
+        WellKnownDiagnosticTags.CompilationEnd,
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor TooManyActions = new(
+        "KHAOS009",
+        "[InputActions] enum has more than 64 actions",
+        "'{0}' holds {1} input actions; a game has at most 64",
+        Input,
+        DiagnosticSeverity.Error,
+        true,
+        TooManyActionsDescription,
+        $"{Documentation}khaos009.html",
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor ActionKind = new(
+        "KHAOS010",
+        "input action has no kind or two kinds",
+        "'{0}' in '{1}' {2}",
+        Input,
+        DiagnosticSeverity.Error,
+        true,
+        ActionKindDescription,
+        $"{Documentation}khaos010.html",
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor ActionNamedLikeMember = new(
+        "KHAOS011",
+        "input action is named like a member of InputActions",
+        "'{0}' in '{1}' has the name of a member of InputActions, so 'Actions.{0}' reads that member instead of the action; rename the action",
+        Input,
+        DiagnosticSeverity.Warning,
+        true,
+        ActionNamedLikeMemberDescription,
+        $"{Documentation}khaos011.html");
 
     internal static readonly DiagnosticDescriptor AssetFolderShape = new(
         "KHAOS012",

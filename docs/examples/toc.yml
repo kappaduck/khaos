@@ -22,3 +22,5 @@
       href: input/mouse/readme.md
     - name: Gamepad
       href: input/gamepad/readme.md
+    - name: Input actions
+      href: input/actions/readme.md

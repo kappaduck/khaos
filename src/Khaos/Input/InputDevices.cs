@@ -17,6 +17,8 @@ internal sealed class InputDevices(Keyboard keyboard, Mouse mouse, GamepadSeats 
 
     internal Mouse Mouse => mouse;
 
+    internal ReadOnlySpan<PlayerInput> Players => actions.Players;
+
     internal void AdvanceRumble(float seconds) => gamepads.AdvanceRumble(seconds);
 
     internal void Apply(in Event e)
