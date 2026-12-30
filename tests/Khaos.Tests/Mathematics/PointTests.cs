@@ -334,7 +334,9 @@ internal sealed partial class PointTests
 
     [Test]
     [Arguments(100.2f, 100f)]
+    [Arguments(99.8f, 100f)]
     [Arguments(100f, 100.2f)]
+    [Arguments(100f, 99.8f)]
     public async Task IsApproximatelyShouldReturnFalseForAPointOutsideTheTolerance(float x, float y)
     {
         bool result = new Point(x, y).IsApproximately(new Point(100f, 100f), 0.1f);

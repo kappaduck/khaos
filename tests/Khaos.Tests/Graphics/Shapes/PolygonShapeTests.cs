@@ -25,8 +25,7 @@ internal sealed class PolygonShapeTests : IDisposable
     public PolygonShapeTests()
     {
         _renderer = _graphics.Renderer;
-        _canvas = new Canvas(_renderer);
-        _canvas.Clear(Color.Black);
+        _canvas = _graphics.CreateCanvas(Color.Black);
     }
 
     public void Dispose() => _graphics.Dispose();
@@ -91,9 +90,9 @@ internal sealed class PolygonShapeTests : IDisposable
     {
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 100, 95).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 111, 113).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 89, 113).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(100, 95).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(111, 113).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(89, 113).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -101,7 +100,7 @@ internal sealed class PolygonShapeTests : IDisposable
     {
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 100, 112).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(100, 112).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -111,8 +110,8 @@ internal sealed class PolygonShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 100, 95).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 100, 112).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(100, 95).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(100, 112).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -124,9 +123,9 @@ internal sealed class PolygonShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 99, 120).Should().BeEqualTo(Color.Black);
-        await SDLRender.ReadPixel(_renderer, 102, 120).Should().BeEqualTo(Color.Crimson);
-        await SDLRender.ReadPixel(_renderer, 105, 120).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(99, 120).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(102, 120).Should().BeEqualTo(Color.Crimson);
+        await _renderer.ReadPixel(105, 120).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -138,7 +137,7 @@ internal sealed class PolygonShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 102, 120).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(102, 120).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -150,8 +149,8 @@ internal sealed class PolygonShapeTests : IDisposable
         _shape.Points = [new(50f, 0f), new(70f, 0f), new(70f, 20f), new(50f, 20f)];
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 160, 110).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 100, 95).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(160, 110).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(100, 95).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -162,7 +161,7 @@ internal sealed class PolygonShapeTests : IDisposable
         _shape.FillColor = Color.Gold;
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 100, 95).Should().BeEqualTo(Color.Gold);
+        await _renderer.ReadPixel(100, 95).Should().BeEqualTo(Color.Gold);
     }
 
     [Test]
@@ -172,7 +171,7 @@ internal sealed class PolygonShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 100, 60).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(100, 60).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -182,7 +181,7 @@ internal sealed class PolygonShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 120, 120).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(120, 120).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -192,6 +191,6 @@ internal sealed class PolygonShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 110, 130).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(110, 130).Should().BeEqualTo(Color.Black);
     }
 }

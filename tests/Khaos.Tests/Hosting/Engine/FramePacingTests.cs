@@ -13,7 +13,13 @@ internal sealed class FramePacingTests : IDisposable
     private readonly GraphicsOptions _graphics = new() { MaxFrameRate = 30 };
     private readonly LoopOptions _loop = new();
     private readonly LoopOptions _noPause = new() { PauseWhenMinimized = false };
+    private readonly FramePacing _pacing;
     private readonly NativeSession _session = TestEngine.StartSession(new AppMetadata());
+
+    public FramePacingTests()
+    {
+        _pacing = new FramePacing(_graphics, _loop, NullLogger.Instance);
+    }
 
     public void Dispose()
     {
@@ -35,9 +41,8 @@ internal sealed class FramePacingTests : IDisposable
     public async Task LimitShouldLetAnEnvironmentVariableWinOverMaxFrameRate()
     {
         SDLEnvironment.Set(NativeNames.MainCallbackRate, "45");
-        FramePacing pacing = new(_graphics, _loop, NullLogger.Instance);
 
-        pacing.Limit();
+        _pacing.Limit();
 
         await SDLHints.Get(NativeNames.MainCallbackRate).Should().BeEqualTo("45");
     }
@@ -45,27 +50,21 @@ internal sealed class FramePacingTests : IDisposable
     [Test]
     public async Task PausedShouldBeFalseAtFirst()
     {
-        FramePacing pacing = new(_graphics, _loop, NullLogger.Instance);
-
-        await pacing.Paused.Should().BeFalse();
+        await _pacing.Paused.Should().BeFalse();
     }
 
     [Test]
     public async Task PauseShouldSetPaused()
     {
-        FramePacing pacing = new(_graphics, _loop, NullLogger.Instance);
+        _ = _pacing.Pause(PauseCause.Minimized);
 
-        _ = pacing.Pause(PauseCause.Minimized);
-
-        await pacing.Paused.Should().BeTrue();
+        await _pacing.Paused.Should().BeTrue();
     }
 
     [Test]
     public async Task PauseShouldReturnTrueWhenItPauses()
     {
-        FramePacing pacing = new(_graphics, _loop, NullLogger.Instance);
-
-        bool paused = pacing.Pause(PauseCause.Minimized);
+        bool paused = _pacing.Pause(PauseCause.Minimized);
 
         await paused.Should().BeTrue();
     }
@@ -73,27 +72,22 @@ internal sealed class FramePacingTests : IDisposable
     [Test]
     public async Task PauseShouldWaitForEvents()
     {
-        FramePacing pacing = new(_graphics, _loop, NullLogger.Instance);
-        pacing.Limit();
+        _pacing.Limit();
 
-        _ = pacing.Pause(PauseCause.Minimized);
+        _ = _pacing.Pause(PauseCause.Minimized);
 
-        string? hint = SDLHints.Get(NativeNames.MainCallbackRate);
-        await hint.Should().BeEqualTo(NativeNames.WaitForEvents);
+        await SDLHints.Get(NativeNames.MainCallbackRate).Should().BeEqualTo(NativeNames.WaitForEvents);
     }
 
     [Test]
     public async Task PauseShouldWaitForEventsEvenWhenAnEnvironmentVariableSetsTheRate()
     {
         SDLEnvironment.Set(NativeNames.MainCallbackRate, "45");
-        FramePacing pacing = new(_graphics, _loop, NullLogger.Instance);
+        _pacing.Limit();
 
-        pacing.Limit();
+        _ = _pacing.Pause(PauseCause.Minimized);
 
-        _ = pacing.Pause(PauseCause.Minimized);
-
-        string? hint = SDLHints.Get(NativeNames.MainCallbackRate);
-        await hint.Should().BeEqualTo(NativeNames.WaitForEvents);
+        await SDLHints.Get(NativeNames.MainCallbackRate).Should().BeEqualTo(NativeNames.WaitForEvents);
     }
 
     [Test]
@@ -124,27 +118,23 @@ internal sealed class FramePacingTests : IDisposable
 
         _ = pacing.Pause(PauseCause.Minimized);
 
-        string? hint = SDLHints.Get(NativeNames.MainCallbackRate);
-        await hint.Should().BeEqualTo("30");
+        await SDLHints.Get(NativeNames.MainCallbackRate).Should().BeEqualTo("30");
     }
 
     [Test]
     public async Task ResumeShouldClearPaused()
     {
-        FramePacing pacing = new(_graphics, _loop, NullLogger.Instance);
-        _ = pacing.Pause(PauseCause.Minimized);
+        _ = _pacing.Pause(PauseCause.Minimized);
 
-        _ = pacing.Resume(PauseCause.Minimized);
+        _ = _pacing.Resume(PauseCause.Minimized);
 
-        await pacing.Paused.Should().BeFalse();
+        await _pacing.Paused.Should().BeFalse();
     }
 
     [Test]
     public async Task ResumeShouldReturnFalseWhenNotPaused()
     {
-        FramePacing pacing = new(_graphics, _loop, NullLogger.Instance);
-
-        bool resumed = pacing.Resume(PauseCause.Minimized);
+        bool resumed = _pacing.Resume(PauseCause.Minimized);
 
         await resumed.Should().BeFalse();
     }
@@ -152,38 +142,33 @@ internal sealed class FramePacingTests : IDisposable
     [Test]
     public async Task ResumeShouldBringBackTheFrameRate()
     {
-        FramePacing pacing = new(_graphics, _loop, NullLogger.Instance);
-        pacing.Limit();
+        _pacing.Limit();
+        _ = _pacing.Pause(PauseCause.Minimized);
 
-        _ = pacing.Pause(PauseCause.Minimized);
-        _ = pacing.Resume(PauseCause.Minimized);
+        _ = _pacing.Resume(PauseCause.Minimized);
 
-        string? hint = SDLHints.Get(NativeNames.MainCallbackRate);
-        await hint.Should().BeEqualTo("30");
+        await SDLHints.Get(NativeNames.MainCallbackRate).Should().BeEqualTo("30");
     }
 
     [Test]
     public async Task ResumeShouldBringBackTheEnvironmentRate()
     {
         SDLEnvironment.Set(NativeNames.MainCallbackRate, "45");
+        _pacing.Limit();
 
-        FramePacing pacing = new(_graphics, _loop, NullLogger.Instance);
-        pacing.Limit();
+        _ = _pacing.Pause(PauseCause.Minimized);
 
-        _ = pacing.Pause(PauseCause.Minimized);
-        _ = pacing.Resume(PauseCause.Minimized);
+        _ = _pacing.Resume(PauseCause.Minimized);
 
-        string? hint = SDLHints.Get(NativeNames.MainCallbackRate);
-        await hint.Should().BeEqualTo("45");
+        await SDLHints.Get(NativeNames.MainCallbackRate).Should().BeEqualTo("45");
     }
 
     [Test]
     public async Task PauseShouldReturnFalseWhenAlreadyPaused()
     {
-        FramePacing pacing = new(_graphics, _loop, NullLogger.Instance);
+        _ = _pacing.Pause(PauseCause.Minimized);
 
-        _ = pacing.Pause(PauseCause.Minimized);
-        bool paused = pacing.Pause(PauseCause.Hidden);
+        bool paused = _pacing.Pause(PauseCause.Hidden);
 
         await paused.Should().BeFalse();
     }
@@ -191,26 +176,22 @@ internal sealed class FramePacingTests : IDisposable
     [Test]
     public async Task ResumeShouldKeepPausedWhileTheWindowIsStillHidden()
     {
-        FramePacing pacing = new(_graphics, _loop, NullLogger.Instance);
+        _ = _pacing.Pause(PauseCause.Minimized);
+        _ = _pacing.Pause(PauseCause.Hidden);
 
-        _ = pacing.Pause(PauseCause.Minimized);
-        _ = pacing.Pause(PauseCause.Hidden);
+        _ = _pacing.Resume(PauseCause.Minimized);
 
-        _ = pacing.Resume(PauseCause.Minimized);
-
-        await pacing.Paused.Should().BeTrue();
+        await _pacing.Paused.Should().BeTrue();
     }
 
     [Test]
     public async Task ResumeShouldReturnTrueOnceTheLastCauseIsGone()
     {
-        FramePacing pacing = new(_graphics, _loop, NullLogger.Instance);
+        _ = _pacing.Pause(PauseCause.Minimized);
+        _ = _pacing.Pause(PauseCause.Hidden);
+        _ = _pacing.Resume(PauseCause.Minimized);
 
-        _ = pacing.Pause(PauseCause.Minimized);
-        _ = pacing.Pause(PauseCause.Hidden);
-        _ = pacing.Resume(PauseCause.Minimized);
-
-        bool resumed = pacing.Resume(PauseCause.Hidden);
+        bool resumed = _pacing.Resume(PauseCause.Hidden);
 
         await resumed.Should().BeTrue();
     }
@@ -218,10 +199,9 @@ internal sealed class FramePacingTests : IDisposable
     [Test]
     public async Task ResumeShouldReturnFalseForACauseThatDidNotPause()
     {
-        FramePacing pacing = new(_graphics, _loop, NullLogger.Instance);
-        _ = pacing.Pause(PauseCause.Minimized);
+        _ = _pacing.Pause(PauseCause.Minimized);
 
-        bool resumed = pacing.Resume(PauseCause.Hidden);
+        bool resumed = _pacing.Resume(PauseCause.Hidden);
 
         await resumed.Should().BeFalse();
     }

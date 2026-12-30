@@ -134,18 +134,13 @@ internal sealed class AssetPathAnalyzerTests
     public async Task EditOfAFileWithoutAPathShouldNotReadTheListOfTheFiles()
     {
         ListedFiles files = new("assets/ball.png");
-        string[] sources = [AssetSources.Framework, AssetSources.Names, AssetSources.Using("_ = assets.Load(Assets.Ball);")];
-        GeneratorResult generated = GeneratorRunner<AssetFolderGenerator>.Run(new ListedFiles("assets/ball.png"), sources);
+        string[] sources = AssetProject.SourcesOf(new ListedFiles("assets/ball.png"), AssetSources.Names, AssetSources.Using("_ = assets.Load(Assets.Ball);"));
 
-        await AnalyzerRunner<AssetPathAnalyzer>.RunOnFileAsync(files, "Source2.cs", TestCompilation.Create([.. sources, .. generated.GeneratedFiles.Values]));
+        await AnalyzerRunner<AssetPathAnalyzer>.RunOnFileAsync(files, "Source2.cs", TestCompilation.Create(sources));
 
         await files.WasRead.Should().BeFalse();
     }
 
     private static Task<AnalyzerResult> RunAsync(ListedFiles files, params ReadOnlySpan<string> sources)
-    {
-        GeneratorResult generated = GeneratorRunner<AssetFolderGenerator>.Run(files, [AssetSources.Framework, .. sources]);
-
-        return AnalyzerRunner<AssetPathAnalyzer>.RunAsync(files, [AssetSources.Framework, .. sources, .. generated.GeneratedFiles.Values]);
-    }
+        => AnalyzerRunner<AssetPathAnalyzer>.RunAsync(files, AssetProject.SourcesOf(files, sources));
 }

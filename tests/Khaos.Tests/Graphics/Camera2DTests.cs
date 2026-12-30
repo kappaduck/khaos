@@ -128,14 +128,30 @@ internal sealed class Camera2DTests
     }
 
     [Test]
-    public async Task BoundsShouldStopTheCameraAtTheEdgeOfTheLevel()
+    [Arguments(100f, 100f, 0f, 0f)]
+    [Arguments(3100f, 100f, 2560f, 0f)]
+    [Arguments(100f, 1700f, 0f, 1440f)]
+    [Arguments(3100f, 1700f, 2560f, 1440f)]
+    public async Task BoundsShouldStopTheCameraAtTheEdgesOfTheLevel(float x, float y, float left, float top)
     {
         _camera.Bounds = new Rect(0f, 0f, 3200f, 1800f);
-        _camera.Center = new Point(100f, 100f);
+        _camera.Center = new Point(x, y);
 
         Rect area = _camera.VisibleArea;
 
-        await area.IsApproximately(new Rect(0f, 0f, 640f, 360f), Tolerance).Should().BeTrue();
+        await area.IsApproximately(new Rect(left, top, 640f, 360f), Tolerance).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task BoundsShouldLetACameraWithAZoomGoCloserToTheEdge()
+    {
+        _camera.Bounds = new Rect(0f, 0f, 3200f, 1800f);
+        _camera.Center = new Point(100f, 50f);
+        _camera.Zoom = 2f;
+
+        Rect area = _camera.VisibleArea;
+
+        await area.IsApproximately(new Rect(0f, 0f, 320f, 180f), Tolerance).Should().BeTrue();
     }
 
     [Test]
@@ -160,11 +176,15 @@ internal sealed class Camera2DTests
     }
 
     [Test]
-    public async Task BoundsShouldKeepATurnedViewInsideThem()
+    [Arguments(30f)]
+    [Arguments(-30f)]
+    [Arguments(150f)]
+    [Arguments(-150f)]
+    public async Task BoundsShouldKeepATurnedViewInsideThem(float degrees)
     {
         _camera.Bounds = new Rect(0f, 0f, 3200f, 1800f);
         _camera.Center = Point.Zero;
-        _camera.Rotation = Angle.FromDegrees(30f);
+        _camera.Rotation = Angle.FromDegrees(degrees);
 
         Rect area = _camera.VisibleArea;
 
@@ -212,11 +232,13 @@ internal sealed class Camera2DTests
     [Test]
     public async Task ViewTransformShouldKeepWhatItShowsAtTheExactViewport()
     {
-        _camera.Viewport = new Rect(100.4f, 0f, 200f, 100f);
+        _camera.Viewport = new Rect(100.4f, 50.6f, 200f, 100f);
+        RectI whole = _camera.WholeViewport;
 
-        float shown = _camera.ViewTransform.TransformPoint(_camera.Center).X + _camera.WholeViewport.X;
+        Point inside = _camera.ViewTransform.TransformPoint(_camera.Center);
+        Point shown = new(inside.X + whole.X, inside.Y + whole.Y);
 
-        await shown.Should().BeCloseTo(_camera.ToScreen(_camera.Center).X, Tolerance);
+        await shown.IsApproximately(_camera.ToScreen(_camera.Center), Tolerance).Should().BeTrue();
     }
 
     [Test]

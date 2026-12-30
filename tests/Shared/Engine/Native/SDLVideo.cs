@@ -30,6 +30,15 @@ internal static partial class SDLVideo
         }
     }
 
+    internal static SizeI MinimumSizeOf(Window window)
+    {
+        unsafe
+        {
+            SDL3.ThrowIfFailed(GetWindowMinimumSize(window.Handle, out int width, out int height));
+            return new SizeI(width, height);
+        }
+    }
+
     [LibraryImport(nameof(SDL3), EntryPoint = "SDL_ScreenSaverEnabled")]
     [return: MarshalAs(UnmanagedType.U1)]
     internal static safe partial bool ScreenSaverEnabled();
@@ -57,6 +66,13 @@ internal static partial class SDLVideo
     [LibraryImport(nameof(SDL3), EntryPoint = "SDL_GetWindowMaximumSize")]
     [return: MarshalAs(UnmanagedType.U1)]
     private static unsafe partial bool GetWindowMaximumSize(SDL_Window* window, out int width, out int height);
+
+    /// <safety>
+    /// <paramref name="window"/> must be a window SDL created that is not destroyed yet.
+    /// </safety>
+    [LibraryImport(nameof(SDL3), EntryPoint = "SDL_GetWindowMinimumSize")]
+    [return: MarshalAs(UnmanagedType.U1)]
+    private static unsafe partial bool GetWindowMinimumSize(SDL_Window* window, out int width, out int height);
 
     /// <safety>
     /// <paramref name="window"/> must be a window SDL created that is not destroyed yet.

@@ -6,16 +6,22 @@ using KappaDuck.Khaos.Input;
 namespace KappaDuck.Khaos.Tests.Input;
 
 [NotInParallel(Sequential.Engine)]
-internal sealed class MouseCursorTests
+internal sealed class MouseCursorTests : IDisposable
 {
     private readonly Mock<Game2D> _game = Game2D.Mock("Test", 1280, 720);
+    private readonly RunningLoop _loop;
     private readonly Mouse _mouse = new();
+
+    public MouseCursorTests()
+    {
+        _loop = TestEngine.Start(_game, new Keyboard(), _mouse);
+    }
+
+    public void Dispose() => _loop.Dispose();
 
     [Test]
     public async Task CursorVisibleShouldBeTrueByDefault()
     {
-        using RunningLoop loop = TestEngine.Start(_game, new Keyboard(), _mouse);
-
         bool visible = _mouse.CursorVisible;
 
         await visible.Should().BeTrue();
@@ -24,8 +30,6 @@ internal sealed class MouseCursorTests
     [Test]
     public async Task CursorVisibleShouldHideTheCursor()
     {
-        using RunningLoop loop = TestEngine.Start(_game, new Keyboard(), _mouse);
-
         _mouse.CursorVisible = false;
 
         await _mouse.CursorVisible.Should().BeFalse();
@@ -34,7 +38,6 @@ internal sealed class MouseCursorTests
     [Test]
     public async Task CursorVisibleShouldShowTheCursorAgain()
     {
-        using RunningLoop loop = TestEngine.Start(_game, new Keyboard(), _mouse);
         _mouse.CursorVisible = false;
 
         _mouse.CursorVisible = true;
@@ -45,8 +48,6 @@ internal sealed class MouseCursorTests
     [Test]
     public async Task LockedShouldBeFalseByDefault()
     {
-        using RunningLoop loop = TestEngine.Start(_game, new Keyboard(), _mouse);
-
         bool locked = _mouse.Locked;
 
         await locked.Should().BeFalse();
@@ -56,8 +57,6 @@ internal sealed class MouseCursorTests
     [RealScreenOnly]
     public async Task LockedShouldLockTheMouse()
     {
-        using RunningLoop loop = TestEngine.Start(_game, new Keyboard(), _mouse);
-
         _mouse.Locked = true;
 
         await _mouse.Locked.Should().BeTrue();
@@ -66,9 +65,7 @@ internal sealed class MouseCursorTests
     [Test]
     public async Task LockedShouldThrowOnceTheGameHasExited()
     {
-        RunningLoop loop = TestEngine.Start(_game, new Keyboard(), _mouse);
-
-        loop.Dispose();
+        _loop.Dispose();
 
         await Assert.That(() => _mouse.Locked)
                     .ThrowsExactly<InvalidOperationException>();
@@ -77,9 +74,7 @@ internal sealed class MouseCursorTests
     [Test]
     public async Task CursorVisibleShouldThrowOnceTheGameHasExited()
     {
-        RunningLoop loop = TestEngine.Start(_game, new Keyboard(), _mouse);
-
-        loop.Dispose();
+        _loop.Dispose();
 
         await Assert.That(() => _mouse.CursorVisible)
                     .ThrowsExactly<InvalidOperationException>();
@@ -88,9 +83,15 @@ internal sealed class MouseCursorTests
     [Test]
     public async Task CursorVisibleShouldThrowFromAnotherThread()
     {
-        using RunningLoop loop = TestEngine.Start(_game, new Keyboard(), _mouse);
-
         await Assert.That(() => OtherThread.Call(() => _mouse.CursorVisible = false))
+                    .ThrowsExactly<InvalidOperationException>()
+                    .WithMessageContaining("one thread");
+    }
+
+    [Test]
+    public async Task CursorVisibleShouldThrowWhenAnotherThreadReadsIt()
+    {
+        await Assert.That(() => OtherThread.Call(() => _ = _mouse.CursorVisible))
                     .ThrowsExactly<InvalidOperationException>()
                     .WithMessageContaining("one thread");
     }

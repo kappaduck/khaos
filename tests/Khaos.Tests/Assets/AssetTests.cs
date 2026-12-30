@@ -55,6 +55,16 @@ internal sealed class AssetTests
     }
 
     [Test]
+    [Arguments("")]
+    [Arguments(" ")]
+    public async Task PlaceholderImageShouldThrowWhenThePathIsEmptyOrOnlySpaces(string path)
+    {
+        await Assert.That(() => Asset.PlaceholderImage(path, 64, 64))
+                    .ThrowsExactly<ArgumentException>()
+                    .WithParameterName("path");
+    }
+
+    [Test]
     public async Task PathShouldBeEmptyByDefault()
     {
         Asset<Texture> asset = default;

@@ -11,8 +11,6 @@ internal sealed class InputStepTests
 {
     private const float Quarter = 0.25f;
 
-    private static readonly TimeSpan _half = TimeSpan.FromSeconds(0.5);
-
     private readonly TestInput _input = new();
 
     private InputStick Move => _input.Everyone.Stick(TestInput.Move);
@@ -32,29 +30,25 @@ internal sealed class InputStepTests
     }
 
     [Test]
-    public async Task StepShouldGoRightOnceTheRightKeyGoesDown()
+    [Arguments(Scancode.A, -1, 0)]
+    [Arguments(Scancode.D, 1, 0)]
+    [Arguments(Scancode.W, 0, -1)]
+    [Arguments(Scancode.S, 0, 1)]
+    public async Task StepShouldGoTheWayOfTheKeyThatGoesDown(Scancode key, int x, int y)
     {
-        _input.Press(Scancode.D);
+        _input.Press(key);
 
         InputStep step = Move.Step;
 
-        await step.Should().BeEqualTo(new InputStep(1, 0));
+        await step.Should().BeEqualTo(new InputStep(x, y));
     }
 
     [Test]
-    public async Task StepShouldGoUpWithANegativeY()
+    [Arguments(Scancode.D)]
+    [Arguments(Scancode.S)]
+    public async Task StepShouldBeNoneWhileTheKeyIsHeld(Scancode key)
     {
-        _input.Press(Scancode.W);
-
-        InputStep step = Move.Step;
-
-        await step.Should().BeEqualTo(new InputStep(0, -1));
-    }
-
-    [Test]
-    public async Task StepShouldBeNoneWhileTheKeyIsHeld()
-    {
-        _input.Press(Scancode.D);
+        _input.Press(key);
         Frame();
 
         InputStep step = Move.Step;
@@ -98,14 +92,18 @@ internal sealed class InputStepTests
     }
 
     [Test]
-    public async Task StepShouldFollowTheStickOfAGamepad()
+    [Arguments(GamepadAxis.LeftX, -1f, -1, 0)]
+    [Arguments(GamepadAxis.LeftX, 1f, 1, 0)]
+    [Arguments(GamepadAxis.LeftY, -1f, 0, -1)]
+    [Arguments(GamepadAxis.LeftY, 1f, 0, 1)]
+    public async Task StepShouldFollowTheStickOfAGamepad(GamepadAxis axis, float value, int x, int y)
     {
         _input.Connect(0);
-        _input.Push(0, GamepadAxis.LeftX, -1f);
+        _input.Push(0, axis, value);
 
         InputStep step = Move.Step;
 
-        await step.Should().BeEqualTo(new InputStep(-1, 0));
+        await step.Should().BeEqualTo(new InputStep(x, y));
     }
 
     [Test]
@@ -136,56 +134,82 @@ internal sealed class InputStepTests
     }
 
     [Test]
-    public async Task StepShouldCountAStickThatCameBack()
+    [Arguments(GamepadAxis.LeftX, 1, 0)]
+    [Arguments(GamepadAxis.LeftY, 0, 1)]
+    public async Task StepShouldCountAStickThatCameBack(GamepadAxis axis, int x, int y)
     {
         _input.Connect(0);
-        _input.Push(0, GamepadAxis.LeftX, 1f);
+        _input.Push(0, axis, 1f);
 
         Frame();
 
-        _input.Push(0, GamepadAxis.LeftX, 0f);
-        _input.Push(0, GamepadAxis.LeftX, 1f);
+        _input.Push(0, axis, 0f);
+        _input.Push(0, axis, 1f);
 
         InputStep step = Move.Step;
 
-        await step.Should().BeEqualTo(new InputStep(1, 0));
+        await step.Should().BeEqualTo(new InputStep(x, y));
     }
 
     [Test]
-    public async Task StepShouldCountAStickThatGoesStraightToTheOtherSide()
+    [Arguments(GamepadAxis.LeftX, -1, 0)]
+    [Arguments(GamepadAxis.LeftY, 0, -1)]
+    public async Task StepShouldCountAStickThatGoesStraightToTheOtherSide(GamepadAxis axis, int x, int y)
     {
         _input.Connect(0);
-        _input.Push(0, GamepadAxis.LeftX, 1f);
+        _input.Push(0, axis, 1f);
 
         Frame();
-        _input.Push(0, GamepadAxis.LeftX, -1f);
+        _input.Push(0, axis, -1f);
 
         InputStep step = Move.Step;
 
-        await step.Should().BeEqualTo(new InputStep(-1, 0));
+        await step.Should().BeEqualTo(new InputStep(x, y));
     }
 
     [Test]
-    public async Task StepShouldFollowTheDirectionalPad()
+    [Arguments(GamepadButton.DPadLeft, -1, 0)]
+    [Arguments(GamepadButton.DPadRight, 1, 0)]
+    [Arguments(GamepadButton.DPadUp, 0, -1)]
+    [Arguments(GamepadButton.DPadDown, 0, 1)]
+    public async Task StepShouldFollowTheDirectionalPad(GamepadButton button, int x, int y)
     {
         _input.Connect(0);
 
         Move.Rebind(InputBinding.Buttons(GamepadButton.DPadLeft, GamepadButton.DPadRight, GamepadButton.DPadUp, GamepadButton.DPadDown));
 
-        _input.Press(0, GamepadButton.DPadDown);
+        _input.Press(0, button);
 
         InputStep step = Move.Step;
 
-        await step.Should().BeEqualTo(new InputStep(0, 1));
+        await step.Should().BeEqualTo(new InputStep(x, y));
     }
 
     [Test]
-    public async Task StepShouldBeSeenByOneFixedStepOnly()
+    [Arguments(Scancode.D)]
+    [Arguments(Scancode.S)]
+    public async Task StepShouldBeSeenByOneFixedStepOnly(Scancode key)
     {
-        _input.Press(Scancode.D);
+        _input.Press(key);
+        _input.BeginStep();
+
+        _input.EndStep();
+        _input.BeginStep();
+
+        InputStep step = Move.Step;
+
+        await step.Should().BeEqualTo(new InputStep(0, 0));
+    }
+
+    [Test]
+    public async Task StepOfAGamepadShouldBeSeenByOneFixedStepOnly()
+    {
+        _input.Connect(0);
+        _input.Push(0, GamepadAxis.LeftX, 1f);
 
         _input.BeginStep();
         _input.EndStep();
+
         _input.BeginStep();
 
         InputStep step = Move.Step;
@@ -218,6 +242,19 @@ internal sealed class InputStepTests
     }
 
     [Test]
+    public async Task StepShouldBeNoneInTheFirstFixedStepAfterAPause()
+    {
+        _input.Press(Scancode.D);
+
+        _input.ForgetPresses();
+        _input.BeginStep();
+
+        InputStep step = Move.Step;
+
+        await step.Should().BeEqualTo(new InputStep(0, 0));
+    }
+
+    [Test]
     public async Task StepShouldNotCountAKeyHeldSinceBeforeARebind()
     {
         _input.Press(Scancode.Right);
@@ -240,99 +277,10 @@ internal sealed class InputStepTests
     }
 
     [Test]
-    public async Task StepEveryShouldGoAtOnce()
+    public async Task StepShouldIgnoreASeatThatDoesNotExist()
     {
-        _input.Press(Scancode.D);
-        _input.BeginFrame(Quarter);
-
-        InputStep step = Move.StepEvery(_half);
-
-        await step.Should().BeEqualTo(new InputStep(1, 0));
-    }
-
-    [Test]
-    public async Task StepEveryShouldWaitForTheInterval()
-    {
-        _input.Press(Scancode.D);
-        _input.BeginFrame(Quarter);
-        Frame();
-
-        InputStep step = Move.StepEvery(_half);
-
-        await step.Should().BeEqualTo(new InputStep(0, 0));
-    }
-
-    [Test]
-    public async Task StepEveryShouldGoAgainOnceTheIntervalIsOver()
-    {
-        _input.Press(Scancode.D);
-        _input.BeginFrame(Quarter);
-
-        Frame();
-        Frame();
-
-        InputStep step = Move.StepEvery(_half);
-
-        await step.Should().BeEqualTo(new InputStep(1, 0));
-    }
-
-    [Test]
-    public async Task StepEveryShouldGoOnceForEachInterval()
-    {
-        _input.Press(Scancode.D);
-        _input.BeginFrame(Quarter);
-
-        Frame();
-        Frame();
-        Frame();
-
-        InputStep step = Move.StepEvery(_half);
-
-        await step.Should().BeEqualTo(new InputStep(0, 0));
-    }
-
-    [Test]
-    public async Task StepEveryShouldStopOnceTheKeyIsReleased()
-    {
-        _input.Press(Scancode.D);
-        _input.BeginFrame(Quarter);
-
-        Frame();
-
-        _input.Release(Scancode.D);
-
-        Frame();
-
-        InputStep step = Move.StepEvery(_half);
-
-        await step.Should().BeEqualTo(new InputStep(0, 0));
-    }
-
-    [Test]
-    public async Task StepEveryShouldCountInFixedSteps()
-    {
-        _input.Press(Scancode.D);
-
-        _input.BeginStep(Quarter);
-        _input.EndStep();
-
-        _input.BeginStep(Quarter);
-        _input.EndStep();
-
-        _input.BeginStep(Quarter);
-
-        InputStep step = Move.StepEvery(_half);
-
-        await step.Should().BeEqualTo(new InputStep(1, 0));
-    }
-
-    [Test]
-    public async Task StepEveryShouldRefuseAnIntervalOfZero()
-    {
-        InputStick move = Move;
-
-        await Assert.That(() => move.StepEvery(TimeSpan.Zero))
-                    .ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(() => _input.Push(4, GamepadAxis.LeftX, 1f))
+                    .ThrowsNothing();
     }
 
     [Test]
@@ -367,17 +315,19 @@ internal sealed class InputStepTests
     }
 
     [Test]
-    public async Task StepShouldFollowTheStickThatPushesFurthestOfTwoGamepads()
+    [Arguments(0, 1)]
+    [Arguments(1, 0)]
+    public async Task StepShouldFollowTheStickThatPushesFurthestOfTwoGamepads(int held, int moved)
     {
         _input.Connect(0);
         _input.Connect(1);
 
-        _input.Push(0, GamepadAxis.LeftX, 0.7f);
-        _input.Push(1, GamepadAxis.LeftX, -0.65f);
+        _input.Push(held, GamepadAxis.LeftX, 0.7f);
+        _input.Push(moved, GamepadAxis.LeftX, -0.65f);
 
         Frame();
 
-        _input.Push(1, GamepadAxis.LeftX, -1f);
+        _input.Push(moved, GamepadAxis.LeftX, -1f);
 
         InputStep step = Move.Step;
 
@@ -420,40 +370,24 @@ internal sealed class InputStepTests
     }
 
     [Test]
-    public async Task RebindShouldFollowAStickThatItsDeadZoneBroughtBack()
+    [Arguments(GamepadStick.Left, GamepadAxis.LeftX)]
+    [Arguments(GamepadStick.Right, GamepadAxis.RightX)]
+    public async Task RebindShouldFollowAStickThatItsDeadZoneBroughtBack(GamepadStick stick, GamepadAxis axis)
     {
         _input.Connect(0);
         _input.Gamepads[0].DeadZone = 0f;
 
-        _input.Push(0, GamepadAxis.LeftX, 0.6f);
+        _input.Push(0, axis, 0.6f);
         _input.Gamepads[0].DeadZone = 0.55f;
 
-        Move.Rebind(GamepadStick.Left);
+        Move.Rebind(stick);
 
         Frame();
-
-        _input.Push(0, GamepadAxis.LeftX, 1f);
+        _input.Push(0, axis, 1f);
 
         InputStep step = Move.Step;
 
         await step.Should().BeEqualTo(new InputStep(1, 0));
-    }
-
-    [Test]
-    public async Task StepEveryShouldStopOnceTheStickIsHalfwayToTheOtherSide()
-    {
-        _input.Connect(0);
-        _input.Gamepads[0].DeadZone = 0f;
-
-        _input.Push(0, GamepadAxis.LeftX, 0.8f);
-        _input.Push(0, GamepadAxis.LeftX, -0.4f);
-
-        Frame();
-        Frame();
-
-        InputStep step = Move.StepEvery(TimeSpan.FromSeconds(Quarter));
-
-        await step.Should().BeEqualTo(default);
     }
 
     [Test]

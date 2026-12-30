@@ -10,16 +10,26 @@ internal sealed class StartupLogTests : IDisposable
 {
     private const string Category = "KappaDuck.Khaos.Hosting";
 
+    private readonly ILogger _logger;
+    private readonly ILoggerFactory _loggers;
     private readonly LogRecorder _logs = new();
 
-    public void Dispose() => _logs.Dispose();
+    public StartupLogTests()
+    {
+        _loggers = _logs.Factory(LogLevel.Information);
+        _logger = _loggers.CreateLogger(Category);
+    }
+
+    public void Dispose()
+    {
+        _loggers.Dispose();
+        _logs.Dispose();
+    }
 
     [Test]
     public async Task WriteShouldLogTheVersionWithoutItsCommit()
     {
-        using ILoggerFactory loggers = _logs.Factory(LogLevel.Information);
-
-        StartupLog.Write(loggers.CreateLogger(Category), NativeNames.OffscreenVideoDriver, NativeNames.SoftwareRenderer);
+        StartupLog.Write(_logger, NativeNames.OffscreenVideoDriver, NativeNames.SoftwareRenderer);
 
         RecordedLog started = _logs.Entries.Single();
         await started.Message.Should().NotContain("+");
@@ -28,9 +38,7 @@ internal sealed class StartupLogTests : IDisposable
     [Test]
     public async Task WriteShouldLogTheDriversByTheirNames()
     {
-        using ILoggerFactory loggers = _logs.Factory(LogLevel.Information);
-
-        StartupLog.Write(loggers.CreateLogger(Category), NativeNames.OffscreenVideoDriver, NativeNames.SoftwareRenderer);
+        StartupLog.Write(_logger, NativeNames.OffscreenVideoDriver, NativeNames.SoftwareRenderer);
 
         RecordedLog started = _logs.Entries.Single();
         await started.Message.Should().Contain("started on Offscreen with Software (native ");
@@ -45,9 +53,7 @@ internal sealed class StartupLogTests : IDisposable
     [Arguments(null, "unknown")]
     public async Task WriteShouldNameTheVideoDriver(string? native, string shown)
     {
-        using ILoggerFactory loggers = _logs.Factory(LogLevel.Information);
-
-        StartupLog.Write(loggers.CreateLogger(Category), native, NativeNames.SoftwareRenderer);
+        StartupLog.Write(_logger, native, NativeNames.SoftwareRenderer);
 
         RecordedLog started = _logs.Entries.Single();
         await started.Message.Should().Contain($"started on {shown} with ");
@@ -64,9 +70,7 @@ internal sealed class StartupLogTests : IDisposable
     [Arguments(null, "unknown")]
     public async Task WriteShouldNameTheRenderer(string? native, string shown)
     {
-        using ILoggerFactory loggers = _logs.Factory(LogLevel.Information);
-
-        StartupLog.Write(loggers.CreateLogger(Category), NativeNames.OffscreenVideoDriver, native);
+        StartupLog.Write(_logger, NativeNames.OffscreenVideoDriver, native);
 
         RecordedLog started = _logs.Entries.Single();
         await started.Message.Should().Contain($" with {shown} (native ");

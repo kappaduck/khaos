@@ -30,7 +30,8 @@ internal sealed class KhaosApplicationTests : IDisposable
         _ = builder.Build<HostedGame>();
 
         await Assert.That(() => builder.Build<HostedGame>())
-                    .ThrowsExactly<InvalidOperationException>();
+                    .ThrowsExactly<InvalidOperationException>()
+                    .WithMessageContaining("already built");
     }
 
     [Test]
@@ -102,6 +103,17 @@ internal sealed class KhaosApplicationTests : IDisposable
         _ = builder.Build<HostedGame>().Run();
 
         await _host.Game.Assets.Should().BeSameReferenceAs(_host.Game.Injected?.Assets);
+    }
+
+    [Test]
+    public async Task RunShouldGiveTheServicesTheConfigurationOfTheBuilder()
+    {
+        KhaosApplicationBuilder builder = _host.Create();
+        builder.Services.AddSingleton<InjectedServices>();
+
+        _ = builder.Build<HostedGame>().Run();
+
+        await _host.Game.Injected!.Configuration.Should().BeSameReferenceAs(builder.Configuration);
     }
 
     [Test]

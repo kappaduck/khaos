@@ -99,6 +99,19 @@ internal sealed class GameRunnerTests
     }
 
     [Test]
+    public async Task RunShouldRethrowTheExceptionThrownInOnEvent()
+    {
+        InvalidOperationException thrown = new("The duck pressed the wrong key.");
+
+        _game.Draw(Any(), Any()).Callback(static () => SDLEvents.PushKeyDown(Scancode.Escape));
+        _game.OnEvent(static received => received is KeyPressed).Throws(thrown);
+
+        InvalidOperationException rethrown = Assert.ThrowsExactly<InvalidOperationException>(() => TestEngine.Run(_game));
+
+        await rethrown.Should().BeSameReferenceAs(thrown);
+    }
+
+    [Test]
     public async Task RunShouldKeepTheStackTraceOfTheExceptionThrownInDraw()
     {
         _game.Draw(Any(), Any()).Callback(FallOffMap);

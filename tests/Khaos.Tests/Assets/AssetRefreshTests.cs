@@ -73,7 +73,6 @@ internal sealed class AssetRefreshTests : IDisposable
         _assets.Refresh();
 
         Texture loadedAgain = _assets.Load(Asset.Image(Duck));
-
         await loadedAgain.Should().BeSameReferenceAs(duck);
     }
 
@@ -141,8 +140,8 @@ internal sealed class AssetRefreshTests : IDisposable
         _assets.Refresh();
 
         duck.Draw(canvas);
-        Color pixel = SDLRender.ReadPixel(_renderer, 7, 0);
 
+        Color pixel = _renderer.ReadPixel(7, 0);
         await pixel.Should().BeEqualTo(Color.Lime);
     }
 
@@ -160,8 +159,8 @@ internal sealed class AssetRefreshTests : IDisposable
         _assets.Refresh();
 
         pond.Draw(canvas);
-        Color pixel = SDLRender.ReadPixel(_renderer, 75, 5);
 
+        Color pixel = _renderer.ReadPixel(75, 5);
         await pixel.Should().BeEqualTo(Color.Red);
     }
 
@@ -203,6 +202,7 @@ internal sealed class AssetRefreshTests : IDisposable
         Change("story.txt");
 
         _assets.Refresh();
+
         _assets.Unload();
 
         await pond.Disposed.Should().BeEqualTo(1);
@@ -268,6 +268,34 @@ internal sealed class AssetRefreshTests : IDisposable
         await duck.Size.Should().BeEqualTo(new SizeI(8, 8));
     }
 
+    [Test]
+    public async Task RefreshShouldWarnOnceTheFileStaysLocked()
+    {
+        _ = _assets.Load(Asset.Image(Duck));
+        Save("duck.png", TestAssets.LargeQuadrants);
+
+        using (File.Open(Path.Combine(_root, Duck), FileMode.Open, FileAccess.Read, FileShare.None))
+            RefreshAgain(5);
+
+        string messages = Messages();
+        await messages.Should().StartWith("assets/duck.png changed, but the game keeps the old one. ");
+    }
+
+    [Test]
+    public async Task RefreshShouldWarnWhenTheFileOfTheGameIsReadOnly()
+    {
+        string copy = Path.Combine(_root, Duck);
+        _ = _assets.Load(Asset.Image(Duck));
+        Save("duck.png", TestAssets.LargeQuadrants);
+        File.SetAttributes(copy, FileAttributes.ReadOnly);
+
+        _assets.Refresh();
+        File.SetAttributes(copy, FileAttributes.Normal);
+
+        string messages = Messages();
+        await messages.Should().StartWith("assets/duck.png changed, but the game keeps the old one. ");
+    }
+
     private void Change(string name)
     {
         _queue.Add(_source, Path.Combine(_source, name));
@@ -275,6 +303,15 @@ internal sealed class AssetRefreshTests : IDisposable
     }
 
     private string Messages() => string.Join(Environment.NewLine, _logs.Entries.Select(static log => log.Message));
+
+    private void RefreshAgain(int times)
+    {
+        for (int i = 0; i < times; i++)
+        {
+            _assets.Refresh();
+            _clock.Advance(SteppedClock.Frequency);
+        }
+    }
 
     private void Save(string name, string image)
     {

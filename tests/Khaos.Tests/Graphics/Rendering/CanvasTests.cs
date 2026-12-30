@@ -34,8 +34,8 @@ internal sealed class CanvasTests : IDisposable
     {
         _canvas.Clear(Color.Teal);
 
-        await SDLRender.ReadPixel(_renderer, 0, 0).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 639, 359).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(0, 0).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(639, 359).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -44,7 +44,7 @@ internal sealed class CanvasTests : IDisposable
         _canvas.Clear(Color.Crimson);
         _canvas.Clear(Color.DarkSlateGray);
 
-        await SDLRender.ReadPixel(_renderer, 320, 180).Should().BeEqualTo(Color.DarkSlateGray);
+        await _renderer.ReadPixel(320, 180).Should().BeEqualTo(Color.DarkSlateGray);
     }
 
     [Test]
@@ -74,14 +74,14 @@ internal sealed class CanvasTests : IDisposable
 
         _canvas.Draw(new Flag());
 
-        await SDLRender.ReadPixel(_renderer, 12, 12).Should().BeEqualTo(Color.Crimson);
-        await SDLRender.ReadPixel(_renderer, 12, 40).Should().BeEqualTo(Color.White);
+        await _renderer.ReadPixel(12, 12).Should().BeEqualTo(Color.Crimson);
+        await _renderer.ReadPixel(12, 40).Should().BeEqualTo(Color.White);
     }
 
     [Test]
     public async Task DrawShouldRejectAMissingDrawable()
     {
-        await Assert.That(() => _canvas.Draw(null!))
+        await Assert.That(() => _canvas.Draw((IDrawable)null!))
                     .ThrowsExactly<ArgumentNullException>();
     }
 
@@ -94,8 +94,8 @@ internal sealed class CanvasTests : IDisposable
 
         _canvas.Clear(Color.Teal);
 
-        await SDLRender.ReadPixel(_renderer, 0, 0).Should().BeEqualTo(Color.Black);
-        await SDLRender.ReadPixel(_renderer, 639, 479).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(0, 0).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(639, 479).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -107,8 +107,8 @@ internal sealed class CanvasTests : IDisposable
 
         _canvas.Clear(Color.Teal);
 
-        await SDLRender.ReadPixel(_renderer, 0, 60).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 639, 419).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(0, 60).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(639, 419).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -116,12 +116,11 @@ internal sealed class CanvasTests : IDisposable
     public async Task ClearShouldPaintTheBarsWithTheLetterboxColor()
     {
         _window.Size = new SizeI(640, 480);
-
         _renderer.UseGameSize(_gameSize, Scaling.Letterbox, Color.MidnightBlue);
 
         _canvas.Clear(Color.Teal);
 
-        await SDLRender.ReadPixel(_renderer, 0, 0).Should().BeEqualTo(Color.MidnightBlue);
+        await _renderer.ReadPixel(0, 0).Should().BeEqualTo(Color.MidnightBlue);
     }
 
     [Test]
@@ -135,7 +134,7 @@ internal sealed class CanvasTests : IDisposable
 
         _canvas.Clear(Color.Teal);
 
-        await SDLRender.ReadPixel(_renderer, 0, 0).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(0, 0).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -149,7 +148,7 @@ internal sealed class CanvasTests : IDisposable
 
         _canvas.Clear(new Color(0, 128, 128, 128));
 
-        await SDLRender.ReadPixel(_renderer, 320, 240).R.Should().BeEqualTo((byte)0);
+        await _renderer.ReadPixel(320, 240).R.Should().BeEqualTo((byte)0);
     }
 
     [Test]

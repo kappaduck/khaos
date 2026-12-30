@@ -22,8 +22,7 @@ internal sealed class CircleShapeTests : IDisposable
     public CircleShapeTests()
     {
         _renderer = _graphics.Renderer;
-        _canvas = new Canvas(_renderer);
-        _canvas.Clear(Color.Black);
+        _canvas = _graphics.CreateCanvas(Color.Black);
     }
 
     public void Dispose() => _graphics.Dispose();
@@ -58,8 +57,8 @@ internal sealed class CircleShapeTests : IDisposable
     {
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 50, 50).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 31, 31).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(50, 50).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(31, 31).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -67,10 +66,10 @@ internal sealed class CircleShapeTests : IDisposable
     {
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 69, 50).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 50, 69).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 30, 50).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 50, 30).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(69, 50).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(50, 69).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(30, 50).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(50, 30).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -78,8 +77,8 @@ internal sealed class CircleShapeTests : IDisposable
     {
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 70, 50).Should().BeEqualTo(Color.Black);
-        await SDLRender.ReadPixel(_renderer, 50, 29).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(70, 50).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(50, 29).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -90,9 +89,9 @@ internal sealed class CircleShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 69, 50).Should().BeEqualTo(Color.Crimson);
-        await SDLRender.ReadPixel(_renderer, 67, 50).Should().BeEqualTo(Color.Crimson);
-        await SDLRender.ReadPixel(_renderer, 70, 50).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(69, 50).Should().BeEqualTo(Color.Crimson);
+        await _renderer.ReadPixel(67, 50).Should().BeEqualTo(Color.Crimson);
+        await _renderer.ReadPixel(70, 50).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -103,8 +102,8 @@ internal sealed class CircleShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 66, 50).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 50, 50).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(66, 50).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(50, 50).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -114,8 +113,8 @@ internal sealed class CircleShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 70, 70).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 45, 45).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(70, 70).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(45, 45).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -126,9 +125,9 @@ internal sealed class CircleShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 138, 50).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 100, 69).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 100, 70).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(138, 50).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(100, 69).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(100, 70).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -138,8 +137,8 @@ internal sealed class CircleShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 139, 100).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 140, 100).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(139, 100).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(140, 100).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -150,7 +149,7 @@ internal sealed class CircleShapeTests : IDisposable
         _shape.Radius = 40f;
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 89, 50).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(89, 50).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -160,6 +159,6 @@ internal sealed class CircleShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 50, 50).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(50, 50).Should().BeEqualTo(Color.Black);
     }
 }

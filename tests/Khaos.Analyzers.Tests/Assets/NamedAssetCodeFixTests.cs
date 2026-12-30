@@ -51,7 +51,7 @@ internal sealed class NamedAssetCodeFixTests
     [Test]
     public async Task ApplyOnAllShouldWriteEveryName()
     {
-        string[] sources = Written(AssetSources.Names, AssetSources.Using("_ = Asset.Image(\"assets/duck.png\"); _ = Asset.Image(\"assets/frog.png\"); _ = Asset.Image(\"stickers/cat.png\");"));
+        string[] sources = AssetProject.SourcesOf(Files(), AssetSources.Names, AssetSources.Using("_ = Asset.Image(\"assets/duck.png\"); _ = Asset.Image(\"assets/frog.png\"); _ = Asset.Image(\"stickers/cat.png\");"));
 
         CodeFixResult result = await CodeFixRunner<AssetPathAnalyzer, NamedAssetCodeFix>.RunOnAllAsync(Files(), PathWithName, "Source2.cs", sources);
         string changed = await result.ApplyAsync("Source2.cs");
@@ -70,13 +70,5 @@ internal sealed class NamedAssetCodeFixTests
     private static ListedFiles Files() => new("assets/duck.png", "assets/frog.png");
 
     private static Task<CodeFixResult> RunAsync(string id, params ReadOnlySpan<string> sources)
-        => CodeFixRunner<AssetPathAnalyzer, NamedAssetCodeFix>.RunAsync(Files(), id, Written(sources));
-
-    private static string[] Written(params ReadOnlySpan<string> sources)
-    {
-        string[] written = [AssetSources.Framework, .. sources];
-        GeneratorResult generated = GeneratorRunner<AssetFolderGenerator>.Run(Files(), written);
-
-        return [.. written, .. generated.GeneratedFiles.Values];
-    }
+        => CodeFixRunner<AssetPathAnalyzer, NamedAssetCodeFix>.RunAsync(Files(), id, AssetProject.SourcesOf(Files(), sources));
 }

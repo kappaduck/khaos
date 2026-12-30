@@ -49,6 +49,16 @@ internal sealed class InputButtonTests
     }
 
     [Test]
+    public async Task IsDownShouldBeFalseForAKeyThatKhaosDoesNotKnow()
+    {
+        _input.Press((Scancode)512);
+
+        bool down = Jump.IsDown;
+
+        await down.Should().BeFalse();
+    }
+
+    [Test]
     public async Task IsDownShouldBeTrueWhileItsGamepadButtonIsHeld()
     {
         _input.Connect(0);
@@ -434,6 +444,29 @@ internal sealed class InputButtonTests
         bool released = Jump.WasReleased;
 
         await released.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task RebindShouldReleaseTheActionForOneFrameOnly()
+    {
+        _input.Press(Scancode.Space);
+        _input.EndFrame();
+        Jump.Rebind(Scancode.Up);
+        _input.EndFrame();
+
+        bool released = Jump.WasReleased;
+
+        await released.Should().BeFalse();
+    }
+
+    [Test]
+    public async Task RebindShouldNotReleaseAnActionThatWasUp()
+    {
+        Jump.Rebind(Scancode.Up);
+
+        bool released = Jump.WasReleased;
+
+        await released.Should().BeFalse();
     }
 
     [Test]

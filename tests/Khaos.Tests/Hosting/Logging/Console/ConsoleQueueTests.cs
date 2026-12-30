@@ -57,6 +57,18 @@ internal sealed class ConsoleQueueTests : IDisposable
     }
 
     [Test]
+    public async Task EnqueueShouldFlushRightAwayOnceDisposed()
+    {
+        _writer.Open();
+        ConsoleQueue queue = new(_writer.Write, _writer.Flush, 10, ConsoleQueueFullMode.Wait);
+        queue.Dispose();
+
+        queue.Enqueue(in _loaded);
+
+        await _writer.Flushes.Should().BeEqualTo(1);
+    }
+
+    [Test]
     public async Task EnqueueShouldWaitWhileTheQueueIsFull()
     {
         _writer.Open();
@@ -94,8 +106,8 @@ internal sealed class ConsoleQueueTests : IDisposable
         ConsoleQueue queue = new(_writer.Write, _writer.Flush, 1, ConsoleQueueFullMode.Drop);
 
         queue.Enqueue(in _loaded);
-
         _writer.WaitUntilWriting();
+
         queue.Enqueue(in _scored);
         queue.Enqueue(in _fell);
 
@@ -110,13 +122,33 @@ internal sealed class ConsoleQueueTests : IDisposable
     }
 
     [Test]
+    public async Task EnqueueShouldReportTheDroppedLogsOnce()
+    {
+        ConsoleQueue queue = new(_writer.Write, _writer.Flush, 1, ConsoleQueueFullMode.Drop);
+
+        queue.Enqueue(in _loaded);
+        _writer.WaitUntilWriting();
+
+        queue.Enqueue(in _scored);
+        queue.Enqueue(in _fell);
+
+        _writer.Open();
+        _writer.WaitFor(2);
+
+        queue.Enqueue(in _saved);
+        queue.Dispose();
+
+        await _writer.Written.Count.Should().BeEqualTo(4);
+    }
+
+    [Test]
     public async Task DisposeShouldReportTheLogsDroppedJustBefore()
     {
         ConsoleQueue queue = new(_writer.Write, _writer.Flush, 1, ConsoleQueueFullMode.Drop);
 
         queue.Enqueue(in _loaded);
-
         _writer.WaitUntilWriting();
+
         queue.Enqueue(in _scored);
         queue.Enqueue(in _fell);
 
@@ -126,6 +158,26 @@ internal sealed class ConsoleQueueTests : IDisposable
 
         ConsoleEntry last = _writer.Written[^1];
         await last.Message.Should().BeEqualTo("The console could not keep up, so 1 log was dropped.");
+    }
+
+    [Test]
+    public async Task DisposeShouldCountTheLogsDroppedJustBefore()
+    {
+        ConsoleQueue queue = new(_writer.Write, _writer.Flush, 1, ConsoleQueueFullMode.Drop);
+
+        queue.Enqueue(in _loaded);
+        _writer.WaitUntilWriting();
+
+        queue.Enqueue(in _scored);
+        queue.Enqueue(in _fell);
+        queue.Enqueue(in _saved);
+
+        _writer.Open();
+
+        queue.Dispose();
+
+        ConsoleEntry last = _writer.Written[^1];
+        await last.Message.Should().BeEqualTo("The console could not keep up, so 2 logs were dropped.");
     }
 
     [Test]
@@ -164,6 +216,24 @@ internal sealed class ConsoleQueueTests : IDisposable
         queue.Dispose();
 
         await _writer.Written.Single().Should().BeEqualTo(_saved);
+    }
+
+    [Test]
+    public async Task EnqueueShouldKeepWritingAfterAFlushFails()
+    {
+        _writer.Open();
+        _writer.FailToFlush();
+        ConsoleQueue queue = new(_writer.Write, _writer.Flush, 10, ConsoleQueueFullMode.Wait);
+
+        queue.Enqueue(in _loaded);
+        _writer.WaitFor(1);
+
+        queue.Enqueue(in _saved);
+        _writer.WaitFor(2);
+
+        queue.Dispose();
+
+        await _writer.Written[^1].Should().BeEqualTo(_saved);
     }
 
     [Test]

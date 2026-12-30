@@ -357,18 +357,13 @@ internal sealed class AssetFolderAnalyzerTests
     public async Task EditOfAnotherFileShouldNotReadTheListOfTheFiles()
     {
         ListedFiles files = new("assets/ball.png");
-        string[] sources = [AssetSources.Framework, AssetSources.Names, AssetSources.Using("_ = assets.Load(Assets.Ball); _ = \"assets/ball.png\";")];
-        GeneratorResult generated = GeneratorRunner<AssetFolderGenerator>.Run(new ListedFiles("assets/ball.png"), sources);
+        string[] sources = AssetProject.SourcesOf(new ListedFiles("assets/ball.png"), AssetSources.Names, AssetSources.Using("_ = assets.Load(Assets.Ball); _ = \"assets/ball.png\";"));
 
-        await AnalyzerRunner<AssetFolderAnalyzer>.RunOnFileAsync(files, "Source2.cs", TestCompilation.Create([.. sources, .. generated.GeneratedFiles.Values]));
+        await AnalyzerRunner<AssetFolderAnalyzer>.RunOnFileAsync(files, "Source2.cs", TestCompilation.Create(sources));
 
         await files.WasRead.Should().BeFalse();
     }
 
     private static Task<AnalyzerResult> RunAsync(ListedFiles files, params ReadOnlySpan<string> sources)
-    {
-        GeneratorResult generated = GeneratorRunner<AssetFolderGenerator>.Run(files, [AssetSources.Framework, .. sources]);
-
-        return AnalyzerRunner<AssetFolderAnalyzer>.RunAsync(files, [AssetSources.Framework, .. sources, .. generated.GeneratedFiles.Values]);
-    }
+        => AnalyzerRunner<AssetFolderAnalyzer>.RunAsync(files, AssetProject.SourcesOf(files, sources));
 }

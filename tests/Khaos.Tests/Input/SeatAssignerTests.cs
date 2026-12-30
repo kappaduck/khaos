@@ -65,6 +65,14 @@ internal sealed class SeatAssignerTests
     }
 
     [Test]
+    public async Task SeatOfShouldNotTakeAnEmptySeatForAGamepadWithoutANumber()
+    {
+        int seat = _seats.SeatOf(0);
+
+        await seat.Should().BeEqualTo(-1);
+    }
+
+    [Test]
     public async Task SeatOfShouldReturnTheSeatOfTheGamepad()
     {
         _ = _seats.Assign(10, in _xbox);
@@ -124,6 +132,19 @@ internal sealed class SeatAssignerTests
         int seat = _seats.Assign(12, in _playStation);
 
         await seat.Should().BeEqualTo(1);
+    }
+
+    [Test]
+    public async Task AssignShouldGiveItsSeatBackToTheSameModelUnderAnotherName()
+    {
+        GamepadIdentity left = new(1, 0, "Xbox Controller", null);
+        GamepadIdentity arrives = new(1, 0, "Xbox Wireless Controller", null);
+        _ = _seats.Assign(10, in left);
+        _seats.Vacate(0);
+
+        int seat = _seats.Assign(11, in arrives);
+
+        await seat.Should().BeZero();
     }
 
     [Test]

@@ -13,6 +13,7 @@ internal static class NativeNames
     internal const string JoystickDirectInput = "SDL_JOYSTICK_DIRECTINPUT";
     internal const string MainCallbackRate = "SDL_MAIN_CALLBACK_RATE";
     internal const string NoSignalHandlers = "SDL_NO_SIGNAL_HANDLERS";
+    internal const string OffscreenSaveFrames = "SDL_VIDEO_OFFSCREEN_SAVE_FRAMES";
     internal const string RenderDriver = "SDL_RENDER_DRIVER";
     internal const string VideoDriver = "SDL_VIDEO_DRIVER";
     internal const string VulkanLibrary = "SDL_VULKAN_LIBRARY";

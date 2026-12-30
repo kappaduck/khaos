@@ -3,7 +3,6 @@
 
 using KappaDuck.Khaos.Hosting;
 using KappaDuck.Khaos.Hosting.Logging.Console;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
@@ -82,12 +81,5 @@ internal sealed class ConsoleLogOptionsTests
                     .WithMessageContaining("logging:console:maxQueueLength");
     }
 
-    private ConsoleLogOptions Bind(Dictionary<string, string?> settings)
-    {
-        IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
-        ConsoleLogSettings.Register(_services, configuration);
-
-        using ServiceProvider services = _services.BuildServiceProvider();
-        return services.GetRequiredService<IOptions<ConsoleLogOptions>>().Value;
-    }
+    private ConsoleLogOptions Bind(Dictionary<string, string?> settings) => _services.Bind<ConsoleLogOptions>(ConsoleLogSettings.Register, settings);
 }

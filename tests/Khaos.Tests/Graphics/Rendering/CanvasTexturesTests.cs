@@ -37,8 +37,8 @@ internal sealed class CanvasTexturesTests : IDisposable
     {
         _canvas.Draw(_texture, new Point(10f, 10f));
 
-        await SDLRender.ReadPixel(_renderer, 10, 10).Should().BeEqualTo(Color.Red);
-        await SDLRender.ReadPixel(_renderer, 9, 9).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(10, 10).Should().BeEqualTo(Color.Red);
+        await _renderer.ReadPixel(9, 9).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -46,8 +46,8 @@ internal sealed class CanvasTexturesTests : IDisposable
     {
         _canvas.Draw(_texture);
 
-        await SDLRender.ReadPixel(_renderer, 0, 0).Should().BeEqualTo(Color.Red);
-        await SDLRender.ReadPixel(_renderer, 4, 0).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(0, 0).Should().BeEqualTo(Color.Red);
+        await _renderer.ReadPixel(4, 0).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -55,8 +55,8 @@ internal sealed class CanvasTexturesTests : IDisposable
     {
         _canvas.Draw(_texture, new Point(10f, 10f));
 
-        await SDLRender.ReadPixel(_renderer, 13, 10).Should().BeEqualTo(Color.Lime);
-        await SDLRender.ReadPixel(_renderer, 14, 10).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(13, 10).Should().BeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(14, 10).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -64,7 +64,7 @@ internal sealed class CanvasTexturesTests : IDisposable
     {
         _canvas.Draw(_texture, new Point(10f, 10f));
 
-        await SDLRender.ReadPixel(_renderer, 10, 13).Should().BeEqualTo(Color.Blue);
+        await _renderer.ReadPixel(10, 13).Should().BeEqualTo(Color.Blue);
     }
 
     [Test]
@@ -74,7 +74,7 @@ internal sealed class CanvasTexturesTests : IDisposable
 
         _canvas.Draw(_texture, new Point(10f, 10f));
 
-        await SDLRender.ReadPixel(_renderer, 13, 13).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(13, 13).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -82,9 +82,9 @@ internal sealed class CanvasTexturesTests : IDisposable
     {
         _canvas.Draw(_texture, new Rect(10f, 10f, 40f, 40f));
 
-        await SDLRender.ReadPixel(_renderer, 15, 15).Should().BeEqualTo(Color.Red);
-        await SDLRender.ReadPixel(_renderer, 45, 15).Should().BeEqualTo(Color.Lime);
-        await SDLRender.ReadPixel(_renderer, 15, 45).Should().BeEqualTo(Color.Blue);
+        await _renderer.ReadPixel(15, 15).Should().BeEqualTo(Color.Red);
+        await _renderer.ReadPixel(45, 15).Should().BeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(15, 45).Should().BeEqualTo(Color.Blue);
     }
 
     [Test]
@@ -92,7 +92,7 @@ internal sealed class CanvasTexturesTests : IDisposable
     {
         _canvas.Draw(_texture, new Rect(10f, 10f, 40f, 40f));
 
-        await SDLRender.ReadPixel(_renderer, 50, 15).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(50, 15).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -103,8 +103,8 @@ internal sealed class CanvasTexturesTests : IDisposable
 
         _canvas.Draw(_texture, topRightQuadrant, new Rect(10f, 10f, 20f, 20f));
 
-        await SDLRender.ReadPixel(_renderer, 11, 11).Should().BeEqualTo(Color.Lime);
-        await SDLRender.ReadPixel(_renderer, 28, 28).Should().BeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(11, 11).Should().BeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(28, 28).Should().BeEqualTo(Color.Lime);
     }
 
     [Test]
@@ -112,7 +112,7 @@ internal sealed class CanvasTexturesTests : IDisposable
     {
         _canvas.Draw(_texture, new RectI(0, 0, 0, 2), new Rect(10f, 10f, 20f, 20f));
 
-        await SDLRender.ReadPixel(_renderer, 15, 15).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(15, 15).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -120,7 +120,7 @@ internal sealed class CanvasTexturesTests : IDisposable
     {
         _canvas.Draw(_texture, new Rect(10f, 10f, 0f, 20f));
 
-        await SDLRender.ReadPixel(_renderer, 10, 15).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(10, 15).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -130,9 +130,9 @@ internal sealed class CanvasTexturesTests : IDisposable
 
         _canvas.Draw(_texture, new Point(10f, 10f));
 
-        await SDLRender.ReadPixel(_renderer, 20, 20).Should().BeEqualTo(Color.Red);
-        await SDLRender.ReadPixel(_renderer, 27, 20).Should().BeEqualTo(Color.Lime);
-        await SDLRender.ReadPixel(_renderer, 28, 20).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(20, 20).Should().BeEqualTo(Color.Red);
+        await _renderer.ReadPixel(27, 20).Should().BeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(28, 20).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -140,8 +140,8 @@ internal sealed class CanvasTexturesTests : IDisposable
     {
         _canvas.Draw(_texture, new Rect(10f, 10f, 16f, 16f));
 
-        await SDLRender.ReadPixel(_renderer, 17, 11).Should().NotBeEqualTo(Color.Red);
-        await SDLRender.ReadPixel(_renderer, 17, 11).Should().NotBeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(17, 11).Should().NotBeEqualTo(Color.Red);
+        await _renderer.ReadPixel(17, 11).Should().NotBeEqualTo(Color.Lime);
     }
 
     [Test]
@@ -151,8 +151,8 @@ internal sealed class CanvasTexturesTests : IDisposable
 
         _canvas.Draw(_texture, new Rect(10f, 10f, 16f, 16f));
 
-        await SDLRender.ReadPixel(_renderer, 17, 11).Should().BeEqualTo(Color.Red);
-        await SDLRender.ReadPixel(_renderer, 18, 11).Should().BeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(17, 11).Should().BeEqualTo(Color.Red);
+        await _renderer.ReadPixel(18, 11).Should().BeEqualTo(Color.Lime);
     }
 
     [Test]
@@ -162,9 +162,9 @@ internal sealed class CanvasTexturesTests : IDisposable
 
         _canvas.DrawTriangles(_texture, Square(200f, Color.White, _texture.Size.Width));
 
-        await SDLRender.ReadPixel(_renderer, 20, 20).Should().BeEqualTo(Color.Red);
-        await SDLRender.ReadPixel(_renderer, 180, 20).Should().BeEqualTo(Color.Lime);
-        await SDLRender.ReadPixel(_renderer, 20, 180).Should().BeEqualTo(Color.Blue);
+        await _renderer.ReadPixel(20, 20).Should().BeEqualTo(Color.Red);
+        await _renderer.ReadPixel(180, 20).Should().BeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(20, 180).Should().BeEqualTo(Color.Blue);
     }
 
     [Test]
@@ -174,10 +174,10 @@ internal sealed class CanvasTexturesTests : IDisposable
 
         _canvas.DrawTriangles(_texture, Square(200f, Color.White, _texture.Size.Width * 2f));
 
-        await SDLRender.ReadPixel(_renderer, 20, 20).Should().BeEqualTo(Color.Red);
-        await SDLRender.ReadPixel(_renderer, 70, 20).Should().BeEqualTo(Color.Lime);
-        await SDLRender.ReadPixel(_renderer, 120, 20).Should().BeEqualTo(Color.Red);
-        await SDLRender.ReadPixel(_renderer, 170, 120).Should().BeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(20, 20).Should().BeEqualTo(Color.Red);
+        await _renderer.ReadPixel(70, 20).Should().BeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(120, 20).Should().BeEqualTo(Color.Red);
+        await _renderer.ReadPixel(170, 120).Should().BeEqualTo(Color.Lime);
     }
 
     [Test]
@@ -187,7 +187,7 @@ internal sealed class CanvasTexturesTests : IDisposable
 
         _canvas.DrawTriangles(_texture, Square(200f, new Color(128, 255, 255), _texture.Size.Width));
 
-        await ((int)SDLRender.ReadPixel(_renderer, 20, 20).R).Should().BeCloseTo(128, 1);
+        await ((int)_renderer.ReadPixel(20, 20).R).Should().BeCloseTo(128, 1);
     }
 
     [Test]
@@ -198,8 +198,8 @@ internal sealed class CanvasTexturesTests : IDisposable
         using (_canvas.Push(Transform.CreateTranslation(new Vector2(300f, 0f))))
             _canvas.DrawTriangles(_texture, Square(200f, Color.White, _texture.Size.Width));
 
-        await SDLRender.ReadPixel(_renderer, 480, 20).Should().BeEqualTo(Color.Lime);
-        await SDLRender.ReadPixel(_renderer, 20, 20).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(480, 20).Should().BeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(20, 20).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -209,6 +209,37 @@ internal sealed class CanvasTexturesTests : IDisposable
 
         await Assert.That(() => _canvas.DrawTriangles(null!, vertex, vertex, vertex))
                     .ThrowsExactly<ArgumentNullException>();
+    }
+
+    [Test]
+    public async Task DrawShouldThrowAtAPositionWithoutATexture()
+    {
+        Texture texture = null!;
+
+        await Assert.That(() => _canvas.Draw(texture, Point.Zero))
+                    .ThrowsExactly<ArgumentNullException>()
+                    .WithParameterName("texture");
+    }
+
+    [Test]
+    public async Task DrawShouldThrowOverARectangleWithoutATexture()
+    {
+        Rect destination = new(0f, 0f, 10f, 10f);
+
+        await Assert.That(() => _canvas.Draw(null!, destination))
+                    .ThrowsExactly<ArgumentNullException>()
+                    .WithParameterName("texture");
+    }
+
+    [Test]
+    public async Task DrawShouldThrowForARegionWithoutATexture()
+    {
+        RectI region = new(0, 0, 2, 2);
+        Rect destination = new(0f, 0f, 10f, 10f);
+
+        await Assert.That(() => _canvas.Draw(null!, region, destination))
+                    .ThrowsExactly<ArgumentNullException>()
+                    .WithParameterName("texture");
     }
 
     [Test]

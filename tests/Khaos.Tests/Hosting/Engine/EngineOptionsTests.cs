@@ -2,7 +2,6 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Hosting.Engine;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
@@ -85,12 +84,5 @@ internal sealed class EngineOptionsTests
                     .WithMessageContaining(NativeNames.AllowScreenSaver);
     }
 
-    private EngineOptions Bind(Dictionary<string, string?> settings)
-    {
-        IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
-        EngineSettings.Register(_services, configuration);
-
-        using ServiceProvider services = _services.BuildServiceProvider();
-        return services.GetRequiredService<IOptions<EngineOptions>>().Value;
-    }
+    private EngineOptions Bind(Dictionary<string, string?> settings) => _services.Bind<EngineOptions>(EngineSettings.Register, settings);
 }

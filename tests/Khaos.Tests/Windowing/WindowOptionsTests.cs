@@ -3,7 +3,6 @@
 
 using KappaDuck.Khaos.Mathematics;
 using KappaDuck.Khaos.Windowing;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
@@ -99,12 +98,5 @@ internal sealed class WindowOptionsTests
                     .WithMessageContaining(key);
     }
 
-    private WindowOptions Bind(Dictionary<string, string?> settings)
-    {
-        IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
-        WindowSettings.Register(_services, configuration);
-
-        using ServiceProvider services = _services.BuildServiceProvider();
-        return services.GetRequiredService<IOptions<WindowOptions>>().Value;
-    }
+    private WindowOptions Bind(Dictionary<string, string?> settings) => _services.Bind<WindowOptions>(WindowSettings.Register, settings);
 }

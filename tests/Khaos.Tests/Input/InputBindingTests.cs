@@ -262,6 +262,14 @@ internal sealed class InputBindingTests
     }
 
     [Test]
+    public async Task ToStringShouldBeEmptyForAnEmptyBinding()
+    {
+        string text = default(InputBinding).ToString();
+
+        await text.Should().BeEmpty();
+    }
+
+    [Test]
     public async Task TryParseShouldReadTheWheel()
     {
         bool parsed = InputBinding.TryParse("Wheel.Down", out InputBinding binding);

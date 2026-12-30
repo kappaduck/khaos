@@ -156,6 +156,36 @@ internal sealed class InputHeldForTests
     }
 
     [Test]
+    public async Task HeldForShouldCountFromTheRebindForAKeyHeldSinceBefore()
+    {
+        _input.Press(Scancode.Enter);
+        _input.BeginFrame(Quarter);
+
+        Frame();
+        Jump.Rebind(Scancode.Enter);
+        Frame();
+
+        float held = Jump.HeldFor;
+
+        await held.Should().BeEqualTo(Quarter);
+    }
+
+    [Test]
+    public async Task HeldForShouldCountFromTheRebindInFixedStepsToo()
+    {
+        _input.Press(Scancode.Enter);
+        _input.BeginStep(Quarter);
+
+        Step();
+        Jump.Rebind(Scancode.Enter);
+        Step();
+
+        float held = Jump.HeldFor;
+
+        await held.Should().BeEqualTo(Quarter);
+    }
+
+    [Test]
     public async Task HeldForOfAPlayerShouldCountItsOwnPress()
     {
         _input.Connect(1);
@@ -167,6 +197,24 @@ internal sealed class InputHeldForTests
         float held = _input.Table.Players[1].Actions.Button(TestInput.Jump).HeldFor;
 
         await held.Should().BeEqualTo(Quarter);
+    }
+
+    [Test]
+    public async Task HeldForOfAPlayerShouldIgnoreThePressOfAnother()
+    {
+        _input.Connect(0);
+        _input.Connect(1);
+
+        _input.Press(0, GamepadButton.South);
+        _input.BeginFrame(Quarter);
+
+        Frame();
+        _input.Press(1, GamepadButton.South);
+        Frame();
+
+        float held = _input.Table.Players[0].Actions.Button(TestInput.Jump).HeldFor;
+
+        await held.Should().BeEqualTo(0.5f);
     }
 
     [Test]

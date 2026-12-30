@@ -41,6 +41,14 @@ internal sealed class AssetLibraryMissingFileTests : IDisposable
     }
 
     [Test]
+    public async Task LoadShouldSayThatAFolderCannotBeOpenedAsAFile()
+    {
+        AssetLoadException exception = Assert.ThrowsExactly<AssetLoadException>(() => _assets.Load(Asset.Text("assets")));
+
+        await exception.Message.Should().StartWith("The file 'assets' could not be opened: ");
+    }
+
+    [Test]
     public async Task LoadShouldNameTheMissingFile()
     {
         AssetLoadException exception = Assert.ThrowsExactly<AssetLoadException>(() => _assets.Load(Asset.Image(TestAssets.Missing)));

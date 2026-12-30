@@ -94,11 +94,15 @@ internal sealed partial class TransformTests
     }
 
     [Test]
-    public async Task CreateRotationAroundACenterShouldKeepTheCenterInPlace()
+    [Arguments(30f)]
+    [Arguments(90f)]
+    [Arguments(180f)]
+    [Arguments(-60f)]
+    public async Task CreateRotationAroundACenterShouldKeepTheCenterInPlace(float degrees)
     {
-        Point center = new(2f, 2f);
+        Point center = new(2f, 5f);
 
-        Point point = Transform.CreateRotation(Angle.FromDegrees(90f), center).TransformPoint(center);
+        Point point = Transform.CreateRotation(Angle.FromDegrees(degrees), center).TransformPoint(center);
 
         await point.IsApproximately(center, Tolerance).Should().BeTrue();
     }

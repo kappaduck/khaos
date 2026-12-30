@@ -23,8 +23,7 @@ internal sealed class SpriteTests : IDisposable
     public SpriteTests()
     {
         _renderer = _graphics.Renderer;
-        _canvas = new Canvas(_renderer);
-        _canvas.Clear(Color.Black);
+        _canvas = _graphics.CreateCanvas(Color.Black);
 
         _texture = Texture.Load(_renderer, TestAssets.Root, TestAssets.Quadrants);
         _large = Texture.Load(_renderer, TestAssets.Root, TestAssets.LargeQuadrants);
@@ -52,7 +51,26 @@ internal sealed class SpriteTests : IDisposable
     public async Task ConstructorShouldThrowWithoutATexture()
     {
         await Assert.That(static () => new Sprite(null!))
-                    .ThrowsExactly<ArgumentNullException>();
+                    .ThrowsExactly<ArgumentNullException>()
+                    .WithParameterName("texture");
+    }
+
+    [Test]
+    public async Task ConstructorShouldThrowForARegionWithoutATexture()
+    {
+        RectI region = new(2, 0, 2, 2);
+
+        await Assert.That(() => new Sprite(null!, region))
+                    .ThrowsExactly<ArgumentNullException>()
+                    .WithParameterName("texture");
+    }
+
+    [Test]
+    public async Task ConstructorShouldTakeTheTextureWithTheRegion()
+    {
+        Sprite sprite = new(_texture, new RectI(2, 0, 2, 2));
+
+        await sprite.Texture.Should().BeSameReferenceAs(_texture);
     }
 
     [Test]
@@ -129,8 +147,8 @@ internal sealed class SpriteTests : IDisposable
     {
         _sprite.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 10, 10).Should().BeEqualTo(Color.Red);
-        await SDLRender.ReadPixel(_renderer, 9, 9).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(10, 10).Should().BeEqualTo(Color.Red);
+        await _renderer.ReadPixel(9, 9).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -138,8 +156,8 @@ internal sealed class SpriteTests : IDisposable
     {
         _sprite.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 13, 10).Should().BeEqualTo(Color.Lime);
-        await SDLRender.ReadPixel(_renderer, 14, 10).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(13, 10).Should().BeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(14, 10).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -149,7 +167,7 @@ internal sealed class SpriteTests : IDisposable
 
         _sprite.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 13, 13).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(13, 13).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -159,8 +177,8 @@ internal sealed class SpriteTests : IDisposable
 
         _sprite.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 8, 8).Should().BeEqualTo(Color.Red);
-        await SDLRender.ReadPixel(_renderer, 12, 8).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(8, 8).Should().BeEqualTo(Color.Red);
+        await _renderer.ReadPixel(12, 8).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -170,8 +188,8 @@ internal sealed class SpriteTests : IDisposable
 
         _sprite.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 15, 15).Should().BeEqualTo(Color.Red);
-        await SDLRender.ReadPixel(_renderer, 45, 15).Should().BeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(15, 15).Should().BeEqualTo(Color.Red);
+        await _renderer.ReadPixel(45, 15).Should().BeEqualTo(Color.Lime);
     }
 
     [Test]
@@ -184,8 +202,8 @@ internal sealed class SpriteTests : IDisposable
 
         _sprite.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 110, 90).Should().BeEqualTo(Color.Red);
-        await SDLRender.ReadPixel(_renderer, 90, 90).Should().BeEqualTo(Color.Blue);
+        await _renderer.ReadPixel(110, 90).Should().BeEqualTo(Color.Red);
+        await _renderer.ReadPixel(90, 90).Should().BeEqualTo(Color.Blue);
     }
 
     [Test]
@@ -197,8 +215,8 @@ internal sealed class SpriteTests : IDisposable
 
         _sprite.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 90, 90).Should().BeEqualTo(Color.Lime);
-        await SDLRender.ReadPixel(_renderer, 110, 90).Should().BeEqualTo(Color.Red);
+        await _renderer.ReadPixel(90, 90).Should().BeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(110, 90).Should().BeEqualTo(Color.Red);
     }
 
     [Test]
@@ -210,8 +228,8 @@ internal sealed class SpriteTests : IDisposable
 
         _sprite.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 11, 11).Should().BeEqualTo(Color.Lime);
-        await SDLRender.ReadPixel(_renderer, 28, 28).Should().BeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(11, 11).Should().BeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(28, 28).Should().BeEqualTo(Color.Lime);
     }
 
     [Test]
@@ -221,8 +239,8 @@ internal sealed class SpriteTests : IDisposable
 
         _sprite.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 11, 10).Should().BeEqualTo(Color.Lime);
-        await SDLRender.ReadPixel(_renderer, 12, 10).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(11, 10).Should().BeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(12, 10).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -232,7 +250,7 @@ internal sealed class SpriteTests : IDisposable
 
         _sprite.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 10, 10).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(10, 10).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -242,7 +260,7 @@ internal sealed class SpriteTests : IDisposable
 
         sprite.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 11, 11).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(11, 11).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -252,7 +270,7 @@ internal sealed class SpriteTests : IDisposable
 
         sprite.Draw(_canvas);
 
-        await ((int)SDLRender.ReadPixel(_renderer, 11, 11).R).Should().BeCloseTo(128, 1);
+        await ((int)_renderer.ReadPixel(11, 11).R).Should().BeCloseTo(128, 1);
     }
 
     [Test]
@@ -263,7 +281,7 @@ internal sealed class SpriteTests : IDisposable
         _sprite.Texture = _white;
         _sprite.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 10, 10).Should().BeEqualTo(Color.White);
+        await _renderer.ReadPixel(10, 10).Should().BeEqualTo(Color.White);
     }
 
     [Test]
@@ -274,8 +292,8 @@ internal sealed class SpriteTests : IDisposable
             _sprite.Draw(_canvas);
         }
 
-        await SDLRender.ReadPixel(_renderer, 110, 10).Should().BeEqualTo(Color.Red);
-        await SDLRender.ReadPixel(_renderer, 10, 10).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(110, 10).Should().BeEqualTo(Color.Red);
+        await _renderer.ReadPixel(10, 10).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -286,7 +304,7 @@ internal sealed class SpriteTests : IDisposable
         _sprite.Position = new Point(40f, 30f);
         _sprite.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 40, 30).Should().BeEqualTo(Color.Red);
+        await _renderer.ReadPixel(40, 30).Should().BeEqualTo(Color.Red);
     }
 
     [Test]
@@ -297,7 +315,7 @@ internal sealed class SpriteTests : IDisposable
         _sprite.Region = new RectI(2, 0, 2, 2);
         _sprite.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 10, 10).Should().BeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(10, 10).Should().BeEqualTo(Color.Lime);
     }
 
     [Test]
@@ -309,7 +327,7 @@ internal sealed class SpriteTests : IDisposable
         _sprite.Color = Color.Teal;
         _sprite.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 10, 10).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(10, 10).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -321,7 +339,7 @@ internal sealed class SpriteTests : IDisposable
         _sprite.Texture = _large;
         _sprite.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 10, 10).Should().BeEqualTo(Color.Red);
+        await _renderer.ReadPixel(10, 10).Should().BeEqualTo(Color.Red);
     }
 
     [Test]
@@ -332,8 +350,8 @@ internal sealed class SpriteTests : IDisposable
         _sprite.Texture = _large;
         _sprite.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 17, 10).Should().BeEqualTo(Color.Lime);
-        await SDLRender.ReadPixel(_renderer, 10, 17).Should().BeEqualTo(Color.Blue);
+        await _renderer.ReadPixel(17, 10).Should().BeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(10, 17).Should().BeEqualTo(Color.Blue);
     }
 
     [Test]
@@ -345,8 +363,8 @@ internal sealed class SpriteTests : IDisposable
         _sprite.Region = null;
         _sprite.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 10, 10).Should().BeEqualTo(Color.Red);
-        await SDLRender.ReadPixel(_renderer, 13, 10).Should().BeEqualTo(Color.Lime);
+        await _renderer.ReadPixel(10, 10).Should().BeEqualTo(Color.Red);
+        await _renderer.ReadPixel(13, 10).Should().BeEqualTo(Color.Lime);
     }
 
     [Test]

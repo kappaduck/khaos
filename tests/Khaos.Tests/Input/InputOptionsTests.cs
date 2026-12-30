@@ -12,218 +12,202 @@ namespace KappaDuck.Khaos.Tests.Input;
 
 internal sealed class InputOptionsTests
 {
-    [Test]
-    public async Task ValueShouldTurnTheGamepadsOnByDefault()
-    {
-        InputOptions options = Resolve(Configuration([]), static _ => { });
+    private readonly ServiceCollection _services = new();
 
-        await options.Gamepads.Enabled.Should().BeTrue();
+    [Test]
+    public async Task GamepadsShouldBeOnByDefault()
+    {
+        InputOptions input = Bind([]);
+
+        await input.Gamepads.Enabled.Should().BeTrue();
     }
 
     [Test]
-    public async Task ValueShouldSetTheDeadZoneToFifteenPercentByDefault()
+    public async Task DeadZoneShouldBeFifteenPercentByDefault()
     {
-        InputOptions options = Resolve(Configuration([]), static _ => { });
+        InputOptions input = Bind([]);
 
-        await options.Gamepads.DeadZone.Should().BeEqualTo(0.15f);
+        await input.Gamepads.DeadZone.Should().BeEqualTo(0.15f);
     }
 
     [Test]
-    public async Task ValueShouldReadNoMappingsByDefault()
+    public async Task MappingsPathShouldBeNullByDefault()
     {
-        InputOptions options = Resolve(Configuration([]), static _ => { });
+        InputOptions input = Bind([]);
 
-        await options.Gamepads.MappingsPath.Should().BeNull();
+        await input.Gamepads.MappingsPath.Should().BeNull();
     }
 
     [Test]
-    public async Task ConfigureShouldGiveTheValueWhenTheSectionIsEmpty()
+    public async Task BindShouldKeepTheCodeWithoutASetting()
     {
-        InputOptions options = Resolve(Configuration([]), static input => input.Gamepads.DeadZone = 0.3f);
+        _services.Configure<InputOptions>(static input => input.Gamepads.DeadZone = 0.3f);
 
-        await options.Gamepads.DeadZone.Should().BeEqualTo(0.3f);
+        InputOptions input = Bind([]);
+
+        await input.Gamepads.DeadZone.Should().BeEqualTo(0.3f);
     }
 
     [Test]
-    public async Task PostConfigureShouldLetConfigurationReplaceTheDeadZone()
+    public async Task BindShouldWinOverTheDeadZoneOfTheCode()
     {
-        IConfiguration configuration = Configuration(new() { ["input:gamepads:deadZone"] = "0.2" });
+        _services.Configure<InputOptions>(static input => input.Gamepads.DeadZone = 0.3f);
 
-        InputOptions options = Resolve(configuration, static input => input.Gamepads.DeadZone = 0.3f);
+        InputOptions input = Bind(new() { ["input:gamepads:deadZone"] = "0.2" });
 
-        await options.Gamepads.DeadZone.Should().BeEqualTo(0.2f);
+        await input.Gamepads.DeadZone.Should().BeEqualTo(0.2f);
     }
 
     [Test]
-    public async Task PostConfigureShouldLetConfigurationTurnTheGamepadsOff()
+    public async Task BindShouldTurnTheGamepadsOff()
     {
-        IConfiguration configuration = Configuration(new() { ["input:gamepads:enabled"] = "false" });
+        InputOptions input = Bind(new() { ["input:gamepads:enabled"] = "false" });
 
-        InputOptions options = Resolve(configuration, static _ => { });
-
-        await options.Gamepads.Enabled.Should().BeFalse();
+        await input.Gamepads.Enabled.Should().BeFalse();
     }
 
     [Test]
-    public async Task PostConfigureShouldLetConfigurationSetTheMappings()
+    public async Task BindShouldReadTheMappingsPath()
     {
-        IConfiguration configuration = Configuration(new() { ["input:gamepads:mappingsPath"] = "gamepads.txt" });
+        InputOptions input = Bind(new() { ["input:gamepads:mappingsPath"] = "gamepads.txt" });
 
-        InputOptions options = Resolve(configuration, static _ => { });
-
-        await options.Gamepads.MappingsPath.Should().BeEqualTo("gamepads.txt");
+        await input.Gamepads.MappingsPath.Should().BeEqualTo("gamepads.txt");
     }
 
     [Test]
-    public async Task PostConfigureShouldReadTheDeadZoneFromTheCommandLine()
+    public async Task BindShouldReadTheDeadZoneFromTheCommandLine()
     {
         IConfiguration configuration = new ConfigurationBuilder().AddCommandLine(["--input:gamepads:deadZone", "0.25"]).Build();
 
-        InputOptions options = Resolve(configuration, static _ => { });
+        InputOptions input = _services.Bind<InputOptions>(InputSettings.Register, configuration);
 
-        await options.Gamepads.DeadZone.Should().BeEqualTo(0.25f);
+        await input.Gamepads.DeadZone.Should().BeEqualTo(0.25f);
     }
 
     [Test]
-    public async Task PostConfigureShouldKeepWhatTheCodeSetsWhenTheSectionIsEmpty()
+    public async Task BindShouldKeepTheGamepadsTheCodeTurnsOff()
     {
-        InputOptions options = Resolve(Configuration([]), static input => input.Gamepads.Enabled = false);
+        _services.Configure<InputOptions>(static input => input.Gamepads.Enabled = false);
 
-        await options.Gamepads.Enabled.Should().BeFalse();
+        InputOptions input = Bind([]);
+
+        await input.Gamepads.Enabled.Should().BeFalse();
     }
 
     [Test]
-    public async Task PostConfigureShouldAcceptARumbleStrengthOfZero()
+    public async Task BindShouldAcceptARumbleStrengthOfZero()
     {
-        IConfiguration configuration = Configuration(new() { ["input:gamepads:rumbleStrength"] = "0" });
+        InputOptions input = Bind(new() { ["input:gamepads:rumbleStrength"] = "0" });
 
-        InputOptions options = Resolve(configuration, static _ => { });
-
-        await options.Gamepads.RumbleStrength.Should().BeZero();
+        await input.Gamepads.RumbleStrength.Should().BeZero();
     }
 
     [Test]
-    public async Task PostConfigureShouldAcceptADeadZoneOfZero()
+    public async Task BindShouldAcceptADeadZoneOfZero()
     {
-        IConfiguration configuration = Configuration(new() { ["input:gamepads:deadZone"] = "0" });
+        InputOptions input = Bind(new() { ["input:gamepads:deadZone"] = "0" });
 
-        InputOptions options = Resolve(configuration, static _ => { });
-
-        await options.Gamepads.DeadZone.Should().BeZero();
+        await input.Gamepads.DeadZone.Should().BeZero();
     }
 
     [Test]
-    public async Task ValueShouldThrowWhenTheRumbleStrengthIsAboveOne()
+    public async Task BindShouldRefuseARumbleStrengthAboveOne()
     {
-        IConfiguration configuration = Configuration(new() { ["input:gamepads:rumbleStrength"] = "1.5" });
-
-        OptionsValidationException exception = Assert.ThrowsExactly<OptionsValidationException>(() => Resolve(configuration, static _ => { }));
-
-        await exception.Message.Should().Contain("input:gamepads:rumbleStrength must be between 0 and 1, but it is 1.5");
+        await Assert.That(() => Bind(new() { ["input:gamepads:rumbleStrength"] = "1.5" }))
+                    .ThrowsExactly<OptionsValidationException>()
+                    .WithMessageContaining("input:gamepads:rumbleStrength must be between 0 and 1, but it is 1.5");
     }
 
     [Test]
-    public async Task PostConfigureShouldLetConfigurationReplaceTheRumbleStrength()
+    public async Task BindShouldWinOverTheRumbleStrengthOfTheCode()
     {
-        IConfiguration configuration = Configuration(new() { ["input:gamepads:rumbleStrength"] = "0.2" });
+        _services.Configure<InputOptions>(static input => input.Gamepads.RumbleStrength = 0.3f);
 
-        InputOptions options = Resolve(configuration, static input => input.Gamepads.RumbleStrength = 0.3f);
+        InputOptions input = Bind(new() { ["input:gamepads:rumbleStrength"] = "0.2" });
 
-        await options.Gamepads.RumbleStrength.Should().BeEqualTo(0.2f);
+        await input.Gamepads.RumbleStrength.Should().BeEqualTo(0.2f);
     }
 
     [Test]
-    public async Task ValueShouldThrowWhenTheDeadZoneIsNegative()
+    public async Task BindShouldRefuseADeadZoneBelowZero()
     {
-        IConfiguration configuration = Configuration(new() { ["input:gamepads:deadZone"] = "-0.1" });
-
-        OptionsValidationException exception = Assert.ThrowsExactly<OptionsValidationException>(() => Resolve(configuration, static _ => { }));
-
-        await exception.Message.Should().Contain("input:gamepads:deadZone");
+        await Assert.That(() => Bind(new() { ["input:gamepads:deadZone"] = "-0.1" }))
+                    .ThrowsExactly<OptionsValidationException>()
+                    .WithMessageContaining("input:gamepads:deadZone");
     }
 
     [Test]
-    public async Task ValueShouldThrowWhenTheDeadZoneIsAboveNinetyFivePercent()
+    public async Task BindShouldRefuseADeadZoneOfTheCodeAboveNinetyFivePercent()
     {
-        OptionsValidationException exception = Assert.ThrowsExactly<OptionsValidationException>(() => Resolve(Configuration([]), static input => input.Gamepads.DeadZone = 1f));
+        _services.Configure<InputOptions>(static input => input.Gamepads.DeadZone = 1f);
 
-        await exception.Message.Should().Contain("input:gamepads:deadZone");
+        await Assert.That(() => Bind([]))
+                    .ThrowsExactly<OptionsValidationException>()
+                    .WithMessageContaining("input:gamepads:deadZone");
     }
 
     [Test]
-    public async Task PostConfigureShouldReadTheBindingsOfAnActionInTheirOrder()
+    public async Task BindShouldReadTheBindingsOfAnActionInTheirOrder()
     {
-        IConfiguration configuration = Configuration(new() { ["input:actions:Jump:0"] = "Key.Up", ["input:actions:Jump:1"] = "Gamepad.East" });
         string?[] expected = ["Key.Up", "Gamepad.East"];
 
-        InputOptions options = Resolve(configuration, static _ => { });
+        InputOptions input = Bind(new() { ["input:actions:Jump:0"] = "Key.Up", ["input:actions:Jump:1"] = "Gamepad.East" });
 
-        await options.ActionBindings!["Jump"].Should().BeEquivalentTo(expected, StringComparer.Ordinal, CollectionOrdering.Matching);
+        await input.ActionBindings!["Jump"].Should().BeEquivalentTo(expected, StringComparer.Ordinal, CollectionOrdering.Matching);
     }
 
     [Test]
-    public async Task PostConfigureShouldReadOneBindingWrittenAsAString()
+    public async Task BindShouldReadOneBindingWrittenAsAString()
     {
         IConfiguration configuration = Json("""{ "input": { "actions": { "Jump": "Key.Up" } } }""");
         string?[] expected = ["Key.Up"];
 
-        InputOptions options = Resolve(configuration, static _ => { });
+        InputOptions input = _services.Bind<InputOptions>(InputSettings.Register, configuration);
 
-        await options.ActionBindings!["Jump"].Should().BeEquivalentTo(expected, StringComparer.Ordinal, CollectionOrdering.Matching);
+        await input.ActionBindings!["Jump"].Should().BeEquivalentTo(expected, StringComparer.Ordinal, CollectionOrdering.Matching);
     }
 
     [Test]
-    public async Task PostConfigureShouldReadAnEmptyListAsNoBinding()
+    public async Task BindShouldReadAnEmptyListAsNoBinding()
     {
         IConfiguration configuration = Json("""{ "input": { "actions": { "Jump": [] } } }""");
 
-        InputOptions options = Resolve(configuration, static _ => { });
+        InputOptions input = _services.Bind<InputOptions>(InputSettings.Register, configuration);
 
-        await options.ActionBindings!["Jump"].Should().BeEmpty();
+        await input.ActionBindings!["Jump"].Should().BeEmpty();
     }
 
     [Test]
-    public async Task PostConfigureShouldKeepANullForTheWarningOfTheActions()
+    public async Task BindShouldKeepANullForTheWarningOfTheActions()
     {
         IConfiguration configuration = Json("""{ "input": { "actions": { "Jump": null } } }""");
         string?[] expected = [null];
 
-        InputOptions options = Resolve(configuration, static _ => { });
+        InputOptions input = _services.Bind<InputOptions>(InputSettings.Register, configuration);
 
-        await options.ActionBindings!["Jump"].Should().BeEquivalentTo(expected, StringComparer.Ordinal, CollectionOrdering.Matching);
+        await input.ActionBindings!["Jump"].Should().BeEquivalentTo(expected, StringComparer.Ordinal, CollectionOrdering.Matching);
     }
 
     [Test]
-    public async Task PostConfigureShouldReadNoActionsWhenTheSectionIsEmpty()
+    public async Task BindShouldReadNoActionsWithoutASetting()
     {
-        InputOptions options = Resolve(Configuration([]), static _ => { });
+        InputOptions input = Bind([]);
 
-        await options.ActionBindings.Should().BeNull();
+        await input.ActionBindings.Should().BeNull();
     }
 
     [Test]
-    public async Task PostConfigureShouldReadAnEmptyMappingsAsNone()
+    public async Task BindShouldReadAnEmptyMappingsPathAsNone()
     {
-        IConfiguration configuration = Configuration(new() { ["input:gamepads:mappingsPath"] = "" });
+        _services.Configure<InputOptions>(static input => input.Gamepads.MappingsPath = "gamepads.txt");
 
-        InputOptions options = Resolve(configuration, static input => input.Gamepads.MappingsPath = "gamepads.txt");
+        InputOptions input = Bind(new() { ["input:gamepads:mappingsPath"] = "" });
 
-        await options.Gamepads.MappingsPath.Should().BeNull();
+        await input.Gamepads.MappingsPath.Should().BeNull();
     }
-
-    private static IConfiguration Configuration(Dictionary<string, string?> values)
-        => new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
     private static IConfiguration Json(string json)
         => new ConfigurationBuilder().AddJsonStream(new MemoryStream(Encoding.UTF8.GetBytes(json))).Build();
 
-    private static InputOptions Resolve(IConfiguration configuration, Action<InputOptions> code)
-    {
-        ServiceCollection services = new();
-
-        services.Configure(code);
-        InputSettings.Register(services, configuration);
-
-        return services.BuildServiceProvider().GetRequiredService<IOptions<InputOptions>>().Value;
-    }
+    private InputOptions Bind(Dictionary<string, string?> settings) => _services.Bind<InputOptions>(InputSettings.Register, settings);
 }

@@ -35,11 +35,13 @@ internal sealed class Vector2ExtensionsTests
     }
 
     [Test]
-    public async Task FromAngleShouldTurnClockwiseFromRight()
+    [Arguments(0f, 5f, 0f)]
+    [Arguments(90f, 0f, 5f)]
+    public async Task FromAngleShouldTurnClockwiseFromRight(float degrees, float expectedX, float expectedY)
     {
-        Vector2 aim = Vector2.FromAngle(Angle.FromDegrees(90f), 5f);
+        Vector2 aim = Vector2.FromAngle(Angle.FromDegrees(degrees), 5f);
 
-        await Vector2.Distance(aim, new Vector2(0f, 5f)).Should().BeLessThan(Tolerance);
+        await Vector2.Distance(aim, new Vector2(expectedX, expectedY)).Should().BeLessThan(Tolerance);
     }
 
     [Test]
@@ -170,7 +172,9 @@ internal sealed class Vector2ExtensionsTests
 
     [Test]
     [Arguments(3.2f, 4f)]
+    [Arguments(2.8f, 4f)]
     [Arguments(3f, 4.2f)]
+    [Arguments(3f, 3.8f)]
     public async Task IsApproximatelyShouldReturnFalseForAVectorOutsideTheTolerance(float x, float y)
     {
         bool result = new Vector2(x, y).IsApproximately(new Vector2(3f, 4f), 0.1f);

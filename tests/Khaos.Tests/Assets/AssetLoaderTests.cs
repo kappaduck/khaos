@@ -161,4 +161,12 @@ internal sealed class AssetLoaderTests : IDisposable
                     .ThrowsExactly<InvalidOperationException>()
                     .WithMessage("The assets are gone: the game has exited.");
     }
+
+    [Test]
+    public async Task LoadShouldThrowForALoaderFromAnotherThread()
+    {
+        await Assert.That(() => OtherThread.Call(() => _assets.Load(Asset.Text(TestAssets.Harbor))))
+                    .ThrowsExactly<InvalidOperationException>()
+                    .WithMessageContaining("one thread");
+    }
 }
