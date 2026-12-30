@@ -3,7 +3,6 @@
 
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
@@ -132,12 +131,5 @@ internal sealed class GraphicsOptionsTests
                     .WithMessageContaining("graphics:maxFrameRate");
     }
 
-    private GraphicsOptions Bind(Dictionary<string, string?> settings)
-    {
-        IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
-        GraphicsSettings.Register(_services, configuration);
-
-        using ServiceProvider services = _services.BuildServiceProvider();
-        return services.GetRequiredService<IOptions<GraphicsOptions>>().Value;
-    }
+    private GraphicsOptions Bind(Dictionary<string, string?> settings) => _services.Bind<GraphicsOptions>(GraphicsSettings.Register, settings);
 }

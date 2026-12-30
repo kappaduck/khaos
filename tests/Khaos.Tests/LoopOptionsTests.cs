@@ -9,158 +9,155 @@ namespace KappaDuck.Khaos.Tests;
 
 internal sealed class LoopOptionsTests
 {
-    [Test]
-    public async Task ValueShouldRunSixtyStepsPerSecondByDefault()
-    {
-        LoopOptions options = Resolve(Configuration([]), static _ => { });
+    private readonly ServiceCollection _services = new();
 
-        await options.FixedRate.Should().BeEqualTo(60);
+    [Test]
+    public async Task FixedRateShouldBe60ByDefault()
+    {
+        LoopOptions loop = Bind([]);
+
+        await loop.FixedRate.Should().BeEqualTo(60);
     }
 
     [Test]
-    public async Task ValueShouldCapAFrameAtAQuarterOfASecondByDefault()
+    public async Task MaxFrameTimeShouldBeAQuarterOfASecondByDefault()
     {
-        LoopOptions options = Resolve(Configuration([]), static _ => { });
+        LoopOptions loop = Bind([]);
 
-        await options.MaxFrameTime.Should().BeEqualTo(TimeSpan.FromSeconds(0.25));
+        await loop.MaxFrameTime.Should().BeEqualTo(TimeSpan.FromSeconds(0.25));
     }
 
     [Test]
-    public async Task ConfigureShouldGiveTheValueWhenTheSectionIsEmpty()
+    public async Task BindShouldKeepTheCodeWithoutASetting()
     {
-        LoopOptions options = Resolve(Configuration([]), static loop => loop.FixedRate = 120);
+        _services.Configure<LoopOptions>(static loop => loop.FixedRate = 120);
 
-        await options.FixedRate.Should().BeEqualTo(120);
+        LoopOptions loop = Bind([]);
+
+        await loop.FixedRate.Should().BeEqualTo(120);
     }
 
     [Test]
-    public async Task PostConfigureShouldKeepTheFixedRateOfTheCodeOverTheSettings()
+    public async Task BindShouldIgnoreAFixedRate()
     {
-        IConfiguration configuration = Configuration(new() { ["loop:fixedRate"] = "30" });
+        _services.Configure<LoopOptions>(static loop => loop.FixedRate = 120);
 
-        LoopOptions options = Resolve(configuration, static loop => loop.FixedRate = 120);
+        LoopOptions loop = Bind(new() { ["loop:fixedRate"] = "30" });
 
-        await options.FixedRate.Should().BeEqualTo(120);
+        await loop.FixedRate.Should().BeEqualTo(120);
     }
 
     [Test]
-    public async Task PostConfigureShouldLetConfigurationReplaceTheMaxFrameTime()
+    public async Task BindShouldWinOverTheMaxFrameTimeOfTheCode()
     {
-        IConfiguration configuration = Configuration(new() { ["loop:maxFrameTime"] = "0.5" });
+        _services.Configure<LoopOptions>(static loop => loop.MaxFrameTime = TimeSpan.FromSeconds(0.1));
 
-        LoopOptions options = Resolve(configuration, static loop => loop.MaxFrameTime = TimeSpan.FromSeconds(0.1));
+        LoopOptions loop = Bind(new() { ["loop:maxFrameTime"] = "0.5" });
 
-        await options.MaxFrameTime.Should().BeEqualTo(TimeSpan.FromSeconds(0.5));
+        await loop.MaxFrameTime.Should().BeEqualTo(TimeSpan.FromSeconds(0.5));
     }
 
     [Test]
-    public async Task PostConfigureShouldIgnoreAFixedRateOnTheCommandLine()
+    public async Task BindShouldIgnoreAFixedRateOnTheCommandLine()
     {
         IConfiguration configuration = new ConfigurationBuilder().AddCommandLine(["--loop:fixedRate", "50"]).Build();
 
-        LoopOptions options = Resolve(configuration, static _ => { });
+        LoopOptions loop = _services.Bind<LoopOptions>(LoopSettings.Register, configuration);
 
-        await options.FixedRate.Should().BeEqualTo(60);
+        await loop.FixedRate.Should().BeEqualTo(60);
     }
 
     [Test]
-    public async Task ValueShouldThrowWhenTheFixedRateIsZero()
+    public async Task BindShouldRefuseAFixedRateOfZero()
     {
-        OptionsValidationException exception = Assert.ThrowsExactly<OptionsValidationException>(() => Resolve(Configuration([]), static loop => loop.FixedRate = 0));
+        _services.Configure<LoopOptions>(static loop => loop.FixedRate = 0);
 
-        await exception.Message.Should().Contain("LoopOptions.FixedRate");
+        await Assert.That(() => Bind([]))
+                    .ThrowsExactly<OptionsValidationException>()
+                    .WithMessageContaining("LoopOptions.FixedRate");
     }
 
     [Test]
-    public async Task ValueShouldThrowWhenTheFixedRateIsAboveOneThousand()
+    public async Task BindShouldRefuseAFixedRateAboveOneThousand()
     {
-        OptionsValidationException exception = Assert.ThrowsExactly<OptionsValidationException>(() => Resolve(Configuration([]), static loop => loop.FixedRate = 1001));
+        _services.Configure<LoopOptions>(static loop => loop.FixedRate = 1001);
 
-        await exception.Message.Should().Contain("LoopOptions.FixedRate");
+        await Assert.That(() => Bind([]))
+                    .ThrowsExactly<OptionsValidationException>()
+                    .WithMessageContaining("LoopOptions.FixedRate");
     }
 
     [Test]
-    public async Task ValueShouldAcceptAFixedRateOfOneThousand()
+    public async Task BindShouldAcceptAFixedRateOfOneThousand()
     {
-        LoopOptions options = Resolve(Configuration([]), static loop => loop.FixedRate = 1000);
+        _services.Configure<LoopOptions>(static loop => loop.FixedRate = 1000);
 
-        await options.FixedRate.Should().BeEqualTo(1000);
+        LoopOptions loop = Bind([]);
+
+        await loop.FixedRate.Should().BeEqualTo(1000);
     }
 
     [Test]
-    public async Task ValueShouldThrowWhenTheMaxFrameTimeIsShorterThanAStep()
+    public async Task BindShouldRefuseAMaxFrameTimeShorterThanAStep()
     {
-        OptionsValidationException exception = Assert.ThrowsExactly<OptionsValidationException>(() => Resolve(Configuration([]), static loop => loop.MaxFrameTime = TimeSpan.FromSeconds(0.01)));
+        _services.Configure<LoopOptions>(static loop => loop.MaxFrameTime = TimeSpan.FromSeconds(0.01));
 
-        await exception.Message.Should().Contain("loop:maxFrameTime");
+        await Assert.That(() => Bind([]))
+                    .ThrowsExactly<OptionsValidationException>()
+                    .WithMessageContaining("loop:maxFrameTime");
     }
 
     [Test]
-    public async Task ValueShouldThrowWhenTheMaxFrameTimeIsLongerThanASecond()
+    public async Task BindShouldRefuseAMaxFrameTimeLongerThanASecond()
     {
-        IConfiguration configuration = Configuration(new() { ["loop:maxFrameTime"] = "2" });
-
-        OptionsValidationException exception = Assert.ThrowsExactly<OptionsValidationException>(() => Resolve(configuration, static _ => { }));
-
-        await exception.Message.Should().Contain("loop:maxFrameTime");
+        await Assert.That(() => Bind(new() { ["loop:maxFrameTime"] = "2" }))
+                    .ThrowsExactly<OptionsValidationException>()
+                    .WithMessageContaining("loop:maxFrameTime");
     }
 
     [Test]
-    public async Task ValueShouldThrowWhenTheMaxFrameTimeIsNotANumber()
+    [Arguments("NaN")]
+    [Arguments("soon")]
+    public async Task BindShouldRefuseAMaxFrameTimeThatIsNotANumber(string value)
     {
-        IConfiguration configuration = Configuration(new() { ["loop:maxFrameTime"] = "NaN" });
-
-        OptionsValidationException exception = Assert.ThrowsExactly<OptionsValidationException>(() => Resolve(configuration, static _ => { }));
-
-        await exception.Message.Should().Contain("loop:maxFrameTime");
+        await Assert.That(() => Bind(new() { ["loop:maxFrameTime"] = value }))
+                    .ThrowsExactly<OptionsValidationException>()
+                    .WithMessageContaining("loop:maxFrameTime");
     }
 
     [Test]
-    public async Task ValueShouldThrowWhenTheMaxFrameTimeIsInfinite()
+    public async Task BindShouldRefuseAnInfiniteMaxFrameTime()
     {
-        IConfiguration configuration = Configuration(new() { ["loop:maxFrameTime"] = "Infinity" });
-
-        OptionsValidationException exception = Assert.ThrowsExactly<OptionsValidationException>(() => Resolve(configuration, static _ => { }));
-
-        await exception.Message.Should().Contain("loop:maxFrameTime");
+        await Assert.That(() => Bind(new() { ["loop:maxFrameTime"] = "Infinity" }))
+                    .ThrowsExactly<OptionsValidationException>()
+                    .WithMessageContaining("loop:maxFrameTime");
     }
 
     [Test]
-    public async Task ValueShouldPauseWhenMinimizedByDefault()
+    public async Task PauseWhenMinimizedShouldBeTrueByDefault()
     {
-        LoopOptions options = Resolve(Configuration([]), static _ => { });
+        LoopOptions loop = Bind([]);
 
-        await options.PauseWhenMinimized.Should().BeTrue();
+        await loop.PauseWhenMinimized.Should().BeTrue();
     }
 
     [Test]
-    public async Task PostConfigureShouldLetConfigurationTurnOffThePauseWhenMinimized()
+    public async Task BindShouldTurnOffThePauseWhenMinimized()
     {
-        IConfiguration configuration = Configuration(new() { ["loop:pauseWhenMinimized"] = "false" });
+        LoopOptions loop = Bind(new() { ["loop:pauseWhenMinimized"] = "false" });
 
-        LoopOptions options = Resolve(configuration, static _ => { });
-
-        await options.PauseWhenMinimized.Should().BeFalse();
+        await loop.PauseWhenMinimized.Should().BeFalse();
     }
 
     [Test]
-    public async Task PostConfigureShouldKeepThePauseTheCodeSetsWhenTheSectionIsEmpty()
+    public async Task BindShouldKeepThePauseOfTheCode()
     {
-        LoopOptions options = Resolve(Configuration([]), static loop => loop.PauseWhenMinimized = false);
+        _services.Configure<LoopOptions>(static loop => loop.PauseWhenMinimized = false);
 
-        await options.PauseWhenMinimized.Should().BeFalse();
+        LoopOptions loop = Bind([]);
+
+        await loop.PauseWhenMinimized.Should().BeFalse();
     }
 
-    private static IConfiguration Configuration(Dictionary<string, string?> values)
-        => new ConfigurationBuilder().AddInMemoryCollection(values).Build();
-
-    private static LoopOptions Resolve(IConfiguration configuration, Action<LoopOptions> code)
-    {
-        ServiceCollection services = new();
-
-        services.Configure(code);
-        LoopSettings.Register(services, configuration);
-
-        return services.BuildServiceProvider().GetRequiredService<IOptions<LoopOptions>>().Value;
-    }
+    private LoopOptions Bind(Dictionary<string, string?> settings) => _services.Bind<LoopOptions>(LoopSettings.Register, settings);
 }
