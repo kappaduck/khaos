@@ -20,6 +20,12 @@
       href: khaos005.md
     - name: KHAOS006
       href: khaos006.md
+    - name: KHAOS008
+      href: khaos008.md
+    - name: KHAOS009
+      href: khaos009.md
+    - name: KHAOS010
+      href: khaos010.md
     - name: KHAOS012
       href: khaos012.md
     - name: KHAOS013
@@ -42,6 +48,8 @@
       href: khaos004.md
     - name: KHAOS007
       href: khaos007.md
+    - name: KHAOS011
+      href: khaos011.md
     - name: KHAOS016
       href: khaos016.md
     - name: KHAOS017
@@ -52,6 +60,7 @@
       href: khaos023.md
     - name: KHAOS025
       href: khaos025.md
+
 - name: Code suggestions
   items:
     - name: KHAOS024
