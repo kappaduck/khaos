@@ -344,6 +344,36 @@ internal sealed partial class RectTests
     }
 
     [Test]
+    [Arguments(0f, 5f)]
+    [Arguments(5f, 0f)]
+    [Arguments(-2f, 5f)]
+    [Arguments(5f, -2f)]
+    public async Task ARectWithoutAnAreaShouldNotIntersectTheOneAroundIt(float width, float height)
+    {
+        Rect rect = new(0f, 0f, 10f, 10f);
+        Rect flat = new(5f, 5f, width, height);
+
+        bool intersects = flat.Intersects(rect);
+
+        await intersects.Should().BeFalse();
+    }
+
+    [Test]
+    [Arguments(0f, 5f)]
+    [Arguments(5f, 0f)]
+    [Arguments(-2f, 5f)]
+    [Arguments(5f, -2f)]
+    public async Task ARectShouldNotIntersectOneWithoutAnAreaInsideIt(float width, float height)
+    {
+        Rect rect = new(0f, 0f, 10f, 10f);
+        Rect flat = new(5f, 5f, width, height);
+
+        bool intersects = rect.Intersects(flat);
+
+        await intersects.Should().BeFalse();
+    }
+
+    [Test]
     public async Task OverlappingRectsShouldIntersect()
     {
         Rect left = new(0f, 0f, 10f, 10f);

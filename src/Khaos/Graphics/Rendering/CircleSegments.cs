@@ -16,7 +16,7 @@ internal static class CircleSegments
         if (float.IsNaN(radiusInPixels) || radiusInPixels <= LargestGapInPixels)
             return Minimum;
 
-        float needed = MathF.PI / MathF.Acos(1f - (LargestGapInPixels / radiusInPixels));
+        float needed = MathF.PI * MathF.Sqrt(radiusInPixels / (2f * LargestGapInPixels));
 
         if (needed >= Maximum)
             return Maximum;

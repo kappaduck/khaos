@@ -17,7 +17,9 @@ namespace KappaDuck.Khaos.Graphics.Shapes;
 public sealed class PolygonShape : Shape
 {
     private int[] _fill = [];
+    private int[] _hollows = [];
     private Point[] _inner = [];
+    private Vector2[] _moves = [];
     private Point[] _points = [];
     private int[] _remaining = [];
 
@@ -66,7 +68,9 @@ public sealed class PolygonShape : Shape
             if (value.Length != _points.Length)
             {
                 _points = new Point[value.Length];
+                _hollows = new int[value.Length];
                 _inner = new Point[value.Length];
+                _moves = new Vector2[value.Length];
                 _remaining = new int[value.Length];
                 _fill = new int[PolygonGeometry.FillIndices(value.Length)];
             }
@@ -84,8 +88,13 @@ public sealed class PolygonShape : Shape
         if (_mustCut || Outline != _thickness)
             Cut();
 
-        if (_inside != 0)
-            triangles.AddPolygon(_inner, _fill, new SDL_FColor(FillColor));
+        if (_inside == 0)
+            return;
+
+        if (Outline > 0f)
+            triangles.Reserve(_points.Length + ShapeGeometry.PolygonOutlineVertices(_points.Length), _fill.Length + ShapeGeometry.PolygonOutlineIndices(_points.Length));
+
+        triangles.AddPolygon(_inner, _fill, new SDL_FColor(FillColor));
     }
 
     private protected override void BuildOutline(TriangleBuffer triangles, float pixelsPerUnit)
@@ -104,8 +113,8 @@ public sealed class PolygonShape : Shape
             return;
 
         _bounds = PolygonGeometry.BoundsOf(_points);
-        PolygonGeometry.Inset(_points, _inside, Outline, _inner);
-        PolygonGeometry.Triangulate(_inner, _inside, _fill, _remaining);
+        PolygonGeometry.Inset(_points, _inside, Outline, _inner, _moves, _hollows);
+        PolygonGeometry.Triangulate(_inner, _inside, _fill, _remaining, _hollows);
     }
 
     private static Point[] CornersAround(float radius, int sides)

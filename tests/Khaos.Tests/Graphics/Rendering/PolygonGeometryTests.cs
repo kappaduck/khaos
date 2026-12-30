@@ -57,7 +57,7 @@ internal sealed class PolygonGeometryTests
     {
         Point[] inner = new Point[4];
 
-        PolygonGeometry.Inset(_square, 1, 2f, inner);
+        PolygonGeometry.Inset(_square, 1, 2f, inner, new Vector2[4], new int[4]);
 
         await inner.Should().BeEquivalentTo([new Point(2f, 2f), new Point(8f, 2f), new Point(8f, 8f), new Point(2f, 8f)], EqualityComparer<Point>.Default, CollectionOrdering.Matching);
     }
@@ -68,7 +68,7 @@ internal sealed class PolygonGeometryTests
         Point[] square = [.. _square.Reverse()];
         Point[] inner = new Point[4];
 
-        PolygonGeometry.Inset(square, -1, 2f, inner);
+        PolygonGeometry.Inset(square, -1, 2f, inner, new Vector2[4], new int[4]);
 
         await inner.Should().BeEquivalentTo([new Point(2f, 8f), new Point(8f, 8f), new Point(8f, 2f), new Point(2f, 2f)], EqualityComparer<Point>.Default, CollectionOrdering.Matching);
     }
@@ -78,7 +78,7 @@ internal sealed class PolygonGeometryTests
     {
         Point[] inner = new Point[4];
 
-        PolygonGeometry.Inset(_square, 1, 100f, inner);
+        PolygonGeometry.Inset(_square, 1, 100f, inner, new Vector2[4], new int[4]);
 
         await inner.All(static point => Point.Distance(point, new Point(5f, 5f)) < 0.01f).Should().BeTrue();
     }
@@ -88,7 +88,7 @@ internal sealed class PolygonGeometryTests
     {
         Point[] inner = new Point[6];
 
-        PolygonGeometry.Inset(_hourglass, 1, 100f, inner);
+        PolygonGeometry.Inset(_hourglass, 1, 100f, inner, new Vector2[6], new int[6]);
 
         await Point.Distance(inner[2], inner[5]).Should().BeLessThan(0.01f);
     }
@@ -99,7 +99,7 @@ internal sealed class PolygonGeometryTests
         Point[] notched = [new(0f, 0f), new(20f, 0f), new(40f, 0f), new(40f, 20f), new(22f, 20f), new(20f, 6f), new(18f, 20f), new(0f, 20f)];
         Point[] inner = new Point[8];
 
-        PolygonGeometry.Inset(notched, 1, 100f, inner);
+        PolygonGeometry.Inset(notched, 1, 100f, inner, new Vector2[8], new int[8]);
 
         await MathF.Abs(inner[5].Y - inner[0].Y).Should().BeLessThan(0.01f);
     }
@@ -110,7 +110,7 @@ internal sealed class PolygonGeometryTests
         Point[] closed = [.. _square, _square[0]];
         Point[] inner = new Point[5];
 
-        PolygonGeometry.Inset(closed, 1, 2f, inner);
+        PolygonGeometry.Inset(closed, 1, 2f, inner, new Vector2[5], new int[5]);
 
         await inner[0].Should().BeEqualTo(new Point(2f, 2f));
         await inner[4].Should().BeEqualTo(new Point(2f, 2f));
@@ -121,7 +121,7 @@ internal sealed class PolygonGeometryTests
     {
         Point[] inner = new Point[4];
 
-        PolygonGeometry.Inset(_arrow, 1, 0f, inner);
+        PolygonGeometry.Inset(_arrow, 1, 0f, inner, new Vector2[4], new int[4]);
 
         await inner.Should().BeEquivalentTo(_arrow, EqualityComparer<Point>.Default, CollectionOrdering.Matching);
     }
@@ -132,7 +132,7 @@ internal sealed class PolygonGeometryTests
         Point[] folded = [new(0f, 0f), new(10f, 0f), new(20f, 0f), new(10f, 0f), new(10f, 10f)];
         Point[] inner = new Point[5];
 
-        PolygonGeometry.Inset(folded, 1, 2f, inner);
+        PolygonGeometry.Inset(folded, 1, 2f, inner, new Vector2[5], new int[5]);
 
         await inner.All(static point => float.IsFinite(point.X) && float.IsFinite(point.Y)).Should().BeTrue();
     }
@@ -144,7 +144,7 @@ internal sealed class PolygonGeometryTests
         int inside = PolygonGeometry.InsideOf(points);
         int[] indices = new int[PolygonGeometry.FillIndices(points.Length)];
 
-        PolygonGeometry.Triangulate(points, inside, indices, new int[points.Length]);
+        PolygonGeometry.Triangulate(points, inside, indices, new int[points.Length], new int[points.Length]);
 
         await MathF.Abs(AreaOf(points, indices, inside, out float smallest) - MathF.Abs(AreaOf(points))).Should().BeLessThan(Tolerance);
         await smallest.Should().BeGreaterThanOrEqualTo(0f);
@@ -158,8 +158,8 @@ internal sealed class PolygonGeometryTests
         int[] indices = new int[PolygonGeometry.FillIndices(points.Length)];
         Point[] inner = new Point[points.Length];
 
-        PolygonGeometry.Inset(points, inside, 1000f, inner);
-        PolygonGeometry.Triangulate(inner, inside, indices, new int[points.Length]);
+        PolygonGeometry.Inset(points, inside, 1000f, inner, new Vector2[points.Length], new int[points.Length]);
+        PolygonGeometry.Triangulate(inner, inside, indices, new int[points.Length], new int[points.Length]);
 
         await MathF.Abs(AreaOf(inner, indices, inside, out float smallest) - MathF.Abs(AreaOf(inner))).Should().BeLessThan(0.01f);
         await smallest.Should().BeGreaterThanOrEqualTo(-Tolerance);
@@ -171,7 +171,7 @@ internal sealed class PolygonGeometryTests
         Point[] crossed = [new(0f, 0f), new(10f, 10f), new(10f, 0f), new(0f, 12f)];
         int[] indices = new int[PolygonGeometry.FillIndices(4)];
 
-        PolygonGeometry.Triangulate(crossed, PolygonGeometry.InsideOf(crossed), indices, new int[4]);
+        PolygonGeometry.Triangulate(crossed, PolygonGeometry.InsideOf(crossed), indices, new int[4], new int[4]);
 
         await indices.All(static index => index is >= 0 and < 4).Should().BeTrue();
     }

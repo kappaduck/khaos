@@ -37,6 +37,6 @@ internal sealed class InputActionSetAttributeTests
     private sealed class AssemblyWithTwoSets : Assembly
     {
         public override object[] GetCustomAttributes(Type attributeType, bool inherit)
-            => new TestInputActionsAttribute[] { new(), new() };
+            => (TestInputActionsAttribute[])[new(), new()];
     }
 }

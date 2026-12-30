@@ -51,8 +51,15 @@ public sealed class CircleShape : Shape
 
     private protected override void BuildFill(TriangleBuffer triangles, float pixelsPerUnit)
     {
-        if (ShapeGeometry.CanBeSeen(Radius))
-            triangles.AddDisc(Point.Zero, MathF.Max(Radius - Outline, 0f), CircleSegments.For(Radius * pixelsPerUnit), new SDL_FColor(FillColor));
+        if (!ShapeGeometry.CanBeSeen(Radius))
+            return;
+
+        int segments = CircleSegments.For(Radius * pixelsPerUnit);
+
+        if (Outline > 0f)
+            triangles.Reserve(ShapeGeometry.DiscVertices(segments) + ShapeGeometry.RingVertices(segments), ShapeGeometry.DiscIndices(segments) + ShapeGeometry.RingIndices(segments));
+
+        triangles.AddDisc(Point.Zero, MathF.Max(Radius - Outline, 0f), segments, new SDL_FColor(FillColor));
     }
 
     private protected override void BuildOutline(TriangleBuffer triangles, float pixelsPerUnit)

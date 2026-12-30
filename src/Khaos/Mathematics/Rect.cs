@@ -455,8 +455,10 @@ public readonly struct Rect(float x, float y, float width, float height) :
     /// <returns><see langword="true"/> if the rectangles intersect; otherwise, <see langword="false"/>.</returns>
     public bool Intersects(Rect other)
     {
-        return MathF.Min(Right, other.Right) > MathF.Max(Left, other.Left)
-            && MathF.Min(Bottom, other.Bottom) > MathF.Max(Top, other.Top);
+        return Left < other.Right && other.Left < Right
+            && Top < other.Bottom && other.Top < Bottom
+            && Left < Right && Top < Bottom
+            && other.Left < other.Right && other.Top < other.Bottom;
     }
 
     /// <summary>
