@@ -116,6 +116,30 @@ internal sealed class Game2DTests
     }
 
     [Test]
+    public async Task ActionsShouldThrowBeforeTheGameStarts()
+    {
+        await Assert.That(() => _game.Actions)
+                    .ThrowsExactly<InvalidOperationException>()
+                    .WithMessage("The game is still being created, so Actions is not ready yet. Use it from Initialize or later.");
+    }
+
+    [Test]
+    public async Task PlayersShouldThrowBeforeTheGameStarts()
+    {
+        await Assert.That(() => _game.Players.Length)
+                    .ThrowsExactly<InvalidOperationException>()
+                    .WithMessage("The game is still being created, so Players is not ready yet. Use it from Initialize or later.");
+    }
+
+    [Test]
+    public async Task AttachShouldGiveTheActions()
+    {
+        _game.Attach(_context);
+
+        await _game.Actions.Should().BeSameReferenceAs(_input.Actions);
+    }
+
+    [Test]
     public async Task AttachShouldGiveTheAssets()
     {
         _game.Attach(_context);
@@ -153,6 +177,16 @@ internal sealed class Game2DTests
         _game.Attach(_context);
 
         await _game.Mouse.Should().BeSameReferenceAs(_input.Mouse);
+    }
+
+    [Test]
+    public async Task AttachShouldGiveThePlayers()
+    {
+        _game.Attach(_context);
+
+        PlayerInput player = _game.Players[1];
+
+        await player.Should().BeSameReferenceAs(_input.Players[1]);
     }
 
     [Test]
