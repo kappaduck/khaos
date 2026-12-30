@@ -77,7 +77,7 @@ internal sealed class KhaosFrameworkTests
 
             public sealed class MeadowGame : Game2D
             {
-                public MeadowGame(AssetLibrary a, GameClock b, Keyboard c, Mouse d, Window e, Color grass) : base(800, 600)
+                public MeadowGame(InputActions a, AssetLibrary b, GameClock c, GamepadSeats d, Keyboard e, Mouse f, Window g, Color grass) : base(800, 600)
                 {
                     Background = grass;
                 }
@@ -90,7 +90,7 @@ internal sealed class KhaosFrameworkTests
 
         AnalyzerResult result = await AnalyzerRunner<RedundantServiceAnalyzer>.RunAsync(KhaosFramework.Compile(game));
 
-        await result.Ids.Should().BeEqualTo("KHAOS007, KHAOS007, KHAOS007, KHAOS007, KHAOS007");
+        await result.Ids.Should().BeEqualTo("KHAOS007, KHAOS007, KHAOS007, KHAOS007, KHAOS007, KHAOS007, KHAOS007");
     }
 
     [Test]
