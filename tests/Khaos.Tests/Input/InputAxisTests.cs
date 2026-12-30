@@ -193,6 +193,38 @@ internal sealed class InputAxisTests
     }
 
     [Test]
+    public async Task ValueOfAPlayerShouldReadTheGamepadOfItsSeatOnly()
+    {
+        _input.Connect(0);
+        _input.Connect(1);
+        _input.Push(0, GamepadAxis.LeftX, 1f);
+
+        float value = _input.Table.Players[1].Actions.Axis(TestInput.Turn).Value;
+
+        await value.Should().BeZero();
+    }
+
+    [Test]
+    public async Task ValueOfPlayerZeroShouldReadTheKeyboard()
+    {
+        _input.Press(Scancode.D);
+
+        float value = _input.Table.Players[0].Actions.Axis(TestInput.Turn).Value;
+
+        await value.Should().BeEqualTo(1f);
+    }
+
+    [Test]
+    public async Task ValueOfAnotherPlayerShouldNotReadTheKeyboard()
+    {
+        _input.Press(Scancode.D);
+
+        float value = _input.Table.Players[1].Actions.Axis(TestInput.Turn).Value;
+
+        await value.Should().BeZero();
+    }
+
+    [Test]
     public async Task RebindShouldRefuseABindingThatIsNotAnAxis()
     {
         InputAxis turn = Turn;

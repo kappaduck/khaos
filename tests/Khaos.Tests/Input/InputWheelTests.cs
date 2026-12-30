@@ -119,4 +119,25 @@ internal sealed class InputWheelTests
 
         await down.Should().BeFalse();
     }
+
+    [Test]
+    public async Task WasPressedOfThePlayerWithTheKeyboardShouldSeeTheWheel()
+    {
+        _input.Table.Players[1].TakeKeyboard();
+        _input.Scroll(1f);
+
+        bool pressed = _input.Table.Players[1].Actions.Button(TestInput.Jump).WasPressed;
+
+        await pressed.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task WasPressedOfAnotherPlayerShouldNotSeeTheWheel()
+    {
+        _input.Scroll(1f);
+
+        bool pressed = _input.Table.Players[1].Actions.Button(TestInput.Jump).WasPressed;
+
+        await pressed.Should().BeFalse();
+    }
 }

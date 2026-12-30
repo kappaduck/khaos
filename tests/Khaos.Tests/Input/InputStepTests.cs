@@ -229,6 +229,17 @@ internal sealed class InputStepTests
     }
 
     [Test]
+    public async Task StepOfAPlayerShouldFollowItsGamepad()
+    {
+        _input.Connect(1);
+        _input.Push(1, GamepadAxis.LeftY, 1f);
+
+        InputStep step = _input.Table.Players[1].Actions.Stick(TestInput.Move).Step;
+
+        await step.Should().BeEqualTo(new InputStep(0, 1));
+    }
+
+    [Test]
     public async Task StepEveryShouldGoAtOnce()
     {
         _input.Press(Scancode.D);

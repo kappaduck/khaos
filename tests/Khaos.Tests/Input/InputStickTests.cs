@@ -133,6 +133,37 @@ internal sealed class InputStickTests
     }
 
     [Test]
+    public async Task ValueOfPlayerZeroShouldReadTheKeyboard()
+    {
+        _input.Press(Scancode.D);
+
+        Vector2 value = _input.Table.Players[0].Actions.Stick(TestInput.Move).Value;
+
+        await value.Should().BeEqualTo(Vector2.UnitX);
+    }
+
+    [Test]
+    public async Task ValueOfAnotherPlayerShouldNotReadTheKeyboard()
+    {
+        _input.Press(Scancode.D);
+
+        Vector2 value = _input.Table.Players[1].Actions.Stick(TestInput.Move).Value;
+
+        await value.Should().BeEqualTo(Vector2.Zero);
+    }
+
+    [Test]
+    public async Task ValueOfAPlayerShouldReadTheGamepadOfItsSeat()
+    {
+        _input.Connect(3);
+        _input.Push(3, GamepadAxis.LeftX, -1f);
+
+        Vector2 value = _input.Table.Players[3].Actions.Stick(TestInput.Move).Value;
+
+        await value.Should().BeEqualTo(-Vector2.UnitX);
+    }
+
+    [Test]
     public async Task RebindShouldRefuseABindingThatIsNotAStick()
     {
         InputStick move = Move;

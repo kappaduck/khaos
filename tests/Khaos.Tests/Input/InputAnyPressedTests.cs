@@ -127,4 +127,37 @@ internal sealed class InputAnyPressedTests
 
         await pressed.Should().BeFalse();
     }
+
+    [Test]
+    public async Task AnyPressedOfAPlayerShouldSeeItsGamepad()
+    {
+        _input.Connect(1);
+        _input.Press(1, GamepadButton.Start);
+
+        bool pressed = _input.Table.Players[1].Actions.AnyPressed;
+
+        await pressed.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task AnyPressedOfAPlayerShouldNotSeeTheGamepadOfAnother()
+    {
+        _input.Connect(1);
+        _input.Press(1, GamepadButton.Start);
+
+        bool pressed = _input.Table.Players[2].Actions.AnyPressed;
+
+        await pressed.Should().BeFalse();
+    }
+
+    [Test]
+    public async Task AnyPressedShouldFollowTheKeyboard()
+    {
+        _input.Table.Players[1].TakeKeyboard();
+        _input.Press(Scancode.F5);
+
+        bool pressed = _input.Table.Players[1].Actions.AnyPressed;
+
+        await pressed.Should().BeTrue();
+    }
 }

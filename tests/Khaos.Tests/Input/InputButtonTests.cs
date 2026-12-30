@@ -466,6 +466,17 @@ internal sealed class InputButtonTests
     }
 
     [Test]
+    public async Task RebindShouldChangeTheBindingsOfEveryPlayer()
+    {
+        InputBinding[] expected = [Scancode.Up];
+        Jump.Rebind(Scancode.Up);
+
+        InputBinding[] bindings = _input.Table.Players[2].Actions.Button(TestInput.Jump).Bindings.ToArray();
+
+        await bindings.Should().BeEquivalentTo(expected, EqualityComparer<InputBinding>.Default, CollectionOrdering.Matching);
+    }
+
+    [Test]
     public async Task ResetBindingsShouldGiveBackTheBindingsTheGameStartedWith()
     {
         InputBinding[] expected = [Scancode.Space, GamepadButton.South];

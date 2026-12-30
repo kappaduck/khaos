@@ -156,6 +156,20 @@ internal sealed class InputHeldForTests
     }
 
     [Test]
+    public async Task HeldForOfAPlayerShouldCountItsOwnPress()
+    {
+        _input.Connect(1);
+        _input.Press(1, GamepadButton.South);
+
+        _input.BeginFrame(Quarter);
+        Frame();
+
+        float held = _input.Table.Players[1].Actions.Button(TestInput.Jump).HeldFor;
+
+        await held.Should().BeEqualTo(Quarter);
+    }
+
+    [Test]
     public async Task HeldForShouldStartAtZeroForAPressThatAPauseForgot()
     {
         _input.Press(Scancode.Space);

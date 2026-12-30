@@ -18,6 +18,7 @@ internal sealed class InputActionTable
 
     private readonly InputActionIndex _index = new();
     private readonly InputActionReader _reader;
+    private readonly PlayerInput[] _players = new PlayerInput[InputSlots.Seats];
     private readonly InputActionKind[] _kinds;
     private readonly string[] _names;
     private readonly ulong[] _down = new ulong[InputSlots.Count];
@@ -57,6 +58,9 @@ internal sealed class InputActionTable
         _steps = new StickSteps(InputSlots.Count, BitOperations.PopCount(_sticks));
         Everyone = new InputActions(this, InputSlots.Everyone);
 
+        for (int seat = 0; seat < _players.Length; seat++)
+            _players[seat] = new PlayerInput(this, gamepads[seat]);
+
         _index.Rebuild(_bindings);
     }
 
@@ -65,6 +69,10 @@ internal sealed class InputActionTable
     internal InputActions Everyone { get; }
 
     internal int KeyboardSeat => _reader.KeyboardSeat;
+
+    internal IReadOnlyList<PlayerInput> PlayerList => field ??= Array.AsReadOnly(_players);
+
+    internal ReadOnlySpan<PlayerInput> Players => _players;
 
     private ulong AllActions => Count == MaxActions ? ulong.MaxValue : (1UL << Count) - 1;
 
