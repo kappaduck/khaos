@@ -17,7 +17,7 @@ internal sealed class EnumNames
         object value = argument.Value!;
 
         if (!_names.TryGetValue(type, out EnumName names))
-            _names[type] = (type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), MembersOf(type));
+            _names[type] = names = (type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), MembersOf(type));
 
         return names.Members.TryGetValue(value, out string? member)
             ? $"{names.Type}.{member}"

@@ -4,6 +4,7 @@
 using KappaDuck.Khaos.Analyzers.Assets;
 using KappaDuck.Khaos.Analyzers.Events;
 using KappaDuck.Khaos.Analyzers.Hosting;
+using KappaDuck.Khaos.Analyzers.Input;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -37,6 +38,32 @@ internal sealed class KhaosFrameworkTests
             protected override void Initialize() => _ = Assets.Load(Assets.Sprites.Duck);
 
             protected override void Draw(Canvas canvas, KappaDuck.Khaos.Frame frame) => canvas.Draw(Assets.Load(Assets.Ball), Bounds.Center);
+        }
+        """;
+
+    private const string Controls = """
+        using KappaDuck.Khaos.Input;
+
+        namespace Meadow;
+
+        [InputActions]
+        public enum Controls
+        {
+            [Stick(Scancode.A, Scancode.D, Scancode.W, Scancode.S)]
+            [Stick(GamepadStick.Left)]
+            Move,
+
+            [Axis(Scancode.Q, Scancode.E)]
+            Turn,
+
+            [Button(Scancode.Space, GamepadButton.South)]
+            Jump,
+
+            [Button(Scancode.Tab, Scancode.Backspace)]
+            Back,
+
+            [Button(Scancode.Space, Scancode.Enter, GamepadButton.East)]
+            Confirm,
         }
         """;
 
@@ -189,6 +216,56 @@ internal sealed class KhaosFrameworkTests
         AnalyzerResult result = await AnalyzerRunner<AssetPathAnalyzer>.RunAsync(new ListedFiles("assets/duck.png"), KhaosFramework.Compile(usage));
 
         await result.Ids.Should().BeEqualTo("KHAOS025, KHAOS025");
+    }
+
+    [Test]
+    public async Task InputActionsGeneratorShouldWriteCodeThatCompilesAgainstTheKhaosFramework()
+    {
+        GeneratorResult result = GeneratorRunner<InputActionsGenerator>.Run(KhaosFramework.Compile(Controls));
+
+        await result.CompilationErrors.Should().BeEmpty();
+    }
+
+    [Test]
+    public async Task InputActionsAnalyzerShouldReportKHAOS008OnASecondEnumOfTheKhaosFramework()
+    {
+        const string menu = """
+            using KappaDuck.Khaos.Input;
+
+            namespace Meadow;
+
+            [InputActions]
+            public enum MenuControls
+            {
+                [Button(Scancode.Enter)]
+                Confirm,
+            }
+            """;
+
+        AnalyzerResult result = await AnalyzerRunner<InputActionsAnalyzer>.RunAsync(KhaosFramework.Compile(Controls, menu));
+
+        await result.Ids.Should().BeEqualTo("KHAOS008");
+    }
+
+    [Test]
+    public async Task InputActionsAnalyzerShouldReportKHAOS011OnANameOfTheRealInputActions()
+    {
+        const string controls = """
+            using KappaDuck.Khaos.Input;
+
+            namespace Meadow;
+
+            [InputActions]
+            public enum Controls
+            {
+                [Stick(GamepadStick.Left)]
+                Stick,
+            }
+            """;
+
+        AnalyzerResult result = await AnalyzerRunner<InputActionsAnalyzer>.RunAsync(KhaosFramework.Compile(controls));
+
+        await result.Ids.Should().BeEqualTo("KHAOS011");
     }
 
     [Test]
