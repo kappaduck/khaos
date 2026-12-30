@@ -28,9 +28,15 @@ internal static class PolygonGeometry
 
     internal static int FillIndices(int points) => Math.Max(points - 2, 0) * TriangleIndices;
 
-    internal static void Inset(ReadOnlySpan<Point> points, int inside, float thickness, Span<Point> inner)
+    internal static void Inset(ReadOnlySpan<Point> points, int inside, float thickness, Span<Point> inner, Span<Vector2> moves, Span<int> hollows)
     {
-        float inset = thickness > 0f ? MathF.Min(thickness, LargestInset(points, inside) * JustBeforeItCloses) : 0f;
+        float inset = 0f;
+
+        if (thickness > 0f)
+        {
+            hollows = hollows[..MeasureCorners(points, inside, moves, hollows)];
+            inset = MathF.Min(thickness, LargestInset(points, inside, moves, hollows) * JustBeforeItCloses);
+        }
 
         if (!(inset > 0f))
         {
@@ -39,7 +45,7 @@ internal static class PolygonGeometry
         }
 
         for (int i = 0; i < points.Length; i++)
-            inner[i] = points[i] + (CornerMove(points, i, inside) * inset);
+            inner[i] = points[i] + (moves[i] * inset);
     }
 
     internal static int InsideOf(ReadOnlySpan<Point> points)
@@ -52,8 +58,10 @@ internal static class PolygonGeometry
         return float.IsFinite(area) ? MathF.Sign(area) : 0;
     }
 
-    internal static void Triangulate(ReadOnlySpan<Point> points, int inside, Span<int> indices, Span<int> remaining)
+    internal static void Triangulate(ReadOnlySpan<Point> points, int inside, Span<int> indices, Span<int> remaining, Span<int> hollows)
     {
+        hollows = hollows[..FindHollows(points, inside, hollows)];
+
         for (int i = 0; i < points.Length; i++)
             remaining[i] = i;
 
@@ -66,7 +74,7 @@ internal static class PolygonGeometry
             corner %= remaining.Length;
             bool sidesCross = skipped == remaining.Length;
 
-            if (!sidesCross && !CanBeCut(points, remaining, corner, inside))
+            if (!sidesCross && !CanBeCut(points, remaining, hollows, corner, inside))
             {
                 corner++;
                 skipped++;
@@ -84,7 +92,23 @@ internal static class PolygonGeometry
         }
     }
 
-    private static float LargestInset(ReadOnlySpan<Point> points, int inside)
+    private static int MeasureCorners(ReadOnlySpan<Point> points, int inside, Span<Vector2> moves, Span<int> hollows)
+    {
+        int count = 0;
+
+        for (int corner = 0; corner < points.Length; corner++)
+        {
+            (Vector2 before, Vector2 after) = SidesOf(points, corner);
+            moves[corner] = CornerMove(before, after, inside);
+
+            if (Vector2.Cross(before, after) * inside < 0f)
+                hollows[count++] = corner;
+        }
+
+        return count;
+    }
+
+    private static float LargestInset(ReadOnlySpan<Point> points, int inside, ReadOnlySpan<Vector2> moves, ReadOnlySpan<int> hollows)
     {
         float largest = float.PositiveInfinity;
 
@@ -99,8 +123,9 @@ internal static class PolygonGeometry
 
             along /= length;
 
-            Vector2 startMove = CornerMove(points, side, inside);
-            Vector2 endMove = CornerMove(points, end, inside);
+            Vector2 toInside = along.PerpendicularClockwise * inside;
+            Vector2 startMove = moves[side];
+            Vector2 endMove = moves[end];
 
             if (!float.IsFinite(startMove.X + startMove.Y))
                 return 0f;
@@ -110,13 +135,12 @@ internal static class PolygonGeometry
             if (shrink > 0f)
                 largest = MathF.Min(largest, length / shrink);
 
-            for (int corner = 0; corner < points.Length; corner++)
+            foreach (int corner in hollows)
             {
-                if (points[corner] == points[side] || points[corner] == points[end] || !IsHollow(points, corner, inside))
+                if (points[corner] == points[side] || points[corner] == points[end])
                     continue;
 
-                Vector2 move = CornerMove(points, corner, inside);
-                Vector2 toInside = along.PerpendicularClockwise * inside;
+                Vector2 move = moves[corner];
                 float distance = Vector2.Dot(points[corner] - points[side], toInside);
                 float met = distance / (1f - Vector2.Dot(move, toInside));
 
@@ -134,20 +158,12 @@ internal static class PolygonGeometry
         return largest;
     }
 
-    private static Vector2 CornerMove(ReadOnlySpan<Point> points, int corner, int inside)
+    private static Vector2 CornerMove(Vector2 before, Vector2 after, int inside)
     {
-        (Vector2 before, Vector2 after) = SidesOf(points, corner);
         Vector2 first = Vector2.Normalize(before).PerpendicularClockwise * inside;
         Vector2 second = Vector2.Normalize(after).PerpendicularClockwise * inside;
 
         return (first + second) / (1f + Vector2.Dot(first, second));
-    }
-
-    private static bool IsHollow(ReadOnlySpan<Point> points, int corner, int inside)
-    {
-        (Vector2 before, Vector2 after) = SidesOf(points, corner);
-
-        return Vector2.Cross(before, after) * inside < 0f;
     }
 
     private static (Vector2 Before, Vector2 After) SidesOf(ReadOnlySpan<Point> points, int corner)
@@ -164,27 +180,46 @@ internal static class PolygonGeometry
         return (points[corner] - points[previous], points[next] - points[corner]);
     }
 
-    private static bool CanBeCut(ReadOnlySpan<Point> points, ReadOnlySpan<int> remaining, int corner, int inside)
+    private static int FindHollows(ReadOnlySpan<Point> points, int inside, Span<int> hollows)
     {
-        Point before = points[remaining[Before(corner, remaining.Length)]];
-        Point tip = points[remaining[corner]];
-        Point after = points[remaining[After(corner, remaining.Length)]];
+        int count = 0;
 
-        float turn = Vector2.Cross(tip - before, after - tip) * inside;
+        for (int corner = 0; corner < points.Length; corner++)
+        {
+            (Vector2 before, Vector2 after) = SidesOf(points, corner);
+
+            if (Vector2.Cross(before, after) * inside <= 0f)
+                hollows[count++] = corner;
+        }
+
+        return count;
+    }
+
+    private static bool CanBeCut(ReadOnlySpan<Point> points, ReadOnlySpan<int> remaining, ReadOnlySpan<int> hollows, int corner, int inside)
+    {
+        Vector2 before = (Vector2)points[remaining[Before(corner, remaining.Length)]];
+        Vector2 tip = (Vector2)points[remaining[corner]];
+        Vector2 after = (Vector2)points[remaining[After(corner, remaining.Length)]];
+
+        Vector2 toTip = tip - before;
+        Vector2 toAfter = after - tip;
+        Vector2 toBefore = before - after;
+
+        float turn = Vector2.Cross(toTip, toAfter) * inside;
 
         if (turn <= 0f)
             return turn == 0f;
 
-        foreach (int index in remaining)
+        foreach (int index in hollows)
         {
-            Point point = points[index];
+            Vector2 point = (Vector2)points[index];
 
             if (point == before || point == tip || point == after)
                 continue;
 
-            if (Vector2.Cross(tip - before, point - before) * inside >= 0f
-                && Vector2.Cross(after - tip, point - tip) * inside >= 0f
-                && Vector2.Cross(before - after, point - after) * inside >= 0f)
+            if (Vector2.Cross(toTip, point - before) * inside >= 0f
+                && Vector2.Cross(toAfter, point - tip) * inside >= 0f
+                && Vector2.Cross(toBefore, point - after) * inside >= 0f)
             {
                 return false;
             }

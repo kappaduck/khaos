@@ -171,8 +171,7 @@ internal sealed class AssetRefreshTests : IDisposable
     {
         _ = _assets.Load(Asset.Text(path));
 
-        await File.WriteAllTextAsync(Path.Combine(_source, "story.txt"), "Once upon another pond");
-        Change("story.txt");
+        SaveText("story.txt", "Once upon another pond");
 
         _assets.Refresh();
         string text = _assets.Load(Asset.Text(path));
@@ -185,9 +184,7 @@ internal sealed class AssetRefreshTests : IDisposable
     {
         Pond pond = _assets.Load(Asset.Custom<Pond, PondLoader>(Story));
 
-        await File.WriteAllTextAsync(Path.Combine(_source, "story.txt"), "Once upon another pond");
-        Change("story.txt");
-
+        SaveText("story.txt", "Once upon another pond");
         _assets.Refresh();
 
         await pond.Disposed.Should().BeZero();
@@ -198,9 +195,7 @@ internal sealed class AssetRefreshTests : IDisposable
     {
         Pond pond = _assets.Load(Asset.Custom<Pond, PondLoader>(Story));
 
-        await File.WriteAllTextAsync(Path.Combine(_source, "story.txt"), "Once upon another pond");
-        Change("story.txt");
-
+        SaveText("story.txt", "Once upon another pond");
         _assets.Refresh();
 
         _assets.Unload();
@@ -316,6 +311,12 @@ internal sealed class AssetRefreshTests : IDisposable
     private void Save(string name, string image)
     {
         File.Copy(TestAssets.FullPathOf(image), Path.Combine(_source, name), true);
+        Change(name);
+    }
+
+    private void SaveText(string name, string text)
+    {
+        File.WriteAllText(Path.Combine(_source, name), text);
         Change(name);
     }
 }

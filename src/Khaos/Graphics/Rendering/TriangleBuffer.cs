@@ -80,18 +80,7 @@ internal sealed class TriangleBuffer
         _vertexCount = 0;
     }
 
-    internal void StretchImage(Rect bounds, Rect textureCoordinates)
-        => ShapeGeometry.StretchImage(_vertices.AsSpan(0, _vertexCount), bounds, textureCoordinates);
-
-    internal void Transform(Matrix3x2 matrix)
-    {
-        if (_transformed.Length < _vertexCount)
-            _transformed = new SDL_Vertex[_vertices.Length];
-
-        ShapeGeometry.Transform(_vertices.AsSpan(0, _vertexCount), matrix, _transformed);
-    }
-
-    private void Reserve(int vertices, int indices)
+    internal void Reserve(int vertices, int indices)
     {
         Grow(ref _vertices, _vertexCount + vertices);
         Grow(ref _indices, _indexCount + indices);
@@ -101,6 +90,17 @@ internal sealed class TriangleBuffer
             if (items.Length < needed)
                 Array.Resize(ref items, Math.Max(needed, items.Length * 2));
         }
+    }
+
+    internal void StretchImage(Rect bounds, Rect textureCoordinates)
+        => ShapeGeometry.StretchImage(_vertices.AsSpan(0, _vertexCount), bounds, textureCoordinates);
+
+    internal void Transform(Matrix3x2 matrix)
+    {
+        if (_transformed.Length < _vertexCount)
+            _transformed = new SDL_Vertex[_vertices.Length];
+
+        ShapeGeometry.Transform(_vertices.AsSpan(0, _vertexCount), matrix, _transformed);
     }
 
     private void Keep(int vertices, int indices)

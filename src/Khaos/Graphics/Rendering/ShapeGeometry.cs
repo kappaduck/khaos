@@ -3,6 +3,7 @@
 
 using KappaDuck.Khaos.Mathematics;
 using System.Numerics;
+using System.Runtime.Intrinsics;
 
 namespace KappaDuck.Khaos.Graphics.Rendering;
 
@@ -60,33 +61,41 @@ internal static class ShapeGeometry
     internal static Rect TextureCoordinates(RectI region, SizeI image)
         => new((float)region.X / image.Width, (float)region.Y / image.Height, (float)region.Width / image.Width, (float)region.Height / image.Height);
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void Transform(ReadOnlySpan<SDL_Vertex> vertices, Matrix3x2 matrix, Span<SDL_Vertex> transformed)
     {
-        for (int i = 0; i < vertices.Length; i++)
-        {
-            SDL_Vertex vertex = vertices[i];
-            Point moved = (Point)Vector2.Transform((Vector2)vertex.Position, matrix);
+        ReadOnlySpan<PackedVertex> from = PackedVertex.From(vertices);
+        Span<PackedVertex> to = PackedVertex.From(transformed);
 
-            transformed[i] = new SDL_Vertex(moved, vertex.Color, vertex.TextureCoordinates);
+        Vector128<float> x = Vector128.Create(matrix.M11, matrix.M12, 1f, 1f);
+        Vector128<float> y = Vector128.Create(matrix.M21, matrix.M22, 0f, 0f);
+        Vector128<float> translation = Vector128.Create(matrix.M31, matrix.M32, 0f, 0f);
+
+        for (int i = 0; i < from.Length; i++)
+        {
+            Vector128<float> start = from[i].PositionRedGreen;
+            Vector128<float> moved = Vector128.Shuffle(start, Vector128.Create(0, 0, 2, 3)) * x;
+            moved = Vector128.MultiplyAddEstimate(Vector128.Shuffle(start, Vector128.Create(1, 1, 1, 1)), y, moved);
+
+            to[i] = new PackedVertex(moved + translation, from[i].BlueAlphaTexture);
         }
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void WriteDisc(Point center, float radius, int segments, SDL_FColor color, Span<SDL_Vertex> vertices, Span<int> indices, int firstVertex = 0)
     {
         ReadOnlySpan<Vector2> directions = UnitCircle.DirectionsOf(segments);
+        Span<PackedVertex> around = PackedVertex.From(vertices.Slice(1, segments));
+
+        Vector128<float> start = Vector128.Create(center.X, center.Y, color.R, color.G);
+        Vector128<float> end = Vector128.Create(color.B, color.A, 0f, 0f);
+
         vertices[0] = new SDL_Vertex(center, color);
 
-        for (int segment = 0; segment < directions.Length; segment++)
-        {
-            int next = segment + 1 == directions.Length ? 0 : segment + 1;
-            Span<int> triangle = indices[(segment * TriangleIndices)..];
+        for (int i = 0; i < directions.Length; i++)
+            around[i] = new PackedVertex(start + (directions[i].AsVector128() * radius), end);
 
-            vertices[segment + 1] = new SDL_Vertex(center + (directions[segment] * radius), color);
-
-            triangle[0] = firstVertex;
-            triangle[1] = firstVertex + segment + 1;
-            triangle[2] = firstVertex + next + 1;
-        }
+        CircleTriangles.WriteDisc(segments, firstVertex, indices);
     }
 
     internal static void WriteImage(Rect destination, Rect textureCoordinates, SDL_FColor color, Span<SDL_Vertex> vertices, Span<int> indices, int firstVertex = 0)
@@ -156,23 +165,25 @@ internal static class ShapeGeometry
         }
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void WriteRing(Point center, float radius, float thickness, int segments, SDL_FColor color, Span<SDL_Vertex> vertices, Span<int> indices, int firstVertex = 0)
     {
         ReadOnlySpan<Vector2> directions = UnitCircle.DirectionsOf(segments);
+        Span<PackedVertex> around = PackedVertex.From(vertices[..RingVertices(segments)]);
         float innerRadius = MathF.Max(radius - thickness, 0f);
 
-        for (int segment = 0; segment < directions.Length; segment++)
+        Vector128<float> start = Vector128.Create(center.X, center.Y, color.R, color.G);
+        Vector128<float> end = Vector128.Create(color.B, color.A, 0f, 0f);
+
+        for (int i = 0; i < directions.Length; i++)
         {
-            Vector2 direction = directions[segment];
-            int next = segment + 1 == directions.Length ? 0 : segment + 1;
-            int outer = firstVertex + (segment * 2);
-            int nextOuter = firstVertex + (next * 2);
+            Vector128<float> direction = directions[i].AsVector128();
 
-            vertices[segment * 2] = new SDL_Vertex(center + (direction * radius), color);
-            vertices[(segment * 2) + 1] = new SDL_Vertex(center + (direction * innerRadius), color);
-
-            WriteQuad(indices[(segment * QuadIndices)..], outer, nextOuter, nextOuter + 1, outer + 1);
+            around[i * 2] = new PackedVertex(start + (direction * radius), end);
+            around[(i * 2) + 1] = new PackedVertex(start + (direction * innerRadius), end);
         }
+
+        CircleTriangles.WriteRing(segments, firstVertex, indices);
     }
 
     private static void WriteCorners(Rect rectangle, SDL_FColor color, Span<SDL_Vertex> vertices)

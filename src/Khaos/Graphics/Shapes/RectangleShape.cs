@@ -62,8 +62,13 @@ public sealed class RectangleShape : Shape
 
     private protected override void BuildFill(TriangleBuffer triangles, float pixelsPerUnit)
     {
-        if (ShapeGeometry.CanBeSeen(Bounds))
-            triangles.AddRectangle(ShapeGeometry.Inset(Bounds, Outline), new SDL_FColor(FillColor));
+        if (!ShapeGeometry.CanBeSeen(Bounds))
+            return;
+
+        if (Outline > 0f)
+            triangles.Reserve(ShapeGeometry.RectangleVertices + ShapeGeometry.RectangleOutlineVertices, ShapeGeometry.RectangleIndices + ShapeGeometry.RectangleOutlineIndices);
+
+        triangles.AddRectangle(ShapeGeometry.Inset(Bounds, Outline), new SDL_FColor(FillColor));
     }
 
     private protected override void BuildOutline(TriangleBuffer triangles, float pixelsPerUnit)
