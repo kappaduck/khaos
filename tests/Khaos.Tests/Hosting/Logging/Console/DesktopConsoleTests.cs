@@ -69,4 +69,12 @@ internal sealed class DesktopConsoleTests : IDisposable
 
         await colored.Should().BeTrue();
     }
+
+    [Test]
+    public async Task UsesColorsShouldReturnFalseWhenTheSettingIsNever()
+    {
+        bool colored = DesktopConsole.UsesColors(ConsoleColorMode.Never, false, true, null);
+
+        await colored.Should().BeFalse();
+    }
 }

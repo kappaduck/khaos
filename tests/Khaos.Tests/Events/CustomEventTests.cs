@@ -99,6 +99,26 @@ internal sealed class CustomEventTests
     }
 
     [Test]
+    public async Task ToStringShouldGiveAnEmptyCustomEventOnceThePayloadIsReleased()
+    {
+        CustomEvent e = Waiting(new CoinCollected(5));
+        e.Release();
+
+        string text = e.ToString();
+
+        await text.Should().BeEqualTo("CustomEvent { }");
+    }
+
+    [Test]
+    public async Task ReleaseShouldDoNothingForTheDefaultEvent()
+    {
+        CustomEvent e = default;
+
+        await Assert.That(e.Release)
+                    .ThrowsNothing();
+    }
+
+    [Test]
     public async Task ToStringShouldGiveAnEmptyCustomEventForTheDefaultEvent()
     {
         CustomEvent e = default;

@@ -182,6 +182,14 @@ internal sealed class KhaosApplicationBuilderTests : IDisposable
     }
 
     [Test]
+    public async Task ApplicationNameShouldBeTheNameOfTheProgram()
+    {
+        KhaosApplicationBuilder builder = _host.Create();
+
+        await builder.Environment.ApplicationName.Should().BeEqualTo("KappaDuck.Khaos.Tests");
+    }
+
+    [Test]
     public async Task EnvironmentShouldBeProductionWhenNothingNamesIt()
     {
         KhaosApplicationBuilder builder = _host.Create();

@@ -66,6 +66,15 @@ internal sealed class KhaosConsoleLoggerProviderTests : IDisposable
     }
 
     [Test]
+    public async Task LoggerShouldWriteNothingAtTheLevelNone()
+    {
+        using (KhaosConsoleLoggerProvider provider = new(new ConsoleLogOptions(), _time, _console))
+            provider.CreateLogger("MyGame.Forest").Log(LogLevel.None, default, "Level Forest loaded.", null, static (state, _) => state);
+
+        await _console.LastLine.Should().BeNull();
+    }
+
+    [Test]
     public async Task DisposeShouldDisposeTheConsole()
     {
         KhaosConsoleLoggerProvider provider = new(new ConsoleLogOptions(), _time, _console);

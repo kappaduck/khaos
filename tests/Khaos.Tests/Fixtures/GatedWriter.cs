@@ -14,6 +14,7 @@ internal sealed class GatedWriter : IDisposable
     private readonly List<ConsoleEntry> _written = [];
 
     private ConsoleEntry? _failing;
+    private bool _failsToFlush;
 
     internal int Flushes { get; private set; }
 
@@ -36,7 +37,15 @@ internal sealed class GatedWriter : IDisposable
 
     internal void FailOn(ConsoleEntry entry) => _failing = entry;
 
-    internal void Flush() => Flushes++;
+    internal void FailToFlush() => _failsToFlush = true;
+
+    internal void Flush()
+    {
+        Flushes++;
+
+        if (_failsToFlush)
+            throw new IOException("The console is gone.");
+    }
 
     internal void Open() => _gate.Set();
 
