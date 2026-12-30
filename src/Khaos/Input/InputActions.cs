@@ -30,6 +30,20 @@ public sealed class InputActions
     public bool AnyPressed => _table.AnyPressed(_slot);
 
     /// <summary>
+    /// Reads an action that reads from -1 to 1. The properties Khaos writes for the actions call it; use them instead.
+    /// </summary>
+    /// <param name="action">The place of the action in its enum, from 0.</param>
+    /// <returns>The action.</returns>
+    /// <exception cref="InvalidOperationException">The action is not an axis, or the game has no action at that place.</exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public InputAxis Axis(int action)
+    {
+        _table.ThrowUnlessKind(action, InputActionKind.Axis);
+
+        return new InputAxis(_table, _slot, action);
+    }
+
+    /// <summary>
     /// Reads an action that is held or not. The properties Khaos writes for the actions call it; use them instead.
     /// </summary>
     /// <param name="action">The place of the action in its enum, from 0.</param>
@@ -41,5 +55,19 @@ public sealed class InputActions
         _table.ThrowUnlessKind(action, InputActionKind.Button);
 
         return new InputButton(_table, _slot, action);
+    }
+
+    /// <summary>
+    /// Reads an action that reads a direction. The properties Khaos writes for the actions call it; use them instead.
+    /// </summary>
+    /// <param name="action">The place of the action in its enum, from 0.</param>
+    /// <returns>The action.</returns>
+    /// <exception cref="InvalidOperationException">The action is not a stick, or the game has no action at that place.</exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public InputStick Stick(int action)
+    {
+        _table.ThrowUnlessKind(action, InputActionKind.Stick);
+
+        return new InputStick(_table, _slot, action);
     }
 }
