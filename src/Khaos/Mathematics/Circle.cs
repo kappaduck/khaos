@@ -59,6 +59,18 @@ public readonly struct Circle(Point center, float radius) :
     /// <returns><see langword="true"/> if the point is inside; otherwise, <see langword="false"/>.</returns>
     public bool Contains(Point point) => Radius > 0f && Point.DistanceSquared(Center, point) < Radius * Radius;
 
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The comparison is exact.
+    /// </remarks>
+    public bool Equals(Circle other) => Center.Equals(other.Center) && Radius.Equals(other.Radius);
+
+    /// <inheritdoc/>
+    public override bool Equals([NotNullWhen(true)] object? obj) => obj is Circle other && Equals(other);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => HashCode.Combine(Center, Radius);
+
     /// <summary>
     /// Determines whether this circle and another overlap.
     /// </summary>
@@ -83,18 +95,6 @@ public readonly struct Circle(Point center, float radius) :
     /// <param name="rectangle">The rectangle.</param>
     /// <returns><see langword="true"/> if the circle and the rectangle intersect; otherwise, <see langword="false"/>.</returns>
     public bool Intersects(Rect rectangle) => rectangle.Width > 0f && rectangle.Height > 0f && Contains(Center.Clamp(rectangle));
-
-    /// <inheritdoc/>
-    /// <remarks>
-    /// The comparison is exact.
-    /// </remarks>
-    public bool Equals(Circle other) => Center.Equals(other.Center) && Radius.Equals(other.Radius);
-
-    /// <inheritdoc/>
-    public override bool Equals([NotNullWhen(true)] object? obj) => obj is Circle other && Equals(other);
-
-    /// <inheritdoc/>
-    public override int GetHashCode() => HashCode.Combine(Center, Radius);
 
     /// <summary>
     /// Returns the circle as <c>(x, y, radius)</c>, using the current culture.

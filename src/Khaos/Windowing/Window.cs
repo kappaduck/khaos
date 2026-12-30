@@ -525,12 +525,6 @@ public sealed class Window
         _handle = null;
     }
 
-    internal void ReapplyLimits()
-    {
-        if (_maximumSize != default || _minimumSize != default)
-            ApplyLimits(_maximumSize, _minimumSize);
-    }
-
     internal void Open(string? gameName, WindowOptions options)
     {
         if (_opened)
@@ -567,6 +561,12 @@ public sealed class Window
             if (WindowScale.ToNative(logical, ContentScale) != logical)
                 Size = logical;
         }
+    }
+
+    internal void ReapplyLimits()
+    {
+        if (_maximumSize != default || _minimumSize != default)
+            ApplyLimits(_maximumSize, _minimumSize);
     }
 
     internal void ThrowIfNotOpen()

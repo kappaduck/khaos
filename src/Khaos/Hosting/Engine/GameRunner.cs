@@ -21,6 +21,32 @@ internal sealed class GameRunner(KhaosEngine engine, Game2D game, IDisposable? s
             throw new InvalidOperationException("A game is already running. Only one game runs at a time.");
     }
 
+    internal void End(GameLoop? loop)
+    {
+        if (_ended)
+            return;
+
+        _ended = true;
+
+        try
+        {
+            loop?.End();
+        }
+        finally
+        {
+            NativeLog.Detach();
+
+            try
+            {
+                ServiceDisposal.Dispose(services);
+            }
+            finally
+            {
+                engine.Stop();
+            }
+        }
+    }
+
     internal int Run()
     {
         if (NativeSession.Started)
@@ -56,32 +82,6 @@ internal sealed class GameRunner(KhaosEngine engine, Game2D game, IDisposable? s
         _started = true;
 
         return loop;
-    }
-
-    internal void End(GameLoop? loop)
-    {
-        if (_ended)
-            return;
-
-        _ended = true;
-
-        try
-        {
-            loop?.End();
-        }
-        finally
-        {
-            NativeLog.Detach();
-
-            try
-            {
-                ServiceDisposal.Dispose(services);
-            }
-            finally
-            {
-                engine.Stop();
-            }
-        }
     }
 
     private static int EnterLoop()

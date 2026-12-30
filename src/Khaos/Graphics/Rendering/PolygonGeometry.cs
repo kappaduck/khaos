@@ -12,8 +12,6 @@ internal static class PolygonGeometry
     private const float RoundingSlack = 1e-3f;
     private const int TriangleIndices = 3;
 
-    internal static int FillIndices(int points) => Math.Max(points - 2, 0) * TriangleIndices;
-
     internal static Rect BoundsOf(ReadOnlySpan<Point> points)
     {
         Vector2 smallest = (Vector2)points[0];
@@ -28,15 +26,7 @@ internal static class PolygonGeometry
         return new Rect(smallest.X, smallest.Y, largest.X - smallest.X, largest.Y - smallest.Y);
     }
 
-    internal static int InsideOf(ReadOnlySpan<Point> points)
-    {
-        float area = 0f;
-
-        for (int i = 2; i < points.Length; i++)
-            area += Vector2.Cross(points[i - 1] - points[0], points[i] - points[0]);
-
-        return float.IsFinite(area) ? MathF.Sign(area) : 0;
-    }
+    internal static int FillIndices(int points) => Math.Max(points - 2, 0) * TriangleIndices;
 
     internal static void Inset(ReadOnlySpan<Point> points, int inside, float thickness, Span<Point> inner)
     {
@@ -50,6 +40,16 @@ internal static class PolygonGeometry
 
         for (int i = 0; i < points.Length; i++)
             inner[i] = points[i] + (CornerMove(points, i, inside) * inset);
+    }
+
+    internal static int InsideOf(ReadOnlySpan<Point> points)
+    {
+        float area = 0f;
+
+        for (int i = 2; i < points.Length; i++)
+            area += Vector2.Cross(points[i - 1] - points[0], points[i] - points[0]);
+
+        return float.IsFinite(area) ? MathF.Sign(area) : 0;
     }
 
     internal static void Triangulate(ReadOnlySpan<Point> points, int inside, Span<int> indices, Span<int> remaining)

@@ -11,21 +11,6 @@ internal static class AssetLoaderRules
 
     private const string InterfaceName = "KappaDuck.Khaos.Assets.IAssetLoader<T>";
 
-    internal static IEnumerable<AssetKind> Read(INamedTypeSymbol type)
-    {
-        if (type.TypeKind != TypeKind.Class || ProblemOf(type) is not null)
-            return [];
-
-        ITypeSymbol result = ResultsOf(type).Single();
-        string typeName = result.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-        string loaderName = type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-
-        return AssetFolderRules.AttributesOf(type, AttributeName)
-            .Select(static attribute => ExtensionOf(attribute))
-            .Where(static extension => extension is not null)
-            .Select(extension => AssetKind.Custom(extension!, typeName, loaderName, IsAtLeast(result, Accessibility.Public)));
-    }
-
     internal static string? ExtensionOf(AttributeData attribute)
     {
         if (AssetFolderRules.TextOf(attribute, 0) is not ['.', _, ..] extension)
@@ -58,6 +43,21 @@ internal static class AssetLoaderRules
         return type.InstanceConstructors.Any(static constructor => constructor.Parameters.IsEmpty && constructor.DeclaredAccessibility == Accessibility.Public)
             ? null
             : "has no public constructor without a parameter; add one";
+    }
+
+    internal static IEnumerable<AssetKind> Read(INamedTypeSymbol type)
+    {
+        if (type.TypeKind != TypeKind.Class || ProblemOf(type) is not null)
+            return [];
+
+        ITypeSymbol result = ResultsOf(type).Single();
+        string typeName = result.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+        string loaderName = type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+
+        return AssetFolderRules.AttributesOf(type, AttributeName)
+            .Select(static attribute => ExtensionOf(attribute))
+            .Where(static extension => extension is not null)
+            .Select(extension => AssetKind.Custom(extension!, typeName, loaderName, IsAtLeast(result, Accessibility.Public)));
     }
 
     private static bool IsAtLeast(ITypeSymbol type, Accessibility accessibility)

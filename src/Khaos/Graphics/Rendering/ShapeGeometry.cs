@@ -36,17 +36,6 @@ internal static class ShapeGeometry
         return new Rect(rectangle.X + inset, rectangle.Y + inset, rectangle.Width - (2f * inset), rectangle.Height - (2f * inset));
     }
 
-    internal static void Transform(ReadOnlySpan<SDL_Vertex> vertices, Matrix3x2 matrix, Span<SDL_Vertex> transformed)
-    {
-        for (int i = 0; i < vertices.Length; i++)
-        {
-            SDL_Vertex vertex = vertices[i];
-            Point moved = (Point)Vector2.Transform((Vector2)vertex.Position, matrix);
-
-            transformed[i] = new SDL_Vertex(moved, vertex.Color, vertex.TextureCoordinates);
-        }
-    }
-
     internal static int PolygonOutlineIndices(int points) => points * QuadIndices;
 
     internal static int PolygonOutlineVertices(int points) => points * 2;
@@ -70,6 +59,17 @@ internal static class ShapeGeometry
 
     internal static Rect TextureCoordinates(RectI region, SizeI image)
         => new((float)region.X / image.Width, (float)region.Y / image.Height, (float)region.Width / image.Width, (float)region.Height / image.Height);
+
+    internal static void Transform(ReadOnlySpan<SDL_Vertex> vertices, Matrix3x2 matrix, Span<SDL_Vertex> transformed)
+    {
+        for (int i = 0; i < vertices.Length; i++)
+        {
+            SDL_Vertex vertex = vertices[i];
+            Point moved = (Point)Vector2.Transform((Vector2)vertex.Position, matrix);
+
+            transformed[i] = new SDL_Vertex(moved, vertex.Color, vertex.TextureCoordinates);
+        }
+    }
 
     internal static void WriteDisc(Point center, float radius, int segments, SDL_FColor color, Span<SDL_Vertex> vertices, Span<int> indices, int firstVertex = 0)
     {

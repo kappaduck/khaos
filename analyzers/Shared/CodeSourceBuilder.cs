@@ -47,6 +47,18 @@ internal sealed class CodeSourceBuilder : IDisposable
 
     internal CodeSourceBuilder Append([InterpolatedStringHandlerArgument("")] ref LineHandler _) => this;
 
+    internal Block AppendBlock(ReadOnlySpan<char> line) => AppendBlock(line, "}");
+
+    internal Block AppendBlock(ReadOnlySpan<char> line, string closing)
+    {
+        Write(line);
+        return OpenBlock(closing);
+    }
+
+    internal Block AppendBlock([InterpolatedStringHandlerArgument("")] ref LineHandler _) => OpenBlock("}");
+
+    internal Block AppendBlock([InterpolatedStringHandlerArgument("")] ref LineHandler _, string closing) => OpenBlock(closing);
+
     internal CodeSourceBuilder AppendLine()
     {
         WriteNewLine();
@@ -62,18 +74,6 @@ internal sealed class CodeSourceBuilder : IDisposable
     }
 
     internal CodeSourceBuilder AppendLine([InterpolatedStringHandlerArgument("")] ref LineHandler _) => AppendLine();
-
-    internal Block AppendBlock(ReadOnlySpan<char> line) => AppendBlock(line, "}");
-
-    internal Block AppendBlock(ReadOnlySpan<char> line, string closing)
-    {
-        Write(line);
-        return OpenBlock(closing);
-    }
-
-    internal Block AppendBlock([InterpolatedStringHandlerArgument("")] ref LineHandler _) => OpenBlock("}");
-
-    internal Block AppendBlock([InterpolatedStringHandlerArgument("")] ref LineHandler _, string closing) => OpenBlock(closing);
 
     private void WriteNewLine()
     {
@@ -200,8 +200,6 @@ internal sealed class CodeSourceBuilder : IDisposable
         [SuppressMessage("Style", "IDE0290:Use primary constructor", Justification = "The compiler passes the two lengths, which the handler does not read.")]
         public LineHandler(int _, int _1, CodeSourceBuilder builder) => _builder = builder;
 
-        public readonly void AppendLiteral(string value) => _builder.Write(value.AsSpan());
-
         public readonly void AppendFormatted(string? value) => _builder.Write(value.AsSpan());
 
         public readonly void AppendFormatted(ReadOnlySpan<char> value) => _builder.Write(value);
@@ -209,6 +207,8 @@ internal sealed class CodeSourceBuilder : IDisposable
         public readonly void AppendFormatted(char value) => _builder.Write(value);
 
         public readonly void AppendFormatted(int value) => _builder.Write(value);
+
+        public readonly void AppendLiteral(string value) => _builder.Write(value.AsSpan());
     }
 
     internal readonly ref struct Block(CodeSourceBuilder builder, string closing) : IDisposable
