@@ -74,6 +74,7 @@ internal sealed partial class GameLoop
         GameTime time = _loop.Frame;
 
         _input.AdvanceRumble(time.Real.Delta);
+        _input.BeginFrame(time.Delta);
 
         RunFixedSteps(steps);
         _game.Update(time);
@@ -144,7 +145,7 @@ internal sealed partial class GameLoop
         {
             GameTime step = _loop.NextStep();
 
-            _input.BeginStep();
+            _input.BeginStep(step.Delta);
             _game.FixedUpdate(step);
             _input.EndStep();
         }

@@ -494,6 +494,29 @@ internal sealed class GameLoopGamepadTests : IDisposable
     }
 
     [Test]
+    public async Task IterateShouldForgetAPressMadeWhileTheClockIsStopped()
+    {
+        int stepsWithPress = 0;
+        _game.FixedUpdate(Any()).Callback(() => stepsWithPress += _gamepads[0].WasPressed(GamepadButton.South) ? 1 : 0);
+
+        SteppedClock clock = new();
+        using RunningLoop loop = TestEngine.Start(_game, _gamepads, clock);
+        Event e = new(new GamepadButtonPressed(0, GamepadButton.South));
+
+        _game.Object.Clock.Speed = 0f;
+
+        loop.Dispatch(in e);
+        _ = loop.Iterate();
+
+        _game.Object.Clock.Speed = 1f;
+
+        clock.Advance(SteppedClock.TicksPerStepAt60Hz);
+        _ = loop.Iterate();
+
+        await stepsWithPress.Should().BeZero();
+    }
+
+    [Test]
     public async Task IterateShouldKeepAPressForTheNextFixedStepWhenTheFrameHasNone()
     {
         bool pressed = false;

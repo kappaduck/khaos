@@ -309,8 +309,8 @@ The word says who holds the object.
   `Dispose` never runs when the constructor throws, so after a failed setup, read the first error.
 - A case and its twin are both tested: X and Y, left and right, the press and the release, the keyboard, the mouse and
   the gamepad. Coverage does not show the missing one, since the same line often runs for both.
-- A setup that several test classes repeat is a class of `tests/Shared/Engine`, such as `TestGraphics`, which opens the
-  window and the renderer. It never creates the object under test.
+- A setup that several test classes repeat is a class of `tests/Shared/Engine`, such as `TestInput` for the devices
+  and `TestGraphics` for the window and the renderer. It never creates the object under test.
 - What is costly or shared is a fixture: `[ClassDataSource<T>]` with a `Shared` scope. A test never changes a shared
   fixture, since tests run at the same time.
 - A test double the test asserts on is a mock; one that only feeds the code is a stub. Its name says which.

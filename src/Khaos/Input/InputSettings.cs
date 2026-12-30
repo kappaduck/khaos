@@ -71,6 +71,6 @@ internal sealed class InputSettings(IConfigurationSection section) : SettingRead
         foreach (IConfigurationSection binding in action.GetChildren())
             bindings.Add(binding.Value);
 
-        return [.. bindings];
+        return action.Value is null && bindings.Count == 0 ? [null] : [.. bindings];
     }
 }
