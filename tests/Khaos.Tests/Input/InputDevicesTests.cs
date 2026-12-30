@@ -4,6 +4,9 @@
 using KappaDuck.Khaos.Events;
 using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Mathematics;
+using KappaDuck.Khaos.Windowing;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace KappaDuck.Khaos.Tests.Input;
 
@@ -20,7 +23,7 @@ internal sealed class InputDevicesTests
     public InputDevicesTests()
     {
         GamepadSeats gamepads = new();
-        _input = new InputDevices(_keyboard, _mouse, gamepads, new InputActionTable([], _keyboard, _mouse, gamepads));
+        _input = new InputDevices(_keyboard, _mouse, gamepads, new InputActionTable([InputActionDefinition.Button("Jump", Scancode.Space)], _keyboard, _mouse, gamepads));
     }
 
     [Test]
@@ -37,6 +40,29 @@ internal sealed class InputDevicesTests
         _input.Apply(in _leftPressed);
 
         await _mouse.IsDown(MouseButton.Left).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task AttachShouldApplyTheBindingsOfTheSettings()
+    {
+        InputOptions options = new() { ActionBindings = new Dictionary<string, string?[]> { ["Jump"] = ["Key.Up"] } };
+
+        _input.Attach(new Window(), options, NullLoggerFactory.Instance);
+        string bindings = string.Join(' ', _input.Actions.Button(0).Bindings.ToArray());
+
+        await bindings.Should().BeEqualTo("Key.Up");
+    }
+
+    [Test]
+    public async Task AttachShouldWarnAboutTheSettingsInTheCategoryOfTheActions()
+    {
+        InputOptions options = new() { ActionBindings = new Dictionary<string, string?[]> { ["Dash"] = ["Key.Up"] } };
+        using LogRecorder logs = new();
+        using ILoggerFactory loggers = logs.Factory(LogLevel.Warning);
+
+        _input.Attach(new Window(), options, loggers);
+
+        await logs.Entries.Single().Category.Should().BeEqualTo("KappaDuck.Khaos.Input.InputActions");
     }
 
     [Test]
