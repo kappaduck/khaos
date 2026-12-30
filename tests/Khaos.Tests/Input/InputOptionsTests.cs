@@ -93,6 +93,26 @@ internal sealed class InputOptionsTests
     }
 
     [Test]
+    public async Task PostConfigureShouldAcceptARumbleStrengthOfZero()
+    {
+        IConfiguration configuration = Configuration(new() { ["input:gamepads:rumbleStrength"] = "0" });
+
+        InputOptions options = Resolve(configuration, static _ => { });
+
+        await options.Gamepads.RumbleStrength.Should().BeZero();
+    }
+
+    [Test]
+    public async Task PostConfigureShouldAcceptADeadZoneOfZero()
+    {
+        IConfiguration configuration = Configuration(new() { ["input:gamepads:deadZone"] = "0" });
+
+        InputOptions options = Resolve(configuration, static _ => { });
+
+        await options.Gamepads.DeadZone.Should().BeZero();
+    }
+
+    [Test]
     public async Task ValueShouldThrowWhenTheRumbleStrengthIsAboveOne()
     {
         IConfiguration configuration = Configuration(new() { ["input:gamepads:rumbleStrength"] = "1.5" });
@@ -160,6 +180,17 @@ internal sealed class InputOptionsTests
         InputOptions options = Resolve(configuration, static _ => { });
 
         await options.ActionBindings!["Jump"].Should().BeEmpty();
+    }
+
+    [Test]
+    public async Task PostConfigureShouldKeepANullForTheWarningOfTheActions()
+    {
+        IConfiguration configuration = Json("""{ "input": { "actions": { "Jump": null } } }""");
+        string?[] expected = [null];
+
+        InputOptions options = Resolve(configuration, static _ => { });
+
+        await options.ActionBindings!["Jump"].Should().BeEquivalentTo(expected, StringComparer.Ordinal, CollectionOrdering.Matching);
     }
 
     [Test]

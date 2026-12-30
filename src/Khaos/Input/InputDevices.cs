@@ -31,6 +31,9 @@ internal sealed class InputDevices(Keyboard keyboard, Mouse mouse, GamepadSeats 
     {
         mouse.Attach(window);
         gamepads.Configure(options.Gamepads, loggers.CreateLogger<GamepadSeats>());
+
+        if (options.ActionBindings is { } settings)
+            ConfiguredBindings.Apply(settings, actions, loggers.CreateLogger<InputActions>());
     }
 
     internal void BeginFrame(float seconds) => actions.BeginFrame(seconds);

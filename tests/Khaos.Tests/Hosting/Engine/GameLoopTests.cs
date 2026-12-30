@@ -961,6 +961,29 @@ internal sealed class GameLoopTests : IDisposable
     }
 
     [Test]
+    public async Task IterateShouldForgetAClickMadeWhileTheClockIsStopped()
+    {
+        int stepsWithClick = 0;
+        _game.FixedUpdate(Any()).Callback(() => stepsWithClick += _game.Object.Mouse.WasPressed(MouseButton.Left) ? 1 : 0);
+
+        SteppedClock clock = new();
+        using RunningLoop loop = TestEngine.Start(_game, clock);
+        Event e = new(new MouseButtonPressed(MouseButton.Left, Point.Zero, 1));
+
+        _game.Object.Clock.Speed = 0f;
+
+        loop.Dispatch(in e);
+        _ = loop.Iterate();
+
+        _game.Object.Clock.Speed = 1f;
+
+        clock.Advance(SteppedClock.TicksPerStepAt60Hz);
+        _ = loop.Iterate();
+
+        await stepsWithClick.Should().BeZero();
+    }
+
+    [Test]
     public async Task DispatchShouldReleaseTheButtonsOfTheMouseWhenTheWindowLosesFocus()
     {
         using RunningLoop loop = TestEngine.Start(_game);
