@@ -22,8 +22,7 @@ internal sealed class RectangleShapeTests : IDisposable
     public RectangleShapeTests()
     {
         _renderer = _graphics.Renderer;
-        _canvas = new Canvas(_renderer);
-        _canvas.Clear(Color.Black);
+        _canvas = _graphics.CreateCanvas(Color.Black);
     }
 
     public void Dispose() => _graphics.Dispose();
@@ -67,8 +66,8 @@ internal sealed class RectangleShapeTests : IDisposable
     {
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 10, 10).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 9, 9).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(10, 10).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(9, 9).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -80,8 +79,8 @@ internal sealed class RectangleShapeTests : IDisposable
         _shape.Position = new Point(100f, 50f);
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 100, 50).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 10, 10).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(100, 50).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(10, 10).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -89,8 +88,8 @@ internal sealed class RectangleShapeTests : IDisposable
     {
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 29, 19).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 30, 20).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(29, 19).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(30, 20).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -100,7 +99,7 @@ internal sealed class RectangleShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 10, 10).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(10, 10).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -111,9 +110,9 @@ internal sealed class RectangleShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 10, 10).Should().BeEqualTo(Color.Crimson);
-        await SDLRender.ReadPixel(_renderer, 28, 18).Should().BeEqualTo(Color.Crimson);
-        await SDLRender.ReadPixel(_renderer, 9, 9).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(10, 10).Should().BeEqualTo(Color.Crimson);
+        await _renderer.ReadPixel(28, 18).Should().BeEqualTo(Color.Crimson);
+        await _renderer.ReadPixel(9, 9).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -124,8 +123,8 @@ internal sealed class RectangleShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 12, 12).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 27, 17).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(12, 12).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(27, 17).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -136,7 +135,7 @@ internal sealed class RectangleShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 10, 10).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(10, 10).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -147,9 +146,9 @@ internal sealed class RectangleShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 40, 45).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 59, 54).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 39, 44).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(40, 45).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(59, 54).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(39, 44).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -161,8 +160,8 @@ internal sealed class RectangleShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 50, 42).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 50, 57).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(50, 42).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(50, 57).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -174,8 +173,8 @@ internal sealed class RectangleShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 42, 50).Should().BeEqualTo(Color.Black);
-        await SDLRender.ReadPixel(_renderer, 57, 50).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(42, 50).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(57, 50).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -185,8 +184,8 @@ internal sealed class RectangleShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 49, 39).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 50, 40).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(49, 39).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(50, 40).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -196,8 +195,8 @@ internal sealed class RectangleShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 20, 20).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 59, 39).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(20, 20).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(59, 39).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -209,8 +208,8 @@ internal sealed class RectangleShapeTests : IDisposable
         _shape.Position = new Point(100f, 100f);
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 100, 100).Should().BeEqualTo(Color.Teal);
-        await SDLRender.ReadPixel(_renderer, 10, 10).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(100, 100).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(10, 10).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -221,7 +220,7 @@ internal sealed class RectangleShapeTests : IDisposable
         _shape.Size = new Size(40f, 40f);
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 49, 49).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(49, 49).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -232,7 +231,7 @@ internal sealed class RectangleShapeTests : IDisposable
         _shape.FillColor = Color.Crimson;
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 20, 15).Should().BeEqualTo(Color.Crimson);
+        await _renderer.ReadPixel(20, 15).Should().BeEqualTo(Color.Crimson);
     }
 
     [Test]
@@ -242,7 +241,7 @@ internal sealed class RectangleShapeTests : IDisposable
 
         _shape.Draw(_canvas);
 
-        await SDLRender.ReadPixel(_renderer, 5, 15).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(5, 15).Should().BeEqualTo(Color.Black);
     }
 
     [Test]

@@ -48,13 +48,15 @@ internal sealed class RendererTests : IDisposable
     }
 
     [Test]
+    [OffscreenOnly]
     public async Task PresentShouldShowTheFrame()
     {
+        using ShownFrames frames = new();
         _canvas.Clear(Color.MidnightBlue);
+
         _renderer.Present();
 
-        await Assert.That(_renderer.Present)
-                    .ThrowsNothing();
+        await frames.Count.Should().BeEqualTo(1);
     }
 
     [Test]
@@ -298,8 +300,8 @@ internal sealed class RendererTests : IDisposable
 
         _canvas.Fill(new Rect(0f, 0f, 1f, 1f), Color.Crimson);
 
-        await SDLRender.ReadPixel(_renderer, 1, 1).Should().BeEqualTo(Color.Crimson);
-        await SDLRender.ReadPixel(_renderer, 2, 2).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(1, 1).Should().BeEqualTo(Color.Crimson);
+        await _renderer.ReadPixel(2, 2).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -321,8 +323,8 @@ internal sealed class RendererTests : IDisposable
 
         _canvas.Fill(new Rect(0f, 0f, 320f, 180f), Color.Crimson);
 
-        await SDLRender.ReadPixel(_renderer, 0, 59).Should().BeEqualTo(Color.Black);
-        await SDLRender.ReadPixel(_renderer, 0, 60).Should().BeEqualTo(Color.Crimson);
+        await _renderer.ReadPixel(0, 59).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(0, 60).Should().BeEqualTo(Color.Crimson);
     }
 
     [Test]
@@ -335,7 +337,7 @@ internal sealed class RendererTests : IDisposable
 
         _canvas.Fill(new Rect(0f, -20f, 320f, 20f), Color.Crimson);
 
-        await SDLRender.ReadPixel(_renderer, 0, 59).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(0, 59).Should().BeEqualTo(Color.Black);
     }
 
     [Test]
@@ -348,8 +350,8 @@ internal sealed class RendererTests : IDisposable
 
         _canvas.Fill(new Rect(0f, 0f, 320f, 180f), Color.Crimson);
 
-        await SDLRender.ReadPixel(_renderer, 29, 19).Should().BeEqualTo(Color.Black);
-        await SDLRender.ReadPixel(_renderer, 30, 20).Should().BeEqualTo(Color.Crimson);
+        await _renderer.ReadPixel(29, 19).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(30, 20).Should().BeEqualTo(Color.Crimson);
     }
 
     [Test]
@@ -362,7 +364,7 @@ internal sealed class RendererTests : IDisposable
 
         _canvas.Fill(new Rect(0f, 0f, 39f, 180f), Color.Crimson);
 
-        await SDLRender.ReadPixel(_renderer, 0, 240).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(0, 240).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -375,8 +377,8 @@ internal sealed class RendererTests : IDisposable
 
         _canvas.Fill(new Rect(0f, 0f, 320f, 180f), Color.Crimson);
 
-        await SDLRender.ReadPixel(_renderer, 0, 0).Should().BeEqualTo(Color.Crimson);
-        await SDLRender.ReadPixel(_renderer, 639, 479).Should().BeEqualTo(Color.Crimson);
+        await _renderer.ReadPixel(0, 0).Should().BeEqualTo(Color.Crimson);
+        await _renderer.ReadPixel(639, 479).Should().BeEqualTo(Color.Crimson);
     }
 
     [Test]
@@ -389,8 +391,8 @@ internal sealed class RendererTests : IDisposable
 
         _canvas.Fill(new Rect(0f, 0f, 30f, 30f), Color.Crimson);
 
-        await SDLRender.ReadPixel(_renderer, 59, 79).Should().BeEqualTo(Color.Crimson);
-        await SDLRender.ReadPixel(_renderer, 60, 79).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(59, 79).Should().BeEqualTo(Color.Crimson);
+        await _renderer.ReadPixel(60, 79).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]
@@ -403,8 +405,8 @@ internal sealed class RendererTests : IDisposable
 
         _canvas.Fill(new Rect(0f, 0f, 1f, 1f), Color.Crimson);
 
-        await SDLRender.ReadPixel(_renderer, 0, 0).Should().BeEqualTo(Color.Crimson);
-        await SDLRender.ReadPixel(_renderer, 1, 1).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(0, 0).Should().BeEqualTo(Color.Crimson);
+        await _renderer.ReadPixel(1, 1).Should().BeEqualTo(Color.Teal);
     }
 
     [Test]

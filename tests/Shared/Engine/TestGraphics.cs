@@ -30,4 +30,12 @@ internal sealed class TestGraphics : IDisposable
 
         _session.Dispose();
     }
+
+    internal Canvas CreateCanvas(Color background)
+    {
+        Canvas canvas = new(Renderer);
+        canvas.Clear(background);
+
+        return canvas;
+    }
 }

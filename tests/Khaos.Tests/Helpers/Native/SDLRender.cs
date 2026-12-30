@@ -14,7 +14,10 @@ namespace KappaDuck.Khaos.Tests.Helpers.Native;
 
 internal static partial class SDLRender
 {
-    internal static Color ReadPixel(Renderer renderer, int x, int y) => unsafe (ReadPixel(renderer.Handle, x, y));
+    extension(Renderer renderer)
+    {
+        internal Color ReadPixel(int x, int y) => unsafe (ReadPixel(renderer.Handle, x, y));
+    }
 
     internal static Color ReadPixel(Window window, int x, int y) => unsafe (ReadPixel(SDL3.ThrowIfNull(GetRenderer(window.Handle)), x, y));
 

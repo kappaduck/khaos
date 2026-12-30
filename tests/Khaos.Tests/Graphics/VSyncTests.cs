@@ -87,6 +87,30 @@ internal sealed class VSyncTests
     }
 
     [Test]
+    public async Task EqualityOperatorShouldReturnTrueForTheSameVSync()
+    {
+        bool result = VSync.Every(2) == VSync.Every(2);
+
+        await result.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task InequalityOperatorShouldReturnTrueForAnotherVSync()
+    {
+        bool result = VSync.Every(2) != VSync.Every(3);
+
+        await result.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task InequalityOperatorShouldReturnFalseForTheSameVSync()
+    {
+        bool result = VSync.Every(2) != VSync.Every(2);
+
+        await result.Should().BeFalse();
+    }
+
+    [Test]
     public async Task GetHashCodeShouldMatchForEqualVSyncs()
     {
         int expected = VSync.Every(3).GetHashCode();
