@@ -55,6 +55,21 @@ public sealed class ButtonAttribute : Attribute
     public ButtonAttribute(Scancode key, GamepadButton button) => _ = (key, button);
 
     /// <summary>
+    /// Makes a button driven by either of two keys.
+    /// </summary>
+    /// <param name="first">The first key.</param>
+    /// <param name="second">The second key.</param>
+    public ButtonAttribute(Scancode first, Scancode second) => _ = (first, second);
+
+    /// <summary>
+    /// Makes a button driven by either of two keys and by a button of a gamepad.
+    /// </summary>
+    /// <param name="first">The first key.</param>
+    /// <param name="second">The second key.</param>
+    /// <param name="button">The button of the gamepad.</param>
+    public ButtonAttribute(Scancode first, Scancode second, GamepadButton button) => _ = (first, second, button);
+
+    /// <summary>
     /// Makes a button driven by a button of the mouse and by a button of a gamepad.
     /// </summary>
     /// <param name="mouse">The button of the mouse.</param>
