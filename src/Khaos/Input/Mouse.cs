@@ -116,6 +116,8 @@ public sealed class Mouse
     /// </remarks>
     public int WheelNotches => _inStep ? _notchesInStep : _notchesInFrame;
 
+    internal int LastNotches { get; private set; }
+
     private Window Window
     {
         get => field ?? throw new InvalidOperationException("The mouse is not ready yet. Use it from Initialize or later.");
@@ -274,6 +276,7 @@ public sealed class Mouse
 
         _notchesInFrame += whole;
         _notchesInStep += whole;
+        LastNotches = whole;
     }
 
     private static int IndexOf(MouseButton button) => (int)button - FirstButton;
