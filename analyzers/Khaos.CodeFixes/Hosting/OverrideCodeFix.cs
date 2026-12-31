@@ -13,8 +13,8 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace KappaDuck.Khaos.CodeFixes.Hosting;
 
-[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(OverrideCodeFix))]
 [Shared]
+[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(OverrideCodeFix))]
 public sealed class OverrideCodeFix : CodeFixProvider
 {
     private const string LostOverride = "KHAOS103";

@@ -14,8 +14,8 @@ using System.Composition;
 
 namespace KappaDuck.Khaos.CodeFixes.Hosting;
 
-[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(RedundantServiceCodeFix))]
 [Shared]
+[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(RedundantServiceCodeFix))]
 public sealed class RedundantServiceCodeFix : CodeFixProvider
 {
     private const string RedundantService = "KHAOS101";

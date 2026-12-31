@@ -15,6 +15,7 @@ namespace KappaDuck.Khaos.Analyzers.Assets;
 public sealed class UnusedAssetAnalyzer : DiagnosticAnalyzer
 {
     private const string AttributesNamespace = "KappaDuck.Khaos.Assets";
+    private const string FolderProperty = "Folder";
     private const int MaxListedFiles = 5;
 
     /// <inheritdoc/>
@@ -84,15 +85,21 @@ public sealed class UnusedAssetAnalyzer : DiagnosticAnalyzer
 
         foreach (INamedTypeSymbol type in plan.Classes.Select(static @class => @class.Key).Where(static type => type.DeclaredAccessibility != Accessibility.Public))
         {
+            if (!plan.TryGetTree(type, out AssetTree? tree))
+                continue;
+
             IEnumerable<string?> kept = AssetFolderRules.AttributesOf(type, AssetFolderRules.KeepName).Select(static attribute => AssetPaths.Normalize(AssetFolderRules.TextOf(attribute, 0)));
             HashSet<string> covered = new(used.Concat(kept.OfType<string>()), StringComparer.Ordinal);
 
-            foreach (AssetFolder folder in plan.TreeOf(type)!.AllFolders)
+            foreach (AssetFolder folder in tree.AllFolders)
             {
                 AssetFile[] unused = [.. folder.Files.Where(file => file.Placeholder is null && !IsCovered(file.Path, covered))];
 
                 if (unused.Length > 0)
-                    context.ReportDiagnostic(Diagnostic.Create(Descriptors.UnusedAssets, type.Locations[0], folder.Path, Describe(unused)));
+                {
+                    ImmutableDictionary<string, string?> forQuickAction = ImmutableDictionary<string, string?>.Empty.Add(FolderProperty, folder.Path);
+                    context.ReportDiagnostic(Diagnostic.Create(Descriptors.UnusedAssets, type.Locations[0], forQuickAction, folder.Path, Describe(unused)));
+                }
             }
         }
     }
@@ -101,7 +108,12 @@ public sealed class UnusedAssetAnalyzer : DiagnosticAnalyzer
     {
         INamedTypeSymbol type = property.ContainingType;
 
-        if (plan.TreeOf(type.ContainingType ?? type) is not { } tree || (type.IsExtension ? tree.Root : tree.FolderOf(type)) is not { } folder)
+        if (!plan.TryGetTree(type.ContainingType ?? type, out AssetTree? tree))
+            return null;
+
+        AssetFolder? folder = type.IsExtension ? tree.Root : tree.FolderOf(type);
+
+        if (folder is null)
             return null;
 
         if (folder.Files.Find(file => string.Equals(file.Name, property.Name, StringComparison.Ordinal)) is { } file)

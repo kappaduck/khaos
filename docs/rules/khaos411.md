@@ -29,7 +29,7 @@ internal sealed class PondLoader : IAssetLoader<Pond>
 
 ## Fix
 
-Write the extension with its dot, on a class that Khaos can make:
+Write the extension with its dot, which a quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) adds, on a class that Khaos can make:
 
 ```csharp
 [AssetLoader(".pond")]

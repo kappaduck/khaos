@@ -11,8 +11,8 @@ using System.Composition;
 
 namespace KappaDuck.Khaos.CodeFixes.Hosting;
 
-[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(RunApplicationCodeFix))]
 [Shared]
+[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(RunApplicationCodeFix))]
 public sealed class RunApplicationCodeFix : CodeFixProvider
 {
     private const string ApplicationNeverRun = "KHAOS105";

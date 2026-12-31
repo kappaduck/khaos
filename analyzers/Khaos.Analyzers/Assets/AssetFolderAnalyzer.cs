@@ -16,12 +16,14 @@ public sealed class AssetFolderAnalyzer : DiagnosticAnalyzer
 {
     private const string AssetQualifier = "KappaDuck.Khaos.Assets.";
     private const string CustomFactory = "Custom<T, TLoader>";
+    private const string DirectoryOption = "build_property.KhaosAssetsDirectory";
     private const string FolderProperty = "Folder";
     private const string LibraryName = "KappaDuck.Khaos.Assets.AssetLibrary";
     private const string LoadName = "Load";
     private const string MissingClassProperty = "MissingClass";
     private const string NameProperty = "Name";
     private const string QualifierProperty = "Qualifier";
+    private const string WrittenProperty = "Written";
 
     /// <inheritdoc/>
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
@@ -78,7 +80,7 @@ public sealed class AssetFolderAnalyzer : DiagnosticAnalyzer
         foreach (Diagnostic problem in AssetFolderRules.Check(type).Diagnostics)
             context.ReportDiagnostic(problem);
 
-        if (plan.Value.TreeOf(type) is not { } tree)
+        if (!plan.Value.TryGetTree(type, out AssetTree? tree))
             return;
 
         ReportSharedFolder(context, plan.Value, type, tree.Root.Path);
@@ -102,10 +104,10 @@ public sealed class AssetFolderAnalyzer : DiagnosticAnalyzer
             string reason = conflict.Other is { } other ? $"as '{other}' does" : ReasonOf(type, conflict.Name);
             context.ReportDiagnostic(Diagnostic.Create(Descriptors.AssetNamedTwice, type.Locations[0], conflict.Path, conflict.Name, reason));
         }
-
-        static string ReasonOf(INamedTypeSymbol type, string name)
-            => string.Equals(type.Name, name, StringComparison.Ordinal) ? "which is the name of its class" : "which the property 'Assets' of the game already has";
     }
+
+    private static string ReasonOf(INamedTypeSymbol type, string name)
+        => string.Equals(type.Name, name, StringComparison.Ordinal) ? "which is the name of its class" : "which the property 'Assets' of the game already has";
 
     private static void ReportUnreadFiles(SymbolAnalysisContext context, AssetPlan plan, INamedTypeSymbol type, string folder)
     {
@@ -137,13 +139,23 @@ public sealed class AssetFolderAnalyzer : DiagnosticAnalyzer
 
             if (problem is not null)
             {
-                Report(context, placeholder, Descriptors.PlaceholderShape, path, problem);
+                Location location = placeholder.ApplicationSyntaxReference?.GetSyntax(context.CancellationToken).GetLocation() ?? type.Locations[0];
+                context.ReportDiagnostic(Diagnostic.Create(Descriptors.PlaceholderShape, location, PropertiesOf(path, plan, tree.Root.Path), path, problem));
                 continue;
             }
 
             string? image = tree.ImageOf(normalized!);
             Report(context, placeholder, image is null ? Descriptors.PlaceholderWithoutFile : Descriptors.PlaceholderWithFile, image ?? path);
         }
+    }
+
+    private static ImmutableDictionary<string, string?> PropertiesOf(string? path, AssetPlan plan, string folder)
+    {
+        string? written = AssetPaths.Normalize(path) is null ? AssetPaths.Normalize($"{folder}/{path?.Replace('\\', '/').Trim('/')}") : null;
+
+        return written is not null && plan.Kinds.Of(written) is { IsImage: true }
+            ? ImmutableDictionary<string, string?>.Empty.Add(WrittenProperty, written)
+            : [];
     }
 
     private static string? ProblemOf(AttributeData placeholder, AssetPlan plan, string name, string folder, string? path)
@@ -171,7 +183,9 @@ public sealed class AssetFolderAnalyzer : DiagnosticAnalyzer
         if (info.Symbol is not null || !info.CandidateSymbols.IsEmpty)
             return;
 
-        if (context.SemanticModel.GetSymbolInfo(access.Expression, context.CancellationToken).Symbol is not { } owner)
+        ISymbol? owner = context.SemanticModel.GetSymbolInfo(access.Expression, context.CancellationToken).Symbol;
+
+        if (owner is null)
             return;
 
         if (FolderOf(context, plan, library, access, owner) is not var (tree, folder))
@@ -185,13 +199,23 @@ public sealed class AssetFolderAnalyzer : DiagnosticAnalyzer
         string root = tree.Root.Name;
         string name = access.Name.Identifier.ValueText;
         string? reason = ReasonOf(plan.Value, folder, root, name);
-        string advice = reason ?? $"add it in '{folder.Path}', or put [PlaceholderImage] on '{root}' until it is drawn";
+        string advice = reason ?? $"add it in '{DirectoryOf(folder.Path, context.Options)}', or put [PlaceholderImage] on '{root}' until it is drawn";
 
         ImmutableDictionary<string, string?> properties = reason is null
             ? ImmutableDictionary<string, string?>.Empty.Add(FolderProperty, folder.Path)
             : [];
 
         context.ReportDiagnostic(Diagnostic.Create(Descriptors.AssetWithoutFile, access.Name.GetLocation(), properties, $"{folder.FullName}.{name}", advice));
+    }
+
+    private static string DirectoryOf(string folder, AnalyzerOptions options)
+    {
+        if (!options.AnalyzerConfigOptionsProvider.GlobalOptions.TryGetValue(DirectoryOption, out string? directory) || Path.IsPathRooted(directory))
+            return folder;
+
+        string name = directory.Replace('\\', '/').Trim('/');
+
+        return name.Length == 0 ? folder : $"{name}{folder[AssetPaths.Root.Length..]}";
     }
 
     private static void ReportMissingClass(SyntaxNodeAnalysisContext context, MemberAccessExpressionSyntax access)
@@ -219,10 +243,10 @@ public sealed class AssetFolderAnalyzer : DiagnosticAnalyzer
         if (SymbolEqualityComparer.Default.Equals(type, library))
         {
             bool isCalled = access.Parent is InvocationExpressionSyntax;
-            return !isCalled && plan.Value.GameTreeAt(context.SemanticModel, access.SpanStart) is { } game ? (game, game.Root) : null;
+            return !isCalled && plan.Value.TryGetGameTree(context.SemanticModel, access.SpanStart, out AssetTree? game) ? (game, game.Root) : null;
         }
 
-        return plan.Value.TreeOf(type.ContainingType ?? type) is { } tree && tree.FolderOf(type) is { } folder ? (tree, folder) : null;
+        return plan.Value.TryGetTree(type.ContainingType ?? type, out AssetTree? tree) && tree.FolderOf(type) is { } folder ? (tree, folder) : null;
     }
 
     private static INamedTypeSymbol? TypeOf(ISymbol symbol) => symbol switch
@@ -247,7 +271,7 @@ public sealed class AssetFolderAnalyzer : DiagnosticAnalyzer
         if (owner is not IPropertySymbol { IsStatic: false } property || !SymbolEqualityComparer.Default.Equals(property.Type, library))
             return;
 
-        if (plan.Value.GameTreeAt(context.SemanticModel, access.SpanStart) is not { } tree || !tree.Root.Has(access.Name.Identifier.ValueText))
+        if (!plan.Value.TryGetGameTree(context.SemanticModel, access.SpanStart, out AssetTree? tree) || !tree.Root.Has(access.Name.Identifier.ValueText))
             return;
 
         ExpressionSyntax whole = access;
@@ -255,7 +279,9 @@ public sealed class AssetFolderAnalyzer : DiagnosticAnalyzer
         while (whole.Parent is MemberAccessExpressionSyntax next && next.Expression == whole)
             whole = next;
 
-        context.ReportDiagnostic(Diagnostic.Create(Descriptors.AssetNameHidden, whole.GetLocation(), whole.ToString(), $"{tree.Qualifier}{whole}"));
+        string written = $"{tree.Qualifier}{whole}";
+        ImmutableDictionary<string, string?> properties = ImmutableDictionary<string, string?>.Empty.Add(WrittenProperty, written);
+        context.ReportDiagnostic(Diagnostic.Create(Descriptors.AssetNameHidden, whole.GetLocation(), properties, whole.ToString(), written));
     }
 
     private static string? ReasonOf(AssetPlan plan, AssetFolder folder, string root, string name)

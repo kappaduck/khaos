@@ -12,8 +12,8 @@ using System.Composition;
 
 namespace KappaDuck.Khaos.CodeFixes.Input;
 
-[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(ActionKindCodeFix))]
 [Shared]
+[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(ActionKindCodeFix))]
 public sealed class ActionKindCodeFix : CodeFixProvider
 {
     private const string ActionKind = "KHAOS303";

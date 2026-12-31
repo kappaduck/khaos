@@ -67,6 +67,7 @@
   -->
   <ItemGroup Label="Asset names">
     <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="KhaosAssetList" />
+    <CompilerVisibleProperty Include="KhaosAssetsDirectory" />
   </ItemGroup>
 
   <Target Name="KhaosListAssets" BeforeTargets="GenerateMSBuildEditorConfigFileShouldRun;GenerateMSBuildEditorConfigFileCore;CoreCompile" Condition="Exists('$(_KhaosAssetsDirectory)')">

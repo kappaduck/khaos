@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Analyzers.Assets;
+using System.Collections.Immutable;
 
 namespace KappaDuck.Khaos.Analyzers.Tests.Assets;
 
@@ -333,6 +334,32 @@ internal sealed class AssetFolderAnalyzerTests
 
         await result.Reported.Should().EndWith("error KHAOS407: 'Assets.Sprites.Duck' has no game to read 'Assets' from here; read it from Initialize on, or write 'Meadow.Assets.Sprites.Duck'");
         await result.Diagnostics.Length.Should().BeEqualTo(1);
+    }
+
+    [Test]
+    [Arguments("files/", "files/sprites")]
+    [Arguments("art\\pictures\\", "art/pictures/sprites")]
+    [Arguments("", "assets/sprites")]
+    [Arguments("/pond/assets/", "assets/sprites")]
+    public async Task MissingFileShouldNameTheFolderOfTheProject(string directory, string expected)
+    {
+        ImmutableDictionary<string, string> options = ImmutableDictionary<string, string>.Empty.Add("build_property.KhaosAssetsDirectory", directory);
+
+        AnalyzerResult result = await AnalyzerRunner<AssetFolderAnalyzer>.RunAsync(options, AssetSources.Framework, """
+            using KappaDuck.Khaos.Assets;
+
+            namespace Meadow;
+
+            [AssetFolder("assets/sprites")]
+            internal static partial class Sprites;
+
+            internal static class Usage
+            {
+                internal static object Boss => Sprites.Boss;
+            }
+            """);
+
+        await result.Reported.Should().Contain($"add it in '{expected}', or put");
     }
 
     [Test]

@@ -48,6 +48,8 @@ For a list of names that never changes, write the namespace of your class before
 private static readonly Asset<Texture>[] Frames = [Pond.Assets.Sprites.Duck, Pond.Assets.Sprites.Frog];
 ```
 
+A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) writes the namespace for you.
+
 ## Suppressing
 
 Not possible: the code does not compile.

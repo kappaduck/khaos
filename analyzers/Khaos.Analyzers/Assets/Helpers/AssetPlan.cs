@@ -5,6 +5,7 @@ using KappaDuck.Khaos.Analyzers.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KappaDuck.Khaos.Analyzers.Assets.Helpers;
 
@@ -64,14 +65,6 @@ internal sealed class AssetPlan
     internal (string? FullName, string? Qualifier) FullNameOf(string path)
         => _trees.Values.Select(tree => (FullName: tree.FullNameOf(path), tree.Qualifier)).FirstOrDefault(static name => name.FullName is not null);
 
-    internal AssetTree? GameTreeAt(SemanticModel model, int position)
-    {
-        return model.LookupNamespacesAndTypes(position, name: AssetPaths.GameName)
-            .OfType<INamedTypeSymbol>()
-            .Select(TreeOf)
-            .FirstOrDefault(static tree => tree is not null);
-    }
-
     internal string? OwnerOf(string path)
     {
         return Classes
@@ -81,7 +74,20 @@ internal sealed class AssetPlan
             .FirstOrDefault();
     }
 
-    internal AssetTree? TreeOf(INamedTypeSymbol type) => _trees.TryGetValue(type, out AssetTree? tree) ? tree : null;
+    internal bool TryGetGameTree(SemanticModel model, int position, [NotNullWhen(true)] out AssetTree? tree)
+    {
+        tree = null;
+
+        foreach (INamedTypeSymbol type in model.LookupNamespacesAndTypes(position, name: AssetPaths.GameName).OfType<INamedTypeSymbol>())
+        {
+            if (TryGetTree(type, out tree))
+                return true;
+        }
+
+        return false;
+    }
+
+    internal bool TryGetTree(INamedTypeSymbol type, [NotNullWhen(true)] out AssetTree? tree) => _trees.TryGetValue(type, out tree);
 
     private static KeyValuePair<INamedTypeSymbol, T>[] InSourceOrder<T>(IEnumerable<KeyValuePair<INamedTypeSymbol, T>> types)
     {

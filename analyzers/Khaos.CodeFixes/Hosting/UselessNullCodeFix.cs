@@ -11,8 +11,8 @@ using System.Composition;
 
 namespace KappaDuck.Khaos.CodeFixes.Hosting;
 
-[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(UselessNullCodeFix))]
 [Shared]
+[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(UselessNullCodeFix))]
 public sealed class UselessNullCodeFix : CodeFixProvider
 {
     private const string Title = "Remove the null!";

@@ -12,8 +12,8 @@ using System.Composition;
 
 namespace KappaDuck.Khaos.CodeFixes.Assets;
 
-[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(MissingAssetClassCodeFix))]
 [Shared]
+[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(MissingAssetClassCodeFix))]
 public sealed class MissingAssetClassCodeFix : CodeFixProvider
 {
     private const string AssetWithoutFile = "KHAOS402";
