@@ -45,7 +45,7 @@ internal sealed class SeatAssigner
 
         for (int seat = 0; seat < Count; seat++)
         {
-            if (_devices[seat] != 0 || _lastSeated[seat] is not { } last)
+            if (_devices[seat] != 0 || !TryGetLast(seat, out GamepadIdentity last))
                 continue;
 
             if (identity.IsSameGamepad(in last))
@@ -56,6 +56,12 @@ internal sealed class SeatAssigner
         }
 
         return sameModel;
+    }
+
+    private bool TryGetLast(int seat, out GamepadIdentity last)
+    {
+        last = _lastSeated[seat].GetValueOrDefault();
+        return _lastSeated[seat].HasValue;
     }
 
     private int FirstUnusedSeat() => Array.IndexOf(_lastSeated, null);
