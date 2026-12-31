@@ -26,7 +26,9 @@ public sealed class InteropNonCopyableAnalyzer : DiagnosticAnalyzer
 
         context.RegisterCompilationStartAction(static start =>
         {
-            if (start.Compilation.GetTypeByMetadataName("KappaDuck.Khaos.Interop.NonCopyableAttribute") is not { } nonCopyable)
+            INamedTypeSymbol? nonCopyable = start.Compilation.GetTypeByMetadataName("KappaDuck.Khaos.Interop.NonCopyableAttribute");
+
+            if (nonCopyable is null)
                 return;
 
             LibraryImports.TryGetAttribute(start.Compilation, out INamedTypeSymbol? libraryImport);

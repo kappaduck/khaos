@@ -60,7 +60,9 @@ internal sealed partial class NativeSession : IDisposable
             return false;
         }
 
-        if (options.MappingsPath is not { } mappings)
+        string? mappings = options.MappingsPath;
+
+        if (mappings is null)
             return true;
 
         int added = SDL3.AddGamepadMappingsFromFile(Path.Combine(AppContext.BaseDirectory, mappings));

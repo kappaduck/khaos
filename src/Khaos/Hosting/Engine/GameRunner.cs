@@ -122,7 +122,9 @@ internal sealed class GameRunner(KhaosEngine engine, Game2D game, IDisposable? s
     [UnmanagedCallersOnly]
     private static SDL_AppResult OnInit(GCHandle<GameLoop>* state, int argc, byte** argv)
     {
-        if (_current is not { } runner)
+        GameRunner? runner = _current;
+
+        if (runner is null)
             return SDL_AppResult.Failure;
 
         try

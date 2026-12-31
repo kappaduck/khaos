@@ -76,20 +76,20 @@ public sealed partial class AssetLibrary
 
     internal void Refresh()
     {
-        if (!DiagnosticsFeature.IsSupported || _changedAssets is not { Pending: true } queue || _renderer is not { } renderer)
+        if (!DiagnosticsFeature.IsSupported || _changedAssets is not { Pending: true } queue || _renderer is null)
             return;
 
         foreach (ChangedAsset asset in queue.TakeQuiet())
-            Refresh(renderer, queue, asset);
+            Refresh(_renderer, queue, asset);
     }
 
     internal void Reload()
     {
-        if (_renderer is not { } renderer)
+        if (_renderer is null)
             return;
 
         foreach (Texture texture in _textures.Values)
-            texture.Reload(renderer);
+            texture.Reload(_renderer);
     }
 
     internal void Unload()
@@ -301,17 +301,17 @@ public sealed partial class AssetLibrary
 
     private void ThrowIfNamedDifferently(string key, string file)
     {
-        if (!DiagnosticsFeature.IsSupported || !OperatingSystem.IsWindows() || NameOnDisk(key) is not { } name)
+        if (!DiagnosticsFeature.IsSupported || !OperatingSystem.IsWindows() || !TryFindOtherName(key, out string name))
             return;
 
         string message = $"The file '{key}' is named '{name}' on the disk. Linux and the browser see the difference, so write the path as on the disk.";
         throw new AssetLoadException(key, message, new FileNotFoundException(message, file));
     }
 
-    private string? NameOnDisk(string key)
+    private bool TryFindOtherName(string key, out string name)
     {
         string folder = _root;
-        string name = string.Empty;
+        name = string.Empty;
 
         foreach (Range range in key.AsSpan().Split('/'))
         {
@@ -321,7 +321,7 @@ public sealed partial class AssetLibrary
             folder = Path.Combine(folder, stored);
         }
 
-        return string.Equals(name, key, StringComparison.Ordinal) ? null : name;
+        return !string.Equals(name, key, StringComparison.Ordinal);
     }
 
     private static string StoredNameOf(string folder, string part)
