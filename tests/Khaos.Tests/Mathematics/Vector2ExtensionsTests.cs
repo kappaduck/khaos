@@ -157,7 +157,7 @@ internal sealed class Vector2ExtensionsTests
     [Test]
     public async Task ClampLengthShouldSayThatNaNIsNotANumber()
     {
-        ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(static () => new Vector2(1f, 1f).ClampLength(float.NaN));
+        ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(static () => _ = new Vector2(1f, 1f).ClampLength(float.NaN));
 
         await exception.Message.Should().Contain("must be a number");
     }
