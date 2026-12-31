@@ -2,27 +2,26 @@
 // Licensed under the MIT license.
 
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.FlowAnalysis;
 using Microsoft.CodeAnalysis.Operations;
+using System.Collections.Immutable;
 
 namespace KappaDuck.Khaos.Analyzers.Hosting.Helpers;
 
-internal sealed class StartFlow(IReadOnlyDictionary<ISymbol, int> members, Func<SyntaxTree, SemanticModel> modelOf, CancellationToken cancellationToken)
+internal sealed class StartFlow(IReadOnlyDictionary<ISymbol, int> members, Func<IMethodSymbol, IMethodBodyOperation?> bodyOf, CancellationToken cancellationToken)
 {
     private readonly Dictionary<IMethodSymbol, FirstUse> _uses = [with(SymbolEqualityComparer.Default)];
 
-    internal FirstUse In(IMethodSymbol method)
+    internal static IEnumerable<ISymbol> MembersGivenBy(IMethodSymbol start, ImmutableArray<ISymbol> members, Func<IMethodSymbol, IMethodBodyOperation?> bodyOf, CancellationToken cancellationToken)
     {
-        if (_uses.TryGetValue(method, out FirstUse? known))
-            return known;
+        Dictionary<ISymbol, int> indexes = [with(SymbolEqualityComparer.Default)];
 
-        cancellationToken.ThrowIfCancellationRequested();
+        foreach (ISymbol member in members)
+            indexes.Add(member, indexes.Count);
 
-        FirstUse none = FirstUse.None(members.Count);
-        _uses[method] = none;
+        FirstUse use = new StartFlow(indexes, bodyOf, cancellationToken).In(start);
 
-        return _uses[method] = GraphOf(method) is { } graph ? Follow(graph) : none;
+        return members.Where(member => use.Given.Contains(indexes[member]) && !use.ReadBefore.Contains(indexes[member]));
     }
 
     private static MemberSet Before(BasicBlock block, ControlFlowGraph graph, MemberSet[] after, int count)
@@ -63,6 +62,19 @@ internal sealed class StartFlow(IReadOnlyDictionary<ISymbol, int> members, Func<
             given.UnionWith(after[region.LastBlockOrdinal]);
 
         return given;
+    }
+
+    private FirstUse In(IMethodSymbol method)
+    {
+        if (_uses.TryGetValue(method, out FirstUse? known))
+            return known;
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        FirstUse none = FirstUse.None(members.Count);
+        _uses[method] = none;
+
+        return _uses[method] = GraphOf(method) is { } graph ? Follow(graph) : none;
     }
 
     private FirstUse Follow(ControlFlowGraph graph)
@@ -135,9 +147,7 @@ internal sealed class StartFlow(IReadOnlyDictionary<ISymbol, int> members, Func<
 
     private ControlFlowGraph? GraphOf(IMethodSymbol method)
     {
-        if (method.IsAsync || method.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax(cancellationToken) is not MethodDeclarationSyntax syntax)
-            return null;
-
-        return modelOf(syntax.SyntaxTree).GetOperation(syntax, cancellationToken) is IMethodBodyOperation body ? ControlFlowGraph.Create(body, cancellationToken) : null;
+        IMethodBodyOperation? body = method.IsAsync ? null : bodyOf(method);
+        return body is null ? null : ControlFlowGraph.Create(body, cancellationToken);
     }
 }
