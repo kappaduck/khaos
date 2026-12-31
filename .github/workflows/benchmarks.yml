@@ -78,8 +78,8 @@ jobs:
         env:
           Base: ${{ inputs.base }}
         run: |
-          if [[ ! -d performance/benchmarks ]]; then
-            echo "::error::$Base has no performance/benchmarks: it is older than the layout this comparison needs."
+          if [[ ! -d performance/Engine.Benchmarks ]]; then
+            echo "::error::$Base has no performance/Engine.Benchmarks: it is older than the layout this comparison needs."
             exit 1
           fi
 

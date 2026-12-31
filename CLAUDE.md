@@ -150,7 +150,7 @@ answer fits the repository. To follow a type or a call, use the C# language serv
 searching the files by hand.
 
 For a bug: reproduce or prove it from a source (an SDL header, the .NET runtime), then explain the fix. For
-performance: measure before optimizing, and say how (an allocation test, a benchmark in `performance/benchmarks/`).
+performance: measure before optimizing, and say how (an allocation test, a benchmark in `performance/Engine.Benchmarks/`).
 
 ## Skills
 

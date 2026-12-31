@@ -4,18 +4,18 @@ How fast Khaos runs, and what it allocates. Allocations matter as much as time. 
 nothing, and a measurement proves it.
 
 ```bash
-dotnet run -c Release --project performance/benchmarks -- --filter '*'
+dotnet run -c Release --project performance/Engine.Benchmarks -- --filter '*'
 ```
 
 ## Three kinds of measurement
 
 Each kind answers its own question. A measurement belongs to exactly one of them.
 
-| Kind         | Measures                                    | It answers                                             | Lives in                           |
-| :----------- | :------------------------------------------ | :----------------------------------------------------- | :--------------------------------- |
-| **Micro**    | One method                                  | How fast is it, and does it allocate?                  | `benchmarks/Micro/<Namespace>/`    |
-| **Frame**    | One whole frame, headless                   | What does a frame cost before the game adds anything?  | `benchmarks/Frames/`               |
-| **Scenario** | A recorded game, replayed from start to end | How does a whole game behave over thousands of frames? | One project per demo, here (later) |
+| Kind         | Measures                                    | It answers                                             | Lives in                               |
+| :----------- | :------------------------------------------ | :----------------------------------------------------- | :------------------------------------- |
+| **Micro**    | One method                                  | How fast is it, and does it allocate?                  | `Engine.Benchmarks/Micro/<Namespace>/` |
+| **Frame**    | One whole frame, headless                   | What does a frame cost before the game adds anything?  | `Engine.Benchmarks/Frames/`            |
+| **Scenario** | A recorded game, replayed from start to end | How does a whole game behave over thousands of frames? | One project per demo, here (later)     |
 
 **Micro** benchmarks cover the hot paths, the code a game runs every frame. On a hot path, the expected result is
 `Allocated = 0 B` (shown as `-`).
@@ -23,10 +23,10 @@ Each kind answers its own question. A measurement belongs to exactly one of them
 **Frame** benchmarks start the engine without a screen, with the offscreen video driver. They measure one frame, in
 nanoseconds and bytes. The empty frame is the baseline every feature is compared against.
 
-Micro and Frame are BenchmarkDotNet benchmarks, in `benchmarks/`. To run one kind only, filter on its folder:
+Micro and Frame are BenchmarkDotNet benchmarks, in `Engine.Benchmarks/`. To run one kind only, filter on its folder:
 
 ```bash
-dotnet run -c Release --project performance/benchmarks -- --filter '*.Frames.*'
+dotnet run -c Release --project performance/Engine.Benchmarks -- --filter '*.Frames.*'
 ```
 
 A **Scenario** replays a game someone recorded in a demo, headless and with VSync off, so every run plays exactly
@@ -60,11 +60,11 @@ when you write one.
 BenchmarkDotNet runs the same benchmarks on both runtimes in one go:
 
 ```bash
-dotnet run -c Release --project performance/benchmarks -- --filter '*' --runtimes net11.0 nativeaot11.0
+dotnet run -c Release --project performance/Engine.Benchmarks -- --filter '*' --runtimes net11.0 nativeaot11.0
 ```
 
 The first runtime listed is the baseline of the `Ratio` column. BenchmarkDotNet builds the native executable itself
-and runs it as a child process. `PublishAot` in `Benchmarks.csproj` only turns on the NativeAOT warnings at build
+and runs it as a child process. `PublishAot` in `Engine.Benchmarks.csproj` only turns on the NativeAOT warnings at build
 time. NativeAOT needs its [prerequisites](https://learn.microsoft.com/dotnet/core/deploying/native-aot/#prerequisites)
 installed, and the `DisassemblyDiagnoser` does not work with it.
 
@@ -97,8 +97,8 @@ On your computer, which is quieter than a runner, to confirm a doubtful `Slower`
 
 ```bash
 git worktree add ../khaos-base v0.1.0
-dotnet run -c Release --project ../khaos-base/performance/benchmarks -- --filter '*.Frames.*'
-dotnet run -c Release --project performance/benchmarks -- --filter '*.Frames.*'
+dotnet run -c Release --project ../khaos-base/performance/Engine.Benchmarks -- --filter '*.Frames.*'
+dotnet run -c Release --project performance/Engine.Benchmarks -- --filter '*.Frames.*'
 dotnet tools/benchmarks/compare.cs --base ../khaos-base/artifacts/benchmarks/results --diff artifacts/benchmarks/results --base-name 0.1.0 --diff-name local
 ```
 

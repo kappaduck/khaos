@@ -42,7 +42,7 @@
   </Folder>
   <Folder Name="/performance/">
     <File Path="performance/readme.md" />
-    <Project Path="performance/benchmarks/Benchmarks.csproj" />
+    <Project Path="performance/Engine.Benchmarks/Engine.Benchmarks.csproj" />
   </Folder>
   <Folder Name="/rules/">
     <File Path="rules/code.style.editorconfig" />
