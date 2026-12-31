@@ -64,3 +64,7 @@
       href: khaos413.md
     - name: KHAOS414
       href: khaos414.md
+- name: Warnings that Khaos takes away
+  items:
+    - name: KHS101
+      href: khs101.md

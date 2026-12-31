@@ -44,7 +44,7 @@ namespace Pong;
 
 public sealed class PongGame() : Game2D("Pong!", 1280, 720)
 {
-    private Sprite _ball = null!;
+    private Sprite _ball;
     private Point _previous;
     private Point _position;
     private Vector2 _velocity = new(240f, 180f);

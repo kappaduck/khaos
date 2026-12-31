@@ -9,7 +9,7 @@ return KhaosApplication.CreateBuilder(args)
 
 internal sealed class RockingDuck() : Game2D(960, 540)
 {
-    private Sprite _duck = null!;
+    private Sprite _duck;
 
     protected override void Initialize()
     {

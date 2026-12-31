@@ -28,7 +28,7 @@ public sealed class Game() : Game2D(1280, 720)
     // Room for every duck, made once, so adding a duck allocates nothing.
     private readonly Duck[] _ducks = new Duck[1000];
     private int _count;
-    private Sprite _kosmos = null!;
+    private Sprite _kosmos;
 
     protected override void Initialize()
     {

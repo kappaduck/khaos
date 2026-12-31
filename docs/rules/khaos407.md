@@ -36,7 +36,7 @@ Read the name in `Initialize`, where your game loads its files:
 ```csharp
 internal sealed class PondGame() : Game2D(640, 360)
 {
-    private Sprite _duck = null!;
+    private Sprite _duck;
 
     protected override void Initialize() => _duck = new Sprite(Assets.Load(Assets.Sprites.Duck));
 }
