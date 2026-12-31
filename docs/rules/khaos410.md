@@ -1,4 +1,4 @@
-# KHAOS017: placeholder image has its file
+# KHAOS410: placeholder image has its file
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -23,7 +23,7 @@ it.
 
 [AssetFolder("assets")]
 [PlaceholderImage("assets/boss.png", 64, 64)]
-//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ KHAOS017: 'assets/boss.png' is there now; remove its [PlaceholderImage]
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ KHAOS410: 'assets/boss.png' is there now; remove its [PlaceholderImage]
 internal static partial class Assets;
 ```
 

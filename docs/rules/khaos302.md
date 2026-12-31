@@ -1,4 +1,4 @@
-# KHAOS009: [InputActions] enum has more than 64 actions
+# KHAOS302: [InputActions] enum has more than 64 actions
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -20,7 +20,7 @@ A game has at most 64 actions.
 ```csharp
 [InputActions]
 internal enum Controls
-//            ~~~~~~~~ KHAOS009: 'Controls' holds 65 input actions; a game has at most 64
+//            ~~~~~~~~ KHAOS302: 'Controls' holds 65 input actions; a game has at most 64
 {
     [Button(Scancode.A)]
     Action0,

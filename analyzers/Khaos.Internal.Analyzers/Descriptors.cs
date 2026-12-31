@@ -307,53 +307,53 @@ internal static class Descriptors
         $"{Documentation}khi012.md");
 
     internal static readonly DiagnosticDescriptor EventCaseShape = new(
-        "KHI013",
+        "KHI101",
         "event case is not a public readonly record struct",
         "'{0}' is marked [KhaosEvent]; declare it as a public, non-generic, top-level readonly record struct",
         Events,
         DiagnosticSeverity.Error,
         true,
         EventCaseShapeDescription,
-        $"{Documentation}khi013.md");
+        $"{Documentation}khi101.md");
 
     internal static readonly DiagnosticDescriptor EventCaseRange = new(
-        "KHI013",
+        "KHI101",
         "event case is not a public readonly record struct",
         "'{0}' covers a range of native types whose last type comes before its first",
         Events,
         DiagnosticSeverity.Error,
         true,
         EventCaseShapeDescription,
-        $"{Documentation}khi013.md");
+        $"{Documentation}khi101.md");
 
     internal static readonly DiagnosticDescriptor EventCaseField = new(
-        "KHI014",
+        "KHI102",
         "event case holds a reference other than a string",
         "'{0}' holds '{1}' of type {2}; an event case holds only unmanaged values and strings",
         Events,
         DiagnosticSeverity.Error,
         true,
         EventCaseFieldDescription,
-        $"{Documentation}khi014.md");
+        $"{Documentation}khi102.md");
 
     internal static readonly DiagnosticDescriptor EventCaseConstructor = new(
-        "KHI015",
+        "KHI103",
         "event case has no valid native constructor",
         "'{0}' {1}",
         Events,
         DiagnosticSeverity.Error,
         true,
         EventCaseConstructorDescription,
-        $"{Documentation}khi015.md");
+        $"{Documentation}khi103.md");
 
     internal static readonly DiagnosticDescriptor EventCaseDuplicate = new(
-        "KHI016",
+        "KHI104",
         "native event type claimed by two cases",
         "'{0}' claims a native event type that '{1}' already converts",
         Events,
         DiagnosticSeverity.Error,
         true,
         EventCaseDuplicateDescription,
-        $"{Documentation}khi016.md",
+        $"{Documentation}khi104.md",
         WellKnownDiagnosticTags.CompilationEnd);
 }

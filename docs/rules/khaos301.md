@@ -1,4 +1,4 @@
-# KHAOS008: [InputActions] is on more than one enum
+# KHAOS301: [InputActions] is on more than one enum
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -27,7 +27,7 @@ internal enum Controls
 
 [InputActions]
 internal enum MenuControls
-//            ~~~~~~~~~~~~ KHAOS008: 'MenuControls' is marked [InputActions], and so is 'Controls'; a game declares
+//            ~~~~~~~~~~~~ KHAOS301: 'MenuControls' is marked [InputActions], and so is 'Controls'; a game declares
 //                         its input actions on one enum
 {
     [Button(Scancode.Enter)]

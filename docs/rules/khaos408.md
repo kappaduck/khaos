@@ -1,4 +1,4 @@
-# KHAOS015: [PlaceholderImage] cannot be used
+# KHAOS408: [PlaceholderImage] cannot be used
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -20,7 +20,7 @@ A placeholder names an image that will be in the folder of its class, and Khaos 
 ```csharp
 [AssetFolder("assets")]
 [PlaceholderImage("boss.png", 64, 64)]
-//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ KHAOS015: 'boss.png' is not in 'assets', the folder of 'Assets'; write its path from there
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ KHAOS408: 'boss.png' is not in 'assets', the folder of 'Assets'; write its path from there
 internal static partial class Assets;
 ```
 

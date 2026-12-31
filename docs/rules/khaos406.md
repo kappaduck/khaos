@@ -1,4 +1,4 @@
-# KHAOS025: path of a file that is not there
+# KHAOS406: path of a file that is not there
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -21,7 +21,7 @@ upper and lower case differ, which Linux and the browser do not accept.
 // assets/duck.png
 
 _duck = new Sprite(Assets.Load(Asset.Image("assets/duk.png")));
-//                                         ~~~~~~~~~~~~~~~~ KHAOS025: there is no file 'assets/duk.png'; add it, or correct its path
+//                                         ~~~~~~~~~~~~~~~~ KHAOS406: there is no file 'assets/duk.png'; add it, or correct its path
 ```
 
 ## Fix
@@ -32,7 +32,7 @@ Correct the path, or better, use the name of the file, which the compiler checks
 _duck = new Sprite(Assets.Load(Assets.Duck));
 ```
 
-For an image that is not drawn yet, name it with a `[PlaceholderImage]` (see [KHAOS013](khaos013.md)).
+For an image that is not drawn yet, name it with a `[PlaceholderImage]` (see [KHAOS402](khaos402.md)).
 
 ## Suppressing
 

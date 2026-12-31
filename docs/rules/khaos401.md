@@ -1,4 +1,4 @@
-# KHAOS012: [AssetFolder] class cannot be completed
+# KHAOS401: [AssetFolder] class cannot be completed
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -21,7 +21,7 @@ folder would give each file two names.
 ```csharp
 [AssetFolder("assets")]
 internal static class Assets;
-//                    ~~~~~~ KHAOS012: 'Assets' is not a static partial class; declare it as one
+//                    ~~~~~~ KHAOS401: 'Assets' is not a static partial class; declare it as one
 ```
 
 ## Fix

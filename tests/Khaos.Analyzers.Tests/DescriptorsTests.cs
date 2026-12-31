@@ -47,6 +47,19 @@ internal sealed class DescriptorsTests
     }
 
     [Test]
+    public async Task EveryInternalRuleShouldBeInTheHundredOfItsTopic()
+    {
+        IEnumerable<string> ids = _internalAnalyzers
+            .SelectMany(static analyzer => analyzer.SupportedDiagnostics)
+            .Where(static descriptor => !descriptor.Id.StartsWith(InternalTopicOf(descriptor.Category), StringComparison.Ordinal))
+            .Select(static descriptor => descriptor.Id);
+
+        string elsewhere = string.Join(", ", ids.Distinct().Order(StringComparer.Ordinal));
+
+        await elsewhere.Should().BeEmpty();
+    }
+
+    [Test]
     public async Task ErrorDescriptorsShouldNotBeConfigurable()
     {
         IEnumerable<string> ids = _analyzers
@@ -97,6 +110,35 @@ internal sealed class DescriptorsTests
 
         await missing.Should().BeEmpty();
     }
+
+    [Test]
+    public async Task EveryRuleShouldBeInTheHundredOfItsTopic()
+    {
+        IEnumerable<string> ids = _analyzers
+            .SelectMany(static analyzer => analyzer.SupportedDiagnostics)
+            .Where(static descriptor => !descriptor.Id.StartsWith(TopicOf(descriptor.Category), StringComparison.Ordinal))
+            .Select(static descriptor => descriptor.Id);
+
+        string elsewhere = string.Join(", ", ids.Distinct().Order(StringComparer.Ordinal));
+
+        await elsewhere.Should().BeEmpty();
+    }
+
+    private static string InternalTopicOf(string category) => category switch
+    {
+        "Interop" => "KHI0",
+        "Events" => "KHI1",
+        _ => $"the topic {category} has no hundred"
+    };
+
+    private static string TopicOf(string category) => category switch
+    {
+        "Hosting" => "KHAOS1",
+        "Events" => "KHAOS2",
+        "Input" => "KHAOS3",
+        "Assets" => "KHAOS4",
+        _ => $"the topic {category} has no hundred"
+    };
 
     [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Test-only reflection over the analyzer assemblies, which the tests are never trimmed with.")]
     [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = "Test-only reflection: every analyzer has the public parameterless constructor the compiler also calls.")]

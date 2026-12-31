@@ -1,57 +1,52 @@
-# KHAOS101: The browser workload and Khaos do not match
+# KHAOS101: a game takes in its constructor what Game2D already gives it
 
-| Item     | Value                    |
-| :------- | :----------------------- |
-| Category | Build                    |
-| Severity | Error                    |
-| Where    | Building the browser app |
+| Item     | Value          |
+| :------- | :------------- |
+| Category | Hosting        |
+| Severity | Warning        |
+| Where    | Your game code |
 
 ## Cause
 
-The `wasm-tools` workload installed on your computer and your version of Khaos were made for different releases of
-.NET 11. It usually happens after you update one and not the other.
+The constructor of your game, a class that derives from `Game2D`, has a parameter of the same type as one of the
+properties of `Game2D`: `Actions`, `Assets`, `Clock`, `Gamepads`, `Keyboard`, `Mouse`, `Players` or `Window`.
 
 ## Why
 
-To build the browser version, the workload combines your game, .NET and Khaos's native libraries into one file. Those libraries
-are shipped by Khaos,
-already prepared with the tools of one .NET release; the workload brings the tools of the release you have installed.
-When the two differ, the result would fail to build with a long, cryptic error. Khaos checks before that happens and
-tells you what to update.
+Your game already has them. The parameter receives the same object, so it is a second way to reach it. It is also a trap,
+because your game is created before they are ready. The window opens later, for instance, so using it in the constructor
+throws, and works only from `Initialize` on.
+
+A service that needs one of them, such as a camera with the window, can still take it in its constructor. Only a game is
+reported.
 
 ## Reported
 
-```text
-error KHAOS101: SDL for net11.0 was compiled with Emscripten 6.0.3, but the wasm-tools workload links with Emscripten 6.0.4. Update
-KappaDuck.Khaos or run 'dotnet workload update'. Set KhaosSkipEmscriptenCheck to true to try anyway.
-(https://khaos.kappaduck.com/rules/khaos101.html)
+```csharp
+public sealed class PinballGame(Window window) : Game2D(800, 600)
+//                                     ~~~~~~ KHAOS101: 'PinballGame' takes 'window' in its constructor, but Game2D
+//                                            already gives it as Window; use Window from Initialize on
+{
+    protected override void Initialize() => window.Title = "Pinball";
+}
 ```
-
-Emscripten is the tool that turns Khaos's native libraries, written in C, into WebAssembly. "SDL" in the message is
-the main one.
 
 ## Fix
 
-Update the side that is behind:
+Remove the parameter and use the property:
 
-- **Your workload is older**: run `dotnet workload update`.
-- **Your Khaos is older**: update `KhaosVersion` in `Directory.Packages.props` to the latest version.
-
-If you are not sure, do both.
+```csharp
+public sealed class PinballGame() : Game2D(800, 600)
+{
+    protected override void Initialize() => Window.Title = "Pinball";
+}
+```
 
 ## Not reported
 
-- When the workload's tools cannot be found at all: .NET reports that itself.
+A value such as a `Color` or a `string`, even if `Game2D` has a property of that type. `Background` is a color of your
+game, and the one you receive is another.
 
 ## Suppressing
 
-To try the build anyway, for example when only the last digit of the two versions differs, add to the browser app's
-project:
-
-```xml
-<PropertyGroup>
-  <KhaosSkipEmscriptenCheck>true</KhaosSkipEmscriptenCheck>
-</PropertyGroup>
-```
-
-If the build then fails or the game misbehaves in the browser, remove it and update instead.
+There is no reason to: the property always holds the same object as the parameter.

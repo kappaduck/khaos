@@ -8,7 +8,7 @@ namespace KappaDuck.Khaos.Analyzers.Tests.Assets;
 
 internal sealed class AssetLoadedByPathCodeFixTests
 {
-    private const string Id = "KHAOS018";
+    private const string Id = "KHAOS404";
 
     [Test]
     [Arguments("\"assets/sprites/duck.png\"", "Assets.Sprites.Duck")]

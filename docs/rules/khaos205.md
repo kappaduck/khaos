@@ -1,4 +1,4 @@
-# KHAOS004: [CustomEvents] group is named like a member of CustomEvent
+# KHAOS205: [CustomEvents] group is named like a member of CustomEvent
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -24,7 +24,7 @@ public readonly record struct LevelFinished(int Level);
 
 [CustomEvents(typeof(LevelFinished))]
 public readonly partial struct TryGet;
-//                             ~~~~~~ KHAOS004: 'TryGet' has the name of a member of CustomEvent, so
+//                             ~~~~~~ KHAOS205: 'TryGet' has the name of a member of CustomEvent, so
 //                                    'CustomEvent { TryGet: … }' reads that member instead of the group;
 //                                    rename the group
 ```

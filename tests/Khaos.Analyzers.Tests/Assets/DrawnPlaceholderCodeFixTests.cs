@@ -26,7 +26,7 @@ internal sealed class DrawnPlaceholderCodeFixTests
     {
         const string declaration = "internal static partial class Assets;";
 
-        CodeFixResult result = await CodeFixRunner<AssetFolderAnalyzer, DrawnPlaceholderCodeFix>.RunAsync(new ListedFiles("assets/boss.png"), "KHAOS017", AssetSources.Framework, $"{Usings}{attributes}{declaration}");
+        CodeFixResult result = await CodeFixRunner<AssetFolderAnalyzer, DrawnPlaceholderCodeFix>.RunAsync(new ListedFiles("assets/boss.png"), "KHAOS410", AssetSources.Framework, $"{Usings}{attributes}{declaration}");
 
         await (await result.ApplyAsync("Source1.cs")).Should().BeEqualTo($"{Usings}{expected}{declaration}");
     }
@@ -43,7 +43,7 @@ internal sealed class DrawnPlaceholderCodeFixTests
             }
             """;
 
-        CodeFixResult result = await CodeFixRunner<AssetFolderAnalyzer, DrawnPlaceholderCodeFix>.RunAsync(new ListedFiles("assets/boss.png"), "KHAOS017", AssetSources.Framework, names);
+        CodeFixResult result = await CodeFixRunner<AssetFolderAnalyzer, DrawnPlaceholderCodeFix>.RunAsync(new ListedFiles("assets/boss.png"), "KHAOS410", AssetSources.Framework, names);
         string changed = await result.ApplyAsync("Source1.cs");
 
         await changed.Should().BeEqualTo("""
@@ -65,7 +65,7 @@ internal sealed class DrawnPlaceholderCodeFixTests
         const string declaration = "internal static partial class Assets;";
         ListedFiles files = new("assets/boss.png", "assets/frog.png");
 
-        CodeFixResult result = await CodeFixRunner<AssetFolderAnalyzer, DrawnPlaceholderCodeFix>.RunOnAllAsync(files, "KHAOS017", "Source1.cs", AssetSources.Framework, $"{Usings}{attributes}{declaration}");
+        CodeFixResult result = await CodeFixRunner<AssetFolderAnalyzer, DrawnPlaceholderCodeFix>.RunOnAllAsync(files, "KHAOS410", "Source1.cs", AssetSources.Framework, $"{Usings}{attributes}{declaration}");
 
         await (await result.ApplyAsync("Source1.cs")).Should().BeEqualTo($"{Usings}{expected}{declaration}");
     }
@@ -83,7 +83,7 @@ internal sealed class DrawnPlaceholderCodeFixTests
 
         ListedFiles files = new("assets/boss.png", "assets/frog.png");
 
-        CodeFixResult result = await CodeFixRunner<AssetFolderAnalyzer, DrawnPlaceholderCodeFix>.RunOnAllAsync(files, "KHAOS017", "Source1.cs", AssetSources.Framework, names);
+        CodeFixResult result = await CodeFixRunner<AssetFolderAnalyzer, DrawnPlaceholderCodeFix>.RunOnAllAsync(files, "KHAOS410", "Source1.cs", AssetSources.Framework, names);
 
         await (await result.ApplyAsync("Source1.cs")).Should().BeEqualTo(Usings + """
             [AssetFolder("assets")]

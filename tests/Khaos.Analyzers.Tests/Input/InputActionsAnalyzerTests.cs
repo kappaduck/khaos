@@ -97,74 +97,74 @@ internal sealed class InputActionsAnalyzerTests
     }
 
     [Test]
-    public async Task ActionWithNoKindShouldReportKHAOS010()
+    public async Task ActionWithNoKindShouldReportKHAOS303()
     {
         AnalyzerResult result = await AnalyzerRunner<InputActionsAnalyzer>.RunAsync(InputActionSources.Framework, NoKind);
 
-        await result.Reported.Should().BeEqualTo("Source1.cs(8,5): error KHAOS010: 'Jump' in 'Controls' has no kind; mark it [Button], [Axis] or [Stick]");
+        await result.Reported.Should().BeEqualTo("Source1.cs(8,5): error KHAOS303: 'Jump' in 'Controls' has no kind; mark it [Button], [Axis] or [Stick]");
     }
 
     [Test]
-    public async Task ActionWithTwoKindsShouldReportKHAOS010()
+    public async Task ActionWithTwoKindsShouldReportKHAOS303()
     {
         AnalyzerResult result = await AnalyzerRunner<InputActionsAnalyzer>.RunAsync(InputActionSources.Framework, TwoKinds);
 
-        await result.Reported.Should().BeEqualTo("Source1.cs(10,5): error KHAOS010: 'Jump' in 'Controls' is marked both [Button] and [Stick]; give it one kind");
+        await result.Reported.Should().BeEqualTo("Source1.cs(10,5): error KHAOS303: 'Jump' in 'Controls' is marked both [Button] and [Stick]; give it one kind");
     }
 
     [Test]
-    public async Task ActionNamedLikeAMemberOfInputActionsShouldWarnKHAOS011()
+    public async Task ActionNamedLikeAMemberOfInputActionsShouldWarnKHAOS304()
     {
         AnalyzerResult result = await AnalyzerRunner<InputActionsAnalyzer>.RunAsync(InputActionSources.Framework, NamedLikeMember);
 
-        await result.Ids.Should().BeEqualTo("KHAOS011");
+        await result.Ids.Should().BeEqualTo("KHAOS304");
     }
 
     [Test]
-    public async Task ActionNamedGetTypeShouldWarnKHAOS011()
+    public async Task ActionNamedGetTypeShouldWarnKHAOS304()
     {
         AnalyzerResult result = await AnalyzerRunner<InputActionsAnalyzer>.RunAsync(InputActionSources.Framework, NamedGetType);
 
-        await result.Ids.Should().BeEqualTo("KHAOS011");
+        await result.Ids.Should().BeEqualTo("KHAOS304");
     }
 
     [Test]
-    public async Task ActionNamedToStringShouldWarnKHAOS011()
+    public async Task ActionNamedToStringShouldWarnKHAOS304()
     {
         AnalyzerResult result = await AnalyzerRunner<InputActionsAnalyzer>.RunAsync(InputActionSources.Framework, NamedToString);
 
-        await result.Ids.Should().BeEqualTo("KHAOS011");
+        await result.Ids.Should().BeEqualTo("KHAOS304");
     }
 
     [Test]
-    public async Task ActionNamedEqualsShouldWarnKHAOS011()
+    public async Task ActionNamedEqualsShouldWarnKHAOS304()
     {
         AnalyzerResult result = await AnalyzerRunner<InputActionsAnalyzer>.RunAsync(InputActionSources.Framework, NamedEquals);
 
-        await result.Ids.Should().BeEqualTo("KHAOS011");
+        await result.Ids.Should().BeEqualTo("KHAOS304");
     }
 
     [Test]
-    public async Task SecondEnumShouldReportKHAOS008()
+    public async Task SecondEnumShouldReportKHAOS301()
     {
         AnalyzerResult result = await AnalyzerRunner<InputActionsAnalyzer>.RunAsync(InputActionSources.Framework, TwoEnums);
 
-        await result.Reported.Should().BeEqualTo("Source1.cs(13,13): error KHAOS008: 'MenuControls' is marked [InputActions], and so is 'Controls'; a game declares its input actions on one enum");
+        await result.Reported.Should().BeEqualTo("Source1.cs(13,13): error KHAOS301: 'MenuControls' is marked [InputActions], and so is 'Controls'; a game declares its input actions on one enum");
     }
 
     [Test]
-    public async Task SecondEnumInAnotherFileShouldReportKHAOS008InTheOrderOfTheFiles()
+    public async Task SecondEnumInAnotherFileShouldReportKHAOS301InTheOrderOfTheFiles()
     {
         const string controls = Usings + "[InputActions]\npublic enum Controls;";
         const string menu = Usings + "[InputActions]\npublic enum MenuControls;";
 
         AnalyzerResult result = await AnalyzerRunner<InputActionsAnalyzer>.RunAsync(InputActionSources.Framework, controls, menu);
 
-        await result.Reported.Should().StartWith("Source2.cs(6,13): error KHAOS008: 'MenuControls'");
+        await result.Reported.Should().StartWith("Source2.cs(6,13): error KHAOS301: 'MenuControls'");
     }
 
     [Test]
-    public async Task ActionWithAButtonAttributeOfTheGameShouldReportKHAOS010()
+    public async Task ActionWithAButtonAttributeOfTheGameShouldReportKHAOS303()
     {
         const string controls = """
             namespace Meadow;
@@ -180,7 +180,7 @@ internal sealed class InputActionsAnalyzerTests
 
         AnalyzerResult result = await AnalyzerRunner<InputActionsAnalyzer>.RunAsync(InputActionSources.Framework, controls);
 
-        await result.Ids.Should().BeEqualTo("KHAOS010");
+        await result.Ids.Should().BeEqualTo("KHAOS303");
     }
 
     [Test]
@@ -194,33 +194,33 @@ internal sealed class InputActionsAnalyzerTests
     }
 
     [Test]
-    public async Task SecondEnumShouldReportKHAOS008WhenTheGameSetsItsSeverityToNone()
+    public async Task SecondEnumShouldReportKHAOS301WhenTheGameSetsItsSeverityToNone()
     {
         CSharpCompilation compilation = TestCompilation.Create(InputActionSources.Framework, TwoEnums);
-        CSharpCompilationOptions options = compilation.Options.WithSpecificDiagnosticOptions([new("KHAOS008", ReportDiagnostic.Suppress)]);
+        CSharpCompilationOptions options = compilation.Options.WithSpecificDiagnosticOptions([new("KHAOS301", ReportDiagnostic.Suppress)]);
 
         AnalyzerResult result = await AnalyzerRunner<InputActionsAnalyzer>.RunAsync(compilation.WithOptions(options));
 
-        await result.Ids.Should().BeEqualTo("KHAOS008");
+        await result.Ids.Should().BeEqualTo("KHAOS301");
     }
 
     [Test]
-    public async Task SecondEnumShouldReportKHAOS008UnderAPragma()
+    public async Task SecondEnumShouldReportKHAOS301UnderAPragma()
     {
-        AnalyzerResult result = await AnalyzerRunner<InputActionsAnalyzer>.RunAsync(InputActionSources.Framework, "#pragma warning disable KHAOS008\n" + TwoEnums);
+        AnalyzerResult result = await AnalyzerRunner<InputActionsAnalyzer>.RunAsync(InputActionSources.Framework, "#pragma warning disable KHAOS301\n" + TwoEnums);
 
-        await result.Ids.Should().BeEqualTo("KHAOS008");
+        await result.Ids.Should().BeEqualTo("KHAOS301");
     }
 
     [Test]
-    public async Task EnumWithSixtyFiveActionsShouldReportKHAOS009()
+    public async Task EnumWithSixtyFiveActionsShouldReportKHAOS302()
     {
         string values = string.Join(",\n", Enumerable.Range(0, 65).Select(static i => $"    [Button] Action{i}"));
         string source = Usings + "[InputActions]\npublic enum Controls\n{\n" + values + "\n}\n";
 
         AnalyzerResult result = await AnalyzerRunner<InputActionsAnalyzer>.RunAsync(InputActionSources.Framework, source);
 
-        await result.Ids.Should().BeEqualTo("KHAOS009");
+        await result.Ids.Should().BeEqualTo("KHAOS302");
     }
 
     [Test]

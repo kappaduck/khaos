@@ -1,4 +1,4 @@
-# KHAOS011: input action is named like a member of InputActions
+# KHAOS304: input action is named like a member of InputActions
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -24,7 +24,7 @@ internal enum Controls
 {
     [Button(Scancode.Space)]
     Button
-//  ~~~~~~ KHAOS011: 'Button' in 'Controls' has the name of a member of InputActions, so 'Actions.Button' reads that
+//  ~~~~~~ KHAOS304: 'Button' in 'Controls' has the name of a member of InputActions, so 'Actions.Button' reads that
 //         member instead of the action; rename the action
 }
 ```

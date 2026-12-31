@@ -1,4 +1,4 @@
-# KHAOS014: two files give the same name
+# KHAOS403: two files give the same name
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -28,7 +28,7 @@ In a class named `Assets`, your game reads the names from its property `Assets`,
 
 [AssetFolder("assets")]
 internal static partial class Assets;
-//                            ~~~~~~ KHAOS014: 'assets/ball.png' gives the name 'Ball', as 'assets/ball.jpg' does; rename it
+//                            ~~~~~~ KHAOS403: 'assets/ball.png' gives the name 'Ball', as 'assets/ball.jpg' does; rename it
 ```
 
 ## Fix

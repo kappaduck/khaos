@@ -19,7 +19,7 @@ namespace KappaDuck.Khaos.CodeFixes.Assets;
 public sealed class PlaceholderImageCodeFix : CodeFixProvider
 {
     private const string AssetFolder = "AssetFolder";
-    private const string AssetWithoutFile = "KHAOS013";
+    private const string AssetWithoutFile = "KHAOS402";
     private const string FolderProperty = "Folder";
     private const string PlaceholderImage = "PlaceholderImage";
     private const int Size = 64;

@@ -15,7 +15,7 @@ namespace KappaDuck.Khaos.CodeFixes.Assets;
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(DrawnPlaceholderCodeFix))]
 public sealed class DrawnPlaceholderCodeFix : CodeFixProvider
 {
-    private const string PlaceholderWithFile = "KHAOS017";
+    private const string PlaceholderWithFile = "KHAOS410";
     private const string Title = "Remove the [PlaceholderImage] of an image that is there";
 
     /// <inheritdoc/>

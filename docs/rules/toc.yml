@@ -1,14 +1,6 @@
 - name: Overview
   href: readme.md
-- name: Build errors
-  items:
-    - name: KHAOS100
-      href: khaos100.md
-    - name: KHAOS101
-      href: khaos101.md
-    - name: KHAOS102
-      href: khaos102.md
-- name: Code errors
+- name: Your project
   items:
     - name: KHAOS001
       href: khaos001.md
@@ -16,52 +8,59 @@
       href: khaos002.md
     - name: KHAOS003
       href: khaos003.md
-    - name: KHAOS005
-      href: khaos005.md
-    - name: KHAOS006
-      href: khaos006.md
-    - name: KHAOS008
-      href: khaos008.md
-    - name: KHAOS009
-      href: khaos009.md
-    - name: KHAOS010
-      href: khaos010.md
-    - name: KHAOS012
-      href: khaos012.md
-    - name: KHAOS013
-      href: khaos013.md
-    - name: KHAOS014
-      href: khaos014.md
-    - name: KHAOS015
-      href: khaos015.md
-    - name: KHAOS018
-      href: khaos018.md
-    - name: KHAOS019
-      href: khaos019.md
-    - name: KHAOS020
-      href: khaos020.md
-    - name: KHAOS021
-      href: khaos021.md
-- name: Code warnings
+- name: The game
   items:
-    - name: KHAOS004
-      href: khaos004.md
-    - name: KHAOS007
-      href: khaos007.md
-    - name: KHAOS011
-      href: khaos011.md
-    - name: KHAOS016
-      href: khaos016.md
-    - name: KHAOS017
-      href: khaos017.md
-    - name: KHAOS022
-      href: khaos022.md
-    - name: KHAOS023
-      href: khaos023.md
-    - name: KHAOS025
-      href: khaos025.md
-
-- name: Code suggestions
+    - name: KHAOS101
+      href: khaos101.md
+- name: Events
   items:
-    - name: KHAOS024
-      href: khaos024.md
+    - name: KHAOS201
+      href: khaos201.md
+    - name: KHAOS202
+      href: khaos202.md
+    - name: KHAOS203
+      href: khaos203.md
+    - name: KHAOS204
+      href: khaos204.md
+    - name: KHAOS205
+      href: khaos205.md
+- name: Input
+  items:
+    - name: KHAOS301
+      href: khaos301.md
+    - name: KHAOS302
+      href: khaos302.md
+    - name: KHAOS303
+      href: khaos303.md
+    - name: KHAOS304
+      href: khaos304.md
+- name: Assets
+  items:
+    - name: KHAOS401
+      href: khaos401.md
+    - name: KHAOS402
+      href: khaos402.md
+    - name: KHAOS403
+      href: khaos403.md
+    - name: KHAOS404
+      href: khaos404.md
+    - name: KHAOS405
+      href: khaos405.md
+    - name: KHAOS406
+      href: khaos406.md
+    - name: KHAOS407
+      href: khaos407.md
+    - name: KHAOS408
+      href: khaos408.md
+    - name: KHAOS409
+      href: khaos409.md
+    - name: KHAOS410
+      href: khaos410.md
+    - name: KHAOS411
+      href: khaos411.md
+    - name: KHAOS412
+      href: khaos412.md
+    - name: KHAOS413
+      href: khaos413.md
+    - name: KHAOS414
+      href: khaos414.md

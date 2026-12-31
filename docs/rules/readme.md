@@ -1,74 +1,88 @@
 # Errors and warnings
 
-When something in your game or its project would not work, Khaos tells you in the build output, with a code that
-starts with `KHAOS`. Each code has a page here that explains what happened and how to fix it.
+When something in your game or its project would not work, Khaos tells you in your editor and in the build output, with a
+code that starts with `KHAOS`. Each code has a page here that explains what happened and how to fix it.
 
-## Build errors
+## How the codes are grouped
+
+The first digit says the topic, so you know where to look before you open the page.
+
+| Codes | Topic | What it is about |
+| :---- | :---- | :--------------- |
+| `KHAOS0xx` | Your project | The browser version of your game, and what it needs to build |
+| `KHAOS1xx` | The game | Your class that derives from `Game2D`, and how it starts |
+| `KHAOS2xx` | Events | Your own events, with `[CustomEvents]` |
+| `KHAOS3xx` | Input | The actions of your game, with `[InputActions]` |
+| `KHAOS4xx` | Assets | The files of your game, their names and their loaders |
+
+And three levels:
+
+- **Error**: your game does not build until you fix it.
+- **Warning**: your game builds, but does not do what it seems to.
+- **Suggestion**: your game works, and your editor shows a better way to write it. A build says nothing.
+
+## Your project
 
 Reported while your game builds, before anything runs. They all concern the browser version.
 
-| Code | What it means |
-| :--- | :------------ |
-| [`KHAOS100`](khaos100.md) | Khaos has no browser version for your game's .NET version |
-| [`KHAOS101`](khaos101.md) | The `wasm-tools` workload and Khaos were made for different .NET releases |
-| [`KHAOS102`](khaos102.md) | The `wasm-tools` workload is not installed |
+| Code | Level | What it means |
+| :--- | :---- | :------------ |
+| [`KHAOS001`](khaos001.md) | Error | Khaos has no browser version for your game's .NET version |
+| [`KHAOS002`](khaos002.md) | Error | The `wasm-tools` workload and Khaos were made for different .NET releases |
+| [`KHAOS003`](khaos003.md) | Error | The `wasm-tools` workload is not installed |
 
-## Code errors
+## The game
 
-Errors in your game's code, shown in your editor as you type. Khaos cannot write the code your game relies on until
-they are fixed.
+| Code | Level | What it means |
+| :--- | :---- | :------------ |
+| [`KHAOS101`](khaos101.md) | Warning | A game takes in its constructor what `Game2D` already gives it |
 
-| Code | What it means |
-| :--- | :------------ |
-| [`KHAOS001`](khaos001.md) | `[CustomEvents]` is not on a `readonly partial struct` |
-| [`KHAOS002`](khaos002.md) | A `[CustomEvents]` group has no events |
-| [`KHAOS003`](khaos003.md) | An event in a `[CustomEvents]` group has the wrong shape |
-| [`KHAOS005`](khaos005.md) | An event in a `[CustomEvents]` group is listed twice or shares a name |
-| [`KHAOS006`](khaos006.md) | A `[CustomEvents]` group has more than 255 events |
-| [`KHAOS008`](khaos008.md) | `[InputActions]` is on more than one enum |
-| [`KHAOS009`](khaos009.md) | The `[InputActions]` enum has more than 64 actions |
-| [`KHAOS010`](khaos010.md) | An input action has no kind or two kinds |
-| [`KHAOS012`](khaos012.md) | An `[AssetFolder]` class cannot be completed |
-| [`KHAOS013`](khaos013.md) | No file gives this name |
-| [`KHAOS014`](khaos014.md) | Two files give the same name |
-| [`KHAOS015`](khaos015.md) | A `[PlaceholderImage]` cannot be used |
-| [`KHAOS018`](khaos018.md) | `Load` is given a path |
-| [`KHAOS019`](khaos019.md) | A name of the assets is read where the property of the game hides it |
-| [`KHAOS020`](khaos020.md) | An `[AssetLoader]` cannot be used |
-| [`KHAOS021`](khaos021.md) | Two loaders read the same extension |
+## Events
 
-## Code warnings
+| Code | Level | What it means |
+| :--- | :---- | :------------ |
+| [`KHAOS201`](khaos201.md) | Error | `[CustomEvents]` is not on a `readonly partial struct` |
+| [`KHAOS202`](khaos202.md) | Error | A `[CustomEvents]` group has no events, or more than 255 |
+| [`KHAOS203`](khaos203.md) | Error | An event in a `[CustomEvents]` group has the wrong shape |
+| [`KHAOS204`](khaos204.md) | Error | An event in a `[CustomEvents]` group is listed twice or shares a name |
+| [`KHAOS205`](khaos205.md) | Warning | A `[CustomEvents]` group has the name of a member of `CustomEvent` |
 
-Warnings about your game's code, shown in your editor as you type: something that builds but does not do what it
-seems to.
+## Input
 
-| Code | What it means |
-| :--- | :------------ |
-| [`KHAOS004`](khaos004.md) | A `[CustomEvents]` group has the name of a member of `CustomEvent` |
-| [`KHAOS007`](khaos007.md) | A game takes in its constructor what `Game2D` already gives it |
-| [`KHAOS011`](khaos011.md) | An input action has the name of a member of `InputActions` |
-| [`KHAOS016`](khaos016.md) | A placeholder image has no file yet |
-| [`KHAOS017`](khaos017.md) | A placeholder image has its file |
-| [`KHAOS022`](khaos022.md) | No loader reads this kind of file |
-| [`KHAOS023`](khaos023.md) | Assets that nothing uses |
-| [`KHAOS025`](khaos025.md) | The path of a file that is not there |
+| Code | Level | What it means |
+| :--- | :---- | :------------ |
+| [`KHAOS301`](khaos301.md) | Error | `[InputActions]` is on more than one enum |
+| [`KHAOS302`](khaos302.md) | Error | The `[InputActions]` enum has more than 64 actions |
+| [`KHAOS303`](khaos303.md) | Error | An input action has no kind or two kinds |
+| [`KHAOS304`](khaos304.md) | Warning | An input action has the name of a member of `InputActions` |
 
-## Code suggestions
+## Assets
 
-Your game works, and your editor shows a better way to write it. A build says nothing.
-
-| Code | What it means |
-| :--- | :------------ |
-| [`KHAOS024`](khaos024.md) | The path of a file that has a name |
+| Code | Level | What it means |
+| :--- | :---- | :------------ |
+| [`KHAOS401`](khaos401.md) | Error | An `[AssetFolder]` class cannot be completed |
+| [`KHAOS402`](khaos402.md) | Error | No file gives this name |
+| [`KHAOS403`](khaos403.md) | Error | Two files give the same name |
+| [`KHAOS404`](khaos404.md) | Error | `Load` is given a path |
+| [`KHAOS405`](khaos405.md) | Suggestion | The path of a file that has a name |
+| [`KHAOS406`](khaos406.md) | Warning | The path of a file that is not there |
+| [`KHAOS407`](khaos407.md) | Error | A name of the assets is read where the property of the game hides it |
+| [`KHAOS408`](khaos408.md) | Error | A `[PlaceholderImage]` cannot be used |
+| [`KHAOS409`](khaos409.md) | Warning | A placeholder image has no file yet |
+| [`KHAOS410`](khaos410.md) | Warning | A placeholder image has its file |
+| [`KHAOS411`](khaos411.md) | Error | An `[AssetLoader]` cannot be used |
+| [`KHAOS412`](khaos412.md) | Error | Two loaders read the same extension |
+| [`KHAOS413`](khaos413.md) | Warning | No loader reads this kind of file |
+| [`KHAOS414`](khaos414.md) | Warning | Assets that nothing uses |
 
 ## Turning a warning off
 
-A warning can be silenced for one line with `#pragma warning disable KHAOS004` (with its code), or for the whole
+A warning can be silenced for one line with `#pragma warning disable KHAOS205` (with its code), or for the whole
 project in your `.editorconfig`:
 
 ```ini
 [*.cs]
-dotnet_diagnostic.KHAOS004.severity = none
+dotnet_diagnostic.KHAOS205.severity = none
 ```
 
 Each page says when silencing makes sense. Errors cannot be turned off: the game cannot be built without fixing

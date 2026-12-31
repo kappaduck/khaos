@@ -1,4 +1,4 @@
-# KHAOS010: input action has no kind or two kinds
+# KHAOS303: input action has no kind or two kinds
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -23,12 +23,12 @@ attribute gives that kind, and Khaos writes the property of the action from it. 
 internal enum Controls
 {
     Jump,
-//  ~~~~ KHAOS010: 'Jump' in 'Controls' has no kind; mark it [Button], [Axis] or [Stick]
+//  ~~~~ KHAOS303: 'Jump' in 'Controls' has no kind; mark it [Button], [Axis] or [Stick]
 
     [Button(Scancode.Space)]
     [Stick(GamepadStick.Left)]
     Move
-//  ~~~~ KHAOS010: 'Move' in 'Controls' is marked both [Button] and [Stick]; give it one kind
+//  ~~~~ KHAOS303: 'Move' in 'Controls' is marked both [Button] and [Stick]; give it one kind
 }
 ```
 

@@ -1,4 +1,4 @@
-# KHAOS022: no loader reads this kind of file
+# KHAOS413: no loader reads this kind of file
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -24,7 +24,7 @@ for nothing. It is often the source of a drawing, such as a `.psd`, or a file wh
 
 [AssetFolder("assets")]
 internal static partial class Assets;
-//                            ~~~~~~ KHAOS022: 'assets/levels/harbor.pond' and 1 more have no name, since no loader reads '.pond';
+//                            ~~~~~~ KHAOS413: 'assets/levels/harbor.pond' and 1 more have no name, since no loader reads '.pond';
 //                                   write one with [AssetLoader], or move it out of the assets
 ```
 

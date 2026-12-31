@@ -9,7 +9,7 @@ namespace KappaDuck.Khaos.Analyzers.Tests.Assets;
 internal sealed class MissingAssetClassCodeFixTests
 {
     private const string GlobalUsings = "global using KappaDuck.Khaos.Assets;";
-    private const string Id = "KHAOS013";
+    private const string Id = "KHAOS402";
 
     [Test]
     public async Task ApplyShouldAddTheClassInAFileOfItsOwn()

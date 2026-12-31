@@ -16,7 +16,7 @@ namespace KappaDuck.Khaos.CodeFixes.Assets;
 [Shared]
 public sealed class MissingAssetClassCodeFix : CodeFixProvider
 {
-    private const string AssetWithoutFile = "KHAOS013";
+    private const string AssetWithoutFile = "KHAOS402";
     private const string AttributeType = "AssetFolderAttribute";
     private const string AttributesNamespace = "KappaDuck.Khaos.Assets";
     private const string FileName = $"{AssetPaths.GameName}.cs";

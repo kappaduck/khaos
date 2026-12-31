@@ -1,4 +1,4 @@
-# KHAOS018: Load is given a path
+# KHAOS404: Load is given a path
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -19,7 +19,7 @@ runs.
 
 ```csharp
 _ball = new Sprite(Assets.Load("assets/ball.png"));
-//                             ~~~~~~~~~~~~~~~~~ KHAOS018: Load takes the name of a file, not its path; write 'Assets.Ball'
+//                             ~~~~~~~~~~~~~~~~~ KHAOS404: Load takes the name of a file, not its path; write 'Assets.Ball'
 ```
 
 ## Fix

@@ -80,7 +80,7 @@ internal sealed class UnusedAssetAnalyzerTests
     [Test]
     [Arguments("_ = assets.Load(Asset.Image(\"assets/cards/king.png\"));")]
     [Arguments("int n = 3; _ = assets.Load(Asset.Image($\"assets/tiles/tile{n}.png\"));")]
-    public async Task PathOfAnotherFileShouldStillWarnKHAOS023(string body)
+    public async Task PathOfAnotherFileShouldStillWarnKHAOS414(string body)
     {
         ListedFiles files = new("assets/cards/king.png", "assets/cards/queen.png", "assets/tiles/tile3.png");
 
@@ -111,7 +111,7 @@ internal sealed class UnusedAssetAnalyzerTests
     }
 
     [Test]
-    public async Task FilesThatNothingUsesShouldWarnKHAOS023OnceForEachFolder()
+    public async Task FilesThatNothingUsesShouldWarnKHAOS414OnceForEachFolder()
     {
         ListedFiles files = new("assets/ball.png", "assets/sprites/crab.png", "assets/sprites/duck.png", "assets/sprites/story.txt");
 
@@ -119,8 +119,8 @@ internal sealed class UnusedAssetAnalyzerTests
 
         await result.Reported.Should().BeEqualTo(string.Join(
             Environment.NewLine,
-            "Source1.cs(6,31): warning KHAOS023: nothing uses these files of 'assets': 'ball.png'; remove them, or keep them with [KeepAsset]",
-            "Source1.cs(6,31): warning KHAOS023: nothing uses these files of 'assets/sprites': 'crab.png', 'story.txt'; remove them, or keep them with [KeepAsset]"));
+            "Source1.cs(6,31): warning KHAOS414: nothing uses these files of 'assets': 'ball.png'; remove them, or keep them with [KeepAsset]",
+            "Source1.cs(6,31): warning KHAOS414: nothing uses these files of 'assets/sprites': 'crab.png', 'story.txt'; remove them, or keep them with [KeepAsset]"));
     }
 
     [Test]

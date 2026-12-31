@@ -1,4 +1,4 @@
-# KHAOS020: [AssetLoader] cannot be used
+# KHAOS411: [AssetLoader] cannot be used
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -20,7 +20,7 @@ file gives, so it has to reach both.
 
 ```csharp
 [AssetLoader("pond")]
-//~~~~~~~~~~~~~~~~~~ KHAOS020: 'PondLoader' reads 'pond'; write an extension with its dot, such as '.pond'
+//~~~~~~~~~~~~~~~~~~ KHAOS411: 'PondLoader' reads 'pond'; write an extension with its dot, such as '.pond'
 internal sealed class PondLoader : IAssetLoader<Pond>
 {
     public Pond Load(Stream file) => new(file);

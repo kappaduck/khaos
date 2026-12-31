@@ -26,10 +26,9 @@ internal static class Descriptors
 
     private const string Events = "Events";
     private const string EventDuplicateDescription = "The group holds each event under the name of the event, so every event is listed once and has a name that no other event of the group has.";
-    private const string EventGroupEmptyDescription = "A group with no events gives OnEvent nothing to match. List at least one readonly record struct in the attribute.";
     private const string EventGroupNameDescription = "OnEvent reads a group through a property of CustomEvent named after the group. When CustomEvent already has a member with that name, the pattern binds to that member instead, and the events of the group never match.";
     private const string EventGroupShapeDescription = "Khaos adds the members that let OnEvent match the events of the group to the group itself, so it has to be a partial struct it can extend, readonly like every event, at the top level of a namespace and not generic.";
-    private const string EventGroupTooLargeDescription = "A group keeps which of its events it holds in one byte, where 0 means it holds none, so a group holds at most 255 events. Events that belong together can go in a second group.";
+    private const string EventGroupSizeDescription = "A group with no events gives OnEvent nothing to match. And it keeps which of its events it holds in one byte, where 0 means it holds none, so it holds at most 255. Events that belong together can go in a second group.";
     private const string EventShapeDescription = "Each event of a group is copied into the group and read from OnEvent, so it has to be an immutable value: a non-generic readonly record struct, at least as accessible as the group, that holds values and strings, not other objects.";
 
     private const string Hosting = "Hosting";
@@ -41,271 +40,260 @@ internal static class Descriptors
     private const string InputActionsTwiceDescription = "Khaos gives the game one set of input actions, read through Actions and Players. A second enum marked [InputActions] puts a second set on the assembly of the game, and Khaos cannot tell which one the game reads, so the game stops when it starts.";
     private const string TooManyActionsDescription = "Khaos keeps the state of every action of a player in one 64-bit mask, so that reading an action costs one test of a bit. A game has at most 64 input actions.";
 
-    internal static readonly DiagnosticDescriptor EventGroupShape = new(
-        "KHAOS001",
-        "[CustomEvents] is not on a readonly partial struct",
-        "'{0}' is marked [CustomEvents]; declare it as a readonly partial struct, not generic and not nested in another type",
-        Events,
-        DiagnosticSeverity.Error,
-        true,
-        EventGroupShapeDescription,
-        $"{Documentation}khaos001.html",
-        WellKnownDiagnosticTags.NotConfigurable);
-
-    internal static readonly DiagnosticDescriptor EventGroupEmpty = new(
-        "KHAOS002",
-        "[CustomEvents] group has no events",
-        "'{0}' is marked [CustomEvents] but lists no events; list them as [CustomEvents(typeof(MyEvent))]",
-        Events,
-        DiagnosticSeverity.Error,
-        true,
-        EventGroupEmptyDescription,
-        $"{Documentation}khaos002.html",
-        WellKnownDiagnosticTags.NotConfigurable);
-
-    internal static readonly DiagnosticDescriptor EventShape = new(
-        "KHAOS003",
-        "event in a [CustomEvents] group has the wrong shape",
-        "'{0}' in '{1}' {2}",
-        Events,
-        DiagnosticSeverity.Error,
-        true,
-        EventShapeDescription,
-        $"{Documentation}khaos003.html",
-        WellKnownDiagnosticTags.NotConfigurable);
-
-    internal static readonly DiagnosticDescriptor EventGroupName = new(
-        "KHAOS004",
-        "[CustomEvents] group is named like a member of CustomEvent",
-        "'{0}' has the name of a member of CustomEvent, so 'CustomEvent {{ {0}: … }}' reads that member instead of the group; rename the group",
-        Events,
-        DiagnosticSeverity.Warning,
-        true,
-        EventGroupNameDescription,
-        $"{Documentation}khaos004.html");
-
-    internal static readonly DiagnosticDescriptor EventDuplicate = new(
-        "KHAOS005",
-        "event in a [CustomEvents] group is listed twice or shares a name",
-        "'{0}' in '{1}' {2}",
-        Events,
-        DiagnosticSeverity.Error,
-        true,
-        EventDuplicateDescription,
-        $"{Documentation}khaos005.html",
-        WellKnownDiagnosticTags.NotConfigurable);
-
-    internal static readonly DiagnosticDescriptor EventGroupTooLarge = new(
-        "KHAOS006",
-        "[CustomEvents] group has more than 255 events",
-        "'{0}' holds {1} events; a group holds at most 255, so split it in two",
-        Events,
-        DiagnosticSeverity.Error,
-        true,
-        EventGroupTooLargeDescription,
-        $"{Documentation}khaos006.html",
-        WellKnownDiagnosticTags.NotConfigurable);
-
     internal static readonly DiagnosticDescriptor RedundantService = new(
-        "KHAOS007",
+        "KHAOS101",
         "a game takes in its constructor what Game2D already gives it",
         "'{0}' takes '{1}' in its constructor, but Game2D already gives it as {2}; use {2} from Initialize on",
         Hosting,
         DiagnosticSeverity.Warning,
         true,
         RedundantServiceDescription,
-        $"{Documentation}khaos007.html");
+        $"{Documentation}khaos101.html");
+
+    internal static readonly DiagnosticDescriptor EventGroupShape = new(
+        "KHAOS201",
+        "[CustomEvents] is not on a readonly partial struct",
+        "'{0}' is marked [CustomEvents]; declare it as a readonly partial struct, not generic and not nested in another type",
+        Events,
+        DiagnosticSeverity.Error,
+        true,
+        EventGroupShapeDescription,
+        $"{Documentation}khaos201.html",
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor EventGroupSize = new(
+        "KHAOS202",
+        "[CustomEvents] group has no events or more than 255",
+        "'{0}' {1}",
+        Events,
+        DiagnosticSeverity.Error,
+        true,
+        EventGroupSizeDescription,
+        $"{Documentation}khaos202.html",
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor EventShape = new(
+        "KHAOS203",
+        "event in a [CustomEvents] group has the wrong shape",
+        "'{0}' in '{1}' {2}",
+        Events,
+        DiagnosticSeverity.Error,
+        true,
+        EventShapeDescription,
+        $"{Documentation}khaos203.html",
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor EventDuplicate = new(
+        "KHAOS204",
+        "event in a [CustomEvents] group is listed twice or shares a name",
+        "'{0}' in '{1}' {2}",
+        Events,
+        DiagnosticSeverity.Error,
+        true,
+        EventDuplicateDescription,
+        $"{Documentation}khaos204.html",
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor EventGroupName = new(
+        "KHAOS205",
+        "[CustomEvents] group is named like a member of CustomEvent",
+        "'{0}' has the name of a member of CustomEvent, so 'CustomEvent {{ {0}: … }}' reads that member instead of the group; rename the group",
+        Events,
+        DiagnosticSeverity.Warning,
+        true,
+        EventGroupNameDescription,
+        $"{Documentation}khaos205.html");
 
     internal static readonly DiagnosticDescriptor InputActionsTwice = new(
-        "KHAOS008",
+        "KHAOS301",
         "[InputActions] is on more than one enum",
         "'{0}' is marked [InputActions], and so is '{1}'; a game declares its input actions on one enum",
         Input,
         DiagnosticSeverity.Error,
         true,
         InputActionsTwiceDescription,
-        $"{Documentation}khaos008.html",
+        $"{Documentation}khaos301.html",
         WellKnownDiagnosticTags.CompilationEnd,
         WellKnownDiagnosticTags.NotConfigurable);
 
     internal static readonly DiagnosticDescriptor TooManyActions = new(
-        "KHAOS009",
+        "KHAOS302",
         "[InputActions] enum has more than 64 actions",
         "'{0}' holds {1} input actions; a game has at most 64",
         Input,
         DiagnosticSeverity.Error,
         true,
         TooManyActionsDescription,
-        $"{Documentation}khaos009.html",
+        $"{Documentation}khaos302.html",
         WellKnownDiagnosticTags.NotConfigurable);
 
     internal static readonly DiagnosticDescriptor ActionKind = new(
-        "KHAOS010",
+        "KHAOS303",
         "input action has no kind or two kinds",
         "'{0}' in '{1}' {2}",
         Input,
         DiagnosticSeverity.Error,
         true,
         ActionKindDescription,
-        $"{Documentation}khaos010.html",
+        $"{Documentation}khaos303.html",
         WellKnownDiagnosticTags.NotConfigurable);
 
     internal static readonly DiagnosticDescriptor ActionNamedLikeMember = new(
-        "KHAOS011",
+        "KHAOS304",
         "input action is named like a member of InputActions",
         "'{0}' in '{1}' has the name of a member of InputActions, so 'Actions.{0}' reads that member instead of the action; rename the action",
         Input,
         DiagnosticSeverity.Warning,
         true,
         ActionNamedLikeMemberDescription,
-        $"{Documentation}khaos011.html");
+        $"{Documentation}khaos304.html");
 
     internal static readonly DiagnosticDescriptor AssetFolderShape = new(
-        "KHAOS012",
+        "KHAOS401",
         "[AssetFolder] class cannot be completed",
         "'{0}' {1}",
         Assets,
         DiagnosticSeverity.Error,
         true,
         AssetFolderShapeDescription,
-        $"{Documentation}khaos012.html",
+        $"{Documentation}khaos401.html",
         WellKnownDiagnosticTags.NotConfigurable);
 
     internal static readonly DiagnosticDescriptor AssetWithoutFile = new(
-        "KHAOS013",
+        "KHAOS402",
         "no file gives this name",
         "no file gives '{0}'; {1}",
         Assets,
         DiagnosticSeverity.Error,
         true,
         AssetWithoutFileDescription,
-        $"{Documentation}khaos013.html",
+        $"{Documentation}khaos402.html",
         WellKnownDiagnosticTags.NotConfigurable);
 
     internal static readonly DiagnosticDescriptor AssetNamedTwice = new(
-        "KHAOS014",
+        "KHAOS403",
         "two files give the same name",
         "'{0}' gives the name '{1}', {2}; rename it",
         Assets,
         DiagnosticSeverity.Error,
         true,
         AssetNamedTwiceDescription,
-        $"{Documentation}khaos014.html",
+        $"{Documentation}khaos403.html",
         WellKnownDiagnosticTags.NotConfigurable);
-
-    internal static readonly DiagnosticDescriptor PlaceholderShape = new(
-        "KHAOS015",
-        "[PlaceholderImage] cannot be used",
-        "'{0}' {1}",
-        Assets,
-        DiagnosticSeverity.Error,
-        true,
-        PlaceholderShapeDescription,
-        $"{Documentation}khaos015.html",
-        WellKnownDiagnosticTags.NotConfigurable);
-
-    internal static readonly DiagnosticDescriptor PlaceholderWithoutFile = new(
-        "KHAOS016",
-        "placeholder image has no file yet",
-        "'{0}' is not there yet, so the game shows a magenta checker",
-        Assets,
-        DiagnosticSeverity.Warning,
-        true,
-        PlaceholderWithoutFileDescription,
-        $"{Documentation}khaos016.html");
-
-    internal static readonly DiagnosticDescriptor PlaceholderWithFile = new(
-        "KHAOS017",
-        "placeholder image has its file",
-        "'{0}' is there now; remove its [PlaceholderImage]",
-        Assets,
-        DiagnosticSeverity.Warning,
-        true,
-        PlaceholderWithFileDescription,
-        $"{Documentation}khaos017.html");
 
     internal static readonly DiagnosticDescriptor AssetLoadedByPath = new(
-        "KHAOS018",
+        "KHAOS404",
         "Load is given a path",
         "Load takes the name of a file, not its path; write '{0}'",
         Assets,
         DiagnosticSeverity.Error,
         true,
         AssetLoadedByPathDescription,
-        $"{Documentation}khaos018.html",
+        $"{Documentation}khaos404.html",
         WellKnownDiagnosticTags.NotConfigurable);
-
-    internal static readonly DiagnosticDescriptor AssetNameHidden = new(
-        "KHAOS019",
-        "the property of the game hides this name",
-        "'{0}' has no game to read 'Assets' from here; read it from Initialize on, or write '{1}'",
-        Assets,
-        DiagnosticSeverity.Error,
-        true,
-        AssetNameHiddenDescription,
-        $"{Documentation}khaos019.html",
-        WellKnownDiagnosticTags.NotConfigurable);
-
-    internal static readonly DiagnosticDescriptor AssetLoaderShape = new(
-        "KHAOS020",
-        "[AssetLoader] cannot be used",
-        "'{0}' {1}",
-        Assets,
-        DiagnosticSeverity.Error,
-        true,
-        AssetLoaderShapeDescription,
-        $"{Documentation}khaos020.html",
-        WellKnownDiagnosticTags.NotConfigurable);
-
-    internal static readonly DiagnosticDescriptor AssetLoadersShareExtension = new(
-        "KHAOS021",
-        "two loaders read the same extension",
-        "'{0}' reads '{1}', as '{2}' does; keep one of the two",
-        Assets,
-        DiagnosticSeverity.Error,
-        true,
-        AssetLoadersShareExtensionDescription,
-        $"{Documentation}khaos021.html",
-        WellKnownDiagnosticTags.NotConfigurable);
-
-    internal static readonly DiagnosticDescriptor AssetWithoutLoader = new(
-        "KHAOS022",
-        "no loader reads this kind of file",
-        "{0} no name, since no loader reads '{1}'; write one with [AssetLoader], or move it out of the assets",
-        Assets,
-        DiagnosticSeverity.Warning,
-        true,
-        AssetWithoutLoaderDescription,
-        $"{Documentation}khaos022.html");
-
-    internal static readonly DiagnosticDescriptor UnusedAssets = new(
-        "KHAOS023",
-        "assets that nothing uses",
-        "nothing uses these files of '{0}': {1}; remove them, or keep them with [KeepAsset]",
-        Assets,
-        DiagnosticSeverity.Warning,
-        true,
-        UnusedAssetsDescription,
-        $"{Documentation}khaos023.html",
-        WellKnownDiagnosticTags.CompilationEnd);
 
     internal static readonly DiagnosticDescriptor AssetPathWithName = new(
-        "KHAOS024",
+        "KHAOS405",
         "path of a file that has a name",
         "'{0}' has a name that the compiler checks; use '{1}'",
         Assets,
         DiagnosticSeverity.Info,
         true,
         AssetPathWithNameDescription,
-        $"{Documentation}khaos024.html");
+        $"{Documentation}khaos405.html");
 
     internal static readonly DiagnosticDescriptor AssetPathWithoutFile = new(
-        "KHAOS025",
+        "KHAOS406",
         "path of a file that is not there",
         "there is no file '{0}'; {1}",
         Assets,
         DiagnosticSeverity.Warning,
         true,
         AssetPathWithoutFileDescription,
-        $"{Documentation}khaos025.html");
+        $"{Documentation}khaos406.html");
+
+    internal static readonly DiagnosticDescriptor AssetNameHidden = new(
+        "KHAOS407",
+        "the property of the game hides this name",
+        "'{0}' has no game to read 'Assets' from here; read it from Initialize on, or write '{1}'",
+        Assets,
+        DiagnosticSeverity.Error,
+        true,
+        AssetNameHiddenDescription,
+        $"{Documentation}khaos407.html",
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor PlaceholderShape = new(
+        "KHAOS408",
+        "[PlaceholderImage] cannot be used",
+        "'{0}' {1}",
+        Assets,
+        DiagnosticSeverity.Error,
+        true,
+        PlaceholderShapeDescription,
+        $"{Documentation}khaos408.html",
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor PlaceholderWithoutFile = new(
+        "KHAOS409",
+        "placeholder image has no file yet",
+        "'{0}' is not there yet, so the game shows a magenta checker",
+        Assets,
+        DiagnosticSeverity.Warning,
+        true,
+        PlaceholderWithoutFileDescription,
+        $"{Documentation}khaos409.html");
+
+    internal static readonly DiagnosticDescriptor PlaceholderWithFile = new(
+        "KHAOS410",
+        "placeholder image has its file",
+        "'{0}' is there now; remove its [PlaceholderImage]",
+        Assets,
+        DiagnosticSeverity.Warning,
+        true,
+        PlaceholderWithFileDescription,
+        $"{Documentation}khaos410.html");
+
+    internal static readonly DiagnosticDescriptor AssetLoaderShape = new(
+        "KHAOS411",
+        "[AssetLoader] cannot be used",
+        "'{0}' {1}",
+        Assets,
+        DiagnosticSeverity.Error,
+        true,
+        AssetLoaderShapeDescription,
+        $"{Documentation}khaos411.html",
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor AssetLoadersShareExtension = new(
+        "KHAOS412",
+        "two loaders read the same extension",
+        "'{0}' reads '{1}', as '{2}' does; keep one of the two",
+        Assets,
+        DiagnosticSeverity.Error,
+        true,
+        AssetLoadersShareExtensionDescription,
+        $"{Documentation}khaos412.html",
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor AssetWithoutLoader = new(
+        "KHAOS413",
+        "no loader reads this kind of file",
+        "{0} no name, since no loader reads '{1}'; write one with [AssetLoader], or move it out of the assets",
+        Assets,
+        DiagnosticSeverity.Warning,
+        true,
+        AssetWithoutLoaderDescription,
+        $"{Documentation}khaos413.html");
+
+    internal static readonly DiagnosticDescriptor UnusedAssets = new(
+        "KHAOS414",
+        "assets that nothing uses",
+        "nothing uses these files of '{0}': {1}; remove them, or keep them with [KeepAsset]",
+        Assets,
+        DiagnosticSeverity.Warning,
+        true,
+        UnusedAssetsDescription,
+        $"{Documentation}khaos414.html",
+        WellKnownDiagnosticTags.CompilationEnd);
 }
