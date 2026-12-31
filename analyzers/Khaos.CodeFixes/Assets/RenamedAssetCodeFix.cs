@@ -31,10 +31,12 @@ public sealed class RenamedAssetCodeFix : CodeFixProvider
         SyntaxNode? root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
         SemanticModel? model = await context.Document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
 
-        if (root?.FindNode(context.Span).FirstAncestorOrSelf<MemberAccessExpressionSyntax>() is not { } access || model is null)
+        MemberAccessExpressionSyntax? access = root?.FindNode(context.Span).FirstAncestorOrSelf<MemberAccessExpressionSyntax>();
+
+        if (access is null || model is null)
             return;
 
-        if (AssetNames.FolderOf(access, model, context.CancellationToken) is not { } folder)
+        if (!AssetNames.TryFindFolder(access, model, context.CancellationToken, out INamedTypeSymbol? folder))
             return;
 
         string missing = access.Name.Identifier.ValueText;

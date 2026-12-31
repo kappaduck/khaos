@@ -12,8 +12,8 @@ using System.Composition;
 
 namespace KappaDuck.Khaos.CodeFixes.Events;
 
-[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(DuplicateEventCodeFix))]
 [Shared]
+[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(DuplicateEventCodeFix))]
 public sealed class DuplicateEventCodeFix : CodeFixProvider
 {
     private const string EventDuplicate = "KHAOS204";

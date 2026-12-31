@@ -13,13 +13,12 @@ internal static class AssetLoaderRules
 
     internal static string? ExtensionOf(AttributeData attribute)
     {
-        if (AssetFolderRules.TextOf(attribute, 0) is not ['.', _, ..] extension)
-            return null;
-
-        bool valid = extension[1..].Split('.').All(static part => part.Length > 0 && part.All(static character => !char.IsWhiteSpace(character) && character is not ('/' or '\\' or '*')));
-
-        return valid ? extension.ToLowerInvariant() : null;
+        string? extension = AssetFolderRules.TextOf(attribute, 0);
+        return IsExtension(extension) ? extension!.ToLowerInvariant() : null;
     }
+
+    internal static bool IsExtension(string? text)
+        => text is ['.', _, ..] && text[1..].Split('.').All(static part => part.Length > 0 && part.All(static character => !char.IsWhiteSpace(character) && character is not ('/' or '\\' or '*')));
 
     internal static string? ProblemOf(INamedTypeSymbol type)
     {

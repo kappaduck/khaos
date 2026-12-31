@@ -9,6 +9,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 using System.Collections.Immutable;
 using System.Composition;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KappaDuck.Khaos.CodeFixes.Assets;
 
@@ -34,13 +35,17 @@ public sealed class NamedAssetCodeFix : CodeFixProvider
             return;
 
         SyntaxNode? root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-        if (root is null || CallAt(root, context.Span) is not { } call)
+
+        if (root is null || !TryFindCall(root, context.Span, out InvocationExpressionSyntax? call))
             return;
 
         SyntaxNode replaced = root.ReplaceNode(call, SyntaxFactory.ParseExpression(name).WithTriviaFrom(call));
         context.RegisterCodeFix(CodeAction.Create(Title, _ => Task.FromResult(context.Document.WithSyntaxRoot(replaced)), Title), context.Diagnostics);
     }
 
-    private static InvocationExpressionSyntax? CallAt(SyntaxNode root, TextSpan span)
-        => root.FindNode(span, getInnermostNodeForTie: true).FirstAncestorOrSelf<InvocationExpressionSyntax>();
+    private static bool TryFindCall(SyntaxNode root, TextSpan span, [NotNullWhen(true)] out InvocationExpressionSyntax? call)
+    {
+        call = root.FindNode(span, getInnermostNodeForTie: true).FirstAncestorOrSelf<InvocationExpressionSyntax>();
+        return call is not null;
+    }
 }

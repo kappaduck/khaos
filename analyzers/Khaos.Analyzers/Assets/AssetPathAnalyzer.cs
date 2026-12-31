@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KappaDuck.Khaos.Analyzers.Assets;
 
@@ -31,7 +32,9 @@ public sealed class AssetPathAnalyzer : DiagnosticAnalyzer
 
         context.RegisterCompilationStartAction(static start =>
         {
-            if (start.Compilation.GetTypeByMetadataName(AssetName) is not { } asset)
+            INamedTypeSymbol? asset = start.Compilation.GetTypeByMetadataName(AssetName);
+
+            if (asset is null)
                 return;
 
             Lazy<AssetPlan> plan = new(() => AssetPlan.Create(start.Compilation, start.Options, start.CancellationToken));
@@ -44,13 +47,17 @@ public sealed class AssetPathAnalyzer : DiagnosticAnalyzer
     {
         IInvocationOperation call = (IInvocationOperation)context.Operation;
 
-        if (!SymbolEqualityComparer.Default.Equals(call.TargetMethod.ContainingType, asset) || FactoryOf(call.TargetMethod) is not { } factory)
+        if (!SymbolEqualityComparer.Default.Equals(call.TargetMethod.ContainingType, asset) || !TryGetFactory(call.TargetMethod, out string? factory))
             return;
 
-        if (call.Arguments.FirstOrDefault(static argument => string.Equals(argument.Parameter?.Name, PathParameter, StringComparison.Ordinal)) is not { } argument)
+        IArgumentOperation? argument = call.Arguments.FirstOrDefault(static argument => string.Equals(argument.Parameter?.Name, PathParameter, StringComparison.Ordinal));
+
+        if (argument is null)
             return;
 
-        if (AssetPaths.Normalize(argument.Value.ConstantValue.Value as string) is not { } path || plan.Value.Files.Length == 0)
+        string? path = AssetPaths.Normalize(argument.Value.ConstantValue.Value as string);
+
+        if (path is null || plan.Value.Files.Length == 0)
             return;
 
         string? name = NameOf(call, plan.Value, factory, path, context.CancellationToken);
@@ -82,13 +89,18 @@ public sealed class AssetPathAnalyzer : DiagnosticAnalyzer
     private static ImmutableDictionary<string, string?> PropertiesOf(string? name)
         => name is null ? [] : ImmutableDictionary<string, string?>.Empty.Add(NameProperty, name);
 
-    private static string? FactoryOf(IMethodSymbol method) => method switch
+    private static bool TryGetFactory(IMethodSymbol method, [NotNullWhen(true)] out string? factory)
     {
-        { Name: "Image" } => AssetKind.Image(string.Empty).Create,
-        { Name: "Text" } => AssetKind.Text(string.Empty).Create,
-        { Name: "Custom", TypeArguments: [var type, var loader] } => AssetKind.Custom(string.Empty, FullNameOf(type), FullNameOf(loader), true).Create,
-        _ => null
-    };
+        factory = method switch
+        {
+            { Name: "Image" } => AssetKind.Image(string.Empty).Create,
+            { Name: "Text" } => AssetKind.Text(string.Empty).Create,
+            { Name: "Custom", TypeArguments: [var type, var loader] } => AssetKind.Custom(string.Empty, FullNameOf(type), FullNameOf(loader), true).Create,
+            _ => null
+        };
+
+        return factory is not null;
+    }
 
     private static string FullNameOf(ITypeSymbol type) => type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
 
@@ -99,12 +111,12 @@ public sealed class AssetPathAnalyzer : DiagnosticAnalyzer
 
         (string? name, string? qualifier) = plan.FullNameOf(path);
 
-        if (name is null || call.SemanticModel is not { } model)
+        if (name is null || call.SemanticModel is null)
             return null;
 
-        return AssetScope.Contains(model, call.Syntax.SpanStart, name, cancellationToken) ? name : qualifier + name;
-
-        static bool NameGivesSameType(AssetPlan plan, string factory, string path)
-            => plan.Kinds.Of(path) is { } kind && string.Equals(kind.Create, factory, StringComparison.Ordinal);
+        return AssetScope.Contains(call.SemanticModel, call.Syntax.SpanStart, name, cancellationToken) ? name : $"{qualifier}{name}";
     }
+
+    private static bool NameGivesSameType(AssetPlan plan, string factory, string path)
+        => plan.Kinds.Of(path) is { } kind && string.Equals(kind.Create, factory, StringComparison.Ordinal);
 }

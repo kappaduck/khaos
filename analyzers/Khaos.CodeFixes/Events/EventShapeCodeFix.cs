@@ -12,8 +12,8 @@ using System.Composition;
 
 namespace KappaDuck.Khaos.CodeFixes.Events;
 
-[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(EventShapeCodeFix))]
 [Shared]
+[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(EventShapeCodeFix))]
 public sealed class EventShapeCodeFix : CodeFixProvider
 {
     private const string EventShape = "KHAOS203";

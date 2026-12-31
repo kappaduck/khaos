@@ -13,8 +13,8 @@ using System.Composition;
 
 namespace KappaDuck.Khaos.CodeFixes.Mathematics;
 
-[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(WholeValueCodeFix))]
 [Shared]
+[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(WholeValueCodeFix))]
 public sealed class WholeValueCodeFix : CodeFixProvider
 {
     private const string LoneCoordinate = "KHAOS503";

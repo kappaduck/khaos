@@ -5,6 +5,7 @@ using KappaDuck.Khaos.Analyzers.Assets.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KappaDuck.Khaos.CodeFixes.Assets.Helpers;
 
@@ -12,27 +13,34 @@ internal static class AssetNames
 {
     private const string LibraryName = "KappaDuck.Khaos.Assets.AssetLibrary";
 
-    internal static INamedTypeSymbol? FolderOf(MemberAccessExpressionSyntax access, SemanticModel model, CancellationToken cancellationToken)
+    internal static bool TryFindFolder(MemberAccessExpressionSyntax access, SemanticModel model, CancellationToken cancellationToken, [NotNullWhen(true)] out INamedTypeSymbol? folder)
     {
         ISymbol? owner = model.GetSymbolInfo(access.Expression, cancellationToken).Symbol;
-        INamedTypeSymbol? type = owner as INamedTypeSymbol ?? model.GetTypeInfo(access.Expression, cancellationToken).Type as INamedTypeSymbol;
+        folder = owner as INamedTypeSymbol ?? model.GetTypeInfo(access.Expression, cancellationToken).Type as INamedTypeSymbol;
 
-        if (!string.Equals(type?.ToDisplayString(), LibraryName, StringComparison.Ordinal))
-            return type;
+        if (string.Equals(folder?.ToDisplayString(), LibraryName, StringComparison.Ordinal))
+            folder = model.LookupNamespacesAndTypes(access.SpanStart, name: AssetPaths.GameName).OfType<INamedTypeSymbol>().FirstOrDefault();
 
-        return model.LookupNamespacesAndTypes(access.SpanStart, name: AssetPaths.GameName).OfType<INamedTypeSymbol>().FirstOrDefault();
+        return folder is not null;
     }
 
     internal static async Task<MemberAccessExpressionSyntax[]> UsesOfAsync(Document document, INamedTypeSymbol folder, Func<string, bool> isWanted, CancellationToken cancellationToken)
     {
-        if (await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false) is not { } root)
+        SyntaxNode? root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+
+        if (root is null)
             return [];
 
         MemberAccessExpressionSyntax[] uses = [.. root.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Where(access => isWanted(access.Name.Identifier.ValueText))];
 
-        if (uses.Length == 0 || await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false) is not { } model)
+        if (uses.Length == 0)
             return [];
 
-        return [.. uses.Where(access => SymbolEqualityComparer.Default.Equals(FolderOf(access, model, cancellationToken), folder))];
+        SemanticModel? model = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
+
+        if (model is null)
+            return [];
+
+        return [.. uses.Where(access => TryFindFolder(access, model, cancellationToken, out INamedTypeSymbol? found) && SymbolEqualityComparer.Default.Equals(found, folder))];
     }
 }

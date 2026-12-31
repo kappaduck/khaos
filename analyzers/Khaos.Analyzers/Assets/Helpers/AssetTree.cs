@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 using Microsoft.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KappaDuck.Khaos.Analyzers.Assets.Helpers;
 
@@ -83,32 +84,39 @@ internal sealed class AssetTree
     {
         int slash = file.Path.LastIndexOf('/');
 
-        if (AssetPaths.NameOf(file.Path[(slash + 1)..^file.Kind.Extension.Length]) is not { } name)
+        string? name = AssetPaths.NameOf(file.Path[(slash + 1)..^file.Kind.Extension.Length]);
+
+        if (name is null)
             return;
 
-        if (FolderAt(file.Path[..slash]) is { } folder && TryName(folder, name, file.Path))
+        if (TryGetFolder(file.Path[..slash], out AssetFolder? folder) && TryName(folder, name, file.Path))
             folder.Files.Add(file with { Name = name });
     }
 
-    private AssetFolder? FolderAt(string path)
+    private bool TryGetFolder(string path, [NotNullWhen(true)] out AssetFolder? folder)
     {
         if (string.Equals(path, Root.Path, StringComparison.Ordinal))
-            return Root;
+        {
+            folder = Root;
+            return true;
+        }
 
-        if (_folders.TryGetValue(path, out AssetFolder? known))
-            return known;
+        if (!_folders.TryGetValue(path, out folder))
+        {
+            folder = Open(path);
+            _folders.Add(path, folder);
+        }
 
-        AssetFolder? folder = Open(path);
-        _folders.Add(path, folder);
-
-        return folder;
+        return folder is not null;
     }
 
     private AssetFolder? Open(string path)
     {
         int slash = path.LastIndexOf('/');
 
-        if (AssetPaths.NameOf(path[(slash + 1)..]) is not { } name || FolderAt(path[..slash]) is not { } parent || !TryName(parent, name, path))
+        string? name = AssetPaths.NameOf(path[(slash + 1)..]);
+
+        if (name is null || !TryGetFolder(path[..slash], out AssetFolder? parent) || !TryName(parent, name, path))
             return null;
 
         string prefix = ReferenceEquals(parent, Root) ? TypePrefix : parent.TypeName;

@@ -11,6 +11,8 @@ namespace KappaDuck.Khaos.Analyzers.Assets;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class AssetLoaderAnalyzer : DiagnosticAnalyzer
 {
+    private const string WrittenProperty = "Written";
+
     /// <inheritdoc/>
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
     [
@@ -57,9 +59,11 @@ public sealed class AssetLoaderAnalyzer : DiagnosticAnalyzer
         {
             Location location = attribute.ApplicationSyntaxReference?.GetSyntax(context.CancellationToken).GetLocation() ?? type.Locations[0];
 
-            if (AssetLoaderRules.ExtensionOf(attribute) is not { } extension)
+            string? extension = AssetLoaderRules.ExtensionOf(attribute);
+
+            if (extension is null)
             {
-                context.ReportDiagnostic(Diagnostic.Create(Descriptors.AssetLoaderShape, location, type.Name, $"reads '{AssetFolderRules.TextOf(attribute, 0)}'; write an extension with its dot, such as '.pond'"));
+                context.ReportDiagnostic(Diagnostic.Create(Descriptors.AssetLoaderShape, location, PropertiesOf(attribute), type.Name, $"reads '{AssetFolderRules.TextOf(attribute, 0)}'; write an extension with its dot, such as '.pond'"));
                 continue;
             }
 
@@ -68,5 +72,12 @@ public sealed class AssetLoaderAnalyzer : DiagnosticAnalyzer
             if (!SymbolEqualityComparer.Default.Equals(first, type))
                 context.ReportDiagnostic(Diagnostic.Create(Descriptors.AssetLoadersShareExtension, location, type.Name, extension, first.Name));
         }
+    }
+
+    private static ImmutableDictionary<string, string?> PropertiesOf(AttributeData attribute)
+    {
+        string written = $".{AssetFolderRules.TextOf(attribute, 0)}";
+
+        return AssetLoaderRules.IsExtension(written) ? ImmutableDictionary<string, string?>.Empty.Add(WrittenProperty, written) : [];
     }
 }
