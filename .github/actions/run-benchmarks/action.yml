@@ -1,5 +1,5 @@
 name: Run the benchmarks
-description: Runs performance/benchmarks with a BenchmarkDotNet filter and the runtimes to measure.
+description: Runs performance/Engine.Benchmarks with a BenchmarkDotNet filter and the runtimes to measure.
 
 inputs:
   filter:
@@ -25,4 +25,4 @@ runs:
         read -ra runtimes <<< "$Runtimes"
         args=(--filter "$Filter")
         (( ${#runtimes[@]} > 0 )) && args+=(--runtimes "${runtimes[@]}")
-        dotnet run --configuration release --project performance/benchmarks -- "${args[@]}"
+        dotnet run --configuration release --project performance/Engine.Benchmarks -- "${args[@]}"

@@ -175,7 +175,7 @@ obvious (several ways to write it, several platforms), a design in `docs/design/
 **What it brings.**
 
 - Tests for every change of behavior. A bug fix comes with the test that failed before it.
-- On a hot path, an allocation test in `tests/Khaos.Allocations.Tests`, and a benchmark in `performance/benchmarks/`
+- On a hot path, an allocation test in `tests/Khaos.Allocations.Tests`, and a benchmark in `performance/Engine.Benchmarks/`
   when the time matters too.
 - XML documentation on every public member, the guide that describes the feature, and the example when there is one.
 - A line in `changelog.md` for every change players or game authors can see, a breaking change included. The line of
