@@ -28,7 +28,7 @@ public class RuleBenchmarks
     [Params(200, 2_000)]
     public int Lines { get; set; }
 
-    public static IEnumerable<string> Rules => _rules.Select(static rule => rule.GetType().Name).Order(StringComparer.Ordinal);
+    public static IEnumerable<string> Rules => _rules.Select(NameOf).Order(StringComparer.Ordinal);
 
     [GlobalSetup]
     public void Setup() => _game = new RuleGame(Lines);
@@ -41,7 +41,10 @@ public class RuleBenchmarks
 
     [Benchmark]
     [ArgumentsSource(nameof(Rules))]
-    public Task<ImmutableArray<Diagnostic>> WithOneRule(string rule) => _game.TypeKeyAsync([_compiler, .. _rules.Where(other => string.Equals(other.GetType().Name, rule, StringComparison.Ordinal))]);
+    public Task<ImmutableArray<Diagnostic>> WithOneRule(string rule) => _game.TypeKeyAsync([_compiler, .. _rules.Where(other => string.Equals(NameOf(other), rule, StringComparison.Ordinal))]);
 
     private static DiagnosticAnalyzer Create(Type type) => (DiagnosticAnalyzer)Activator.CreateInstance(type, true)!;
+
+    private static string NameOf(DiagnosticAnalyzer rule)
+        => rule.GetType().Name.Replace("Analyzer", string.Empty, StringComparison.Ordinal).Replace("Suppressor", string.Empty, StringComparison.Ordinal);
 }
