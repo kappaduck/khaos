@@ -18,30 +18,26 @@ public class GeometryFormatterBenchmarks
     [Params("", "fr-CA")]
     public string Culture { get; set; } = "";
 
+    [Params("", "N0")]
+    public string Format { get; set; } = "";
+
     [GlobalSetup]
     public void Setup() => _provider = CultureInfo.GetCultureInfo(Culture);
 
     [Benchmark(Baseline = true)]
-    public string ToStringAllocates() => _rect.ToString(null, _provider);
+    public string ToStringAllocates() => _rect.ToString(Format, _provider);
 
     [Benchmark]
     public int TryFormat()
     {
-        _rect.TryFormat(_chars, out int written, default, _provider);
+        _rect.TryFormat(_chars, out int written, Format, _provider);
         return written;
     }
 
     [Benchmark]
     public int TryFormatUtf8()
     {
-        _rect.TryFormat(_bytes, out int written, default, _provider);
-        return written;
-    }
-
-    [Benchmark]
-    public int TryFormatGroupedDigits()
-    {
-        _rect.TryFormat(_chars, out int written, "N0", _provider);
+        _rect.TryFormat(_bytes, out int written, Format, _provider);
         return written;
     }
 }
