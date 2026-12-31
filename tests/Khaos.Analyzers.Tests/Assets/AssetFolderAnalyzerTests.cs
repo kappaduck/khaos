@@ -340,7 +340,7 @@ internal sealed class AssetFolderAnalyzerTests
     [Arguments("files/", "files/sprites")]
     [Arguments("art\\pictures\\", "art/pictures/sprites")]
     [Arguments("", "assets/sprites")]
-    [Arguments("C:/pond/assets/", "assets/sprites")]
+    [Arguments("/pond/assets/", "assets/sprites")]
     public async Task MissingFileShouldNameTheFolderOfTheProject(string directory, string expected)
     {
         ImmutableDictionary<string, string> options = ImmutableDictionary<string, string>.Empty.Add("build_property.KhaosAssetsDirectory", directory);
