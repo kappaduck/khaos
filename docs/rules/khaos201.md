@@ -31,6 +31,8 @@ public readonly struct LevelEvents;
 
 ## Fix
 
+A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) writes the words that are missing:
+
 ```csharp
 public readonly record struct LevelFinished(int Level);
 

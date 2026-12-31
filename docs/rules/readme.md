@@ -62,6 +62,7 @@ Reported while your game builds, before anything runs. They all concern the brow
 | [`KHAOS302`](khaos302.md) | Error | The `[InputActions]` enum has more than 64 actions |
 | [`KHAOS303`](khaos303.md) | Error | An input action has no kind or two kinds |
 | [`KHAOS304`](khaos304.md) | Warning | An input action has the name of a member of `InputActions` |
+| [`KHAOS305`](khaos305.md) | Warning | Two input actions only differ by their upper and lower case |
 
 ## Assets
 

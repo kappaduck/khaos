@@ -36,7 +36,9 @@ public readonly partial struct ScoreEvents;
 
 ## Fix
 
-Send one event per value, and collect them where you handle them:
+For a record that is only missing `readonly` or `struct`, a quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) writes it.
+
+For an event that holds a list, send one event per value, and collect them where you handle them:
 
 ```csharp
 public readonly record struct HighScore(int Rank, int Score);

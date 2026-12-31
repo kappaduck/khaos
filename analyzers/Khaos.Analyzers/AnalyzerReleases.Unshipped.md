@@ -18,6 +18,7 @@ KHAOS301 | Input | Error | [InputActions] is on more than one enum, [documentati
 KHAOS302 | Input | Error | [InputActions] enum has more than 64 actions, [documentation](https://khaos.kappaduck.com/rules/khaos302.html)
 KHAOS303 | Input | Error | input action has no kind or two kinds, [documentation](https://khaos.kappaduck.com/rules/khaos303.html)
 KHAOS304 | Input | Warning | input action is named like a member of InputActions, [documentation](https://khaos.kappaduck.com/rules/khaos304.html)
+KHAOS305 | Input | Warning | two input actions only differ by their case, [documentation](https://khaos.kappaduck.com/rules/khaos305.html)
 KHAOS401 | Assets | Error | [AssetFolder] class cannot be completed, [documentation](https://khaos.kappaduck.com/rules/khaos401.html)
 KHAOS402 | Assets | Error | no file gives this name, [documentation](https://khaos.kappaduck.com/rules/khaos402.html)
 KHAOS403 | Assets | Error | two files give the same name, [documentation](https://khaos.kappaduck.com/rules/khaos403.html)

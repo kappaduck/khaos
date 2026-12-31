@@ -31,7 +31,7 @@ namespace Arcade
 
 ## Fix
 
-List each event once, and give each event of a group its own name, such as `MenuStarted` and `GameStarted`. Two
+List each event once, which a quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) does for you, and give each event of a group its own name, such as `MenuStarted` and `GameStarted`. Two
 events that must keep their name can go in two groups.
 
 ## Suppressing

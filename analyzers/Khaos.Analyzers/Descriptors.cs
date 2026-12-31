@@ -47,6 +47,7 @@ internal static class Descriptors
     private const string Input = "Input";
     private const string ActionKindDescription = "Khaos reads each value of the enum as an action of one kind: a button that is held or not, an axis from -1 to 1, or a stick that reads a direction. The attribute on the value gives that kind, so a value needs one attribute kind, used once or more.";
     private const string ActionNamedLikeMemberDescription = "The game reads an action through a property of InputActions named after it. When InputActions already has a member with that name, Actions.Name reads that member instead, and the action is out of reach.";
+    private const string ActionNamedTwiceDescription = "The settings of a game ignore the case of their keys, so input:actions:jump reaches the first of the two actions, and never the second.";
     private const string InputActionsTwiceDescription = "Khaos gives the game one set of input actions, read through Actions and Players. A second enum marked [InputActions] puts a second set on the assembly of the game, and Khaos cannot tell which one the game reads, so the game stops when it starts.";
     private const string TooManyActionsDescription = "Khaos keeps the state of every action of a player in one 64-bit mask, so that reading an action costs one test of a bit. A game has at most 64 input actions.";
 
@@ -222,6 +223,16 @@ internal static class Descriptors
         true,
         ActionNamedLikeMemberDescription,
         $"{Documentation}khaos304.html");
+
+    internal static readonly DiagnosticDescriptor ActionNamedTwice = new(
+        "KHAOS305",
+        "two input actions only differ by their case",
+        "'{0}' in '{1}' only differs from '{2}' by its case, so the settings always change '{2}'; rename one of them",
+        Input,
+        DiagnosticSeverity.Warning,
+        true,
+        ActionNamedTwiceDescription,
+        $"{Documentation}khaos305.html");
 
     internal static readonly DiagnosticDescriptor AssetFolderShape = new(
         "KHAOS401",
