@@ -2,7 +2,7 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Events;
-using KappaDuck.Khaos.Graphics.Rendering;
+using KappaDuck.Khaos.Graphics;
 
 namespace KappaDuck.Khaos.Allocations.Tests.Fixtures;
 

@@ -15,7 +15,7 @@ internal sealed record AssetKind(string Extension, string TypeName, string Creat
     internal static AssetKind Custom(string extension, string typeName, string loaderName, bool isPublic)
         => new(extension, typeName, $"Custom<{typeName}, {loaderName}>", isPublic);
 
-    internal static AssetKind Image(string extension) => new(extension, "global::KappaDuck.Khaos.Graphics.Rendering.Texture", ImageCreate, true);
+    internal static AssetKind Image(string extension) => new(extension, "global::KappaDuck.Khaos.Graphics.Texture", ImageCreate, true);
 
     internal static AssetKind Text(string extension) => new(extension, "string", TextCreate, true);
 }

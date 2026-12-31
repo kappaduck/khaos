@@ -15,9 +15,7 @@ you want.
 | `KappaDuck.Khaos.Windowing`               | The game window and the screens it opens on: title, size, fullscreen     | `Window`            |
 | `KappaDuck.Khaos.Events`                  | What happened since the last frame: keys, mouse, gamepads, the window    | `Event`             |
 | `KappaDuck.Khaos.Input`                   | The keyboard, the mouse, gamepads, and actions such as "jump"            | `InputActions`      |
-| `KappaDuck.Khaos.Graphics`                | Colors, sprites and the graphics settings (VSync)                        | `Sprite`            |
-| `KappaDuck.Khaos.Graphics.Rendering`      | Drawing on the screen: the canvas, textures, the graphics API            | `Canvas`            |
-| `KappaDuck.Khaos.Graphics.Shapes`         | The shapes your game keeps and moves: a rectangle, a circle, a polygon   | `RectangleShape`    |
+| `KappaDuck.Khaos.Graphics`                | Drawing on the screen: the canvas, sprites, shapes, textures, the camera | `Canvas`            |
 | `KappaDuck.Khaos.Assets`                  | Loading your images                                                      | `AssetLibrary`      |
 | `KappaDuck.Khaos.Mathematics`             | Positions, sizes, rectangles, angles                                     | `Angle`             |
 

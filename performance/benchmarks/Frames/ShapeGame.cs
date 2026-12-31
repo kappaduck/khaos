@@ -3,7 +3,6 @@
 
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
-using KappaDuck.Khaos.Graphics.Shapes;
 using KappaDuck.Khaos.Interop.SDL.Primitives;
 using KappaDuck.Khaos.Mathematics;
 using System.Numerics;

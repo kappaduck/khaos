@@ -6,7 +6,7 @@ using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Mathematics;
 using System.Numerics;
 
-namespace KappaDuck.Khaos.Allocations.Tests.Graphics.Rendering;
+namespace KappaDuck.Khaos.Allocations.Tests.Graphics;
 
 [NotInParallel(Sequential.Engine)]
 internal sealed class CanvasAllocationTests : IDisposable

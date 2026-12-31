@@ -2,10 +2,9 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Graphics;
-using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Mathematics;
 
-namespace KappaDuck.Khaos.Tests.Graphics.Rendering;
+namespace KappaDuck.Khaos.Tests.Graphics;
 
 internal sealed class VertexTests
 {

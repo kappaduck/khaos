@@ -2,10 +2,11 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Assets;
+using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Mathematics;
 
-namespace KappaDuck.Khaos.Graphics.Rendering;
+namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
 /// An image held by the graphics card, ready to be drawn.

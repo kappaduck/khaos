@@ -3,7 +3,7 @@
 
 using KappaDuck.Khaos.Mathematics;
 
-namespace KappaDuck.Khaos.Graphics.Rendering;
+namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
 /// A corner of a triangle, with its own color.

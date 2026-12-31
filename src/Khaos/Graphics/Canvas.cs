@@ -1,7 +1,9 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
-namespace KappaDuck.Khaos.Graphics.Rendering;
+using KappaDuck.Khaos.Graphics.Rendering;
+
+namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
 /// What your game draws on. Khaos shows it to the player once <c>Draw</c> returns.

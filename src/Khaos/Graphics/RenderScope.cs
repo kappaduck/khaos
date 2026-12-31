@@ -1,7 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
-namespace KappaDuck.Khaos.Graphics.Rendering;
+namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
 /// Keeps a transform or a camera pushed on the canvas until it is disposed, which a <see langword="using"/> does.

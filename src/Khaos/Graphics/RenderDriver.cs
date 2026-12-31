@@ -1,7 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
-namespace KappaDuck.Khaos.Graphics.Rendering;
+namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
 /// The graphics API the game draws with.

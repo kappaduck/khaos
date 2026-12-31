@@ -3,11 +3,10 @@
 
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
-using KappaDuck.Khaos.Graphics.Shapes;
 using KappaDuck.Khaos.Mathematics;
 using System.Numerics;
 
-namespace KappaDuck.Khaos.Allocations.Tests.Graphics.Shapes;
+namespace KappaDuck.Khaos.Allocations.Tests.Graphics;
 
 [NotInParallel(Sequential.Engine)]
 internal sealed class ShapeAllocationTests : IDisposable

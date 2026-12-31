@@ -7,7 +7,7 @@ using KappaDuck.Khaos.Interop.SDL.Primitives;
 using KappaDuck.Khaos.Mathematics;
 using KappaDuck.Khaos.Windowing;
 
-namespace KappaDuck.Khaos.Tests.Graphics.Rendering;
+namespace KappaDuck.Khaos.Tests.Graphics;
 
 [NotInParallel(Sequential.Engine)]
 internal sealed class CanvasTests : IDisposable

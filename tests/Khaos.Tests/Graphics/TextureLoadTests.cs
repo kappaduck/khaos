@@ -2,11 +2,12 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Assets;
+using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Interop.SDL.Primitives;
 using KappaDuck.Khaos.Mathematics;
 
-namespace KappaDuck.Khaos.Tests.Graphics.Rendering;
+namespace KappaDuck.Khaos.Tests.Graphics;
 
 [NotInParallel(Sequential.Engine)]
 internal sealed class TextureLoadTests : IDisposable

@@ -1,9 +1,9 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
-using KappaDuck.Khaos.Graphics.Rendering;
+using KappaDuck.Khaos.Graphics;
 
-namespace KappaDuck.Khaos.Tests.Graphics.Rendering;
+namespace KappaDuck.Khaos.Tests.Graphics;
 
 internal sealed class RenderDriverExtensionsTests
 {

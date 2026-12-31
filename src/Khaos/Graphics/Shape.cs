@@ -4,7 +4,7 @@
 using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Mathematics;
 
-namespace KappaDuck.Khaos.Graphics.Shapes;
+namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
 /// The base of the shapes your game keeps and draws, <see cref="RectangleShape"/>, <see cref="CircleShape"/> and

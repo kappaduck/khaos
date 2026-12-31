@@ -4,7 +4,7 @@
 using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Mathematics;
 
-namespace KappaDuck.Khaos.Graphics.Shapes;
+namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
 /// A circle your game keeps and draws, with a fill color and an optional outline.

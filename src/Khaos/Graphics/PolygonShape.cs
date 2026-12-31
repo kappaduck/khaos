@@ -5,7 +5,7 @@ using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Mathematics;
 using System.Numerics;
 
-namespace KappaDuck.Khaos.Graphics.Shapes;
+namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
 /// A shape of any number of corners your game keeps and draws, such as a triangle, an arrow or a star, with a fill color and

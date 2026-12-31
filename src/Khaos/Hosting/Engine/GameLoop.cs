@@ -4,6 +4,7 @@
 using KappaDuck.Khaos.Assets;
 using KappaDuck.Khaos.Events;
 using KappaDuck.Khaos.Events.Internals;
+using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
 using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Windowing;

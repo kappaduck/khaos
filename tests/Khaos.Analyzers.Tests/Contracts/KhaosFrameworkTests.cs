@@ -24,7 +24,7 @@ internal sealed class KhaosFrameworkTests
 
     private const string LoadNames = """
         using KappaDuck.Khaos.Assets;
-        using KappaDuck.Khaos.Graphics.Rendering;
+        using KappaDuck.Khaos.Graphics;
 
         namespace Meadow;
 
@@ -96,7 +96,7 @@ internal sealed class KhaosFrameworkTests
             using KappaDuck.Khaos;
             using KappaDuck.Khaos.Assets;
             using KappaDuck.Khaos.Graphics;
-            using KappaDuck.Khaos.Graphics.Rendering;
+            using KappaDuck.Khaos.Graphics;
             using KappaDuck.Khaos.Input;
             using KappaDuck.Khaos.Windowing;
 

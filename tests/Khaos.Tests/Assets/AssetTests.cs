@@ -2,7 +2,7 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Assets;
-using KappaDuck.Khaos.Graphics.Rendering;
+using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Tests.Fixtures.Ponds;
 
 namespace KappaDuck.Khaos.Tests.Assets;
