@@ -3,6 +3,7 @@
 
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Hosting.Engine;
+using KappaDuck.Khaos.Input.Gamepads;
 using System.Numerics;
 
 namespace KappaDuck.Khaos.Input;

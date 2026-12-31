@@ -1,0 +1,163 @@
+// Copyright (c) KappaDuck.
+// Licensed under the MIT license.
+
+using KappaDuck.Khaos.Graphics;
+using KappaDuck.Khaos.Graphics.Rendering;
+using KappaDuck.Khaos.Mathematics;
+using System.Numerics;
+
+namespace KappaDuck.Khaos.Tests.Graphics;
+
+[NotInParallel(Sequential.Engine)]
+internal sealed class CircleShapeTests : IDisposable
+{
+    private readonly CircleShape _shape = new(20f) { Position = new Point(50f, 50f), FillColor = Color.Teal };
+
+    private readonly TestGraphics _graphics = new();
+
+    private readonly Canvas _canvas;
+    private readonly Renderer _renderer;
+
+    public CircleShapeTests()
+    {
+        _renderer = _graphics.Renderer;
+        _canvas = _graphics.CreateCanvas(Color.Black);
+    }
+
+    public void Dispose() => _graphics.Dispose();
+
+    [Test]
+    public async Task RadiusShouldBeZeroWithoutARadius()
+    {
+        CircleShape shape = new();
+
+        await shape.Radius.Should().BeZero();
+    }
+
+    [Test]
+    public async Task RadiusShouldBeTheOneGivenToTheConstructor()
+    {
+        float radius = _shape.Radius;
+
+        await radius.Should().BeEqualTo(20f);
+    }
+
+    [Test]
+    public async Task ConstructorShouldTakeThePositionAndTheRadius()
+    {
+        CircleShape shape = new(new Point(30f, 40f), 20f);
+
+        await shape.Position.Should().BeEqualTo(new Point(30f, 40f));
+        await shape.Radius.Should().BeEqualTo(20f);
+    }
+
+    [Test]
+    public async Task DrawShouldPutTheCenterOnThePosition()
+    {
+        _shape.Draw(_canvas);
+
+        await _renderer.ReadPixel(50, 50).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(31, 31).Should().BeEqualTo(Color.Black);
+    }
+
+    [Test]
+    public async Task DrawShouldReachTheRadiusInTheFourDirections()
+    {
+        _shape.Draw(_canvas);
+
+        await _renderer.ReadPixel(69, 50).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(50, 69).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(30, 50).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(50, 30).Should().BeEqualTo(Color.Teal);
+    }
+
+    [Test]
+    public async Task DrawShouldStayInsideTheRadius()
+    {
+        _shape.Draw(_canvas);
+
+        await _renderer.ReadPixel(70, 50).Should().BeEqualTo(Color.Black);
+        await _renderer.ReadPixel(50, 29).Should().BeEqualTo(Color.Black);
+    }
+
+    [Test]
+    public async Task DrawShouldDrawTheOutlineInsideTheRadius()
+    {
+        _shape.OutlineColor = Color.Crimson;
+        _shape.OutlineThickness = 3f;
+
+        _shape.Draw(_canvas);
+
+        await _renderer.ReadPixel(69, 50).Should().BeEqualTo(Color.Crimson);
+        await _renderer.ReadPixel(67, 50).Should().BeEqualTo(Color.Crimson);
+        await _renderer.ReadPixel(70, 50).Should().BeEqualTo(Color.Black);
+    }
+
+    [Test]
+    public async Task DrawShouldKeepTheFillColorInsideTheOutline()
+    {
+        _shape.OutlineColor = Color.Crimson;
+        _shape.OutlineThickness = 3f;
+
+        _shape.Draw(_canvas);
+
+        await _renderer.ReadPixel(66, 50).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(50, 50).Should().BeEqualTo(Color.Teal);
+    }
+
+    [Test]
+    public async Task DrawShouldMoveTheCircleByItsOrigin()
+    {
+        _shape.Origin = new Point(-20f, -20f);
+
+        _shape.Draw(_canvas);
+
+        await _renderer.ReadPixel(70, 70).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(45, 45).Should().BeEqualTo(Color.Black);
+    }
+
+    [Test]
+    public async Task DrawShouldStretchTheCircleIntoAnEllipse()
+    {
+        _shape.Position = new Point(100f, 50f);
+        _shape.Scale = new Vector2(2f, 1f);
+
+        _shape.Draw(_canvas);
+
+        await _renderer.ReadPixel(138, 50).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(100, 69).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(100, 70).Should().BeEqualTo(Color.Black);
+    }
+
+    [Test]
+    public async Task DrawShouldCoverTwiceAsManyPixelsAtAScaleOfTwo()
+    {
+        _renderer.UpdateScale(2f);
+
+        _shape.Draw(_canvas);
+
+        await _renderer.ReadPixel(139, 100).Should().BeEqualTo(Color.Teal);
+        await _renderer.ReadPixel(140, 100).Should().BeEqualTo(Color.Black);
+    }
+
+    [Test]
+    public async Task DrawShouldFollowANewRadius()
+    {
+        _shape.Draw(_canvas);
+
+        _shape.Radius = 40f;
+        _shape.Draw(_canvas);
+
+        await _renderer.ReadPixel(89, 50).Should().BeEqualTo(Color.Teal);
+    }
+
+    [Test]
+    public async Task DrawShouldDrawNothingForANegativeRadius()
+    {
+        _shape.Radius = -20f;
+
+        _shape.Draw(_canvas);
+
+        await _renderer.ReadPixel(50, 50).Should().BeEqualTo(Color.Black);
+    }
+}

@@ -2,7 +2,6 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Graphics;
-using KappaDuck.Khaos.Graphics.Rendering;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 

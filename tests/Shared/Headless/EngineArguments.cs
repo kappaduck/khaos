@@ -3,6 +3,7 @@
 
 using KappaDuck.Khaos.Assets;
 using KappaDuck.Khaos.Graphics;
+using KappaDuck.Khaos.Hosting;
 using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Windowing;

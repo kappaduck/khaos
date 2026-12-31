@@ -3,6 +3,7 @@
 
 using KappaDuck.Khaos.Events;
 using KappaDuck.Khaos.Input;
+using KappaDuck.Khaos.Input.Actions;
 using KappaDuck.Khaos.Mathematics;
 using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.Logging;

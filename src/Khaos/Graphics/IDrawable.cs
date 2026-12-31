@@ -1,8 +1,6 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
-using KappaDuck.Khaos.Graphics.Rendering;
-
 namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>

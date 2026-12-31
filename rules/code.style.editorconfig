@@ -12,6 +12,11 @@ csharp_style_var_elsewhere = false:warning
 # https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/ide0011
 csharp_prefer_braces = when_multiline:warning
 
+# IDE0130: Namespace does not match folder structure
+# The namespace of a type says its folder; the .editorconfig of tests/ and analyzers/ turn it off for Shared/
+# https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/ide0130
+dotnet_diagnostic.IDE0130.severity = warning
+
 # IDE0200: Remove unnecessary lambda expression
 # Always remove unnecessary lambda expression
 # https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/ide0200

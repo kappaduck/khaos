@@ -4,7 +4,6 @@
 using KappaDuck.Khaos.Assets;
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Graphics.Rendering;
-using KappaDuck.Khaos.Graphics.Shapes;
 using KappaDuck.Khaos.Mathematics;
 using KappaDuck.Khaos.Tests.Fixtures.Ponds;
 

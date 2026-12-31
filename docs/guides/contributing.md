@@ -202,6 +202,10 @@ Each rule says where it is checked. A rule the build checks needs no reviewer.
 
 - `.editorconfig` and the files in `rules/` hold the style, and the build enforces it (`EnforceCodeStyleInBuild`).
   Explicit types rather than `var`, file-scoped namespaces, and the copyright header on every `.cs` file.
+- A public type is in one of the namespaces of [the API reference](../api/index.md), and nowhere else. The fewer there are, the less a game
+  has to remember, so a new one is decided in a design. A namespace below them is internal by default, and groups types by topic, such as
+  `Graphics.Rendering` or `Input.Gamepads`. It is public when a game goes there for a need apart, to pick from a family whose names are too
+  short to stand alone, as `System.IO.Compression` in .NET. Checked in review. A folder has the name of its namespace, checked by IDE0130.
 - Modifiers in .NET's default order, with the accessibility always written: `private static readonly`. Checked by
   IDE0036 and IDE0040.
 - An `if` with an `else` or an `else if` has braces on every branch. An `if` alone, with one line, has none. Checked by

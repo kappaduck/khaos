@@ -1,6 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Hosting;
 using KappaDuck.Khaos.Hosting.Logging.Console;
 using Microsoft.Extensions.Logging;
 

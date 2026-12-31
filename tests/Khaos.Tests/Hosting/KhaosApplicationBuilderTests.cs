@@ -3,8 +3,6 @@
 
 using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Hosting;
-using KappaDuck.Khaos.Hosting.Engine;
-using KappaDuck.Khaos.Hosting.Logging.Console;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;

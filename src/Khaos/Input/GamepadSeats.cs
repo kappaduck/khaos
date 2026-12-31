@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Events;
+using KappaDuck.Khaos.Input.Gamepads;
 using KappaDuck.Khaos.Interop.SDL.Marshalling;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;

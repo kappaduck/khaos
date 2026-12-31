@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Events;
+using KappaDuck.Khaos.Input.Actions;
 using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.Logging;
 

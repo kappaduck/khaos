@@ -24,7 +24,7 @@ static partial class Assets
     /// <summary>
     /// Gets the name of the image <c>assets/ball.png</c>.
     /// </summary>
-    public static global::KappaDuck.Khaos.Assets.Asset<global::KappaDuck.Khaos.Graphics.Rendering.Texture> Ball => global::KappaDuck.Khaos.Assets.Asset.Image("assets/ball.png");
+    public static global::KappaDuck.Khaos.Assets.Asset<global::KappaDuck.Khaos.Graphics.Texture> Ball => global::KappaDuck.Khaos.Assets.Asset.Image("assets/ball.png");
 
     /// <summary>
     /// Gives the names of <c>assets</c> to the property <c>Assets</c> of the game.
@@ -50,7 +50,7 @@ static partial class Assets
         /// <summary>
         /// Gets the name of the image <c>assets/ball.png</c>.
         /// </summary>
-        public global::KappaDuck.Khaos.Assets.Asset<global::KappaDuck.Khaos.Graphics.Rendering.Texture> Ball => global::KappaDuck.Khaos.Assets.Asset.Image("assets/ball.png");
+        public global::KappaDuck.Khaos.Assets.Asset<global::KappaDuck.Khaos.Graphics.Texture> Ball => global::KappaDuck.Khaos.Assets.Asset.Image("assets/ball.png");
     }
 
     /// <summary>
@@ -61,7 +61,7 @@ static partial class Assets
         /// <summary>
         /// Gets the name of the image <c>assets/duck/duck.png</c>.
         /// </summary>
-        public global::KappaDuck.Khaos.Assets.Asset<global::KappaDuck.Khaos.Graphics.Rendering.Texture> Duck => global::KappaDuck.Khaos.Assets.Asset.Image("assets/duck/duck.png");
+        public global::KappaDuck.Khaos.Assets.Asset<global::KappaDuck.Khaos.Graphics.Texture> Duck => global::KappaDuck.Khaos.Assets.Asset.Image("assets/duck/duck.png");
     }
 
     /// <summary>
@@ -93,12 +93,12 @@ static partial class Assets
         /// <summary>
         /// Gets the name of the image <c>assets/sprites/boss.png</c>, which is not drawn yet.
         /// </summary>
-        public global::KappaDuck.Khaos.Assets.Asset<global::KappaDuck.Khaos.Graphics.Rendering.Texture> Boss => global::KappaDuck.Khaos.Assets.Asset.PlaceholderImage("assets/sprites/boss.png", 64, 64);
+        public global::KappaDuck.Khaos.Assets.Asset<global::KappaDuck.Khaos.Graphics.Texture> Boss => global::KappaDuck.Khaos.Assets.Asset.PlaceholderImage("assets/sprites/boss.png", 64, 64);
 
         /// <summary>
         /// Gets the name of the image <c>assets/sprites/water-lily.png</c>.
         /// </summary>
-        public global::KappaDuck.Khaos.Assets.Asset<global::KappaDuck.Khaos.Graphics.Rendering.Texture> WaterLily => global::KappaDuck.Khaos.Assets.Asset.Image("assets/sprites/water-lily.png");
+        public global::KappaDuck.Khaos.Assets.Asset<global::KappaDuck.Khaos.Graphics.Texture> WaterLily => global::KappaDuck.Khaos.Assets.Asset.Image("assets/sprites/water-lily.png");
     }
 
     /// <summary>
@@ -109,6 +109,6 @@ static partial class Assets
         /// <summary>
         /// Gets the name of the image <c>assets/sprites/bosses/crab.png</c>.
         /// </summary>
-        public global::KappaDuck.Khaos.Assets.Asset<global::KappaDuck.Khaos.Graphics.Rendering.Texture> Crab => global::KappaDuck.Khaos.Assets.Asset.Image("assets/sprites/bosses/crab.png");
+        public global::KappaDuck.Khaos.Assets.Asset<global::KappaDuck.Khaos.Graphics.Texture> Crab => global::KappaDuck.Khaos.Assets.Asset.Image("assets/sprites/bosses/crab.png");
     }
 }

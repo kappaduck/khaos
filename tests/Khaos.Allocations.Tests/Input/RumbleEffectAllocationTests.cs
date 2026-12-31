@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Input;
+using KappaDuck.Khaos.Input.Gamepads;
 
 namespace KappaDuck.Khaos.Allocations.Tests.Input;
 

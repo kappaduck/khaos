@@ -19,14 +19,14 @@ internal static class AssetSources
         using System.Diagnostics;
         using System.IO;
 
-        namespace KappaDuck.Khaos.Graphics.Rendering
+        namespace KappaDuck.Khaos.Graphics
         {
             public sealed class Texture;
         }
 
         namespace KappaDuck.Khaos.Assets
         {
-            using KappaDuck.Khaos.Graphics.Rendering;
+            using KappaDuck.Khaos.Graphics;
 
             [AttributeUsage(AttributeTargets.Class, Inherited = false)]
             [Conditional("KHAOS_ASSETS_METADATA")]
@@ -115,7 +115,7 @@ internal static class AssetSources
     internal static string InGame(string body, string members = "") => $$"""
         using KappaDuck.Khaos;
         using KappaDuck.Khaos.Assets;
-        using KappaDuck.Khaos.Graphics.Rendering;
+        using KappaDuck.Khaos.Graphics;
 
         namespace Meadow;
 
@@ -132,7 +132,7 @@ internal static class AssetSources
 
     internal static string Using(string body) => $$"""
         using KappaDuck.Khaos.Assets;
-        using KappaDuck.Khaos.Graphics.Rendering;
+        using KappaDuck.Khaos.Graphics;
 
         namespace Meadow;
 

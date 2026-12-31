@@ -11,7 +11,7 @@ namespace KappaDuck.Khaos.Graphics;
 /// </summary>
 /// <remarks>
 /// Its <see cref="Transformable.Position"/> is where its top-left corner goes. Several sprites can share one
-/// <see cref="Rendering.Texture"/>.
+/// <see cref="Texture"/>.
 /// </remarks>
 public sealed class Sprite : Transformable, IDrawable
 {
