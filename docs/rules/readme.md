@@ -75,6 +75,14 @@ Reported while your game builds, before anything runs. They all concern the brow
 | [`KHAOS413`](khaos413.md) | Warning | No loader reads this kind of file |
 | [`KHAOS414`](khaos414.md) | Warning | Assets that nothing uses |
 
+## Warnings that Khaos takes away
+
+C# does not know that Khaos calls `Initialize` first. When one of its warnings is wrong for a game, Khaos takes it away.
+
+| Code | The warning | When |
+| :--- | :---------- | :--- |
+| [`KHS101`](khs101.md) | CS8618, a member without its value | `Initialize` gives it |
+
 ## Turning a warning off
 
 A warning can be silenced for one line with `#pragma warning disable KHAOS205` (with its code), or for the whole

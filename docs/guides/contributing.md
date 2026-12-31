@@ -220,9 +220,11 @@ Each rule says where it is checked. A rule the build checks needs no reviewer.
   nested types. Within each, public first and private last, static before instance. Public and internal properties and
   methods are sorted A–Z. Private methods come in the order they are needed, each one near the first that calls it. In a
   struct, the properties that hold its data come first and keep their declaration order, since it sets the layout.
-- Internal and private code has no comments. Two exceptions: the `/// <safety>` contract of an `unsafe` member says
-  what its caller must guarantee, and the XML documentation of a test attribute that names an environment says what it
-  offers. A member that uses a pointer it receives without being able to check it is `unsafe`.
+- Internal and private code has no comment that says what the code does, since a good name says it better. A comment only
+  says why, when the code cannot, such as what SDL answers when it fails, or a measure that explains an attribute.
+- Internal and private code has no XML documentation. Two exceptions: the `/// <safety>` contract of an `unsafe` member
+  says what its caller must guarantee, and the XML documentation of a test attribute that names an environment says what
+  it offers. A member that uses a pointer it receives without being able to check it is `unsafe`.
 
 ### Warnings and suggestions
 
@@ -354,6 +356,7 @@ number with it. `DescriptorsTests` fails for a rule in the hundred of another to
 | `KHAOS7xx` | Menus and interface, kept for later |
 | `KHAOS8xx` | Files, languages and network, kept for later |
 | `KHAOS9xx` | Tools for the developer, kept for later |
+| `KHSxxx` | A warning of the compiler that a suppressor takes away, with the hundreds of `KHAOS` |
 | `KHI0xx` | The interop |
 | `KHI1xx` | The events, inside the engine |
 | `KHI2xx` | The shape of the engine |
@@ -367,5 +370,6 @@ To add a rule:
 2. Add the row to `AnalyzerReleases.Unshipped.md`, or the build fails (RS2000).
 3. Write the page: cause, why, reported, fix, not reported, suppressing. A `KHAOS` page is read by game authors:
    write it for them, and add it to its topic in `docs/rules/toc.yml` and `docs/rules/readme.md`.
+   A suppressor (`KHS`) is in `Suppressions.cs` and not in the releases, and its page is listed apart in `docs/rules/readme.md`.
 4. Write the tests, including one with the shape the code has **after** the source generators have run: a test
    compilation runs no generator.
