@@ -172,6 +172,14 @@ slower or faster than another, both are measured on the same machine, one after 
 BenchmarkDotNet's `--statisticalTest`, and a change under 5% counts as `Same`. Allocations are exact, so any
 increase is reported.
 
+A measurement takes 150 ms, not the 500 ms of BenchmarkDotNet, and a benchmark has 15 to 20 of them, as
+[dotnet/performance] does with 250 ms. With both runtimes, the 302 cases should take about 45 minutes on an i7-12700K,
+estimated from a part of them. The same code measured twice shows no change. The command line can still ask for more
+(`--iterationTime 500`). With fewer than 10 measurements, the comparison only sees a time that changed by half or more,
+and says so.
+
+[dotnet/performance]: https://github.com/dotnet/performance/blob/main/src/harness/BenchmarkDotNet.Extensions/RecommendedConfig.cs
+
 On GitHub, run *Benchmarks* with a `base` (a tag such as `v0.1.0`, or `main` for a pull request). The base runs with
 its own benchmark code and its own SDK, so a changed API does not matter. The comparison shows on the run's summary,
 and the run fails when an allocation went up (unless `strict` is off).

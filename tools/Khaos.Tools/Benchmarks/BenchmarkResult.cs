@@ -35,8 +35,8 @@ internal sealed record BenchmarkResult(string Key, string Name, string Job, IRea
             return DefaultJob;
 
         ReadOnlySpan<char> job = displayInfo.AsSpan(colon + 2);
-        int parameters = job.IndexOf(" [", StringComparison.Ordinal);
+        int end = job.IndexOfAny('(', '[');
 
-        return (parameters < 0 ? job : job[..parameters]).ToString();
+        return (end < 0 ? job : job[..end]).TrimEnd().ToString();
     }
 }

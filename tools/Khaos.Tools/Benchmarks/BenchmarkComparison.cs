@@ -14,7 +14,9 @@ namespace KappaDuck.Khaos.Tools.Benchmarks;
 
 public static class BenchmarkComparison
 {
+    private const int EnoughValues = 10;
     private const string Prefix = "KappaDuck.Khaos.Benchmarks.";
+    private const string Unsure = "?";
 
     public static int Write(TextWriter output, ComparisonOptions options)
     {
@@ -24,8 +26,10 @@ public static class BenchmarkComparison
         Dictionary<string, BenchmarkResult> before = Load(options.Base);
         Dictionary<string, BenchmarkResult> after = Load(options.Diff);
 
-        List<BenchmarkChange> changes = Compare(before, after, Threshold.Parse(options.Threshold));
+        Threshold threshold = Threshold.Parse(options.Threshold);
+        List<BenchmarkChange> changes = Compare(before, after, threshold);
         int allocationsUp = changes.Count(static change => change.AllocationWentUp);
+        int unsure = after.Count(result => before.TryGetValue(result.Key, out BenchmarkResult? baseline) && Verdict(baseline, result.Value, threshold) is Unsure);
 
         output.WriteLine($"## Compared with {options.BaseName}");
         output.WriteLine();
@@ -48,6 +52,13 @@ public static class BenchmarkComparison
             output.WriteLine();
             output.WriteLine("> [!WARNING]");
             output.WriteLine($"> The allocations went up in {allocationsUp} {(allocationsUp == 1 ? "benchmark" : "benchmarks")}.");
+        }
+
+        if (unsure > 0)
+        {
+            output.WriteLine();
+            output.WriteLine("> [!WARNING]");
+            output.WriteLine($"> {unsure} {(unsure == 1 ? "benchmark has" : "benchmarks have")} too few measurements to tell a change in time. Measure again with 15 iterations or more.");
         }
 
         string[] added = [.. after.Keys.Where(key => !before.ContainsKey(key)).Select(key => $"`{after[key].Label}`").Order(StringComparer.Ordinal)];
@@ -118,7 +129,7 @@ public static class BenchmarkComparison
             return "Same";
 
         if (baseline.Values.Count < 2 || current.Values.Count < 2)
-            return "?";
+            return Unsure;
 
 #pragma warning disable CS0618 // SimpleEquivalenceTest is obsolete in Perfolizer 0.7, and still the test this comparison relies on.
         SimpleEquivalenceTest test = new(MannWhitneyTest.Instance);
@@ -129,9 +140,10 @@ public static class BenchmarkComparison
         {
             ComparisonResult.Greater => "Slower",
             ComparisonResult.Lesser => "Faster",
-            ComparisonResult.Indistinguishable => "Same",
-            ComparisonResult.Unknown => "?",
-            _ => "?",
+            // With fewer values, the test only sees a time that changed by half or more.
+            ComparisonResult.Indistinguishable when Math.Min(baseline.Values.Count, current.Values.Count) >= EnoughValues => "Same",
+            ComparisonResult.Indistinguishable or ComparisonResult.Unknown => Unsure,
+            _ => Unsure,
         };
     }
 

@@ -50,6 +50,8 @@ internal sealed class BenchmarkResultTests
     [Arguments("RectBenchmarks.Union: ShortRun", "ShortRun")]
     [Arguments("FrameBenchmarks.FrameWithEvents: ShortRun [Count=64]", "ShortRun")]
     [Arguments("RectBenchmarks.Union", "DefaultJob")]
+    [Arguments("RectBenchmarks.Union: .NET 11.0(Runtime=.NET 11.0, IterationTime=150ms)", ".NET 11.0")]
+    [Arguments("FrameBenchmarks.FrameWithEvents: NativeAOT 11.0(IterationTime=150ms) [Count=64]", "NativeAOT 11.0")]
     public async Task FromShouldReadTheJobFromTheDisplayInfo(string displayInfo, string expected)
     {
         BenchmarkEntry benchmark = JsonSerializer.Deserialize($$"""
