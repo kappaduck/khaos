@@ -37,6 +37,12 @@ Reported while your game builds, before anything runs. They all concern the brow
 | Code | Level | What it means |
 | :--- | :---- | :------------ |
 | [`KHAOS101`](khaos101.md) | Warning | A game takes in its constructor what `Game2D` already gives it |
+| [`KHAOS102`](khaos102.md) | Warning | A property of the game is read in its constructor, before it is ready |
+| [`KHAOS103`](khaos103.md) | Warning | A method such as `Update` is not the one that Khaos calls |
+| [`KHAOS104`](khaos104.md) | Warning | A method such as `Initialize` is `async void` |
+| [`KHAOS105`](khaos105.md) | Warning | A game is built and never run |
+| [`KHAOS106`](khaos106.md) | Warning | A hosted service is added, and Khaos never starts it |
+| [`KHAOS107`](khaos107.md) | Warning | A member that `Initialize` gives still has a `= null!` |
 
 ## Events
 

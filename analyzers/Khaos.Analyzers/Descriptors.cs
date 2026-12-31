@@ -36,7 +36,13 @@ internal static class Descriptors
     private const string PushWithoutUsingDescription = "Canvas.Push lasts until what it gives is disposed, which a using does. Without one, Khaos stops the game at the end of the frame while you develop it, and ends the push by itself once it is published.";
 
     private const string Hosting = "Hosting";
+    private const string ApplicationNeverRunDescription = "KhaosApplicationBuilder.Build gives the application, and its Run opens the window and plays the game until it ends. Without it, the program ends at once, without a word.";
+    private const string AsyncGameMethodDescription = "Khaos does not wait for the method, and what follows an await goes on on another thread, where nothing of Khaos can be used. An error there ends the process.";
+    private const string HostedServiceNeverRunDescription = "Khaos uses the services, the settings and the logs of Microsoft.Extensions, and not the Generic Host, which is what starts an IHostedService.";
+    private const string LostOverrideDescription = "Khaos calls the methods of Game2D that the game overrides. A method of the same name with other parameters, or without override, is another method, which nothing calls.";
     private const string RedundantServiceDescription = "Game2D already gives a game its window, its keyboard, its assets and the rest through its properties, usable from Initialize on. A parameter of the same type on the game's constructor receives the same instance, so it is a second way to reach it, and it is there before it is ready, such as a window that opens later.";
+    private const string ServiceTooEarlyDescription = "Khaos creates the game first, then opens its window and gives it the rest. Until Initialize, these properties throw, so the game would stop as it starts.";
+    private const string UselessNullDescription = "Khaos calls Initialize before everything else, and takes away the warning of C# (CS8618) for a member that it gives. A null! hides the warning that would come back the day Initialize forgets the member.";
 
     private const string Input = "Input";
     private const string ActionKindDescription = "Khaos reads each value of the enum as an action of one kind: a button that is held or not, an axis from -1 to 1, or a stick that reads a direction. The attribute on the value gives that kind, so a value needs one attribute kind, used once or more.";
@@ -57,6 +63,67 @@ internal static class Descriptors
         true,
         RedundantServiceDescription,
         $"{Documentation}khaos101.html");
+
+    internal static readonly DiagnosticDescriptor ServiceTooEarly = new(
+        "KHAOS102",
+        "a property of the game is read in its constructor",
+        "'{0}' is not ready in the constructor of '{1}'; use it from Initialize on",
+        Hosting,
+        DiagnosticSeverity.Warning,
+        true,
+        ServiceTooEarlyDescription,
+        $"{Documentation}khaos102.html");
+
+    internal static readonly DiagnosticDescriptor LostOverride = new(
+        "KHAOS103",
+        "a method looks like the one of the game and is not its override",
+        "nothing calls '{0}', since it is not the one of Game2D; write '{1}'",
+        Hosting,
+        DiagnosticSeverity.Warning,
+        true,
+        LostOverrideDescription,
+        $"{Documentation}khaos103.html");
+
+    internal static readonly DiagnosticDescriptor AsyncGameMethod = new(
+        "KHAOS104",
+        "a method of the game is async void",
+        "'{0}' is async void, so what follows its first await leaves the thread of the game; do the work in a method that returns a Task, and send what it gives with EventQueue.TryPush",
+        Hosting,
+        DiagnosticSeverity.Warning,
+        true,
+        AsyncGameMethodDescription,
+        $"{Documentation}khaos104.html");
+
+    internal static readonly DiagnosticDescriptor ApplicationNeverRun = new(
+        "KHAOS105",
+        "an application is built and never run",
+        "'Build' only prepares the game, and nothing runs it; add '.Run()'",
+        Hosting,
+        DiagnosticSeverity.Warning,
+        true,
+        ApplicationNeverRunDescription,
+        $"{Documentation}khaos105.html");
+
+    internal static readonly DiagnosticDescriptor HostedServiceNeverRun = new(
+        "KHAOS106",
+        "a hosted service never starts",
+        "Khaos does not start the hosted services, so nothing runs this one; start its work from the game",
+        Hosting,
+        DiagnosticSeverity.Warning,
+        true,
+        HostedServiceNeverRunDescription,
+        $"{Documentation}khaos106.html");
+
+    internal static readonly DiagnosticDescriptor UselessNull = new(
+        "KHAOS107",
+        "a member that Initialize gives has a null!",
+        "'{0}' needs no 'null!', since Initialize gives it its value; remove it",
+        Hosting,
+        DiagnosticSeverity.Warning,
+        true,
+        UselessNullDescription,
+        $"{Documentation}khaos107.html",
+        WellKnownDiagnosticTags.Unnecessary);
 
     internal static readonly DiagnosticDescriptor EventGroupShape = new(
         "KHAOS201",

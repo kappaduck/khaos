@@ -4,19 +4,18 @@
 using KappaDuck.Khaos.Analyzers.Hosting.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Operations;
 using System.Collections.Immutable;
-using System.Diagnostics.CodeAnalysis;
 
 namespace KappaDuck.Khaos.Analyzers.Hosting;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InitializedMemberSuppressor : DiagnosticSuppressor
 {
-    private const string StartName = "Initialize";
-
     /// <inheritdoc/>
     public override ImmutableArray<SuppressionDescriptor> SupportedSuppressions { get; } = [Suppressions.InitializedMember];
 
+    /// <inheritdoc/>
     public override void ReportSuppressions(SuppressionAnalysisContext context)
     {
         if (!GameTypes.TryFind(context.Compilation, out INamedTypeSymbol? game))
@@ -29,15 +28,21 @@ public sealed class InitializedMemberSuppressor : DiagnosticSuppressor
 
         foreach (IGrouping<INamedTypeSymbol, ISymbol> members in reported.Select(static reports => reports.Key).GroupBy<ISymbol, INamedTypeSymbol>(static member => member.ContainingType, SymbolEqualityComparer.Default))
         {
-            if (!GameTypes.IsGame(members.Key, game) || !TryGetStart(members.Key, out IMethodSymbol? start))
+            if (!GameTypes.IsGame(members.Key, game) || !GameTypes.TryGetStart(members.Key, out IMethodSymbol? start))
                 continue;
 
-            foreach (ISymbol member in GivenBy(start, [.. members], context))
+            foreach (ISymbol member in StartFlow.MembersGivenBy(start, [.. members], method => BodyOf(method, context), context.CancellationToken))
             {
                 foreach (Diagnostic diagnostic in reported[member])
                     context.ReportSuppression(Suppression.Create(Suppressions.InitializedMember, diagnostic));
             }
         }
+    }
+
+    private static IMethodBodyOperation? BodyOf(IMethodSymbol method, SuppressionAnalysisContext context)
+    {
+        SyntaxNode? syntax = method.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax(context.CancellationToken);
+        return syntax is null ? null : context.GetSemanticModel(syntax.SyntaxTree).GetOperation(syntax, context.CancellationToken) as IMethodBodyOperation;
     }
 
     private static ISymbol? MemberOf(Diagnostic diagnostic, SuppressionAnalysisContext context)
@@ -46,37 +51,16 @@ public sealed class InitializedMemberSuppressor : DiagnosticSuppressor
             .Prepend(diagnostic.Location)
             .Select(location => SymbolAt(location, context))
             .FirstOrDefault(static symbol => symbol is IFieldSymbol or IPropertySymbol);
-
-        static ISymbol? SymbolAt(Location location, SuppressionAnalysisContext context)
-        {
-            SyntaxTree? tree = location.SourceTree;
-
-            if (tree is null)
-                return null;
-
-            SyntaxNode node = tree.GetRoot(context.CancellationToken).FindNode(location.SourceSpan);
-            return context.GetSemanticModel(tree).GetDeclaredSymbol(node, context.CancellationToken);
-        }
     }
 
-    private static bool TryGetStart(INamedTypeSymbol type, [NotNullWhen(true)] out IMethodSymbol? start)
+    private static ISymbol? SymbolAt(Location location, SuppressionAnalysisContext context)
     {
-        start = type.GetMembers(StartName)
-                    .OfType<IMethodSymbol>()
-                    .FirstOrDefault(static method => method.IsOverride && method.Parameters.IsEmpty);
+        SyntaxTree? tree = location.SourceTree;
 
-        return start is not null;
-    }
+        if (tree is null)
+            return null;
 
-    private static IEnumerable<ISymbol> GivenBy(IMethodSymbol start, ImmutableArray<ISymbol> members, SuppressionAnalysisContext context)
-    {
-        Dictionary<ISymbol, int> indexes = [with(SymbolEqualityComparer.Default)];
-
-        foreach (ISymbol member in members)
-            indexes.Add(member, indexes.Count);
-
-        FirstUse use = new StartFlow(indexes, context.GetSemanticModel, context.CancellationToken).In(start);
-
-        return members.Where(member => use.Given.Contains(indexes[member]) && !use.ReadBefore.Contains(indexes[member]));
+        SyntaxNode node = tree.GetRoot(context.CancellationToken).FindNode(location.SourceSpan);
+        return context.GetSemanticModel(tree).GetDeclaredSymbol(node, context.CancellationToken);
     }
 }

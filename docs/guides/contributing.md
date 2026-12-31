@@ -233,8 +233,8 @@ Each rule says where it is checked. A rule the build checks needs no reviewer.
 ### Warnings and suggestions
 
 - The analyzers are .NET's at `latest-all`, Microsoft's VS Threading analyzers and Roslynator.
-- No warning and no suggestion in a file you touch. `dotnet format khaos.slnx --verify-no-changes --severity info`
-  lists them.
+- No warning and no suggestion in a file you touch. `dotnet format khaos.slnx --verify-no-changes --severity info
+  --exclude-diagnostics CS8618` lists them. It does not apply the suppressors, so it would report the fields that KHS101 takes care of. The build does.
 - To silence a rule, in this order:
   1. fix the code;
   2. else turn the rule off for a folder in `.editorconfig`, with its reason on the line above;

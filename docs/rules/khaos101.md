@@ -33,7 +33,8 @@ public sealed class PinballGame(Window window) : Game2D(800, 600)
 
 ## Fix
 
-Remove the parameter and use the property:
+Remove the parameter and use the property. A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) does it, with the field that only kept
+the parameter:
 
 ```csharp
 public sealed class PinballGame() : Game2D(800, 600)
