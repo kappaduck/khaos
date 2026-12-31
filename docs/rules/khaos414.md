@@ -1,4 +1,4 @@
-# KHAOS023: assets that nothing uses
+# KHAOS414: assets that nothing uses
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -28,7 +28,7 @@ A `public` class is left out, since another project can use its names.
 
 [AssetFolder("assets")]
 internal static partial class Assets;
-//                            ~~~~~~ KHAOS023: nothing uses these files of 'assets/sprites': 'old-duck.png'; remove them, or
+//                            ~~~~~~ KHAOS414: nothing uses these files of 'assets/sprites': 'old-duck.png'; remove them, or
 //                                   keep them with [KeepAsset]
 ```
 

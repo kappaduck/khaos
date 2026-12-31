@@ -23,18 +23,18 @@ internal sealed class AssetPathAnalyzerTests
     [Arguments("Asset.Image(\"assets/sprites/\" + \"duck.png\")", "assets/sprites/duck.png", "Assets.Sprites.Duck")]
     [Arguments("Asset.Text(path: \"assets/story.txt\")", "assets/story.txt", "Assets.Story")]
     [Arguments("Asset.Custom<Level, LevelLoader>(\"assets/harbor.pond\")", "assets/harbor.pond", "Assets.Harbor")]
-    public async Task PathOfAFileWithANameShouldReportKHAOS024(string code, string path, string name)
+    public async Task PathOfAFileWithANameShouldReportKHAOS405(string code, string path, string name)
     {
         ListedFiles files = new("assets/harbor.pond", "assets/sprites/duck.png", "assets/story.txt");
 
         AnalyzerResult result = await RunAsync(files, AssetSources.Names, AssetSources.LevelLoader, AssetSources.Using($"_ = {code};"));
 
-        await result.Reported.Should().EndWith($"info KHAOS024: '{path}' has a name that the compiler checks; use '{name}'");
+        await result.Reported.Should().EndWith($"info KHAOS405: '{path}' has a name that the compiler checks; use '{name}'");
         await result.Diagnostics.Length.Should().BeEqualTo(1);
     }
 
     [Test]
-    public async Task PathInAFieldOfAGameShouldReportKHAOS024WithANameInReach()
+    public async Task PathInAFieldOfAGameShouldReportKHAOS405WithANameInReach()
     {
         ListedFiles files = new("assets/duck.png");
 
@@ -47,28 +47,28 @@ internal sealed class AssetPathAnalyzerTests
     [Arguments("Asset.Image(\"assets/duk.png\")", "assets/duk.png", "add it, or correct its path")]
     [Arguments("Asset.Text(\"assets/levels/harbor.txt\")", "assets/levels/harbor.txt", "add it, or correct its path")]
     [Arguments("Asset.Image(\"assets/Duck.png\")", "assets/Duck.png", "'assets/duck.png' is there, with other upper and lower case")]
-    public async Task PathWithoutAFileShouldWarnKHAOS025(string code, string path, string advice)
+    public async Task PathWithoutAFileShouldWarnKHAOS406(string code, string path, string advice)
     {
         AnalyzerResult result = await RunAsync(new ListedFiles("assets/duck.png"), AssetSources.Names, AssetSources.Using($"_ = {code};"));
 
-        await result.Reported.Should().EndWith($"warning KHAOS025: there is no file '{path}'; {advice}");
+        await result.Reported.Should().EndWith($"warning KHAOS406: there is no file '{path}'; {advice}");
         await result.Diagnostics.Length.Should().BeEqualTo(1);
     }
 
     [Test]
-    public async Task PathOfAPlaceholderShouldWarnKHAOS025WithItsName()
+    public async Task PathOfAPlaceholderShouldWarnKHAOS406WithItsName()
     {
         AnalyzerResult result = await RunAsync(new ListedFiles("assets/duck.png"), Placeholder, AssetSources.Using("_ = Asset.Image(\"assets/boss.png\");"));
 
-        await result.Reported.Should().EndWith("warning KHAOS025: there is no file 'assets/boss.png'; use 'Assets.Boss', which shows a magenta checker until it is drawn");
+        await result.Reported.Should().EndWith("warning KHAOS406: there is no file 'assets/boss.png'; use 'Assets.Boss', which shows a magenta checker until it is drawn");
     }
 
     [Test]
-    public async Task PathWithoutAFileShouldWarnKHAOS025WithoutAClassToo()
+    public async Task PathWithoutAFileShouldWarnKHAOS406WithoutAClassToo()
     {
         AnalyzerResult result = await RunAsync(new ListedFiles("assets/duck.png"), AssetSources.Using("_ = Asset.Image(\"assets/duk.png\");"));
 
-        await result.Ids.Should().BeEqualTo("KHAOS025");
+        await result.Ids.Should().BeEqualTo("KHAOS406");
     }
 
     [Test]

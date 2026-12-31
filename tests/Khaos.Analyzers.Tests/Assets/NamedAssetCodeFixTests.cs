@@ -8,8 +8,8 @@ namespace KappaDuck.Khaos.Analyzers.Tests.Assets;
 
 internal sealed class NamedAssetCodeFixTests
 {
-    private const string PathWithName = "KHAOS024";
-    private const string PathWithoutFile = "KHAOS025";
+    private const string PathWithName = "KHAOS405";
+    private const string PathWithoutFile = "KHAOS406";
 
     [Test]
     public async Task ApplyShouldWriteTheNameInPlaceOfThePath()

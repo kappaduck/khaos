@@ -42,5 +42,5 @@ internal sealed class StaticPartialCodeFixTests
     }
 
     private static Task<CodeFixResult> RunAsync(string source)
-        => CodeFixRunner<AssetFolderAnalyzer, StaticPartialCodeFix>.RunAsync(new ListedFiles(), "KHAOS012", AssetSources.Framework, source);
+        => CodeFixRunner<AssetFolderAnalyzer, StaticPartialCodeFix>.RunAsync(new ListedFiles(), "KHAOS401", AssetSources.Framework, source);
 }

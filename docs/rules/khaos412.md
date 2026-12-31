@@ -1,4 +1,4 @@
-# KHAOS021: two loaders read the same extension
+# KHAOS412: two loaders read the same extension
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -21,7 +21,7 @@ The extension of a file says which loader reads it, and what the file gives.
 internal sealed class LevelLoader() : JsonAssetLoader<Level>(GameJson.Default.Level);
 
 [AssetLoader(".json")]
-//~~~~~~~~~~~~~~~~~~~ KHAOS021: 'StoryLoader' reads '.json', as 'LevelLoader' does; keep one of the two
+//~~~~~~~~~~~~~~~~~~~ KHAOS412: 'StoryLoader' reads '.json', as 'LevelLoader' does; keep one of the two
 internal sealed class StoryLoader() : JsonAssetLoader<Story>(GameJson.Default.Story);
 ```
 

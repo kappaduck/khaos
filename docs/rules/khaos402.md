@@ -1,4 +1,4 @@
-# KHAOS013: no file gives this name
+# KHAOS402: no file gives this name
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -20,7 +20,7 @@ renamed or deleted, the name has a typo, or the image is not drawn yet.
 
 ```csharp
 _boss = new Sprite(Assets.Load(Assets.Sprites.Boss));
-//                                            ~~~~ KHAOS013: no file gives 'Assets.Sprites.Boss'; add it in 'assets/sprites',
+//                                            ~~~~ KHAOS402: no file gives 'Assets.Sprites.Boss'; add it in 'assets/sprites',
 //                                                 or put [PlaceholderImage] on 'Assets' until it is drawn
 ```
 

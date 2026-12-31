@@ -8,7 +8,7 @@ namespace KappaDuck.Khaos.Analyzers.Tests.Assets;
 
 internal sealed class RenamedAssetCodeFixTests
 {
-    private const string Id = "KHAOS013";
+    private const string Id = "KHAOS402";
 
     [Test]
     public async Task RunShouldProposeTheNameThatNothingUses()

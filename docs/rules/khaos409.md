@@ -1,4 +1,4 @@
-# KHAOS016: placeholder image has no file yet
+# KHAOS409: placeholder image has no file yet
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -20,7 +20,7 @@ drawn.
 ```csharp
 [AssetFolder("assets")]
 [PlaceholderImage("assets/boss.png", 64, 64)]
-//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ KHAOS016: 'assets/boss.png' is not there yet, so the game shows a magenta checker
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ KHAOS409: 'assets/boss.png' is not there yet, so the game shows a magenta checker
 internal static partial class Assets;
 ```
 

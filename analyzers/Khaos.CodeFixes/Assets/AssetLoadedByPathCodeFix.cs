@@ -16,7 +16,7 @@ namespace KappaDuck.Khaos.CodeFixes.Assets;
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(AssetLoadedByPathCodeFix))]
 public sealed class AssetLoadedByPathCodeFix : CodeFixProvider
 {
-    private const string AssetLoadedByPath = "KHAOS018";
+    private const string AssetLoadedByPath = "KHAOS404";
     private const string NameProperty = "Name";
     private const string QualifierProperty = "Qualifier";
     private const string Title = "Use the name of the file in place of its path";

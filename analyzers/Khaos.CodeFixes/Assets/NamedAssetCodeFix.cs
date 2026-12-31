@@ -16,8 +16,8 @@ namespace KappaDuck.Khaos.CodeFixes.Assets;
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(NamedAssetCodeFix))]
 public sealed class NamedAssetCodeFix : CodeFixProvider
 {
-    private const string AssetPathWithName = "KHAOS024";
-    private const string AssetPathWithoutFile = "KHAOS025";
+    private const string AssetPathWithName = "KHAOS405";
+    private const string AssetPathWithoutFile = "KHAOS406";
     private const string NameProperty = "Name";
     private const string Title = "Use the name of the file in place of its path";
 

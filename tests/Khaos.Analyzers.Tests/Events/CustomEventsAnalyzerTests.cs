@@ -84,40 +84,40 @@ internal sealed class CustomEventsAnalyzerTests
         """;
 
     [Test]
-    public async Task ClassEventShouldReportKHAOS003()
+    public async Task ClassEventShouldReportKHAOS203()
     {
         AnalyzerResult result = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(CustomEventSources.Framework, ClassEvent);
 
         await result.CompilationErrors.Should().BeEmpty();
-        await result.Reported.Should().BeEqualTo("Source1.cs(8,15): error KHAOS003: 'CoinInserted' in 'ArcadeEvents' is not a non-generic readonly record struct");
+        await result.Reported.Should().BeEqualTo("Source1.cs(8,15): error KHAOS203: 'CoinInserted' in 'ArcadeEvents' is not a non-generic readonly record struct");
     }
 
     [Test]
-    public async Task DuplicateEventShouldReportKHAOS005()
+    public async Task DuplicateEventShouldReportKHAOS204()
     {
         AnalyzerResult result = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(CustomEventSources.Framework, DuplicateEvent);
 
         await result.CompilationErrors.Should().BeEmpty();
-        await result.Reported.Should().BeEqualTo("Source1.cs(8,37): error KHAOS005: 'Arcade.CoinInserted' in 'ArcadeEvents' is listed twice; list it once");
+        await result.Reported.Should().BeEqualTo("Source1.cs(8,37): error KHAOS204: 'Arcade.CoinInserted' in 'ArcadeEvents' is listed twice; list it once");
     }
 
     [Test]
-    public async Task EmptyGroupShouldReportKHAOS002()
+    public async Task EmptyGroupShouldReportKHAOS202()
     {
         AnalyzerResult result = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(CustomEventSources.Framework, EmptyGroup);
 
         await result.CompilationErrors.Should().BeEmpty();
-        await result.Reported.Should().BeEqualTo("Source1.cs(7,32): error KHAOS002: 'ArcadeEvents' is marked [CustomEvents] but lists no events; list them as [CustomEvents(typeof(MyEvent))]");
+        await result.Reported.Should().BeEqualTo("Source1.cs(7,32): error KHAOS202: 'ArcadeEvents' is marked [CustomEvents] but lists no events; list them as [CustomEvents(typeof(MyEvent))]");
     }
 
     [Test]
-    [Arguments("typeof(CoinInserted), {|KHAOS005:typeof(CoinInserted)|}")]
-    [Arguments("typeof(CoinInserted), typeof(GameOver), {|KHAOS005:typeof(CoinInserted)|}")]
-    [Arguments("typeof(CoinInserted), {|KHAOS005:typeof(CoinInserted)|}, {|KHAOS005:typeof(CoinInserted)|}")]
-    [Arguments("typeof(CoinInserted), {|KHAOS005:typeof(Coin)|}")]
-    [Arguments("typeof(Menu.Started), {|KHAOS005:typeof(Game.Started)|}")]
-    [Arguments("typeof(Game.Started), {|KHAOS005:typeof(Menu.Started)|}")]
-    public async Task EventListedTwiceOrSharingANameShouldReportKHAOS005AndNotBeGenerated(string listed)
+    [Arguments("typeof(CoinInserted), {|KHAOS204:typeof(CoinInserted)|}")]
+    [Arguments("typeof(CoinInserted), typeof(GameOver), {|KHAOS204:typeof(CoinInserted)|}")]
+    [Arguments("typeof(CoinInserted), {|KHAOS204:typeof(CoinInserted)|}, {|KHAOS204:typeof(CoinInserted)|}")]
+    [Arguments("typeof(CoinInserted), {|KHAOS204:typeof(Coin)|}")]
+    [Arguments("typeof(Menu.Started), {|KHAOS204:typeof(Game.Started)|}")]
+    [Arguments("typeof(Game.Started), {|KHAOS204:typeof(Menu.Started)|}")]
+    public async Task EventListedTwiceOrSharingANameShouldReportKHAOS204AndNotBeGenerated(string listed)
     {
         Markup source = Markup.Parse(CustomEventSources.Framework, "using Coin = Arcade.CoinInserted;\n" + Usings + $$"""
             public readonly record struct CoinInserted(int Credits);
@@ -167,20 +167,20 @@ internal sealed class CustomEventsAnalyzerTests
     }
 
     [Test]
-    public async Task EventsWithTheSameNameShouldReportKHAOS005()
+    public async Task EventsWithTheSameNameShouldReportKHAOS204()
     {
         AnalyzerResult result = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(CustomEventSources.Framework, SameNameEvents);
 
         await result.CompilationErrors.Should().BeEmpty();
-        await result.Reported.Should().BeEqualTo("Source1.cs(15,41): error KHAOS005: 'Arcade.Game.Started' in 'ArcadeEvents' has the same name as 'Arcade.Menu.Started'; rename one of them");
+        await result.Reported.Should().BeEqualTo("Source1.cs(15,41): error KHAOS204: 'Arcade.Game.Started' in 'ArcadeEvents' has the same name as 'Arcade.Menu.Started'; rename one of them");
     }
 
     [Test]
-    [Arguments("public readonly struct {|KHAOS001:ArcadeEvents|};")]
-    [Arguments("public partial struct {|KHAOS001:ArcadeEvents|};")]
-    [Arguments("public readonly partial record struct {|KHAOS001:ArcadeEvents|};")]
-    [Arguments("public readonly partial struct {|KHAOS001:ArcadeEvents|}<T>;")]
-    public async Task GroupOfAnotherShapeShouldReportKHAOS001AndNotBeGenerated(string declaration)
+    [Arguments("public readonly struct {|KHAOS201:ArcadeEvents|};")]
+    [Arguments("public partial struct {|KHAOS201:ArcadeEvents|};")]
+    [Arguments("public readonly partial record struct {|KHAOS201:ArcadeEvents|};")]
+    [Arguments("public readonly partial struct {|KHAOS201:ArcadeEvents|}<T>;")]
+    public async Task GroupOfAnotherShapeShouldReportKHAOS201AndNotBeGenerated(string declaration)
     {
         Markup source = Group($$"""
             public readonly record struct CoinInserted(int Credits);
@@ -200,7 +200,7 @@ internal sealed class CustomEventsAnalyzerTests
     [Test]
     [Arguments("public static class Cabinet")]
     [Arguments("public readonly partial struct Cabinet")]
-    public async Task NestedGroupShouldReportKHAOS001AndNotBeGenerated(string container)
+    public async Task NestedGroupShouldReportKHAOS201AndNotBeGenerated(string container)
     {
         Markup source = Group($$"""
             public readonly record struct CoinInserted(int Credits);
@@ -208,7 +208,7 @@ internal sealed class CustomEventsAnalyzerTests
             {{container}}
             {
                 [CustomEvents(typeof(CoinInserted))]
-                public readonly partial struct {|KHAOS001:ArcadeEvents|};
+                public readonly partial struct {|KHAOS201:ArcadeEvents|};
             }
             """);
 
@@ -241,13 +241,13 @@ internal sealed class CustomEventsAnalyzerTests
     }
 
     [Test]
-    public async Task FileLocalGroupShouldReportKHAOS001()
+    public async Task FileLocalGroupShouldReportKHAOS201()
     {
         Markup source = Group("""
             public readonly record struct CoinInserted(int Credits);
 
             [CustomEvents(typeof(CoinInserted))]
-            file readonly partial struct {|KHAOS001:ArcadeEvents|};
+            file readonly partial struct {|KHAOS201:ArcadeEvents|};
             """);
 
         AnalyzerResult reported = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(source);
@@ -261,12 +261,12 @@ internal sealed class CustomEventsAnalyzerTests
     [Arguments("file readonly record struct CoinInserted(int Credits);", "typeof(CoinInserted)", "internal", "must be public or internal")]
     [Arguments("file static class Cabinet { public readonly record struct CoinInserted(int Credits); }", "typeof(Cabinet.CoinInserted)", "internal", "must be public or internal")]
     [Arguments("file readonly record struct CoinInserted(int Credits);", "typeof(CoinInserted)", "public", "is less accessible than the group")]
-    public async Task FileLocalEventShouldReportKHAOS003AndNotBeGenerated(string declaration, string listed, string group, string reason)
+    public async Task FileLocalEventShouldReportKHAOS203AndNotBeGenerated(string declaration, string listed, string group, string reason)
     {
         Markup source = Group($$"""
             {{declaration}}
 
-            [CustomEvents({|KHAOS003:{{listed}}|})]
+            [CustomEvents({|KHAOS203:{{listed}}|})]
             {{group}} readonly partial struct ArcadeEvents;
             """);
 
@@ -286,7 +286,7 @@ internal sealed class CustomEventsAnalyzerTests
             public readonly partial struct ArcadeEvents;
 
             [CustomEvents]
-            public readonly partial struct {|KHAOS002:ArcadeEvents|};
+            public readonly partial struct {|KHAOS202:ArcadeEvents|};
             """);
 
         AnalyzerResult reported = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(source);
@@ -318,7 +318,7 @@ internal sealed class CustomEventsAnalyzerTests
             public sealed class CoinInserted;
 
             [CustomEvents(typeof(CoinInserted), typeof(CoinInserted))]
-            public readonly struct {|KHAOS001:TryGet|};
+            public readonly struct {|KHAOS201:TryGet|};
             """);
 
         AnalyzerResult reported = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(source);
@@ -337,12 +337,12 @@ internal sealed class CustomEventsAnalyzerTests
     [Arguments("public interface CoinInserted;", "typeof(CoinInserted)")]
     [Arguments("", "typeof(int)")]
     [Arguments("", "typeof(int[])")]
-    public async Task EventOfAnotherShapeShouldReportKHAOS003AndNotBeGenerated(string declaration, string listed)
+    public async Task EventOfAnotherShapeShouldReportKHAOS203AndNotBeGenerated(string declaration, string listed)
     {
         Markup source = Group($$"""
             {{declaration}}
 
-            [CustomEvents({|KHAOS003:{{listed}}|})]
+            [CustomEvents({|KHAOS203:{{listed}}|})]
             public readonly partial struct ArcadeEvents;
             """);
 
@@ -360,12 +360,12 @@ internal sealed class CustomEventsAnalyzerTests
     [Arguments("public static class Cabinet { internal readonly record struct CoinInserted(int Credits); }", "typeof(Cabinet.CoinInserted)")]
     [Arguments("internal static class Cabinet { public readonly record struct CoinInserted(int Credits); }", "typeof(Cabinet.CoinInserted)")]
     [Arguments("public class Cabinet { protected internal readonly record struct CoinInserted(int Credits); }", "typeof(Cabinet.CoinInserted)")]
-    public async Task EventLessVisibleThanAPublicGroupShouldReportKHAOS003(string declaration, string listed)
+    public async Task EventLessVisibleThanAPublicGroupShouldReportKHAOS203(string declaration, string listed)
     {
         Markup source = Group($$"""
             {{declaration}}
 
-            [CustomEvents({|KHAOS003:{{listed}}|})]
+            [CustomEvents({|KHAOS203:{{listed}}|})]
             public readonly partial struct ArcadeEvents;
             """);
 
@@ -382,12 +382,12 @@ internal sealed class CustomEventsAnalyzerTests
     [Arguments("public readonly record struct HighScores(List<int> Scores);", "Scores")]
     [Arguments("public readonly record struct HighScores(int[] Scores);", "Scores")]
     [Arguments("public readonly record struct HighScores { public readonly object Board; }", "Board")]
-    public async Task EventHoldingAReferenceShouldReportKHAOS003(string declaration, string member)
+    public async Task EventHoldingAReferenceShouldReportKHAOS203(string declaration, string member)
     {
         Markup source = Group($$"""
             {{declaration}}
 
-            [CustomEvents({|KHAOS003:typeof(HighScores)|})]
+            [CustomEvents({|KHAOS203:typeof(HighScores)|})]
             public readonly partial struct ArcadeEvents;
             """);
 
@@ -429,7 +429,7 @@ internal sealed class CustomEventsAnalyzerTests
             public readonly record struct CoinInserted(int Credits);
 
             [CustomEvents(new[] { typeof(CoinInserted), typeof(int) })]
-            public readonly partial struct {|KHAOS003:ArcadeEvents|};
+            public readonly partial struct {|KHAOS203:ArcadeEvents|};
             """);
 
         AnalyzerResult reported = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(source);
@@ -443,11 +443,11 @@ internal sealed class CustomEventsAnalyzerTests
     [Arguments("[CustomEvents()]")]
     [Arguments("[CustomEvents(new System.Type[0])]")]
     [Arguments("[CustomEvents(null)]")]
-    public async Task GroupListingNoEventShouldReportKHAOS002AndNotBeGenerated(string attribute)
+    public async Task GroupListingNoEventShouldReportKHAOS202AndNotBeGenerated(string attribute)
     {
         Markup source = Group($$"""
             {{attribute}}
-            public readonly partial struct {|KHAOS002:ArcadeEvents|};
+            public readonly partial struct {|KHAOS202:ArcadeEvents|};
             """);
 
         AnalyzerResult reported = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(source);
@@ -459,10 +459,10 @@ internal sealed class CustomEventsAnalyzerTests
     }
 
     [Test]
-    [Arguments("public sealed class CoinInserted;", "[CustomEvents({|KHAOS003:typeof(CoinInserted)|})]", 0)]
+    [Arguments("public sealed class CoinInserted;", "[CustomEvents({|KHAOS203:typeof(CoinInserted)|})]", 0)]
     [Arguments("", "[CustomEvents(typeof(Missing))]", 0)]
     [Arguments("public readonly record struct CoinInserted(int Credits);", "[CustomEvents(typeof(Missing), typeof(CoinInserted))]", 1)]
-    public async Task GroupWhoseEventsAreAllRefusedShouldNotReportKHAOS002(string declaration, string attribute, int files)
+    public async Task GroupWhoseEventsAreAllRefusedShouldNotReportKHAOS202(string declaration, string attribute, int files)
     {
         Markup source = Group($$"""
             {{declaration}}
@@ -486,13 +486,13 @@ internal sealed class CustomEventsAnalyzerTests
     [Arguments("ToString")]
     [Arguments("GetType")]
     [Arguments("ReferenceEquals")]
-    public async Task GroupNamedLikeAMemberOfCustomEventShouldWarnKHAOS004AndStillBeGenerated(string name)
+    public async Task GroupNamedLikeAMemberOfCustomEventShouldWarnKHAOS205AndStillBeGenerated(string name)
     {
         Markup source = Group($$"""
             public readonly record struct CoinInserted(int Credits);
 
             [CustomEvents(typeof(CoinInserted))]
-            public readonly partial struct {|KHAOS004:{{name}}|};
+            public readonly partial struct {|KHAOS205:{{name}}|};
             """);
 
         AnalyzerResult reported = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(source);
@@ -524,7 +524,7 @@ internal sealed class CustomEventsAnalyzerTests
     }
 
     [Test]
-    public async Task GroupNamedLikeAMemberOfCustomEventShouldWarnKHAOS004()
+    public async Task GroupNamedLikeAMemberOfCustomEventShouldWarnKHAOS205()
     {
         const string source = Usings + """
             public readonly record struct CoinInserted(int Credits);
@@ -535,34 +535,34 @@ internal sealed class CustomEventsAnalyzerTests
 
         AnalyzerResult result = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(CustomEventSources.Framework, source);
 
-        await result.Reported.Should().BeEqualTo("Source1.cs(9,32): warning KHAOS004: 'TryGet' has the name of a member of CustomEvent, so 'CustomEvent { TryGet: … }' reads that member instead of the group; rename the group");
+        await result.Reported.Should().BeEqualTo("Source1.cs(9,32): warning KHAOS205: 'TryGet' has the name of a member of CustomEvent, so 'CustomEvent { TryGet: … }' reads that member instead of the group; rename the group");
     }
 
     [Test]
-    public async Task LessAccessibleEventShouldReportKHAOS003()
+    public async Task LessAccessibleEventShouldReportKHAOS203()
     {
         AnalyzerResult result = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(CustomEventSources.Framework, LessAccessibleEvent);
 
         await result.CompilationErrors.Should().BeEmpty();
-        await result.Reported.Should().BeEqualTo("Source1.cs(8,15): error KHAOS003: 'CoinInserted' in 'ArcadeEvents' is less accessible than the group; make it public, or make the group internal");
+        await result.Reported.Should().BeEqualTo("Source1.cs(8,15): error KHAOS203: 'CoinInserted' in 'ArcadeEvents' is less accessible than the group; make it public, or make the group internal");
     }
 
     [Test]
-    public async Task ListFieldShouldReportKHAOS003()
+    public async Task ListFieldShouldReportKHAOS203()
     {
         AnalyzerResult result = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(CustomEventSources.Framework, ListField);
 
         await result.CompilationErrors.Should().BeEmpty();
-        await result.Reported.Should().BeEqualTo("Source1.cs(8,15): error KHAOS003: 'HighScores' in 'ArcadeEvents' holds 'Scores' of type System.Collections.Generic.List<int>; an event holds only values and strings");
+        await result.Reported.Should().BeEqualTo("Source1.cs(8,15): error KHAOS203: 'HighScores' in 'ArcadeEvents' holds 'Scores' of type System.Collections.Generic.List<int>; an event holds only values and strings");
     }
 
     [Test]
-    public async Task MissingPartialShouldReportKHAOS001()
+    public async Task MissingPartialShouldReportKHAOS201()
     {
         AnalyzerResult result = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(CustomEventSources.Framework, MissingPartial);
 
         await result.CompilationErrors.Should().BeEmpty();
-        await result.Reported.Should().BeEqualTo("Source1.cs(9,24): error KHAOS001: 'ArcadeEvents' is marked [CustomEvents]; declare it as a readonly partial struct, not generic and not nested in another type");
+        await result.Reported.Should().BeEqualTo("Source1.cs(9,24): error KHAOS201: 'ArcadeEvents' is marked [CustomEvents]; declare it as a readonly partial struct, not generic and not nested in another type");
     }
 
     [Test]
@@ -583,7 +583,7 @@ internal sealed class CustomEventsAnalyzerTests
 
             namespace Arcade
             {
-                [CustomEvents({|KHAOS003:typeof(Menu.Started)|}, typeof(Game.Started))]
+                [CustomEvents({|KHAOS203:typeof(Menu.Started)|}, typeof(Game.Started))]
                 public readonly partial struct ArcadeEvents;
             }
             """);
@@ -595,12 +595,12 @@ internal sealed class CustomEventsAnalyzerTests
     }
 
     [Test]
-    public async Task ReservedNameShouldReportKHAOS003()
+    public async Task ReservedNameShouldReportKHAOS203()
     {
         AnalyzerResult result = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(CustomEventSources.Framework, ReservedName);
 
         await result.CompilationErrors.Should().BeEmpty();
-        await result.Reported.Should().BeEqualTo("Source1.cs(8,15): error KHAOS003: 'Cases' in 'ArcadeEvents' has a name that the group uses for its own members; rename the event");
+        await result.Reported.Should().BeEqualTo("Source1.cs(8,15): error KHAOS203: 'Cases' in 'ArcadeEvents' has a name that the group uses for its own members; rename the event");
     }
 
     [Test]
@@ -624,9 +624,9 @@ internal sealed class CustomEventsAnalyzerTests
     [Arguments(255, false)]
     [Arguments(256, true)]
     [Arguments(300, true)]
-    public async Task GroupOfMoreThan255EventsShouldReportKHAOS006AndNotBeGenerated(int count, bool reported)
+    public async Task GroupOfMoreThan255EventsShouldReportKHAOS202AndNotBeGenerated(int count, bool reported)
     {
-        string group = reported ? "{|KHAOS006:ArcadeEvents|}" : "ArcadeEvents";
+        string group = reported ? "{|KHAOS202:ArcadeEvents|}" : "ArcadeEvents";
         Markup source = Group(ManyEvents(count, group));
 
         AnalyzerResult result = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(source);
@@ -638,16 +638,16 @@ internal sealed class CustomEventsAnalyzerTests
     }
 
     [Test]
-    public async Task GroupOfMoreThan255EventsShouldReportKHAOS006WithItsMessage()
+    public async Task GroupOfMoreThan255EventsShouldReportKHAOS202WithItsMessage()
     {
         AnalyzerResult result = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(CustomEventSources.Framework, Usings + ManyEvents(256, "ArcadeEvents"));
 
         await result.CompilationErrors.Should().BeEmpty();
-        await result.Reported.Should().BeEqualTo("Source1.cs(264,32): error KHAOS006: 'ArcadeEvents' holds 256 events; a group holds at most 255, so split it in two");
+        await result.Reported.Should().BeEqualTo("Source1.cs(264,32): error KHAOS202: 'ArcadeEvents' holds 256 events; a group holds at most 255, so split it in two");
     }
 
     [Test]
-    public async Task RefusedEventShouldNotCountInTheMessageOfKHAOS006()
+    public async Task RefusedEventShouldNotCountInTheMessageOfKHAOS202()
     {
         string source = Usings + "public sealed class CoinBag;\n\n" + ManyEvents(256, "ArcadeEvents").Replace("[CustomEvents(", "[CustomEvents(typeof(CoinBag), ", StringComparison.Ordinal);
 
@@ -658,9 +658,9 @@ internal sealed class CustomEventsAnalyzerTests
     }
 
     [Test]
-    public async Task RefusedEventShouldNotCountTowardKHAOS006()
+    public async Task RefusedEventShouldNotCountTowardKHAOS202()
     {
-        Markup source = Group("public sealed class CoinBag;\n\n" + ManyEvents(255, "ArcadeEvents").Replace("[CustomEvents(", "[CustomEvents({|KHAOS003:typeof(CoinBag)|}, ", StringComparison.Ordinal));
+        Markup source = Group("public sealed class CoinBag;\n\n" + ManyEvents(255, "ArcadeEvents").Replace("[CustomEvents(", "[CustomEvents({|KHAOS203:typeof(CoinBag)|}, ", StringComparison.Ordinal));
 
         AnalyzerResult result = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(source);
 

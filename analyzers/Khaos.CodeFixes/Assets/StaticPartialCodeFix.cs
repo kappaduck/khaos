@@ -16,7 +16,7 @@ namespace KappaDuck.Khaos.CodeFixes.Assets;
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(StaticPartialCodeFix))]
 public sealed class StaticPartialCodeFix : CodeFixProvider
 {
-    private const string AssetFolderShape = "KHAOS012";
+    private const string AssetFolderShape = "KHAOS401";
     private const string Title = "Declare the class as static partial";
 
     /// <inheritdoc/>

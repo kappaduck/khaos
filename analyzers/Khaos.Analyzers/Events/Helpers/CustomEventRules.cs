@@ -82,10 +82,10 @@ internal static class CustomEventRules
         }
 
         if (cases.Count == 0 && rejected == 0)
-            problems.Add(Diagnostic.Create(Descriptors.EventGroupEmpty, location, type.Name));
+            problems.Add(Diagnostic.Create(Descriptors.EventGroupSize, location, type.Name, "is marked [CustomEvents] but lists no events; list them as [CustomEvents(typeof(MyEvent))]"));
 
         if (cases.Count > MaxEvents)
-            problems.Add(Diagnostic.Create(Descriptors.EventGroupTooLarge, location, type.Name, cases.Count));
+            problems.Add(Diagnostic.Create(Descriptors.EventGroupSize, location, type.Name, $"holds {cases.Count} events; a group holds at most 255, so split it in two"));
 
         if (IsNamedLikeCustomEventMember(type.Name, compilation))
             problems.Add(Diagnostic.Create(Descriptors.EventGroupName, location, type.Name));

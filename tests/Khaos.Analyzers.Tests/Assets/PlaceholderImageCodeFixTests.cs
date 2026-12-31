@@ -9,7 +9,7 @@ namespace KappaDuck.Khaos.Analyzers.Tests.Assets;
 internal sealed class PlaceholderImageCodeFixTests
 {
     private const string NamesFile = "Source1.cs";
-    private const string Id = "KHAOS013";
+    private const string Id = "KHAOS402";
 
     [Test]
     [Arguments("Assets.Boss", "assets/boss.png")]

@@ -214,7 +214,7 @@ Each rule says where it is checked. A rule the build checks needs no reviewer.
   of a test keeps its articles, since it reads as a sentence. Checked in review.
 - A struct goes by value in the public API. `in` is accepted there only when a benchmark proves that it makes a game faster,
   and the pull request shows it. Inside Khaos, `in` is for a `readonly struct` over 16 bytes that goes through
-  several calls on a hot path, such as an event, for the constructor of an event (KHI015), and for a P/Invoke that wants an
+  several calls on a hot path, such as an event, for the constructor of an event (KHI103), and for a P/Invoke that wants an
   address. Checked in review.
 - Members in this order, checked in review: constants and fields, constructors, properties, operators, methods, then
   nested types. Within each, public first and private last, static before instance. Public and internal properties and
@@ -339,14 +339,33 @@ Khaos has two analyzer assemblies, with their own prefixes and numbering:
 | `KHI`   | `KappaDuck.Khaos.Internal.Analyzers` | The source code of Khaos | Never                                |
 | `KHAOS` | `KappaDuck.Khaos.Analyzers`          | Games using Khaos        | Inside the `KappaDuck.Khaos` package |
 
-`KHAOS100` and up are build errors reported by the package's MSBuild targets, not by an analyzer. The `KHI` pages are
-left out of the site's menu, since games never see them.
+The first digit of a number is its topic. A new rule takes the next number of its topic, and a rule that leaves takes its
+number with it. `DescriptorsTests` fails for a rule in the hundred of another topic.
+
+| Codes | Topic |
+| :---- | :---- |
+| `KHAOS0xx` | Your project, reported by the MSBuild targets of the package and not by an analyzer |
+| `KHAOS1xx` | The game |
+| `KHAOS2xx` | Events |
+| `KHAOS3xx` | Input |
+| `KHAOS4xx` | Assets |
+| `KHAOS5xx` | Drawing and mathematics |
+| `KHAOS6xx` | Sound, kept for later |
+| `KHAOS7xx` | Menus and interface, kept for later |
+| `KHAOS8xx` | Files, languages and network, kept for later |
+| `KHAOS9xx` | Tools for the developer, kept for later |
+| `KHI0xx` | The interop |
+| `KHI1xx` | The events, inside the engine |
+| `KHI2xx` | The shape of the engine |
+| `KHI3xx` | The tests |
+
+The `KHI` pages are left out of the site's menu, since games never see them.
 
 To add a rule:
 
 1. Add the `DiagnosticDescriptor`, with a `helpLinkUri` pointing at `docs/rules/<id>.md`.
 2. Add the row to `AnalyzerReleases.Unshipped.md`, or the build fails (RS2000).
 3. Write the page: cause, why, reported, fix, not reported, suppressing. A `KHAOS` page is read by game authors:
-   write it for them, and add it to `docs/rules/toc.yml` and `docs/rules/readme.md`.
+   write it for them, and add it to its topic in `docs/rules/toc.yml` and `docs/rules/readme.md`.
 4. Write the tests, including one with the shape the code has **after** the source generators have run: a test
    compilation runs no generator.

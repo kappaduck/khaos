@@ -1,4 +1,4 @@
-# KHAOS005: event in a [CustomEvents] group is listed twice or shares a name
+# KHAOS204: event in a [CustomEvents] group is listed twice or shares a name
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -22,7 +22,7 @@ or two events with one name, would give the group two members with the same name
 namespace Arcade
 {
     [CustomEvents(typeof(Menu.Started), typeof(Game.Started))]
-    //                                  ~~~~~~~~~~~~~~~~~~~~ KHAOS005: 'Arcade.Game.Started' in 'ArcadeEvents'
+    //                                  ~~~~~~~~~~~~~~~~~~~~ KHAOS204: 'Arcade.Game.Started' in 'ArcadeEvents'
     //                                                       has the same name as 'Arcade.Menu.Started';
     //                                                       rename one of them
     public readonly partial struct ArcadeEvents;

@@ -1,4 +1,4 @@
-# KHAOS019: the property of the game hides this name
+# KHAOS407: the property of the game hides this name
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -24,7 +24,7 @@ The other classes do not have that property, so they read the names anywhere.
 internal sealed class PondGame() : Game2D(640, 360)
 {
     private readonly Asset<Texture> _duck = Assets.Sprites.Duck;
-    //                                      ~~~~~~~~~~~~~~~~~~~ KHAOS019: 'Assets.Sprites.Duck' has no game to read 'Assets' from
+    //                                      ~~~~~~~~~~~~~~~~~~~ KHAOS407: 'Assets.Sprites.Duck' has no game to read 'Assets' from
     //                                                          here; read it from Initialize on, or write 'Pond.Assets.Sprites.Duck'
 }
 ```

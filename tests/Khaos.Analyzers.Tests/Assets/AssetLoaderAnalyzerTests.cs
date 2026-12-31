@@ -35,11 +35,11 @@ internal sealed class AssetLoaderAnalyzerTests
     [Arguments("internal sealed class PondLoader;", "does not implement one IAssetLoader<T>; implement it for the type that a file gives")]
     [Arguments("internal sealed class PondLoader(int depth) : IAssetLoader<Pond> { public Pond Load(Stream file) => depth > 0 ? new() : null!; }", "has no public constructor without a parameter; add one")]
     [Arguments("internal sealed class PondLoader : IAssetLoader<Pond>, IAssetLoader<string> { Pond IAssetLoader<Pond>.Load(Stream file) => new(); string IAssetLoader<string>.Load(Stream file) => string.Empty; }", "does not implement one IAssetLoader<T>; implement it for the type that a file gives")]
-    public async Task LoaderThatCannotBeUsedShouldReportKHAOS020(string declaration, string problem)
+    public async Task LoaderThatCannotBeUsedShouldReportKHAOS411(string declaration, string problem)
     {
         AnalyzerResult result = await AnalyzerRunner<AssetLoaderAnalyzer>.RunAsync(AssetSources.Framework, $"{Usings}[AssetLoader(\".pond\")]\n{declaration}");
 
-        await result.Reported.Should().EndWith($"error KHAOS020: 'PondLoader' {problem}");
+        await result.Reported.Should().EndWith($"error KHAOS411: 'PondLoader' {problem}");
     }
 
     [Test]
@@ -60,15 +60,15 @@ internal sealed class AssetLoaderAnalyzerTests
     [Arguments("..pond")]
     [Arguments(".po nd")]
     [Arguments("*.pond")]
-    public async Task ExtensionThatCannotBeShouldReportKHAOS020(string extension)
+    public async Task ExtensionThatCannotBeShouldReportKHAOS411(string extension)
     {
         AnalyzerResult result = await AnalyzerRunner<AssetLoaderAnalyzer>.RunAsync(AssetSources.Framework, $$"""{{Usings}}[AssetLoader("{{extension}}")] internal sealed class PondLoader : IAssetLoader<Pond> { public Pond Load(Stream file) => new(); }""");
 
-        await result.Reported.Should().EndWith($"error KHAOS020: 'PondLoader' reads '{extension}'; write an extension with its dot, such as '.pond'");
+        await result.Reported.Should().EndWith($"error KHAOS411: 'PondLoader' reads '{extension}'; write an extension with its dot, such as '.pond'");
     }
 
     [Test]
-    public async Task TwoLoadersForOneExtensionShouldReportKHAOS021OnTheSecond()
+    public async Task TwoLoadersForOneExtensionShouldReportKHAOS412OnTheSecond()
     {
         const string second = Usings + """
             [AssetLoader(".Pond")]
@@ -80,11 +80,11 @@ internal sealed class AssetLoaderAnalyzerTests
 
         AnalyzerResult result = await AnalyzerRunner<AssetLoaderAnalyzer>.RunAsync(AssetSources.Framework, AssetSources.LevelLoader, second);
 
-        await result.Reported.Should().BeEqualTo("Source2.cs(8,2): error KHAOS021: 'PondLoader' reads '.pond', as 'LevelLoader' does; keep one of the two");
+        await result.Reported.Should().BeEqualTo("Source2.cs(8,2): error KHAOS412: 'PondLoader' reads '.pond', as 'LevelLoader' does; keep one of the two");
     }
 
     [Test]
-    public async Task PlaceholderForAnExtensionThatALoaderTookShouldReportKHAOS015()
+    public async Task PlaceholderForAnExtensionThatALoaderTookShouldReportKHAOS408()
     {
         const string source = Usings + """
             [AssetLoader(".png")]
@@ -100,6 +100,6 @@ internal sealed class AssetLoaderAnalyzerTests
 
         AnalyzerResult result = await AnalyzerRunner<AssetFolderAnalyzer>.RunAsync(new ListedFiles(), AssetSources.Framework, source);
 
-        await result.Ids.Should().BeEqualTo("KHAOS015");
+        await result.Ids.Should().BeEqualTo("KHAOS408");
     }
 }

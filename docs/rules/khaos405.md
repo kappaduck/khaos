@@ -1,4 +1,4 @@
-# KHAOS024: path of a file that has a name
+# KHAOS405: path of a file that has a name
 
 | Item     | Value          |
 | :------- | :------------- |
@@ -22,7 +22,7 @@ what `Asset.Image` is for.
 
 ```csharp
 _duck = new Sprite(Assets.Load(Asset.Image("assets/duck.png")));
-//                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ KHAOS024: 'assets/duck.png' has a name that the compiler checks; use 'Assets.Duck'
+//                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ KHAOS405: 'assets/duck.png' has a name that the compiler checks; use 'Assets.Duck'
 ```
 
 It is a suggestion, so your editor shows it, and a build does not.

@@ -15,8 +15,7 @@ public sealed class CustomEventsAnalyzer : DiagnosticAnalyzer
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
     [
         Descriptors.EventGroupShape,
-        Descriptors.EventGroupTooLarge,
-        Descriptors.EventGroupEmpty,
+        Descriptors.EventGroupSize,
         Descriptors.EventShape,
         Descriptors.EventGroupName,
         Descriptors.EventDuplicate

@@ -73,12 +73,12 @@ internal sealed class RedundantServiceAnalyzerTests
         """;
 
     [Test]
-    public async Task DerivedGameShouldWarnKHAOS007()
+    public async Task DerivedGameShouldWarnKHAOS101()
     {
         AnalyzerResult result = await AnalyzerRunner<RedundantServiceAnalyzer>.RunAsync(HostingSources.Framework, DerivedGame);
 
         await result.CompilationErrors.Should().BeEmpty();
-        await result.Ids.Should().BeEqualTo("KHAOS007");
+        await result.Ids.Should().BeEqualTo("KHAOS101");
     }
 
     [Test]
@@ -91,32 +91,32 @@ internal sealed class RedundantServiceAnalyzerTests
     }
 
     [Test]
-    public async Task PrimaryConstructorShouldWarnKHAOS007()
+    public async Task PrimaryConstructorShouldWarnKHAOS101()
     {
         AnalyzerResult result = await AnalyzerRunner<RedundantServiceAnalyzer>.RunAsync(HostingSources.Framework, PrimaryConstructor);
 
         await result.CompilationErrors.Should().BeEmpty();
-        await result.Reported.Should().BeEqualTo("Source1.cs(8,40): warning KHAOS007: 'PinballGame' takes 'window' in its constructor, but Game2D already gives it as Window; use Window from Initialize on");
+        await result.Reported.Should().BeEqualTo("Source1.cs(8,40): warning KHAOS101: 'PinballGame' takes 'window' in its constructor, but Game2D already gives it as Window; use Window from Initialize on");
     }
 
     [Test]
-    public async Task RegularConstructorShouldWarnKHAOS007()
+    public async Task RegularConstructorShouldWarnKHAOS101()
     {
         AnalyzerResult result = await AnalyzerRunner<RedundantServiceAnalyzer>.RunAsync(HostingSources.Framework, RegularConstructor);
 
         await result.CompilationErrors.Should().BeEmpty();
-        await result.Reported.Should().BeEqualTo("Source1.cs(10,31): warning KHAOS007: 'PinballGame' takes 'window' in its constructor, but Game2D already gives it as Window; use Window from Initialize on");
+        await result.Reported.Should().BeEqualTo("Source1.cs(10,31): warning KHAOS101: 'PinballGame' takes 'window' in its constructor, but Game2D already gives it as Window; use Window from Initialize on");
     }
 
     [Test]
-    public async Task SeveralServicesShouldWarnKHAOS007ForEachOne()
+    public async Task SeveralServicesShouldWarnKHAOS101ForEachOne()
     {
         AnalyzerResult result = await AnalyzerRunner<RedundantServiceAnalyzer>.RunAsync(HostingSources.Framework, SeveralServices);
 
         await result.CompilationErrors.Should().BeEmpty();
         await result.Reported.Should().BeEqualTo("""
-            Source1.cs(8,42): warning KHAOS007: 'PinballGame' takes 'keyboard' in its constructor, but Game2D already gives it as Keyboard; use Keyboard from Initialize on
-            Source1.cs(8,74): warning KHAOS007: 'PinballGame' takes 'window' in its constructor, but Game2D already gives it as Window; use Window from Initialize on
+            Source1.cs(8,42): warning KHAOS101: 'PinballGame' takes 'keyboard' in its constructor, but Game2D already gives it as Keyboard; use Keyboard from Initialize on
+            Source1.cs(8,74): warning KHAOS101: 'PinballGame' takes 'window' in its constructor, but Game2D already gives it as Window; use Window from Initialize on
             """.ReplaceLineEndings());
     }
 

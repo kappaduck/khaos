@@ -90,7 +90,7 @@ internal sealed class KhaosFrameworkTests
         """;
 
     [Test]
-    public async Task RedundantServiceAnalyzerShouldReportKHAOS007ForAllThatTheRealGame2DGives()
+    public async Task RedundantServiceAnalyzerShouldReportKHAOS101ForAllThatTheRealGame2DGives()
     {
         const string game = """
             using KappaDuck.Khaos;
@@ -117,7 +117,7 @@ internal sealed class KhaosFrameworkTests
 
         AnalyzerResult result = await AnalyzerRunner<RedundantServiceAnalyzer>.RunAsync(KhaosFramework.Compile(game));
 
-        await result.Ids.Should().BeEqualTo("KHAOS007, KHAOS007, KHAOS007, KHAOS007, KHAOS007, KHAOS007, KHAOS007");
+        await result.Ids.Should().BeEqualTo("KHAOS101, KHAOS101, KHAOS101, KHAOS101, KHAOS101, KHAOS101, KHAOS101");
     }
 
     [Test]
@@ -159,7 +159,7 @@ internal sealed class KhaosFrameworkTests
     }
 
     [Test]
-    public async Task AssetFolderAnalyzerShouldReportKHAOS014ForEachMemberOfTheRealAssetLibrary()
+    public async Task AssetFolderAnalyzerShouldReportKHAOS403ForEachMemberOfTheRealAssetLibrary()
     {
         CSharpCompilation compilation = KhaosFramework.Compile(Names);
         INamedTypeSymbol library = compilation.GetTypeByMetadataName("KappaDuck.Khaos.Assets.AssetLibrary")!;
@@ -177,11 +177,11 @@ internal sealed class KhaosFrameworkTests
         AnalyzerResult result = await AnalyzerRunner<AssetFolderAnalyzer>.RunAsync(files, compilation);
 
         await members.Should().Contain("Load");
-        await result.Diagnostics.Count(static diagnostic => string.Equals(diagnostic.Id, "KHAOS014", StringComparison.Ordinal)).Should().BeEqualTo(members.Length);
+        await result.Diagnostics.Count(static diagnostic => string.Equals(diagnostic.Id, "KHAOS403", StringComparison.Ordinal)).Should().BeEqualTo(members.Length);
     }
 
     [Test]
-    public async Task AssetFolderAnalyzerShouldReportKHAOS018OnTheLoadOfTheRealAssetLibrary()
+    public async Task AssetFolderAnalyzerShouldReportKHAOS404OnTheLoadOfTheRealAssetLibrary()
     {
         const string usage = """
             using KappaDuck.Khaos.Assets;
@@ -196,11 +196,11 @@ internal sealed class KhaosFrameworkTests
 
         AnalyzerResult result = await AnalyzerRunner<AssetFolderAnalyzer>.RunAsync(new ListedFiles(), KhaosFramework.Compile(usage));
 
-        await result.Ids.Should().BeEqualTo("KHAOS018");
+        await result.Ids.Should().BeEqualTo("KHAOS404");
     }
 
     [Test]
-    public async Task AssetPathAnalyzerShouldReportKHAOS025OnThePathsOfTheRealAsset()
+    public async Task AssetPathAnalyzerShouldReportKHAOS406OnThePathsOfTheRealAsset()
     {
         const string usage = """
             using KappaDuck.Khaos.Assets;
@@ -215,7 +215,7 @@ internal sealed class KhaosFrameworkTests
 
         AnalyzerResult result = await AnalyzerRunner<AssetPathAnalyzer>.RunAsync(new ListedFiles("assets/duck.png"), KhaosFramework.Compile(usage));
 
-        await result.Ids.Should().BeEqualTo("KHAOS025, KHAOS025");
+        await result.Ids.Should().BeEqualTo("KHAOS406, KHAOS406");
     }
 
     [Test]
@@ -227,7 +227,7 @@ internal sealed class KhaosFrameworkTests
     }
 
     [Test]
-    public async Task InputActionsAnalyzerShouldReportKHAOS008OnASecondEnumOfTheKhaosFramework()
+    public async Task InputActionsAnalyzerShouldReportKHAOS301OnASecondEnumOfTheKhaosFramework()
     {
         const string menu = """
             using KappaDuck.Khaos.Input;
@@ -244,11 +244,11 @@ internal sealed class KhaosFrameworkTests
 
         AnalyzerResult result = await AnalyzerRunner<InputActionsAnalyzer>.RunAsync(KhaosFramework.Compile(Controls, menu));
 
-        await result.Ids.Should().BeEqualTo("KHAOS008");
+        await result.Ids.Should().BeEqualTo("KHAOS301");
     }
 
     [Test]
-    public async Task InputActionsAnalyzerShouldReportKHAOS011OnANameOfTheRealInputActions()
+    public async Task InputActionsAnalyzerShouldReportKHAOS304OnANameOfTheRealInputActions()
     {
         const string controls = """
             using KappaDuck.Khaos.Input;
@@ -265,7 +265,7 @@ internal sealed class KhaosFrameworkTests
 
         AnalyzerResult result = await AnalyzerRunner<InputActionsAnalyzer>.RunAsync(KhaosFramework.Compile(controls));
 
-        await result.Ids.Should().BeEqualTo("KHAOS011");
+        await result.Ids.Should().BeEqualTo("KHAOS304");
     }
 
     [Test]
@@ -277,7 +277,7 @@ internal sealed class KhaosFrameworkTests
     }
 
     [Test]
-    public async Task CustomEventsAnalyzerShouldReportKHAOS001OnAGroupOfTheKhaosFramework()
+    public async Task CustomEventsAnalyzerShouldReportKHAOS201OnAGroupOfTheKhaosFramework()
     {
         const string group = """
             using KappaDuck.Khaos.Events;
@@ -292,11 +292,11 @@ internal sealed class KhaosFrameworkTests
 
         AnalyzerResult result = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(KhaosFramework.Compile(group));
 
-        await result.Ids.Should().BeEqualTo("KHAOS001");
+        await result.Ids.Should().BeEqualTo("KHAOS201");
     }
 
     [Test]
-    public async Task CustomEventsAnalyzerShouldReportKHAOS004OnANameOfTheRealCustomEvent()
+    public async Task CustomEventsAnalyzerShouldReportKHAOS205OnANameOfTheRealCustomEvent()
     {
         const string group = """
             using KappaDuck.Khaos.Events;
@@ -311,6 +311,6 @@ internal sealed class KhaosFrameworkTests
 
         AnalyzerResult result = await AnalyzerRunner<CustomEventsAnalyzer>.RunAsync(KhaosFramework.Compile(group));
 
-        await result.Ids.Should().BeEqualTo("KHAOS004");
+        await result.Ids.Should().BeEqualTo("KHAOS205");
     }
 }

@@ -1,43 +1,40 @@
-# KHAOS001: [CustomEvents] is not on a readonly partial struct
+# KHAOS001: No browser version of Khaos for this .NET version
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Events         |
-| Severity | Error          |
-| Where    | Your game code |
+| Item     | Value                    |
+| :------- | :----------------------- |
+| Category | Build                    |
+| Severity | Error                    |
+| Where    | Building the browser app |
 
 ## Cause
 
-`[CustomEvents]` is on a type that is not a `readonly partial struct` at the top level of a namespace: a class, a
-record, a struct without `partial` or `readonly`, a generic struct, a struct nested in another type, or a `file`
-struct.
+Your browser app targets a .NET version that your version of Khaos does not support in the browser yet, for
+example `net12.0` with a Khaos made for .NET 11.
 
 ## Why
 
-A group lets `OnEvent` match your own events by name. Khaos writes the code that does it inside your struct, which
-is why it has to be `partial`, and reads the struct like any event, which is why it has to be `readonly`. That code
-lives in a file of its own, out of reach of a `file` struct.
+In the browser, Khaos's native libraries are built into the game itself, and Khaos ships a separate copy of them for
+each .NET version, made with that version's browser tools. A Khaos release supports the .NET versions that existed when it came out. Without
+a matching copy, the game cannot be built.
 
 ## Reported
 
-```csharp
-public readonly record struct LevelFinished(int Level);
-
-[CustomEvents(typeof(LevelFinished))]
-public readonly struct LevelEvents;
-//                     ~~~~~~~~~~~ KHAOS001: 'LevelEvents' is marked [CustomEvents]; declare it as a
-//                                 readonly partial struct, not generic and not nested in another type
+```text
+error KHAOS001: KappaDuck.Khaos.Native has no SDL for net12.0 (looked in …/wasm/net12.0/). Target a .NET version it supports, or update KappaDuck.Khaos. (https://khaos.kappaduck.com/rules/khaos001.html)
 ```
 
 ## Fix
 
-```csharp
-public readonly record struct LevelFinished(int Level);
+Either:
 
-[CustomEvents(typeof(LevelFinished))]
-public readonly partial struct LevelEvents;
-```
+- target a .NET version Khaos supports: `<TargetFramework>net11.0</TargetFramework>`, in `Directory.Build.props` for a
+  game made with the template;
+- or update Khaos to a version that supports your .NET version: change `KhaosVersion` in `Directory.Packages.props`.
+
+## Not reported
+
+- Desktop builds: Windows and Linux use the same libraries whatever the .NET version.
 
 ## Suppressing
 
-Not possible: fix the declaration.
+Not possible: without these libraries, the browser version cannot be built.
