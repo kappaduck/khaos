@@ -10,7 +10,7 @@ public class PointBenchmarks
 {
     private const int Seed = 42;
 
-    private readonly Point _player = new(640f, 360f);
+    private readonly Rect _level = new(320f, 180f, 640f, 360f);
 
     private Point[] _from = [];
     private Point[] _to = [];
@@ -34,6 +34,34 @@ public class PointBenchmarks
     }
 
     [Benchmark]
+    public float Clamp()
+    {
+        float sum = 0f;
+
+        foreach (Point point in _from)
+        {
+            Point inside = point.Clamp(_level);
+            sum += inside.X + inside.Y;
+        }
+
+        return sum;
+    }
+
+    [Benchmark]
+    public long Floor()
+    {
+        long sum = 0;
+
+        foreach (Point point in _from)
+        {
+            PointI cell = point.Floor();
+            sum += cell.X + cell.Y;
+        }
+
+        return sum;
+    }
+
+    [Benchmark]
     public float Lerp()
     {
         float sum = 0f;
@@ -47,44 +75,18 @@ public class PointBenchmarks
         return sum;
     }
 
-    [Benchmark(Baseline = true)]
-    public int NearestByDistance()
-    {
-        int nearest = -1;
-        float best = float.MaxValue;
-
-        for (int i = 0; i < _from.Length; i++)
-        {
-            float distance = Point.Distance(_player, _from[i]);
-
-            if (distance < best)
-            {
-                best = distance;
-                nearest = i;
-            }
-        }
-
-        return nearest;
-    }
-
     [Benchmark]
-    public int NearestByDistanceSquared()
+    public float MoveTowards()
     {
-        int nearest = -1;
-        float best = float.MaxValue;
+        float sum = 0f;
 
         for (int i = 0; i < _from.Length; i++)
         {
-            float distance = Point.DistanceSquared(_player, _from[i]);
-
-            if (distance < best)
-            {
-                best = distance;
-                nearest = i;
-            }
+            Point point = _from[i].MoveTowards(_to[i], 4f);
+            sum += point.X + point.Y;
         }
 
-        return nearest;
+        return sum;
     }
 
     [Benchmark]

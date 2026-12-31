@@ -41,45 +41,45 @@ public class TransformBenchmarks
     }
 
     [Benchmark]
-    public float Compose()
+    public Matrix3x2 Compose()
     {
-        float sum = 0f;
+        Matrix3x2 sum = default;
 
         foreach (Transform transform in _transforms)
-            sum += (_camera * transform).Matrix.M31;
+            sum += (_camera * transform).Matrix;
 
         return sum;
     }
 
     [Benchmark]
-    public float Create()
+    public Matrix3x2 Create()
     {
-        float sum = 0f;
+        Matrix3x2 sum = default;
 
         for (int i = 0; i < _positions.Length; i++)
-            sum += Transform.Create(_positions[i], _rotations[i], Vector2.One, new Point(16f, 16f)).Matrix.M31;
+            sum += Transform.Create(_positions[i], _rotations[i], Vector2.One, new Point(16f, 16f)).Matrix;
 
         return sum;
     }
 
     [Benchmark]
-    public float CreateRotation()
+    public Matrix3x2 CreateRotation()
     {
-        float sum = 0f;
+        Matrix3x2 sum = default;
 
         foreach (Angle rotation in _rotations)
-            sum += Transform.CreateRotation(rotation).Matrix.M11;
+            sum += Transform.CreateRotation(rotation).Matrix;
 
         return sum;
     }
 
     [Benchmark]
-    public float CreateRotationAroundCenter()
+    public Matrix3x2 CreateRotationAroundCenter()
     {
-        float sum = 0f;
+        Matrix3x2 sum = default;
 
         for (int i = 0; i < _rotations.Length; i++)
-            sum += Transform.CreateRotation(_rotations[i], _positions[i]).Matrix.M31;
+            sum += Transform.CreateRotation(_rotations[i], _positions[i]).Matrix;
 
         return sum;
     }
@@ -110,16 +110,41 @@ public class TransformBenchmarks
     }
 
     [Benchmark]
-    public int TryInvert()
+    public Vector2 TransformVector()
     {
-        int count = 0;
+        Vector2 sum = Vector2.Zero;
+
+        foreach (Transform transform in _transforms)
+            sum += transform.TransformVector(Vector2.UnitX);
+
+        return sum;
+    }
+
+    [Benchmark]
+    public Vector2 TryDecompose()
+    {
+        Vector2 sum = Vector2.Zero;
 
         foreach (Transform transform in _transforms)
         {
-            if (transform.TryInvert(out _))
-                count++;
+            if (transform.TryDecompose(out Point translation, out Angle rotation, out Vector2 scale))
+                sum += (Vector2)translation + (scale * rotation.Radians);
         }
 
-        return count;
+        return sum;
+    }
+
+    [Benchmark]
+    public Matrix3x2 TryInvert()
+    {
+        Matrix3x2 sum = default;
+
+        foreach (Transform transform in _transforms)
+        {
+            if (transform.TryInvert(out Transform inverse))
+                sum += inverse.Matrix;
+        }
+
+        return sum;
     }
 }
