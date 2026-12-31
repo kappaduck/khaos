@@ -219,7 +219,9 @@ Each rule says where it is checked. A rule the build checks needs no reviewer.
 - Members in this order, checked in review: constants and fields, constructors, properties, operators, methods, then
   nested types. Within each, public first and private last, static before instance. Public and internal properties and
   methods are sorted A–Z. Private methods come in the order they are needed, each one near the first that calls it. In a
-  struct, the properties that hold its data come first and keep their declaration order, since it sets the layout.
+  struct, the properties that hold its data come first and keep their declaration order, since it sets the layout. The
+  class of a game, in a demo or an example, is the exception. What it overrides follows the order the engine calls it,
+  `Initialize`, `OnEvent`, `FixedUpdate`, `Update`, then `Draw`, so that it reads as the life of a frame.
 - Internal and private code has no comment that says what the code does, since a good name says it better. A comment only
   says why, when the code cannot, such as what SDL answers when it fails, or a measure that explains an attribute.
 - Internal and private code has no XML documentation. Two exceptions: the `/// <safety>` contract of an `unsafe` member

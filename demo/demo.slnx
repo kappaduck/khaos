@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/Brickfall/">
+    <File Path="Brickfall/Directory.Build.props" />
+    <File Path="Brickfall/readme.md" />
+    <Project Path="Brickfall/Brickfall.Desktop/Brickfall.Desktop.csproj" />
+    <Project Path="Brickfall/Brickfall.Web/Brickfall.Web.csproj" />
+    <Project Path="Brickfall/Brickfall/Brickfall.csproj" />
+  </Folder>
+  <Folder Name="/config/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="readme.md" />
+    <File Path="toc.yml" />
+  </Folder>
+  <Folder Name="/khaos/">
+    <Project Path="../analyzers/Khaos.Analyzers/Khaos.Analyzers.csproj" />
+    <Project Path="../analyzers/Khaos.CodeFixes/Khaos.CodeFixes.csproj" />
+    <Project Path="../analyzers/Khaos.Internal.Analyzers/Khaos.Internal.Analyzers.csproj" />
+    <Project Path="../src/Khaos/Khaos.csproj" />
+  </Folder>
+</Solution>
