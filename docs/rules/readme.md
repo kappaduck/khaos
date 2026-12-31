@@ -14,6 +14,7 @@ The first digit says the topic, so you know where to look before you open the pa
 | `KHAOS2xx` | Events | Your own events, with `[CustomEvents]` |
 | `KHAOS3xx` | Input | The actions of your game, with `[InputActions]` |
 | `KHAOS4xx` | Assets | The files of your game, their names and their loaders |
+| `KHAOS5xx` | Drawing and mathematics | The canvas, the colors, the positions and the sizes |
 
 And three levels:
 
@@ -74,6 +75,15 @@ Reported while your game builds, before anything runs. They all concern the brow
 | [`KHAOS412`](khaos412.md) | Error | Two loaders read the same extension |
 | [`KHAOS413`](khaos413.md) | Warning | No loader reads this kind of file |
 | [`KHAOS414`](khaos414.md) | Warning | Assets that nothing uses |
+
+## Drawing and mathematics
+
+| Code | Level | What it means |
+| :--- | :---- | :------------ |
+| [`KHAOS501`](khaos501.md) | Warning | A color of six digits, whose channels are not where they seem |
+| [`KHAOS502`](khaos502.md) | Warning | What a method of a position, a rectangle or a color gives is not kept |
+| [`KHAOS503`](khaos503.md) | Error | One coordinate of a position is set alone |
+| [`KHAOS504`](khaos504.md) | Warning | `canvas.Push` without a `using` |
 
 ## Warnings that Khaos takes away
 

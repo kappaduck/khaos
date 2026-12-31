@@ -73,8 +73,8 @@ public readonly partial struct Color(byte r, byte g, byte b, byte a = byte.MaxVa
     /// Creates a color from a number written <c>0xRRGGBBAA</c>.
     /// </summary>
     /// <remarks>
-    /// The alpha is part of the number, so <c>0x6495ED</c> is a transparent color. Write <c>0x6495EDFF</c> for an opaque
-    /// one.
+    /// The alpha is part of the number, so it takes eight digits. Write <c>0x6495EDFF</c> for an opaque color. With six,
+    /// each channel takes the place of the next one, which gives another color.
     /// </remarks>
     /// <param name="value">The packed color, red in the highest byte and alpha in the lowest.</param>
     /// <returns>The color.</returns>

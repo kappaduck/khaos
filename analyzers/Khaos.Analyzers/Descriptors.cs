@@ -31,6 +31,10 @@ internal static class Descriptors
     private const string EventGroupSizeDescription = "A group with no events gives OnEvent nothing to match. And it keeps which of its events it holds in one byte, where 0 means it holds none, so it holds at most 255. Events that belong together can go in a second group.";
     private const string EventShapeDescription = "Each event of a group is copied into the group and read from OnEvent, so it has to be an immutable value: a non-generic readonly record struct, at least as accessible as the group, that holds values and strings, not other objects.";
 
+    private const string Graphics = "Graphics";
+    private const string ColorWithoutAlphaDescription = "Color.FromHex reads a number as 0xRRGGBBAA. With six digits, each channel takes the place of the next one: 0xFF0000 is a green that nobody sees. The text form, such as \"#FF0000\", takes six digits.";
+    private const string PushWithoutUsingDescription = "Canvas.Push lasts until what it gives is disposed, which a using does. Without one, Khaos stops the game at the end of the frame while you develop it, and ends the push by itself once it is published.";
+
     private const string Hosting = "Hosting";
     private const string RedundantServiceDescription = "Game2D already gives a game its window, its keyboard, its assets and the rest through its properties, usable from Initialize on. A parameter of the same type on the game's constructor receives the same instance, so it is a second way to reach it, and it is there before it is ready, such as a window that opens later.";
 
@@ -39,6 +43,10 @@ internal static class Descriptors
     private const string ActionNamedLikeMemberDescription = "The game reads an action through a property of InputActions named after it. When InputActions already has a member with that name, Actions.Name reads that member instead, and the action is out of reach.";
     private const string InputActionsTwiceDescription = "Khaos gives the game one set of input actions, read through Actions and Players. A second enum marked [InputActions] puts a second set on the assembly of the game, and Khaos cannot tell which one the game reads, so the game stops when it starts.";
     private const string TooManyActionsDescription = "Khaos keeps the state of every action of a player in one 64-bit mask, so that reading an action costs one test of a bit. A game has at most 64 input actions.";
+
+    private const string Mathematics = "Mathematics";
+    private const string DroppedResultDescription = "The points, the rectangles, the angles, the vectors and the colors never change. Each of their methods gives a new value, so a call whose result goes nowhere does nothing.";
+    private const string LoneCoordinateDescription = "A property gives a copy of its value, and the points, the sizes and the colors never change. C# reports CS8852 or CS1612 at the same place. Give the property a whole new value.";
 
     internal static readonly DiagnosticDescriptor RedundantService = new(
         "KHAOS101",
@@ -296,4 +304,45 @@ internal static class Descriptors
         UnusedAssetsDescription,
         $"{Documentation}khaos414.html",
         WellKnownDiagnosticTags.CompilationEnd);
+
+    internal static readonly DiagnosticDescriptor ColorWithoutAlpha = new(
+        "KHAOS501",
+        "color of six digits has no alpha",
+        "'{0}' has no alpha, so each channel takes the place of the next one; write '{1}' for an opaque color",
+        Graphics,
+        DiagnosticSeverity.Warning,
+        true,
+        ColorWithoutAlphaDescription,
+        $"{Documentation}khaos501.html");
+
+    internal static readonly DiagnosticDescriptor DroppedResult = new(
+        "KHAOS502",
+        "result of a value is dropped",
+        "'{0}' changes nothing by itself, it gives a new {1}; keep what it gives",
+        Mathematics,
+        DiagnosticSeverity.Warning,
+        true,
+        DroppedResultDescription,
+        $"{Documentation}khaos502.html");
+
+    internal static readonly DiagnosticDescriptor LoneCoordinate = new(
+        "KHAOS503",
+        "one part of a value is set alone",
+        "'{0}' cannot be set alone; give '{1}' a whole new value",
+        Mathematics,
+        DiagnosticSeverity.Error,
+        true,
+        LoneCoordinateDescription,
+        $"{Documentation}khaos503.html",
+        WellKnownDiagnosticTags.NotConfigurable);
+
+    internal static readonly DiagnosticDescriptor PushWithoutUsing = new(
+        "KHAOS504",
+        "Push of the canvas has no using",
+        "what 'Push' gives is not disposed, so what it pushed never ends; write it in a 'using'",
+        Graphics,
+        DiagnosticSeverity.Warning,
+        true,
+        PushWithoutUsingDescription,
+        $"{Documentation}khaos504.html");
 }

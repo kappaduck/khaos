@@ -158,7 +158,7 @@ internal sealed class ColorTests
     [Test]
     public async Task FromHexShouldReadTheLowestByteAsAlpha()
     {
-        Color color = Color.FromHex(0x6495ED);
+        Color color = Color.FromHex(0x006495ED);
 
         await color.Should().BeEqualTo(new Color(0x00, 0x64, 0x95, 0xED));
     }
@@ -181,7 +181,7 @@ internal sealed class ColorTests
     [Test]
     public async Task FromHexTextShouldNameTheInvalidValueInTheMessage()
     {
-        FormatException exception = Assert.ThrowsExactly<FormatException>(static () => Color.FromHex("#nope"));
+        FormatException exception = Assert.ThrowsExactly<FormatException>(static () => _ = Color.FromHex("#nope"));
 
         await exception.Message.Should().Contain("#nope");
     }

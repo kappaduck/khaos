@@ -21,14 +21,18 @@ internal static class CodeFixRunner<TAnalyzer, TCodeFix>
         CSharpCompilation compilation = (CSharpCompilation)(await project.GetCompilationAsync())!;
         AnalyzerResult analyzed = await AnalyzerRunner<TAnalyzer>.RunAsync(files, compilation);
 
-        Diagnostic diagnostic = analyzed.Diagnostics.First(diagnostic => string.Equals(diagnostic.Id, id, StringComparison.Ordinal));
-        Document document = project.GetDocument(diagnostic.Location.SourceTree)!;
-        List<CodeAction> actions = [];
+        return await RegisterAsync(project, analyzed, id);
+    }
 
-        TCodeFix fix = CreateFixFor(id);
-        await fix.RegisterCodeFixesAsync(new CodeFixContext(document, diagnostic, (action, _) => actions.Add(action), CancellationToken.None));
+    internal static async Task<CodeFixResult> RunOnGameAsync(string id, params string[] sources)
+    {
+        using AdhocWorkspace workspace = new();
+        Project project = CreateProject(workspace, KhaosFramework.Compile(sources), sources);
 
-        return new CodeFixResult(project, [.. actions]);
+        CSharpCompilation compilation = (CSharpCompilation)(await project.GetCompilationAsync())!;
+        AnalyzerResult analyzed = await AnalyzerRunner<TAnalyzer>.RunAsync(compilation);
+
+        return await RegisterAsync(project, analyzed, id);
     }
 
     internal static async Task<CodeFixResult> RunOnAllAsync(ListedFiles files, string id, string source, params string[] sources)
@@ -52,22 +56,33 @@ internal static class CodeFixRunner<TAnalyzer, TCodeFix>
         return new CodeFixResult(project, [all]);
     }
 
+    private static async Task<CodeFixResult> RegisterAsync(Project project, AnalyzerResult analyzed, string id)
+    {
+        Diagnostic diagnostic = analyzed.Diagnostics.First(diagnostic => string.Equals(diagnostic.Id, id, StringComparison.Ordinal));
+        Document document = project.GetDocument(diagnostic.Location.SourceTree)!;
+        List<CodeAction> actions = [];
+
+        TCodeFix fix = CreateFixFor(id);
+        await fix.RegisterCodeFixesAsync(new CodeFixContext(document, diagnostic, (action, _) => actions.Add(action), CancellationToken.None));
+
+        return new CodeFixResult(project, [.. actions]);
+    }
+
     private static TCodeFix CreateFixFor(string id)
     {
         TCodeFix fix = new();
 
-        if (!fix.FixableDiagnosticIds.Contains(id))
-            throw new InvalidOperationException($"An editor never offers {typeof(TCodeFix).Name} for {id}, since its {nameof(CodeFixProvider.FixableDiagnosticIds)} does not list it.");
-
-        return fix;
+        return fix.FixableDiagnosticIds.Contains(id)
+            ? fix
+            : throw new InvalidOperationException($"An editor never offers {typeof(TCodeFix).Name} for {id}, since its {nameof(CodeFixProvider.FixableDiagnosticIds)} does not list it.");
     }
 
-    private static Project CreateProject(AdhocWorkspace workspace, string[] sources)
-    {
-        CSharpCompilation compilation = TestCompilation.Create(sources);
+    private static Project CreateProject(AdhocWorkspace workspace, string[] sources) => CreateProject(workspace, TestCompilation.Create(sources), sources);
 
+    private static Project CreateProject(AdhocWorkspace workspace, CSharpCompilation compilation, string[] sources)
+    {
         Project project = workspace.AddProject("Meadow", LanguageNames.CSharp)
-            .WithParseOptions(Parsing.Preview)
+            .WithParseOptions(compilation.SyntaxTrees[0].Options)
             .WithCompilationOptions(compilation.Options)
             .WithMetadataReferences(compilation.References);
 
