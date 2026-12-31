@@ -9,6 +9,10 @@ internal static class Descriptors
 {
     private const string Documentation = "https://github.com/kappaduck/khaos/blob/main/docs/rules/";
 
+    private const string Engine = "Engine";
+    private const string KeptPlatformDescription = ".NET knows the answer when it publishes for a platform, and removes the code of the others. Once the answer is in a field, nothing is removed, and every platform carries the code of all.";
+    private const string PublicNamespaceDescription = "A game has a few namespaces to remember, which docs/api/index.md lists. A namespace below them groups internal types. A new public one is decided in a design, then added to this rule.";
+
     private const string Events = "Events";
     private const string EventCaseConstructorDescription = "The generated converter builds a case from the native event SDL hands to the game. It finds the field of SDL_Event to read by the type of the constructor's first parameter, and passes the EventContext when the constructor asks for it. A case without that constructor cannot be built, so the generator leaves it out of Event.";
     private const string EventCaseDuplicateDescription = "One native event becomes one case: the converter switches on the native type, and a type claimed twice would make one of the cases unreachable. The generator keeps the case that sorts first and leaves the other out of Event.";
@@ -25,6 +29,9 @@ internal static class Descriptors
     private const string InteropPublicPointerDescription = "A game should never hold a pointer or a native handle that Khaos owns: the lifetime is not theirs, and nothing stops them from using it after the object behind it is gone. Keep it in a private field and expose what the caller needs; a native handle that must be handed out goes through a type that represents it, such as WindowHandle.";
     private const string InteropSDLCharDescription = "A C char is 1 byte and SDL strings are UTF-8, while a C# char is a 2-byte UTF-16 code unit. A char field shifts every field after it, and a char* reads two bytes per character. Store SDL text as byte and decode it as UTF-8.";
     private const string InteropVoidPointerDescription = "void* is right when the native side is genuinely untyped, and wrong when the real type was simply not looked up; the two look identical in the source. [UntypedBecause] carries the sentence that tells them apart, on the method where the decision was made.";
+
+    private const string Tests = "Tests";
+    private const string ZeroAssertionDescription = "BeZero says what the test expects, and its message says it too. A nullable number keeps BeEqualTo, since BeZero does not take one.";
 
     internal static readonly DiagnosticDescriptor InteropBoolReturn = new(
         "KHI001",
@@ -356,4 +363,34 @@ internal static class Descriptors
         EventCaseDuplicateDescription,
         $"{Documentation}khi104.md",
         WellKnownDiagnosticTags.CompilationEnd);
+
+    internal static readonly DiagnosticDescriptor PublicNamespace = new(
+        "KHI201",
+        "public type outside of the public namespaces",
+        "'{0}' is public in '{1}', which is not a public namespace; make it internal, or move it to one that docs/api/index.md lists",
+        Engine,
+        DiagnosticSeverity.Error,
+        true,
+        PublicNamespaceDescription,
+        $"{Documentation}khi201.md");
+
+    internal static readonly DiagnosticDescriptor KeptPlatform = new(
+        "KHI202",
+        "answer about the platform is kept",
+        "'{0}' keeps the answer of OperatingSystem.{1}; ask in place, or in an expression-bodied property",
+        Engine,
+        DiagnosticSeverity.Error,
+        true,
+        KeptPlatformDescription,
+        $"{Documentation}khi202.md");
+
+    internal static readonly DiagnosticDescriptor ZeroAssertion = new(
+        "KHI301",
+        "BeEqualTo is given zero",
+        "write BeZero() in place of BeEqualTo({0})",
+        Tests,
+        DiagnosticSeverity.Warning,
+        true,
+        ZeroAssertionDescription,
+        $"{Documentation}khi301.md");
 }

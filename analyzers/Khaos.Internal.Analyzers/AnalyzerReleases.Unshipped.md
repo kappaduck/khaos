@@ -18,3 +18,6 @@ KHI101 | Events | Error | event case is not a public readonly record struct, [do
 KHI102 | Events | Error | event case holds a reference other than a string, [documentation](https://github.com/kappaduck/khaos/blob/main/docs/rules/khi102.md)
 KHI103 | Events | Error | event case has no valid native constructor, [documentation](https://github.com/kappaduck/khaos/blob/main/docs/rules/khi103.md)
 KHI104 | Events | Error | native event type claimed by two cases, [documentation](https://github.com/kappaduck/khaos/blob/main/docs/rules/khi104.md)
+KHI201 | Engine | Error | public type outside of the public namespaces, [documentation](https://github.com/kappaduck/khaos/blob/main/docs/rules/khi201.md)
+KHI202 | Engine | Error | answer about the platform is kept, [documentation](https://github.com/kappaduck/khaos/blob/main/docs/rules/khi202.md)
+KHI301 | Tests | Warning | BeEqualTo is given zero, [documentation](https://github.com/kappaduck/khaos/blob/main/docs/rules/khi301.md)
