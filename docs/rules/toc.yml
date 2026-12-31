@@ -64,6 +64,16 @@
       href: khaos413.md
     - name: KHAOS414
       href: khaos414.md
+- name: Drawing and mathematics
+  items:
+    - name: KHAOS501
+      href: khaos501.md
+    - name: KHAOS502
+      href: khaos502.md
+    - name: KHAOS503
+      href: khaos503.md
+    - name: KHAOS504
+      href: khaos504.md
 - name: Warnings that Khaos takes away
   items:
     - name: KHS101

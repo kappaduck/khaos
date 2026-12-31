@@ -26,3 +26,7 @@ KHAOS411 | Assets | Error | [AssetLoader] cannot be used, [documentation](https:
 KHAOS412 | Assets | Error | two loaders read the same extension, [documentation](https://khaos.kappaduck.com/rules/khaos412.html)
 KHAOS413 | Assets | Warning | no loader reads this kind of file, [documentation](https://khaos.kappaduck.com/rules/khaos413.html)
 KHAOS414 | Assets | Warning | assets that nothing uses, [documentation](https://khaos.kappaduck.com/rules/khaos414.html)
+KHAOS501 | Graphics | Warning | color of six digits has no alpha, [documentation](https://khaos.kappaduck.com/rules/khaos501.html)
+KHAOS502 | Mathematics | Warning | result of a value is dropped, [documentation](https://khaos.kappaduck.com/rules/khaos502.html)
+KHAOS503 | Mathematics | Error | one part of a value is set alone, [documentation](https://khaos.kappaduck.com/rules/khaos503.html)
+KHAOS504 | Graphics | Warning | Push of the canvas has no using, [documentation](https://khaos.kappaduck.com/rules/khaos504.html)
