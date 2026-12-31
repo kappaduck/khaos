@@ -27,6 +27,7 @@ jobs:
       pull-requests: read
     outputs:
       build: ${{ steps.filter.outputs.build }}
+      demos: ${{ steps.filter.outputs.demos }}
       template: ${{ steps.filter.outputs.template }}
       tools: ${{ steps.filter.outputs.tools }}
 
@@ -106,6 +107,28 @@ jobs:
             artifacts/test-results/*.tunit-report.json
             artifacts/test-results/*.cobertura.xml
           retention-days: 14
+
+  demos:
+    name: Demos
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.demos == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: ./.github/actions/setup-dotnet
+
+      - name: Install the wasm-tools workload
+        run: dotnet workload install wasm-tools
+
+      - name: Build
+        run: dotnet build demo/demo.slnx --configuration release
 
   template:
     name: Template
@@ -286,7 +309,7 @@ jobs:
 
   checks:
     name: Checks
-    needs: [changes, build, template, tools, coverage, publish]
+    needs: [changes, build, demos, template, tools, coverage, publish]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

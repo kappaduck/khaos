@@ -40,3 +40,9 @@ tools:
   - *shared
   - tools/**
   - .github/actions/check-tools/**
+
+# demo/demo.slnx, every demo for the desktop and the browser, with the engine they are built on.
+demos:
+  - *shared
+  - demo/**
+  - src/**
