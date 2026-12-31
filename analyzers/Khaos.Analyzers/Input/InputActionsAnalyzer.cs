@@ -18,7 +18,8 @@ public sealed class InputActionsAnalyzer : DiagnosticAnalyzer
         Descriptors.InputActionsTwice,
         Descriptors.TooManyActions,
         Descriptors.ActionKind,
-        Descriptors.ActionNamedLikeMember
+        Descriptors.ActionNamedLikeMember,
+        Descriptors.ActionNamedTwice
     ];
 
     /// <inheritdoc/>
@@ -45,16 +46,13 @@ public sealed class InputActionsAnalyzer : DiagnosticAnalyzer
     {
         INamedTypeSymbol type = (INamedTypeSymbol)context.Symbol;
 
-        if (type.TypeKind != TypeKind.Enum || !HasInputActionsAttribute(type, attribute))
+        if (type.TypeKind != TypeKind.Enum || !type.GetAttributes().Any(data => SymbolEqualityComparer.Default.Equals(data.AttributeClass, attribute)))
             return;
 
         marked.Add(type);
 
         foreach (Diagnostic problem in InputActionRules.Check(type, context.Compilation))
             context.ReportDiagnostic(problem);
-
-        static bool HasInputActionsAttribute(INamedTypeSymbol type, INamedTypeSymbol attribute)
-            => type.GetAttributes().Any(d => SymbolEqualityComparer.Default.Equals(d.AttributeClass, attribute));
     }
 
     private static void ReportDuplicateEnums(CompilationAnalysisContext context, ConcurrentBag<INamedTypeSymbol> marked)

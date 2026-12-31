@@ -34,7 +34,7 @@ internal enum Controls
 
 ## Fix
 
-Give the value one kind. Repeat the same attribute for more bindings: `[Stick(Scancode.A, Scancode.D, Scancode.W,
+Give the value one kind. A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) proposes the three, or which one to keep when it has two. Repeat the same attribute for more bindings: `[Stick(Scancode.A, Scancode.D, Scancode.W,
 Scancode.S)]` then `[Stick(GamepadStick.Left)]`. For an action with no binding yet, write the attribute with nothing
 inside, such as `[Button]`.
 

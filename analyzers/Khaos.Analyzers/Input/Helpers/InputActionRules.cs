@@ -17,8 +17,9 @@ internal static class InputActionRules
     {
         INamedTypeSymbol? inputActions = compilation.GetTypeByMetadataName(InputActionsName);
         ImmutableArray<Diagnostic>.Builder problems = ImmutableArray.CreateBuilder<Diagnostic>();
-
+        Dictionary<string, string> names = [with(StringComparer.OrdinalIgnoreCase)];
         int count = 0;
+
         foreach (IFieldSymbol action in type.GetMembers().OfType<IFieldSymbol>())
         {
             count++;
@@ -28,6 +29,14 @@ internal static class InputActionRules
 
             if (IsNamedLikeMember(action.Name, inputActions))
                 problems.Add(Diagnostic.Create(Descriptors.ActionNamedLikeMember, action.Locations[0], action.Name, type.Name));
+
+            if (names.TryGetValue(action.Name, out string? first))
+            {
+                problems.Add(Diagnostic.Create(Descriptors.ActionNamedTwice, action.Locations[0], action.Name, type.Name, first));
+                continue;
+            }
+
+            names.Add(action.Name, action.Name);
         }
 
         if (count > MaxActions)

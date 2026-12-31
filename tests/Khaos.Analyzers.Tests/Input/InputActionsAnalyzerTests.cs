@@ -233,4 +233,32 @@ internal sealed class InputActionsAnalyzerTests
 
         await result.Ids.Should().BeEmpty();
     }
+
+    [Test]
+    public async Task ActionsThatOnlyDifferByTheirCaseShouldWarnKHAOS305()
+    {
+        const string controls = """
+            using KappaDuck.Khaos.Input;
+
+            namespace Meadow;
+
+            [InputActions]
+            public enum Controls
+            {
+                [Button(Scancode.Space)]
+                Jump,
+
+                [Button(Scancode.A)]
+                Run,
+
+                [Button(Scancode.D)]
+                jump
+            }
+            """;
+
+        AnalyzerResult result = await AnalyzerRunner<InputActionsAnalyzer>.RunAsync(InputActionSources.Framework, controls);
+
+        await result.CompilationErrors.Should().BeEmpty();
+        await result.Reported.Should().BeEqualTo("Source1.cs(15,5): warning KHAOS305: 'jump' in 'Controls' only differs from 'Jump' by its case, so the settings always change 'Jump'; rename one of them");
+    }
 }
