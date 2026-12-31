@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup Label="Brickfall">
+    <Product>Brickfall</Product>
+    <Copyright>Copyright (c) KappaDuck</Copyright>
+    <KhaosGameIdentifier>com.kappaduck.khaos.brickfall</KhaosGameIdentifier>
+  </PropertyGroup>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+</Project>

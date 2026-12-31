@@ -16,6 +16,7 @@
     <File Path="global.json" />
   </Folder>
   <Folder Name="/demo/">
+    <File Path="demo/demo.slnx" />
     <File Path="demo/Directory.Build.props" />
     <File Path="demo/readme.md" />
     <File Path="demo/toc.yml" />

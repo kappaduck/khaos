@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <ItemGroup>
+    <ProjectReference Include="../Brickfall/Brickfall.csproj" />
+  </ItemGroup>
+</Project>

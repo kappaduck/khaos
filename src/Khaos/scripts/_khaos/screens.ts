@@ -1,6 +1,3 @@
-import { startSplash } from './splash.js';
-import type { Splash } from './splash.js';
-
 /** The value of data-khaos-state on the game. khaos.css shows the screen of the same name. */
 type State = 'loading' | 'ready' | 'playing' | 'ended' | 'failed';
 
@@ -12,9 +9,6 @@ export interface Screens {
 
   /** How much of the game is there, from 0 to 1. */
   setProgress(progress: number): void;
-
-  /** Waits for the end of the splash. A click or a key skips it. */
-  finishLoading(): Promise<void>;
 
   /** Shows the ready screen until the player presses Play, Enter or Space. */
   waitForPlay(): Promise<void>;
@@ -48,7 +42,10 @@ export function connectScreens(target?: string | HTMLCanvasElement): Screens {
   }
 
   const loading = find(game, 'loading');
-  const splash: Splash | undefined = loading?.childElementCount === 0 ? startSplash(loading) : undefined;
+
+  if (loading?.childElementCount === 0) {
+    loading.append(createPart('h1', 'title'), createPart('div', 'progress'));
+  }
 
   let progress = 0;
   let state: State;
@@ -80,13 +77,6 @@ export function connectScreens(target?: string | HTMLCanvasElement): Screens {
       if (loading?.role === 'progressbar') {
         loading.ariaValueNow = `${Math.round(progress * 100)}`;
       }
-
-      splash?.setProgress(progress);
-    },
-
-    async finishLoading() {
-      this.setProgress(1);
-      await splash?.finish();
     },
 
     async waitForPlay() {
@@ -243,6 +233,13 @@ function takeFocus(element: HTMLElement | null): void {
   if (!embedded || document.hasFocus()) {
     element?.focus({ preventScroll: true });
   }
+}
+
+function createPart(tag: string, name: string): HTMLElement {
+  const part = document.createElement(tag);
+  part.dataset.khaos = name;
+
+  return part;
 }
 
 function setText(game: HTMLElement, name: string, text: string): void {
