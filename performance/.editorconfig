@@ -1,5 +1,10 @@
 [*.cs]
 
+# VSTHRD200: Use "Async" suffix for async methods
+# Reason: the name of a benchmark says what it measures, in its report too
+# https://github.com/Microsoft/vs-threading/blob/main/doc/analyzers/VSTHRD200.md
+dotnet_diagnostic.VSTHRD200.severity = none
+
 # CA1515: Consider making public types internal
 # Reason: BenchmarkDotNet derives a public class from each benchmark class, so a benchmark class must stay public
 # https://github.com/dotnet/BenchmarkDotNet/blob/master/src/BenchmarkDotNet/Templates/BenchmarkType.txt
@@ -15,3 +20,13 @@ dotnet_diagnostic.CA2000.severity = none
 # Reason: Random makes the input data of a benchmark, never a secret
 # https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca5394
 dotnet_diagnostic.CA5394.severity = none
+
+# RS1001: Missing diagnostic analyzer attribute
+# Reason: the analyzer of the benchmarks is created by them, never loaded by the compiler
+# https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.Analyzers/Microsoft.CodeAnalysis.Analyzers.md
+dotnet_diagnostic.RS1001.severity = none
+
+# RS2008: Enable analyzer release tracking
+# Reason: the analyzer of the benchmarks is never shipped, so its rule has no release to track
+# https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.Analyzers/ReleaseTrackingAnalyzers.Help.md
+dotnet_diagnostic.RS2008.severity = none

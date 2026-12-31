@@ -41,7 +41,9 @@
     <File Path="native/scripts/options.sh" />
   </Folder>
   <Folder Name="/performance/">
+    <File Path="performance/.editorconfig" />
     <File Path="performance/readme.md" />
+    <Project Path="performance/Analyzers.Benchmarks/Analyzers.Benchmarks.csproj" Id="6c1f68bd-7ad2-4395-854d-714713fb21e2" />
     <Project Path="performance/Engine.Benchmarks/Engine.Benchmarks.csproj" />
   </Folder>
   <Folder Name="/rules/">

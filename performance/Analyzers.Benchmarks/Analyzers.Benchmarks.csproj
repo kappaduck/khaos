@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup Label="Assembly">
+    <AssemblyName>$(MSBuildProjectName)</AssemblyName>
+    <RootNamespace>KappaDuck.Khaos.Analyzers.Benchmarks</RootNamespace>
+    <OutputType>Exe</OutputType>
+
+    <!-- What BenchmarkDotNet writes for an async benchmark does not compile with the updated memory safety rules (CS9362). -->
+    <Features />
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(KhaosRoot)analyzers/Khaos.Analyzers/Khaos.Analyzers.csproj" />
+    <ProjectReference Include="$(KhaosRoot)analyzers/Khaos.CodeFixes/Khaos.CodeFixes.csproj" />
+
+    <ProjectReference Include="$(KhaosRoot)src/Khaos/Khaos.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Label="Tell the benchmark host where to write its reports">
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>ArtifactsPath</_Parameter1>
+      <_Parameter2>$(KhaosRoot)artifacts/benchmarks</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Basic.Reference.Assemblies.Net110" />
+    <PackageReference Include="BenchmarkDotNet" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
+  </ItemGroup>
+
+  <ItemGroup Label="The same host as the benchmarks of the engine">
+    <Compile Include="$(KhaosRoot)performance/Engine.Benchmarks/Program.cs" Link="Program.cs" />
+  </ItemGroup>
+
+  <ItemGroup Label="Helpers shared with the tests, to compile a game and give it a list of files">
+    <Compile Include="$(KhaosRoot)tests/Khaos.Analyzers.Tests/Fixtures/AssetSources.cs" LinkBase="Tests" />
+    <Compile Include="$(KhaosRoot)tests/Khaos.Analyzers.Tests/Helpers/AnalyzerOptionsProvider.cs" LinkBase="Tests" />
+    <Compile Include="$(KhaosRoot)tests/Khaos.Analyzers.Tests/Helpers/KhaosFramework.cs" LinkBase="Tests" />
+    <Compile Include="$(KhaosRoot)tests/Khaos.Analyzers.Tests/Helpers/ListedFiles.cs" LinkBase="Tests" />
+    <Compile Include="$(KhaosRoot)tests/Khaos.Analyzers.Tests/Helpers/Parsing.cs" LinkBase="Tests" />
+    <Compile Include="$(KhaosRoot)tests/Khaos.Analyzers.Tests/Helpers/TestCompilation.cs" LinkBase="Tests" />
+  </ItemGroup>
+</Project>
