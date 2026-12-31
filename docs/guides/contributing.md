@@ -205,7 +205,7 @@ Each rule says where it is checked. A rule the build checks needs no reviewer.
 - A public type is in one of the namespaces of [the API reference](../api/index.md), and nowhere else. The fewer there are, the less a game
   has to remember, so a new one is decided in a design. A namespace below them is internal by default, and groups types by topic, such as
   `Graphics.Rendering` or `Input.Gamepads`. It is public when a game goes there for a need apart, to pick from a family whose names are too
-  short to stand alone, as `System.IO.Compression` in .NET. Checked in review. A folder has the name of its namespace, checked by IDE0130.
+  short to stand alone, as `System.IO.Compression` in .NET. Checked by KHI201. A folder has the name of its namespace, checked by IDE0130.
 - Modifiers in .NET's default order, with the accessibility always written: `private static readonly`. Checked by
   IDE0036 and IDE0040.
 - An `if` with an `else` or an `else if` has braces on every branch. An `if` alone, with one line, has none. Checked by
@@ -225,6 +225,10 @@ Each rule says where it is checked. A rule the build checks needs no reviewer.
 - Internal and private code has no XML documentation. Two exceptions: the `/// <safety>` contract of an `unsafe` member
   says what its caller must guarantee, and the XML documentation of a test attribute that names an environment says what
   it offers. A member that uses a pointer it receives without being able to check it is `unsafe`.
+- A question about the platform is asked in place or in an expression-bodied property, never kept in a field nor in
+  `{ get; } =`, checked by KHI202: `static bool PlacedByTheSystem => OperatingSystem.IsBrowser();`. .NET knows the
+  answer when it publishes for a platform, and removes the code of the others. Behind a field, the trimmer of the
+  browser and of Android's CoreCLR keeps it. The property is named after its reason, not after the platform.
 
 ### Warnings and suggestions
 
@@ -338,7 +342,7 @@ Khaos has two analyzer assemblies, with their own prefixes and numbering:
 
 | Prefix  | Assembly                             | Runs for                 | Shipped                              |
 | :------ | :----------------------------------- | :----------------------- | :----------------------------------- |
-| `KHI`   | `KappaDuck.Khaos.Internal.Analyzers` | The source code of Khaos | Never                                |
+| `KHI`   | `KappaDuck.Khaos.Internal.Analyzers` | The source code of Khaos and its tests | Never                  |
 | `KHAOS` | `KappaDuck.Khaos.Analyzers`          | Games using Khaos        | Inside the `KappaDuck.Khaos` package |
 
 The first digit of a number is its topic. A new rule takes the next number of its topic, and a rule that leaves takes its
