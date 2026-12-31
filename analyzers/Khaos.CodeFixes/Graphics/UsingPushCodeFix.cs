@@ -12,8 +12,8 @@ using System.Globalization;
 
 namespace KappaDuck.Khaos.CodeFixes.Graphics;
 
-[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(UsingPushCodeFix))]
 [Shared]
+[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(UsingPushCodeFix))]
 public sealed class UsingPushCodeFix : CodeFixProvider
 {
     private const string PushWithoutUsing = "KHAOS504";
