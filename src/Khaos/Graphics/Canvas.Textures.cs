@@ -94,8 +94,8 @@ public sealed partial class Canvas
         if (!ShapeGeometry.CanBeSeen(destination))
             return;
 
-        Span<SDL_Vertex> vertices = stackalloc SDL_Vertex[ShapeGeometry.ImageVertices];
-        Span<int> indices = stackalloc int[ShapeGeometry.ImageIndices];
+        Span<SDL_Vertex> vertices = _vertices.AsSpan(0, ShapeGeometry.ImageVertices);
+        Span<int> indices = _indices.AsSpan(0, ShapeGeometry.ImageIndices);
 
         ShapeGeometry.WriteImage(destination, textureCoordinates, _untinted, vertices, indices);
         DrawTriangles(texture, vertices, indices);

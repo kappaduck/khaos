@@ -26,8 +26,8 @@ public sealed partial class Canvas
 
         int segments = CircleSegments.For(circle.Radius * PixelsPerUnit);
 
-        Span<SDL_Vertex> vertices = stackalloc SDL_Vertex[ShapeGeometry.RingVertices(segments)];
-        Span<int> indices = stackalloc int[ShapeGeometry.RingIndices(segments)];
+        Span<SDL_Vertex> vertices = _vertices.AsSpan(0, ShapeGeometry.RingVertices(segments));
+        Span<int> indices = _indices.AsSpan(0, ShapeGeometry.RingIndices(segments));
 
         ShapeGeometry.WriteRing(circle.Center, circle.Radius, thickness, segments, new SDL_FColor(color), vertices, indices);
         DrawTriangles(vertices, indices);
@@ -49,8 +49,8 @@ public sealed partial class Canvas
         if (!ShapeGeometry.CanBeSeen(rectangle) || !ShapeGeometry.CanBeSeen(thickness))
             return;
 
-        Span<SDL_Vertex> vertices = stackalloc SDL_Vertex[ShapeGeometry.RectangleOutlineVertices];
-        Span<int> indices = stackalloc int[ShapeGeometry.RectangleOutlineIndices];
+        Span<SDL_Vertex> vertices = _vertices.AsSpan(0, ShapeGeometry.RectangleOutlineVertices);
+        Span<int> indices = _indices.AsSpan(0, ShapeGeometry.RectangleOutlineIndices);
 
         ShapeGeometry.WriteRectangleOutline(rectangle, thickness, new SDL_FColor(color), vertices, indices);
         DrawTriangles(vertices, indices);
@@ -73,8 +73,8 @@ public sealed partial class Canvas
         if (from == to || !ShapeGeometry.CanBeSeen(thickness))
             return;
 
-        Span<SDL_Vertex> vertices = stackalloc SDL_Vertex[ShapeGeometry.LineVertices];
-        Span<int> indices = stackalloc int[ShapeGeometry.LineIndices];
+        Span<SDL_Vertex> vertices = _vertices.AsSpan(0, ShapeGeometry.LineVertices);
+        Span<int> indices = _indices.AsSpan(0, ShapeGeometry.LineIndices);
 
         ShapeGeometry.WriteLine(from, to, thickness, new SDL_FColor(color), vertices, indices);
         DrawTriangles(vertices, indices);
@@ -106,8 +106,8 @@ public sealed partial class Canvas
 
         int segments = CircleSegments.For(circle.Radius * PixelsPerUnit);
 
-        Span<SDL_Vertex> vertices = stackalloc SDL_Vertex[ShapeGeometry.DiscVertices(segments)];
-        Span<int> indices = stackalloc int[ShapeGeometry.DiscIndices(segments)];
+        Span<SDL_Vertex> vertices = _vertices.AsSpan(0, ShapeGeometry.DiscVertices(segments));
+        Span<int> indices = _indices.AsSpan(0, ShapeGeometry.DiscIndices(segments));
 
         ShapeGeometry.WriteDisc(circle.Center, circle.Radius, segments, new SDL_FColor(color), vertices, indices);
         DrawTriangles(vertices, indices);
@@ -125,8 +125,8 @@ public sealed partial class Canvas
         if (!ShapeGeometry.CanBeSeen(rectangle))
             return;
 
-        Span<SDL_Vertex> vertices = stackalloc SDL_Vertex[ShapeGeometry.RectangleVertices];
-        Span<int> indices = stackalloc int[ShapeGeometry.RectangleIndices];
+        Span<SDL_Vertex> vertices = _vertices.AsSpan(0, ShapeGeometry.RectangleVertices);
+        Span<int> indices = _indices.AsSpan(0, ShapeGeometry.RectangleIndices);
 
         ShapeGeometry.WriteRectangle(rectangle, new SDL_FColor(color), vertices, indices);
         DrawTriangles(vertices, indices);

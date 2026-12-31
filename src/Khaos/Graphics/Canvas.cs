@@ -13,6 +13,9 @@ namespace KappaDuck.Khaos.Graphics;
 /// </remarks>
 public sealed partial class Canvas
 {
+    private readonly int[] _indices = new int[ShapeGeometry.RingIndices(CircleSegments.Maximum)];
+    private readonly SDL_Vertex[] _vertices = new SDL_Vertex[ShapeGeometry.RingVertices(CircleSegments.Maximum)];
+
     private readonly Renderer _renderer;
 
     internal Canvas(Renderer renderer) => _renderer = renderer;
