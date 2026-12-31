@@ -1,7 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
-namespace KappaDuck.Khaos.Input;
+namespace KappaDuck.Khaos.Input.Gamepads;
 
 internal sealed class SeatAssigner
 {

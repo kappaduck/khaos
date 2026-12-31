@@ -1,10 +1,10 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
-using KappaDuck.Khaos.Input;
+using KappaDuck.Khaos.Input.Gamepads;
 using System.Numerics;
 
-namespace KappaDuck.Khaos.Tests.Input;
+namespace KappaDuck.Khaos.Tests.Input.Gamepads;
 
 internal sealed class RadialDeadZoneTests
 {

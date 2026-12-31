@@ -4,7 +4,7 @@
 using KappaDuck.Khaos.Events;
 using System.Numerics;
 
-namespace KappaDuck.Khaos.Input;
+namespace KappaDuck.Khaos.Input.Actions;
 
 internal sealed class InputActionTable
 {

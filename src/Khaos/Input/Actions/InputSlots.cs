@@ -1,7 +1,9 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
-namespace KappaDuck.Khaos.Input;
+using KappaDuck.Khaos.Input.Gamepads;
+
+namespace KappaDuck.Khaos.Input.Actions;
 
 internal static class InputSlots
 {

@@ -4,7 +4,7 @@
 using KappaDuck.Khaos.Events.Internals;
 using KappaDuck.Khaos.Interop.SDL.Primitives;
 
-namespace KappaDuck.Khaos.Tests.Events;
+namespace KappaDuck.Khaos.Tests.Events.Internals;
 
 internal sealed class CustomEventSlotsTests
 {

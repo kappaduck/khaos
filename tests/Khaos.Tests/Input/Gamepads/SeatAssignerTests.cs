@@ -1,9 +1,9 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
-using KappaDuck.Khaos.Input;
+using KappaDuck.Khaos.Input.Gamepads;
 
-namespace KappaDuck.Khaos.Tests.Input;
+namespace KappaDuck.Khaos.Tests.Input.Gamepads;
 
 internal sealed class SeatAssignerTests
 {

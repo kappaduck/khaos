@@ -3,6 +3,7 @@
 
 using KappaDuck.Khaos.Events;
 using KappaDuck.Khaos.Input;
+using KappaDuck.Khaos.Input.Actions;
 using System.Numerics;
 
 namespace KappaDuck.Khaos.Testing.Engine;

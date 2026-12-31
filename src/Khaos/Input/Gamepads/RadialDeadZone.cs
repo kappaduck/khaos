@@ -3,7 +3,7 @@
 
 using System.Numerics;
 
-namespace KappaDuck.Khaos.Input;
+namespace KappaDuck.Khaos.Input.Gamepads;
 
 internal static class RadialDeadZone
 {

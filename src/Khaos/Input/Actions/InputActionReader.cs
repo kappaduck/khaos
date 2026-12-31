@@ -3,7 +3,7 @@
 
 using System.Numerics;
 
-namespace KappaDuck.Khaos.Input;
+namespace KappaDuck.Khaos.Input.Actions;
 
 internal sealed class InputActionReader(InputBinding[][] bindings, Keyboard keyboard, Mouse mouse, GamepadSeats gamepads)
 {

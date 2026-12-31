@@ -2,10 +2,11 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Input;
+using KappaDuck.Khaos.Input.Actions;
 using Microsoft.Extensions.Logging;
 using TUnit.Assertions.Enums;
 
-namespace KappaDuck.Khaos.Tests.Input;
+namespace KappaDuck.Khaos.Tests.Input.Actions;
 
 internal sealed class ConfiguredBindingsTests : IDisposable
 {

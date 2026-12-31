@@ -3,7 +3,7 @@
 
 using Microsoft.Extensions.Logging;
 
-namespace KappaDuck.Khaos.Input;
+namespace KappaDuck.Khaos.Input.Actions;
 
 internal static partial class ConfiguredBindings
 {

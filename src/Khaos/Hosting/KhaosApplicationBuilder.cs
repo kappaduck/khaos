@@ -7,6 +7,7 @@ using KappaDuck.Khaos.Hosting.Engine;
 using KappaDuck.Khaos.Hosting.Logging;
 using KappaDuck.Khaos.Hosting.Logging.Console;
 using KappaDuck.Khaos.Input;
+using KappaDuck.Khaos.Input.Actions;
 using KappaDuck.Khaos.Windowing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

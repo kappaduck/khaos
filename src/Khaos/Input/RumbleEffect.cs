@@ -1,6 +1,8 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
+using KappaDuck.Khaos.Input.Gamepads;
+
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>

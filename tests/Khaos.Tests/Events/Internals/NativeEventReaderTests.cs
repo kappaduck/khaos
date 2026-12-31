@@ -10,7 +10,7 @@ using KappaDuck.Khaos.Interop.SDL.Primitives;
 using KappaDuck.Khaos.Mathematics;
 using KappaDuck.Khaos.Windowing;
 
-namespace KappaDuck.Khaos.Tests.Events;
+namespace KappaDuck.Khaos.Tests.Events.Internals;
 
 [NotInParallel(Sequential.Engine)]
 internal sealed class NativeEventReaderTests : IDisposable
