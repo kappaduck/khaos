@@ -3,7 +3,6 @@
 
 using BenchmarkDotNet.Attributes;
 using KappaDuck.Khaos.Assets;
-using KappaDuck.Khaos.Benchmarks.Frames;
 using KappaDuck.Khaos.Graphics;
 
 namespace KappaDuck.Khaos.Benchmarks.Engine;
