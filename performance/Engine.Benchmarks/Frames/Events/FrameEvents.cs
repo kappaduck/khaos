@@ -3,7 +3,7 @@
 
 using KappaDuck.Khaos.Events;
 
-namespace KappaDuck.Khaos.Benchmarks.Frames;
+namespace KappaDuck.Khaos.Benchmarks.Frames.Events;
 
 internal readonly record struct ScoreChanged(int Points);
 
