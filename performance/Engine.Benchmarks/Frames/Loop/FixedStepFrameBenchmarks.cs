@@ -2,29 +2,24 @@
 // Licensed under the MIT license.
 
 using BenchmarkDotNet.Attributes;
-using KappaDuck.Khaos.Testing.Headless;
+using KappaDuck.Khaos.Benchmarks.Engine;
 
-namespace KappaDuck.Khaos.Benchmarks.Frames;
+namespace KappaDuck.Khaos.Benchmarks.Frames.Loop;
 
-public class FixedStepFrameBenchmarks
+public class FixedStepFrameBenchmarks : FrameBenchmark
 {
     private readonly SteppedClock _clock = new();
-
-    private RunningLoop _loop = null!;
 
     [Params(0, 1, 2, 4)]
     public int Steps { get; set; }
 
     [GlobalSetup]
-    public void StartEngine() => _loop = Headless.Start(new FrameGame(), _clock);
-
-    [GlobalCleanup]
-    public void StopEngine() => _loop.Dispose();
+    public void StartEngine() => Loop = Headless.Start(new LoopGame(), _clock);
 
     [Benchmark]
     public void FrameWithFixedSteps()
     {
         _clock.Advance(Steps * SteppedClock.TicksPerStepAt60Hz);
-        _loop.Iterate();
+        Loop.Iterate();
     }
 }
