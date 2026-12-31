@@ -3,6 +3,12 @@
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
 KHAOS101 | Hosting | Warning | a game takes in its constructor what Game2D already gives it, [documentation](https://khaos.kappaduck.com/rules/khaos101.html)
+KHAOS102 | Hosting | Warning | a property of the game is read in its constructor, [documentation](https://khaos.kappaduck.com/rules/khaos102.html)
+KHAOS103 | Hosting | Warning | a method looks like the one of the game and is not its override, [documentation](https://khaos.kappaduck.com/rules/khaos103.html)
+KHAOS104 | Hosting | Warning | a method of the game is async void, [documentation](https://khaos.kappaduck.com/rules/khaos104.html)
+KHAOS105 | Hosting | Warning | an application is built and never run, [documentation](https://khaos.kappaduck.com/rules/khaos105.html)
+KHAOS106 | Hosting | Warning | a hosted service never starts, [documentation](https://khaos.kappaduck.com/rules/khaos106.html)
+KHAOS107 | Hosting | Warning | a member that Initialize gives has a null!, [documentation](https://khaos.kappaduck.com/rules/khaos107.html)
 KHAOS201 | Events | Error | [CustomEvents] is not on a readonly partial struct, [documentation](https://khaos.kappaduck.com/rules/khaos201.html)
 KHAOS202 | Events | Error | [CustomEvents] group has no events or more than 255, [documentation](https://khaos.kappaduck.com/rules/khaos202.html)
 KHAOS203 | Events | Error | event in a [CustomEvents] group has the wrong shape, [documentation](https://khaos.kappaduck.com/rules/khaos203.html)

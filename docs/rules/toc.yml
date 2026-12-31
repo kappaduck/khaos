@@ -12,6 +12,18 @@
   items:
     - name: KHAOS101
       href: khaos101.md
+    - name: KHAOS102
+      href: khaos102.md
+    - name: KHAOS103
+      href: khaos103.md
+    - name: KHAOS104
+      href: khaos104.md
+    - name: KHAOS105
+      href: khaos105.md
+    - name: KHAOS106
+      href: khaos106.md
+    - name: KHAOS107
+      href: khaos107.md
 - name: Events
   items:
     - name: KHAOS201
