@@ -60,11 +60,10 @@ body:has(> [data-khaos="game"]) {
   margin: 0;
 }
 
-[data-khaos="splash"] {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+[data-khaos="progress"] {
+  width: calc(var(--khaos-progress, 0) * min(300px, 60%));
+  height: 4px;
+  background: var(--khaos-accent);
 }
 
 [data-khaos="title"] {

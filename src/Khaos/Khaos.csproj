@@ -29,10 +29,6 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Configuration" />
   </ItemGroup>
 
-  <ItemGroup Label="Branding">
-    <EmbeddedResource Include="Branding/*.png" LogicalName="KappaDuck.Khaos.Branding.%(Filename)%(Extension)" WithCulture="false" />
-  </ItemGroup>
-
   <ItemGroup Label="Package content">
     <_KhaosCompiledScript Include="web/_khaos/khaos.js;web/_khaos/khaos.js.map;web/_khaos/khaos.d.ts" />
     <_KhaosCompiledScript Include="web/_khaos/khaos.min.js;web/_khaos/khaos.min.js.map;web/_khaos/khaos.min.css;web/_khaos/khaos.min.css.map" />

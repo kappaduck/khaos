@@ -80,7 +80,7 @@ async function run({ canvas, clickToPlay = true, args = [] }: StartOptions): Pro
     const runtime = await createRuntime(screens, args);
     listenToGame(runtime, screens);
 
-    await screens.finishLoading();
+    screens.setProgress(1);
 
     if (clickToPlay) {
       await screens.waitForPlay();

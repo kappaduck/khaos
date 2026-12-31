@@ -97,8 +97,19 @@ Add it to `docs/examples/toc.yml`, in the order to read them. The page includes 
 
 ### Adding a demo
 
-A demo is the shape `dotnet new khaos` creates, under `demo/<Name>/`: `<Name>/` (the game), `<Name>.Desktop/` and
-`<Name>.Web/`, plus a `readme.md` with the iframe on `/demo/<Name>/play/`, listed in `demo/toc.yml` and `khaos.slnx`.
+A demo is a whole game, where an example shows one feature. It joins the others when it has a genre and features that none
+of them shows. Otherwise, improve one that exists.
+
+It has the shape that `dotnet new khaos` creates, under `demo/<Name>/`, with `<Name>/` for the game, `<Name>.Desktop/` and
+`<Name>.Web/`, plus a `readme.md` with the iframe on `/demo/<Name>/play/`. List it in `demo/toc.yml` and in
+`demo/demo.slnx`, the solution of the demos.
+
+`khaos.slnx` does not hold the demos, so building the engine never builds them. After a change to the public API, build
+them yourself. A pull request does it too.
+
+```bash
+dotnet build demo/demo.slnx
+```
 
 ### How the pages play them
 
