@@ -1,7 +1,7 @@
 <Project>
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
-  <PropertyGroup>
+  <PropertyGroup Label="Configure test projects">
     <OutputType>Exe</OutputType>
     <IsAotCompatible>true</IsAotCompatible>
     <IsTestProject>true</IsTestProject>
@@ -63,5 +63,9 @@
     <Using Include="TUnit.Assertions.Should" />
     <Using Include="TUnit.Assertions.Should.Extensions" />
     <Using Include="TUnit.Core" />
+  </ItemGroup>
+
+  <ItemGroup Label="Internal analyzers" Condition="'$(MSBuildProjectName)' != 'Khaos.Analyzers.Tests'">
+    <ProjectReference Include="$(KhaosRoot)analyzers/Khaos.Internal.Analyzers/Khaos.Internal.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>
