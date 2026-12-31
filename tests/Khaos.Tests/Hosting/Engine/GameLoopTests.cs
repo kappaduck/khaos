@@ -584,7 +584,7 @@ internal sealed class GameLoopTests : IDisposable
         _clock.Advance(SteppedClock.TicksPerStepAt60Hz);
         _ = _loop.Iterate();
 
-        await stepsWithPress.Should().BeEqualTo(0);
+        await stepsWithPress.Should().BeZero();
     }
 
     [Test]
@@ -601,7 +601,7 @@ internal sealed class GameLoopTests : IDisposable
         _clock.Advance(SteppedClock.TicksPerStepAt60Hz);
         _ = _loop.Iterate();
 
-        await stepsWithPress.Should().BeEqualTo(0);
+        await stepsWithPress.Should().BeZero();
     }
 
     [Test]
