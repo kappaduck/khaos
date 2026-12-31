@@ -6,7 +6,7 @@ using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Interop.SDL;
 using KappaDuck.Khaos.Interop.SDL.Primitives;
 
-namespace KappaDuck.Khaos.Benchmarks.Frames;
+namespace KappaDuck.Khaos.Benchmarks.Frames.Events;
 
 internal static class QueuedEvents
 {

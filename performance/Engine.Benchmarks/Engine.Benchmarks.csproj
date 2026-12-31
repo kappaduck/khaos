@@ -30,6 +30,20 @@
 
   <ItemGroup Label="Helpers shared with the tests, to start and drive an engine without a screen">
     <Compile Include="$(KhaosRoot)tests/Shared/Headless/**/*.cs" LinkBase="Headless" />
+    <Compile Include="$(KhaosRoot)tests/Shared/Engine/TestGraphics.cs" LinkBase="Headless" />
+  </ItemGroup>
+
+  <ItemGroup Label="A gamepad that SDL simulates, shared with the tests">
+    <Compile Include="$(KhaosRoot)tests/Shared/Engine/Native/*.cs" LinkBase="Gamepads/Native" />
+    <Compile Include="$(KhaosRoot)tests/Shared/Engine/GamepadModel.cs" LinkBase="Gamepads" />
+    <Compile Include="$(KhaosRoot)tests/Shared/Engine/NativeNames.cs" LinkBase="Gamepads" />
+    <Compile Include="$(KhaosRoot)tests/Shared/Engine/VirtualGamepad.cs" LinkBase="Gamepads" />
+  </ItemGroup>
+
+  <ItemGroup Label="The namespaces of these helpers, as in the tests">
+    <Using Include="KappaDuck.Khaos.Testing.Engine" />
+    <Using Include="KappaDuck.Khaos.Testing.Engine.Native" />
+    <Using Include="KappaDuck.Khaos.Testing.Headless" />
   </ItemGroup>
 
   <ItemGroup Label="Images the frame benchmarks load from assets/ next to the executable">

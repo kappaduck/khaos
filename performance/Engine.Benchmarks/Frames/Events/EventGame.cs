@@ -6,25 +6,19 @@ using KappaDuck.Khaos.Graphics;
 using KappaDuck.Khaos.Input;
 using KappaDuck.Khaos.Mathematics;
 
-namespace KappaDuck.Khaos.Benchmarks.Frames;
+namespace KappaDuck.Khaos.Benchmarks.Frames.Events;
 
-internal sealed class FrameGame() : Game2D("Benchmarks", 1280, 720)
+internal sealed class EventGame() : Game2D("Benchmarks", 1280, 720)
 {
-    internal float Height { get; private set; }
-
     internal int Jumps { get; private set; }
 
     internal int Score { get; private set; }
-
-    internal double Seconds { get; private set; }
 
     internal SizeI WindowSize { get; private set; }
 
     protected internal override void Draw(Canvas canvas, Frame frame)
     {
     }
-
-    protected internal override void FixedUpdate(GameTime time) => Height += 9.81f * time.Delta;
 
     protected internal override void OnEvent(Event e)
     {
@@ -39,10 +33,6 @@ internal sealed class FrameGame() : Game2D("Benchmarks", 1280, 720)
             case CustomEvent { FrameEvents: ScoreChanged changed }:
                 Score = changed.Points;
                 break;
-            default:
-                break;
         }
     }
-
-    protected internal override void Update(GameTime time) => Seconds = time.Total;
 }
