@@ -32,6 +32,8 @@ Write the path that the image will have, as your game loads it, and the size it 
 [PlaceholderImage("assets/boss.png", 64, 64)]
 ```
 
+When only the folder is missing, a quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) writes it.
+
 ## Suppressing
 
 Not possible: the name would not exist.

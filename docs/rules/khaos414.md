@@ -44,6 +44,8 @@ To keep a file or a whole folder whose path is not in your code, such as levels 
 internal static partial class Assets;
 ```
 
+A quick action writes the line when your editor analyzes the whole solution. Otherwise, only the build shows this warning.
+
 ## Suppressing
 
 At the start of a game, when most of a pack still waits for its code. Turn it on again before you publish.
