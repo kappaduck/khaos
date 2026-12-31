@@ -2,11 +2,10 @@
 // Licensed under the MIT license.
 
 using KappaDuck.Khaos.Hosting;
-using KappaDuck.Khaos.Hosting.Logging.Console;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace KappaDuck.Khaos.Tests.Hosting.Logging.Console;
+namespace KappaDuck.Khaos.Tests.Hosting;
 
 internal sealed class ConsoleLogOptionsTests
 {

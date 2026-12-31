@@ -1,7 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
-namespace KappaDuck.Khaos.Hosting.Logging.Console;
+namespace KappaDuck.Khaos.Hosting;
 
 /// <summary>
 /// When the level of each log is in color in the terminal.

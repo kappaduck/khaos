@@ -1,11 +1,11 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
-using KappaDuck.Khaos.Hosting.Engine;
+using KappaDuck.Khaos.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace KappaDuck.Khaos.Tests.Hosting.Engine;
+namespace KappaDuck.Khaos.Tests.Hosting;
 
 internal sealed class EngineOptionsTests
 {

@@ -1,7 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
-namespace KappaDuck.Khaos.Hosting.Logging.Console;
+namespace KappaDuck.Khaos.Hosting;
 
 /// <summary>
 /// How each log looks in the terminal, and in the browser's console.

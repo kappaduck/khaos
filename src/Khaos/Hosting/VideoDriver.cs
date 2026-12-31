@@ -1,7 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
-namespace KappaDuck.Khaos.Hosting.Engine;
+namespace KappaDuck.Khaos.Hosting;
 
 /// <summary>
 /// The system the game opens its window with.

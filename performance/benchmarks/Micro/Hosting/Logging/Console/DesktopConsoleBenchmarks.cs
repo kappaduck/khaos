@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 using BenchmarkDotNet.Attributes;
+using KappaDuck.Khaos.Hosting;
 using KappaDuck.Khaos.Hosting.Logging.Console;
 using Microsoft.Extensions.Logging;
 using System.Diagnostics.CodeAnalysis;

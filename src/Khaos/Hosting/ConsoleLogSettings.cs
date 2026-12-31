@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using System.Globalization;
 
-namespace KappaDuck.Khaos.Hosting.Logging.Console;
+namespace KappaDuck.Khaos.Hosting;
 
 internal sealed class ConsoleLogSettings(IConfigurationSection section) : SettingReader<ConsoleLogOptions>(section)
 {

@@ -1,7 +1,7 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
-namespace KappaDuck.Khaos.Hosting.Logging.Console;
+namespace KappaDuck.Khaos.Hosting;
 
 /// <summary>
 /// What a log does when the terminal cannot keep up and the queue of logs waiting to be written is full.

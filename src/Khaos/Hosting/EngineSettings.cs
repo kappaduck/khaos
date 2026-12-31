@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using System.Collections.Frozen;
 
-namespace KappaDuck.Khaos.Hosting.Engine;
+namespace KappaDuck.Khaos.Hosting;
 
 internal sealed class EngineSettings(IConfigurationSection section) : SettingReader<EngineOptions>(section)
 {
