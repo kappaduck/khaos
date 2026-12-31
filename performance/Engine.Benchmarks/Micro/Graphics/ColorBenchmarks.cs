@@ -13,15 +13,6 @@ public class ColorBenchmarks
     private readonly Color _from = Color.CornflowerBlue;
     private readonly Color _to = Color.Crimson;
 
-    [Params("#DC143C", "#DC143C80", "#ABC")]
-    public string Hex { get; set; } = "";
-
-    [Benchmark(Baseline = true)]
-    public Color FromHex() => Color.FromHex(Hex);
-
-    [Benchmark]
-    public bool TryFromHex() => Color.TryFromHex(Hex, out _);
-
     [Benchmark]
     public Color Lerp() => Color.Lerp(_from, _to, 0.35f);
 

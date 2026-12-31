@@ -37,7 +37,7 @@ public class PolygonGeometryBenchmarks
         }
     }
 
-    [Benchmark(Baseline = true)]
+    [Benchmark]
     public int InsideOf() => PolygonGeometry.InsideOf(_star);
 
     [Benchmark]
