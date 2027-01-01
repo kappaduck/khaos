@@ -12,9 +12,12 @@
 </head>
 <body>
   <!--
-    The page of your game, to change as you like. Khaos finds each piece by its data-khaos attribute, and every piece is
-    optional. It writes the state of the game in data-khaos-state, and the screen of the same name shows. Leave the
-    loading screen empty for the name of the game and a bar, or fill it with your own. Delete this file to get the default page.
+    The page around your game. Change what you like, and remove what you do not need.
+
+    Each block below is a screen, and Khaos shows one at a time: loading, ready, the game, ended or failed. It finds them by
+    their data-khaos attribute, so keep it. An empty loading screen shows the name of your game and a bar.
+
+    Delete this file to get the page of Khaos back.
   -->
   <main data-khaos="game" data-khaos-state="loading">
     <canvas id="canvas" tabindex="-1" role="application" aria-label="Game"></canvas>

@@ -1,35 +1,36 @@
 # KHAOS_TITLE
 
-A [Khaos](https://github.com/kappaduck/khaos) game for the browser.
+A game for the browser, made with [Khaos](https://khaos.kappaduck.com).
 
-| Path | What it is |
-| :--- | :--------- |
-| `MyGame.1/` | The game: its code, its settings (`appsettings.json`) and its `assets/`. |
-| `MyGame.1/wwwroot/` | The page: `index.html` (the loading, Play and error screens) and `css/app.css`, the game's styles. Delete `index.html` for the default page. |
-| `Directory.Packages.props` | The Khaos version. |
-| `Directory.Build.props` | net11.0, nullable reference types, implicit usings. |
-
-Once per machine: `dotnet workload install wasm-tools`.
+## Play it
 
 ```bash
+dotnet workload install wasm-tools    # once on your computer
 dotnet run --project MyGame.1
+```
+
+Open the address it prints. The first build can take a few minutes.
+
+## Where things are
+
+| | |
+| :--- | :--- |
+| `MyGame.1/Game.cs` | Your game. Start here |
+| `MyGame.1/assets/` | Your images |
+| `MyGame.1/appsettings.json` | Settings, such as the color around the game |
+| `MyGame.1/wwwroot/` | The page around your game, and its colors |
+| `Directory.Build.props` | The name of your game, its version and its author |
+| `Directory.Packages.props` | The version of Khaos |
+
+## Share it
+
+```bash
 dotnet publish MyGame.1 -c Release
 ```
 
-`MyGame.1.zip` appears in `MyGame.1/bin/Release/net11.0/publish/`: upload it to itch.io as an HTML game.
+Your game is `MyGame.1.zip`, in `MyGame.1/bin/Release/net11.0/publish/`. On [itch.io](https://itch.io), upload it as an HTML game.
 
-Try the published game before you upload it, with a small web server:
+## Learn more
 
-```bash
-dotnet tool install --global dotnet-serve
-dotnet serve -d MyGame.1/bin/Release/net11.0/publish/wwwroot -o
-```
-
-## Environments
-
-The game runs in `Development` while you work on it, and in `Production` once published. Its settings are in
-`MyGame.1/appsettings.json`, and those of one environment go in a file of their own, such as `appsettings.Development.json`.
-
-In the browser, the environment goes in the address, `http://localhost:KHAOS_HTTP_PORT/?arg=--environment&arg=Staging`.
-
-[Configuration and environments](https://khaos.kappaduck.com/guides/configuration.html) says more.
+- [Your first game](https://khaos.kappaduck.com/guides/getting-started.html) goes through this project, step by step.
+- [The examples](https://khaos.kappaduck.com/examples/readme.html) each show one thing, with code to copy.
