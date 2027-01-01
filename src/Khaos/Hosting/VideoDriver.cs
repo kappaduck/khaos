@@ -4,12 +4,12 @@
 namespace KappaDuck.Khaos.Hosting;
 
 /// <summary>
-/// The system the game opens its window with.
+/// What opens the window of the game.
 /// </summary>
 public enum VideoDriver
 {
     /// <summary>
-    /// Khaos picks the one the platform runs. The default.
+    /// The one that fits the computer. The default.
     /// </summary>
     Auto = 0,
 
@@ -19,7 +19,7 @@ public enum VideoDriver
     Wayland = 1,
 
     /// <summary>
-    /// X11, on Linux, also through XWayland.
+    /// X11, on Linux. It also works on a Wayland desktop, through XWayland.
     /// </summary>
     X11 = 2,
 

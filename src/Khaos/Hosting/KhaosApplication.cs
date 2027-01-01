@@ -8,7 +8,7 @@ using Microsoft.Extensions.Options;
 namespace KappaDuck.Khaos.Hosting;
 
 /// <summary>
-/// A game with its services and settings, ready to run.
+/// Your game with its settings, ready to run. Create it in <c>Program.cs</c>, with <see cref="CreateBuilder"/>.
 /// </summary>
 public sealed class KhaosApplication
 {
@@ -24,23 +24,23 @@ public sealed class KhaosApplication
     }
 
     /// <summary>
-    /// Starts building the application of a game.
+    /// Starts to set up a game.
     /// </summary>
-    /// <param name="args">The command line of the game.</param>
-    /// <returns>The builder, to add services and settings to.</returns>
+    /// <param name="args">The command line, where a player can change a setting.</param>
+    /// <returns>The builder, to set up the game then build it.</returns>
     /// <exception cref="OptionsValidationException">The name of the environment is empty.</exception>
     public static KhaosApplicationBuilder CreateBuilder(string[]? args = null) => new(args ?? [], AppContext.BaseDirectory);
 
     /// <summary>
-    /// Creates the game, opens its window and runs it until it exits.
+    /// Opens the window and runs the game until it exits.
     /// </summary>
     /// <remarks>
-    /// In the browser, it returns as soon as the first frame is scheduled, and the game keeps running.
+    /// In the browser, it returns right away and the game keeps running.
     /// </remarks>
-    /// <returns>The exit code of the game: 0 when it exits normally.</returns>
-    /// <exception cref="InvalidOperationException">The application has already run, or another game is running.</exception>
-    /// <exception cref="OptionsValidationException">A section of the settings has values that are not valid.</exception>
-    /// <exception cref="AggregateException">Several sections of the settings have values that are not valid.</exception>
+    /// <returns>The exit code, 0 when the game ends normally.</returns>
+    /// <exception cref="InvalidOperationException">This application has already run, or another game is running.</exception>
+    /// <exception cref="OptionsValidationException">A section of the settings has a value that is not valid.</exception>
+    /// <exception cref="AggregateException">Several sections of the settings have a value that is not valid.</exception>
     public int Run()
     {
         if (_ran)

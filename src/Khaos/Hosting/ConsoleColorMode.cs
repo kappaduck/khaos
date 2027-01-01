@@ -4,18 +4,18 @@
 namespace KappaDuck.Khaos.Hosting;
 
 /// <summary>
-/// When the level of each log is in color in the terminal.
+/// When the level of a log is in color in the terminal.
 /// </summary>
 public enum ConsoleColorMode
 {
     /// <summary>
-    /// In color in a terminal, without color when the output goes to a file or another program, or when the
-    /// <c>NO_COLOR</c> environment variable is set. The default.
+    /// In color, unless the output goes to a file or to another program, or the <c>NO_COLOR</c> environment variable is
+    /// set. The default.
     /// </summary>
     Auto = 0,
 
     /// <summary>
-    /// Always in color, even when the output goes to a file or another program.
+    /// Always in color, even in a file.
     /// </summary>
     Always = 1,
 
