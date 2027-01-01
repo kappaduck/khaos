@@ -624,6 +624,14 @@ article p > a:only-child > img:only-child {
   border-radius: var(--quack-radius-lg);
 }
 
+article details {
+  margin: var(--quack-space-3) 0;
+}
+
+article details + p {
+  margin-top: 1.25rem;
+}
+
 article iframe {
   display: block;
   margin: 1.25rem 0;

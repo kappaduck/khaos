@@ -10,6 +10,14 @@
       href: project-structure.md
     - name: Coming from another engine
       href: coming-from.md
+- name: Make your game
+  items:
+    - name: How a game runs
+      href: game-loop.md
+    - name: Draw
+      href: drawing.md
+    - name: Move several parts as one
+      href: transforms.md
 - name: The project
   items:
     - name: Roadmap
