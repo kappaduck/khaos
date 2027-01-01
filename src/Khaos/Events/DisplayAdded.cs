@@ -7,7 +7,7 @@ using KappaDuck.Khaos.Windowing;
 namespace KappaDuck.Khaos.Events;
 
 /// <summary>
-/// A screen was connected to the computer while the game runs.
+/// A screen was connected.
 /// </summary>
 /// <param name="Display">The new screen.</param>
 [KhaosEvent(SDL_EventType.DisplayAdded)]

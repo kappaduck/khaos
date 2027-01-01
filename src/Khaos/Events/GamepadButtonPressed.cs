@@ -19,7 +19,7 @@ public readonly record struct GamepadButtonPressed(int Seat, GamepadButton Butto
     }
 
     /// <summary>
-    /// Reads the button alone, of any seat, as in <c>case GamepadButtonPressed(GamepadButton.Start)</c>.
+    /// Matches a button of any gamepad, as in <c>case GamepadButtonPressed(GamepadButton.Start)</c>.
     /// </summary>
     /// <param name="button">The button that went down.</param>
     public void Deconstruct(out GamepadButton button) => button = Button;

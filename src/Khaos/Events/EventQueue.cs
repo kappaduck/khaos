@@ -6,22 +6,21 @@ using KappaDuck.Khaos.Events.Internals;
 namespace KappaDuck.Khaos.Events;
 
 /// <summary>
-/// Sends events of the game's own, such as "level finished", from any thread. Each one reaches <c>OnEvent</c> as a
-/// <see cref="CustomEvent"/>, before the next frame draws.
+/// Sends events of your own to <see cref="Game2D.OnEvent"/>, such as the end of a level. Any thread can use it, and
+/// each event arrives as a <see cref="CustomEvent"/>.
 /// </summary>
 public static class EventQueue
 {
     /// <summary>
-    /// Sets how many events of type <typeparamref name="T"/> can wait to be handled at once, 16 by default. Call it
-    /// before the first push of <typeparamref name="T"/>.
+    /// Sets how many events of one type can wait at once. It is 16 without this call.
     /// </summary>
-    /// <typeparam name="T">The type of the values the game sends.</typeparam>
-    /// <param name="capacity">How many events can wait at once, from 1 to 65536.</param>
+    /// <remarks>
+    /// Call it before the first event of this type is sent.
+    /// </remarks>
+    /// <typeparam name="T">The type of the events.</typeparam>
+    /// <param name="capacity">How many events can wait, from 1 to 65536.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="capacity"/> is below 1 or above 65536.</exception>
-    /// <exception cref="InvalidOperationException">
-    /// <typeparamref name="T"/> was already registered or pushed with another capacity, or the game already uses every type of
-    /// custom event.
-    /// </exception>
+    /// <exception cref="InvalidOperationException"><typeparamref name="T"/> already has another capacity, or the game has too many types of events.</exception>
     public static void Register<T>(int capacity) where T : struct
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
@@ -31,15 +30,15 @@ public static class EventQueue
     }
 
     /// <summary>
-    /// Sends <paramref name="payload"/> to <c>OnEvent</c>, as a <see cref="CustomEvent"/>.
+    /// Sends an event of your own to <see cref="Game2D.OnEvent"/>.
     /// </summary>
-    /// <typeparam name="T">The type of the value to send.</typeparam>
-    /// <param name="payload">The value to send. It is copied before this method returns.</param>
+    /// <typeparam name="T">The type of the event.</typeparam>
+    /// <param name="payload">The event to send.</param>
     /// <returns>
-    /// <see langword="true"/> if the event is on its way; <see langword="false"/> when as many events of
-    /// <typeparamref name="T"/> as its capacity are already waiting, or when the game is not running.
+    /// True when the event is on its way. False when too many events of this type are already waiting, or when the game
+    /// is not running.
     /// </returns>
-    /// <exception cref="InvalidOperationException">The game already uses every type of custom event.</exception>
+    /// <exception cref="InvalidOperationException">The game has too many types of events.</exception>
     public static bool TryPush<T>(T payload) where T : struct
     {
         CustomEventSlots<T> slots = CustomEventSlots<T>.GetOrRegister();

@@ -10,9 +10,11 @@ namespace KappaDuck.Khaos.Events;
 /// <summary>
 /// The mouse moved.
 /// </summary>
-/// <param name="Position">Where the mouse is now, in the size of the game. It is outside the game over a bar.</param>
+/// <param name="Position">
+/// Where the mouse is, in units of the game. It is outside of the game when the mouse is over a bar around it.
+/// </param>
 /// <param name="Delta">
-/// How far the mouse moved since its last move, in units of the game, or in its own units while it is locked.
+/// How far the mouse moved since the last time, in units of the game. A locked mouse counts in its own units.
 /// </param>
 [KhaosEvent(SDL_EventType.MouseMotion)]
 public readonly record struct MouseMoved(Point Position, Vector2 Delta)

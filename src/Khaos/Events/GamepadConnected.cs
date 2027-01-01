@@ -6,9 +6,9 @@ using KappaDuck.Khaos.Events.Internals;
 namespace KappaDuck.Khaos.Events;
 
 /// <summary>
-/// A gamepad was plugged in while the game runs, or was already plugged in when the game started.
+/// A gamepad was plugged in, or was already there when the game started.
 /// </summary>
-/// <param name="Seat">The seat the gamepad took, to read it with <c>Gamepads[seat]</c>.</param>
+/// <param name="Seat">The seat that the gamepad took. Read it with <c>Gamepads[seat]</c>.</param>
 [KhaosEvent(SDL_EventType.GamepadAdded)]
 public readonly record struct GamepadConnected(int Seat)
 {

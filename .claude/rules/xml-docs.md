@@ -23,6 +23,7 @@ paths:
   | A method | What it does | Loads an image. |
   | A method that answers yes or no | Checks whether | Checks whether the key is down. |
   | A constructor | Creates | Creates a circle with this radius. |
+  | An event | What just happened | A key went down. |
 
 - End a summary with the default value, when there is one ("Black by default.").
 - Say how the developer meets a type, rather than what it "represents" (the time that `Update` receives).

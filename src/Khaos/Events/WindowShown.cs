@@ -6,7 +6,7 @@ using KappaDuck.Khaos.Events.Internals;
 namespace KappaDuck.Khaos.Events;
 
 /// <summary>
-/// The window became visible: when it opens, and when it comes back after <see cref="WindowHidden"/>.
+/// The window is on the screen, because it opened or because it came back after <see cref="WindowHidden"/>.
 /// </summary>
 [KhaosEvent(SDL_EventType.WindowShown)]
 public readonly record struct WindowShown;

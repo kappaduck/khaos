@@ -7,12 +7,12 @@ using KappaDuck.Khaos.Windowing;
 namespace KappaDuck.Khaos.Events;
 
 /// <summary>
-/// A screen was disconnected from the computer while the game runs.
+/// A screen was disconnected.
 /// </summary>
 /// <remarks>
-/// The screen is gone, so only compare it with a <see cref="Windowing.Display"/> the game kept.
+/// You can only compare it with a <see cref="Windowing.Display"/> that you kept, since the screen is gone.
 /// </remarks>
-/// <param name="Display">The screen that left.</param>
+/// <param name="Display">The screen that is gone.</param>
 [KhaosEvent(SDL_EventType.DisplayRemoved)]
 public readonly record struct DisplayRemoved(Display Display)
 {

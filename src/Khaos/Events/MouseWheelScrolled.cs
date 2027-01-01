@@ -13,7 +13,9 @@ namespace KappaDuck.Khaos.Events;
 /// <param name="Delta">
 /// How far the wheel turned. Y is positive away from the player, and X is positive to the right.
 /// </param>
-/// <param name="Position">Where the mouse is, in the size of the game. It is outside the game over a bar.</param>
+/// <param name="Position">
+/// Where the mouse is, in units of the game. It is outside of the game when the mouse is over a bar around it.
+/// </param>
 [KhaosEvent(SDL_EventType.MouseWheel)]
 public readonly record struct MouseWheelScrolled(Vector2 Delta, Point Position)
 {

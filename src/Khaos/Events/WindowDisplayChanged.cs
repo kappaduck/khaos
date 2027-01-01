@@ -7,9 +7,9 @@ using KappaDuck.Khaos.Windowing;
 namespace KappaDuck.Khaos.Events;
 
 /// <summary>
-/// The window moved to another screen.
+/// The window went to another screen.
 /// </summary>
-/// <param name="Display">The screen the window is on now, like <see cref="Window.Display"/>.</param>
+/// <param name="Display">The screen that the window is on now, as in <see cref="Window.Display"/>.</param>
 [KhaosEvent(SDL_EventType.WindowDisplayChanged)]
 public readonly record struct WindowDisplayChanged(Display Display)
 {
