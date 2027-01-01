@@ -4,35 +4,32 @@
 namespace KappaDuck.Khaos;
 
 /// <summary>
-/// The exception that is thrown when the system under the game refuses an operation, such as the operating system or
-/// the graphics driver.
+/// The operating system or the graphics card refused something that the game needs.
 /// </summary>
 /// <remarks>
-/// The message names the operation that failed and the reason the system gave.
+/// Its message says what failed, and why.
 /// </remarks>
 public sealed class PlatformException : KhaosException
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="PlatformException"/> class.
+    /// Creates an exception with a default message.
     /// </summary>
     public PlatformException()
     {
     }
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="PlatformException"/> class with a message that describes the
-    /// error.
+    /// Creates an exception with this message.
     /// </summary>
-    /// <param name="message">The message that describes the error.</param>
+    /// <param name="message">What went wrong.</param>
     public PlatformException(string? message) : base(message)
     {
     }
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="PlatformException"/> class with a message that describes the
-    /// error and the exception that caused it.
+    /// Creates an exception with this message, caused by another one.
     /// </summary>
-    /// <param name="message">The message that describes the error.</param>
+    /// <param name="message">What went wrong.</param>
     /// <param name="innerException">The exception that caused this one, or <see langword="null"/>.</param>
     public PlatformException(string? message, Exception? innerException) : base(message, innerException)
     {

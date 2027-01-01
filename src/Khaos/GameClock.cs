@@ -6,11 +6,10 @@ using KappaDuck.Khaos.Hosting.Engine;
 namespace KappaDuck.Khaos;
 
 /// <summary>
-/// The clock of a game, which slows it down, speeds it up or freezes it.
+/// Slows your game down, speeds it up or freezes it, with <see cref="Game2D.Clock"/>.
 /// </summary>
 /// <remarks>
-/// A change counts from the next frame. The length of a fixed step never changes, so the game takes fewer steps when it
-/// is slow. What must keep the real time reads <see cref="GameTime.Real"/>.
+/// A change counts from the next frame. What must not slow down reads <see cref="GameTime.Real"/>.
 /// </remarks>
 public sealed class GameClock
 {
@@ -24,15 +23,18 @@ public sealed class GameClock
     internal GameClock(long frequency) => _frequency = frequency;
 
     /// <summary>
-    /// Gets whether <see cref="Freeze"/> still holds the game.
+    /// Whether the game is still frozen by <see cref="Freeze"/>.
     /// </summary>
     public bool Frozen => _frozen > 0;
 
     /// <summary>
-    /// Gets or sets how fast the time of the game goes, from 0, which stops it, to 100. 0.5 is half as fast. 1 by default.
+    /// How fast the time of the game goes, from 0 to 100. At 0.5 the game is half as fast, and at 0 it stops. 1 by
+    /// default.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The value is below 0, above 100 or not a number.</exception>
-    /// <exception cref="InvalidOperationException">The call is not on the game's thread.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The call comes from another thread than the one of the game.
+    /// </exception>
     public float Speed
     {
         get;
@@ -48,12 +50,16 @@ public sealed class GameClock
     } = 1f;
 
     /// <summary>
-    /// Stops the time of the game for a moment, such as when a sword lands. While it is already frozen, the freeze that
-    /// ends last wins.
+    /// Stops the time of the game for a moment, such as when a sword lands.
     /// </summary>
-    /// <param name="duration">How long to freeze, in real time.</param>
+    /// <remarks>
+    /// When the game is already frozen, the freeze that ends last wins.
+    /// </remarks>
+    /// <param name="duration">How long the freeze lasts, in real time.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="duration"/> is negative.</exception>
-    /// <exception cref="InvalidOperationException">The call is not on the game's thread.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The call comes from another thread than the one of the game.
+    /// </exception>
     public void Freeze(TimeSpan duration)
     {
         GameThread.ThrowIfNotCurrent();

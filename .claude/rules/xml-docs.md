@@ -14,6 +14,19 @@ paths:
 - Leave out, even when true: code samples, performance and internals (allocations, caching), workflows that tie
   members together, edge cases such as `default` values. They go in a guide under `docs/`.
 - Plain sentences without colons. Do not mention SDL.
+- Start with what the reader looks for. The editor already shows `{ get; set; }`, so a summary never says "Gets or sets".
+
+  | Member | Starts with | Such as |
+  | :--- | :--- | :--- |
+  | A type, a property | What it is | The size of the window, without its borders. |
+  | A boolean | Whether | Whether the player can resize the window. |
+  | A method | What it does | Loads an image. |
+  | A method that answers yes or no | Checks whether | Checks whether the key is down. |
+  | A constructor | Creates | Creates a circle with this radius. |
+
+- End a summary with the default value, when there is one ("Black by default.").
+- Say how the developer meets a type, rather than what it "represents" (the time that `Update` receives).
+- The order is `<summary>`, `<remarks>`, `<param>`, `<returns>`, then `<exception>`.
 - Write for the people in "Who Khaos is for" (`CLAUDE.md`), and write the shortest version first, then cut again.
 
 ## The safety contract of an unsafe member
