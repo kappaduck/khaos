@@ -33,6 +33,8 @@ Some pages are outside the site.
 - The `///` comments and the readmes of NuGet and the template ship inside the packages. A mistake there stays until the
   next version, so read them again before a release.
 
+[The identity of Khaos](identity.md) says how a page speaks, with examples. Read it before you write one.
+
 ## See the site
 
 ```bash
