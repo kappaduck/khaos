@@ -1,24 +1,38 @@
-# Scaling
+# Fit every window
 
-A harbor drawn for 320 × 180, shown in a window three times larger. Resize the window or go fullscreen, and the
-picture keeps its proportions.
+This harbor is drawn for 320 by 180, and shown much larger. The gold line is the edge of the game.
 
-<iframe src="/examples/rendering/scaling/play/" title="Scaling, running in the browser" width="960" height="540" style="width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0;" allow="fullscreen; gamepad; autoplay"></iframe>
+<iframe src="/examples/rendering/scaling/play/" title="Fit every window, running in the browser" width="960" height="540" style="width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0;" allow="fullscreen; gamepad; autoplay"></iframe>
 
-What to look at: the size in the constructor, `Game2D(320, 180)`, is the size of the game, and every number in
-`Draw` is counted in it. The moon is at (262, 38) at any size of the window, and the gold outline is `Bounds`, the
-rectangle of the whole game. The first lines only choose how large the window opens, 960 × 540, and let the player
-resize it.
+## The lines to remember
 
-On your computer, drag the window to a shape that is not 16:9: black bars fill what the game does not cover, and
-the gold outline shows where the game ends. Then try the other ways to fit the game:
+[!code-csharp[](scaling.cs#harbor)]
 
-```bash
-dotnet docs/examples/rendering/scaling/scaling.cs --graphics:scaling integerScale
-dotnet docs/examples/rendering/scaling/scaling.cs --graphics:scaling overscan
-dotnet docs/examples/rendering/scaling/scaling.cs --graphics:scaling stretch
+- **All the numbers are for 320 by 180**, the size of the game. The moon is at (262, 38) in a small window and on a large screen.
+- **`Bounds`** is the whole game as a rectangle, so the gold line goes around it.
+- **Khaos does the rest.** It makes the picture larger, and puts bars beside it when the window has another shape.
+
+## Try this
+
+- Drag the edges of the window, or go fullscreen.
+- Write `Game2D(640, 360)`, and see how much room the harbor leaves.
+- Put `"graphics": { "scaling": "stretch" }` in `appsettings.json`, then `"overscan"`.
+
+## The whole game
+
+Create a game with `dotnet new khaos -o Pond`. In its `Game.cs`, keep the first line, `namespace Pond;`, and put this below. Then give it a larger window, in
+`appsettings.json`.
+
+```json
+{
+  "window": {
+    "width": 960,
+    "height": 540,
+    "resizable": true
+  }
+}
 ```
 
-See [Scaling to any window](../../../guides/scaling.md) for what each one does.
+[!code-csharp[](scaling.cs#game)]
 
-[!code-csharp[](scaling.cs)]
+[Your game and its window](../../../guides/window.md) and [Fit every window](../../../guides/scaling.md) explain both sizes.

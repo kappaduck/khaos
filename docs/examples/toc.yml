@@ -1,13 +1,21 @@
 - name: Overview
   href: readme.md
-- name: Rendering
+- name: Draw
   items:
-    - name: The background
+    - name: Fill the background
       href: rendering/background/readme.md
-    - name: A sprite
+    - name: Draw shapes
+      href: rendering/shapes/readme.md
+    - name: Show an image
       href: rendering/sprite/readme.md
-    - name: Scaling
+    - name: Animate an image
+      href: rendering/animation/readme.md
+    - name: Follow with a camera
+      href: rendering/camera/readme.md
+    - name: Fit every window
       href: rendering/scaling/readme.md
+    - name: Blend colors with triangles
+      href: rendering/triangles/readme.md
 - name: Events
   items:
     - name: Keys

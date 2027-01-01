@@ -17,3 +17,8 @@ dotnet_diagnostic.CA1812.severity = none
 dotnet_diagnostic.CA1050.severity = none
 dotnet_diagnostic.CA1062.severity = none
 dotnet_diagnostic.CA1515.severity = none
+
+# CA5394: Do not use insecure randomness
+# Reason: a game uses Random to place things, and no secret depends on it
+# https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca5394
+dotnet_diagnostic.CA5394.severity = none

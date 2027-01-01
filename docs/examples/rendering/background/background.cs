@@ -4,19 +4,29 @@
 #:property Product="The background"
 
 return KhaosApplication.CreateBuilder(args)
-                       .Build<Sunset>()
+                       .Build<Game>()
                        .Run();
 
-internal sealed class Sunset() : Game2D(960, 540)
+// <game>
+public sealed class Game() : Game2D(960, 540)
 {
+    private Circle _sun;
+
+    // <day>
     protected override void Update(GameTime time)
     {
-        if (Keyboard.WasPressed(Scancode.Escape))
-            Exit();
+        // 0 in the night, 1 at noon
+        float light = (MathF.Sin((float)time.Total * MathF.Tau / 8f) + 1f) / 2f;
 
-        float amount = (float)(0.5 + (0.5 * Math.Sin(time.Total * Math.PI)));
-        Background = Color.Lerp(Color.Teal, Color.Crimson, amount);
+        Background = Color.Lerp(Color.MidnightBlue, Color.SkyBlue, light);
+        _sun = new Circle(new Point(480f, 500f - (light * 340f)), 60f);
     }
+    // </day>
 
-    protected override void Draw(Canvas canvas, Frame frame) => canvas.Fill(new Circle(Bounds.Center, 60f), Color.White);
+    protected override void Draw(Canvas canvas, Frame frame)
+    {
+        canvas.Fill(_sun, Color.Gold);
+        canvas.Fill(new Rect(0f, 400f, 960f, 140f), Color.DarkSlateBlue);
+    }
 }
+// </game>

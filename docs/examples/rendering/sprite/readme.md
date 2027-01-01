@@ -1,14 +1,27 @@
-# A sprite
+# Show an image
 
-An image loaded from the game's assets, drawn in the middle of the screen, rocking from side to side and changing
-color.
+Kosmos rocks from side to side, and gets a little golden.
 
-<iframe src="/examples/rendering/sprite/play/" title="A sprite, running in the browser" width="960" height="540" style="width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0;" allow="fullscreen; gamepad; autoplay"></iframe>
+<iframe src="/examples/rendering/sprite/play/" title="Show an image, running in the browser" width="960" height="540" style="width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0;" allow="fullscreen; gamepad; autoplay"></iframe>
 
-What to look at: the image is loaded once, in `Initialize`, with `Assets.Load` and the same path on every
-platform. `PixelArt` keeps its pixels sharp once it is drawn larger. The `Sprite` keeps it with a position, an origin
-in its middle so it turns around its center, and a scale of three. Every frame, `Update` only changes the rotation and
-the color, and `Draw` draws the sprite in one line.
-Khaos releases the image when the game exits. See [Images and sprites](../../../guides/sprites.md).
+## The lines to remember
 
-[!code-csharp[](sprite.cs)]
+[!code-csharp[](sprite.cs#load)]
+
+- **`Assets.Load`** reads the image once, in `Initialize`. `Assets.Kosmos` is the file `assets/kosmos.png`.
+- **`PixelArt`** keeps the pixels sharp when the image is drawn larger.
+- **`Origin`** is the point of the image that goes on its place, and that it turns around. The image is 96 by 96, so this is its middle.
+
+## Try this
+
+- Remove `image.PixelArt = true;`, and look at the edges.
+- Remove the `Origin`, and see what Kosmos turns around.
+- Put your own image in `assets`, and show it. Your editor already knows its name.
+
+## The whole game
+
+Create a game with `dotnet new khaos -o Pond`. In its `Game.cs`, keep the first line, `namespace Pond;`, and put this below.
+
+[!code-csharp[](sprite.cs#game)]
+
+[Show an image](../../../guides/sprites.md) goes further.
