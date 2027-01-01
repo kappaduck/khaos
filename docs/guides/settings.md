@@ -110,6 +110,7 @@ Khaos has its own, in the same file. Write only those that you want to change. U
 | `loop:pauseWhenMinimized` | [Stops when nobody is watching](game-loop.md#when-nobody-is-watching) | `true` |
 | `input:actions` | [The keys of each action](actions.md#let-the-player-change-a-key) | Those of your code |
 | `input:gamepads` | [The dead zone and the rumble](gamepads.md#change-it-for-every-gamepad) | 0.15, and full strength |
+| `engine:videoDriver`, `engine:native` | [Talks to the system](engine.md). You can forget them | `auto` |
 | `logging:logLevel:default` | [How much the game writes in the logs](logs.md#choose-what-you-see) | `Information` |
 
 In the file, `window:width` is `width` inside `window`.
@@ -169,7 +170,7 @@ The same setting can be in several places. The first one of this list wins.
 
 ### Set them in your code
 
-Some values belong to the game and not to a file. Set them in `Program.cs`, and the file can still change them.
+Some values belong to the game and not to a file. Set them in [`Program.cs`](startup.md#change-how-khaos-starts), and the file can still change them.
 
 ```csharp
 builder.ConfigureWindow(window => window.Resizable = true)
