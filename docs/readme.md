@@ -24,6 +24,7 @@ Some pages are outside the site.
 | :--- | :--- | :--- |
 | `readme.md`, at the root | A visitor of GitHub | What is it, and where do I start? |
 | `assets/nuget/readme.md` | Someone on NuGet | The same, shorter |
+| `native/packages/readme.md` | Someone who sees `KappaDuck.Khaos.Native` on NuGet | Do I need it, and what can it open? |
 | The readme of the template | Someone who has just created a game | How do I run it and share it? |
 | `changelog.md` | Someone who updates Khaos | What changed for my game? |
 | `contributing.md`, and the readme of each folder | Someone who works on Khaos | How do I work here? |
