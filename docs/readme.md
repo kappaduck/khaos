@@ -1,0 +1,69 @@
+# The docs
+
+This folder is the website, [khaos.kappaduck.com](https://khaos.kappaduck.com). This page is for whoever writes it, and is
+not on the site.
+
+## What goes where
+
+A page has one reader and answers one question. A fact is written once, and the other pages link to it.
+
+| Page | Its reader | Their question |
+| :--- | :--- | :--- |
+| The home page, `index.md` | Someone who discovers Khaos | Is it for me? |
+| The guides, `guides/` | Someone who makes a game | How do I do this? |
+| The examples, `examples/` | Someone who wants code to copy | What does it look like? |
+| The demos, `demo/` | A player, then someone curious | What can I make? |
+| The API, in the `///` comments of `src/` | Someone who types code | What does this do? |
+| The rules, `rules/` | Someone with an error | What happened, and how do I fix it? |
+| The performance, `performance/` | Someone who compares | How fast is it? |
+| The roadmap, `guides/roadmap.md` | Someone who waits for a feature | When does it come? |
+
+Some pages are outside the site.
+
+| Page | Its reader | Their question |
+| :--- | :--- | :--- |
+| `readme.md`, at the root | A visitor of GitHub | What is it, and where do I start? |
+| `assets/nuget/readme.md` | Someone on NuGet | The same, shorter |
+| The readme of the template | Someone who has just created a game | How do I run it and share it? |
+| `changelog.md` | Someone who updates Khaos | What changed for my game? |
+| `contributing.md`, and the readme of each folder | Someone who works on Khaos | How do I work here? |
+| `docs/design/` | Someone who works on Khaos | What did we decide, and why? |
+
+- Only the roadmap speaks of what comes next. Every other page says what exists.
+- The `///` comments and the readmes of NuGet and the template ship inside the packages. A mistake there stays until the
+  next version, so read them again before a release.
+
+## See the site
+
+```bash
+dotnet build src/Khaos/Khaos.csproj -c Release
+dotnet tool restore
+dotnet docfx docs/docfx.json --serve
+```
+
+Open `http://localhost:8080`. The games on the pages are empty there, since only the real site publishes them.
+
+A guide is a Markdown file in `guides/`, with a line in `guides/toc.yml`. The look of the site is in
+`templates/kappaduck/public/main.css`.
+
+## Add an example
+
+An example is one C# file that shows one thing.
+
+```text
+docs/examples/<topic>/<name>/
+├─ <name>.cs      the whole program
+├─ readme.md      its page, with the example that runs and what to look at
+└─ assets/        only when it needs some
+```
+
+```bash
+dotnet docs/examples/<topic>/<name>/<name>.cs                       # on your computer
+dotnet run --project docs/examples/Web -p:Example=<topic>/<name>    # in your browser
+```
+
+Copy the `readme.md` of another example, then add yours to `examples/toc.yml`. The page shows the `.cs` file itself, so the
+two never differ.
+
+An example with sound or input uses `play/?click` as the address of its frame. It then waits for a click, which the browser
+wants before it plays a sound or reads the keyboard.

@@ -190,20 +190,8 @@ dotnet package add KappaDuck.Khaos --prerelease
 
 ## Roadmap
 
-The first goal is a 2D game made with Khaos that runs on desktop and in the browser by March 31, 2027, ready for
-[Ludum Dare] in April 2027. Each milestone ends with a release on NuGet that runs on Windows, Linux and in the browser.
-
-| Version | Target          | What it brings                                                                                                                                                                                                                                           |
-| :-----: | :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0.1.0` | Late Dec. 2026  | The foundations: `Game2D` on SDL's main callbacks with a fixed step, events, window, hosting, the template, batched 2D renderer, shapes, textures, sprites, names for images checked by the compiler, letterbox, keyboard, mouse, gamepad, input actions |
-| `0.2.0` | Mid Jan. 2027   | A game from start to finish: audio with buses, text, names for sounds and fonts, async loading, scenes and transitions, a first debug overlay                                                                                                            |
-| `0.3.0` | Early Feb. 2027 | The 2D world: 2D camera, sprite sheets and animations, collisions, tilemaps, timers and tweens                                                                                                                                                           |
-| `0.4.0` | Late Feb. 2027  | Jam comfort: splash and loading screens, the full debug overlay, particles, simple UI, render targets                                                                                                                                                    |
-| `0.5.0` | Mar. 31, 2027   | The jam release: fixes only, then the engine freezes                                                                                                                                                                                                     |
-
-After the jam: `Game3D` on [SDL_GPU], .NET 12, 2D shader effects, Android, rebindable controls saved between
-launches, networking and more. 1.0.0 follows at the end of 2027 on .NET 12 alone, with a stable API until 2.0,
-complete 2D and a first `Game3D` on Windows, Linux and the browser. Dates and scope can move, the jam comes first.
+The first goal is a 2D game made with Khaos that runs on desktop and in the browser, ready for [Ludum Dare] in April
+2027. The [roadmap] says what each version brings, up to the jam and after it.
 
 ## Documentation
 
@@ -234,61 +222,10 @@ The `source` row tracks the main branch and every other row lists the native ver
 | :------: | :-----: | :------: | :-------: | :-----: | :-------: |
 | `source` | `1.2.3` | `3.4.22` | `3.4.10`  | `3.2.2` |  `3.2.6`  |
 
-## Development & Sandbox
+## Contributing
 
-You can build Khaos from source and experiment quickly using the included sandbox project.
-
-### Prerequisites
-
-- [.NET 11.0 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
-- For the browser: the `wasm-tools` workload (see [In the browser](#in-the-browser))
-
-### Setup
-
-#### **1. Clone the repository**
-
-```bash
-git clone https://github.com/KappaDuck/khaos.git
-cd khaos
-```
-
-On Windows, some test files have long paths: clone into a short folder (`C:\dev\khaos`), or turn on long paths in Git
-first with `git config --global core.longpaths true`.
-
-#### **2. Build and test**
-
-```bash
-dotnet build khaos.slnx
-dotnet test --solution tests.slnf
-```
-
-### Sandbox
-
-`sandbox/` is for experimenting without touching the main source. Its code is compiled by both apps, desktop and browser, which use `src/` by path the way a game uses the packages, so changes are reflected immediately.
-
-Your code (any `.cs` file in `sandbox/`, subfolders included) and your assets (`sandbox/assets/`) are ignored by git.
-If the folder holds no source at all, the first build drops a starter `Program.cs` in from `Program.cs.template`, so a
-fresh clone always compiles.
-
-```bash
-dotnet run --project sandbox/Desktop
-```
-
-or simply run it in your IDE.
-
-#### In the browser
-
-The browser app needs the `wasm-tools` workload, which links SDL into the .NET runtime as WebAssembly.
-
-```bash
-dotnet workload install wasm-tools
-dotnet run --project sandbox/Web
-```
-
-or simply run it in your IDE.
-
-`dotnet run` builds the app, starts a local server and prints its address (`App url: ...`): open it in your browser.
-The first build takes longer, since it relinks the .NET runtime with SDL.
+[Contributing](contributing.md) sets up a clone of the repository, with its tests and its sandbox, and says what a pull
+request needs.
 
 ## AI disclosure
 
@@ -331,7 +268,7 @@ Inspired by
 [SDL_mixer]: https://github.com/libsdl-org/SDL_mixer
 [SDL_ttf]: https://github.com/libsdl-org/SDL_ttf
 [SDL_Renderer]: https://wiki.libsdl.org/SDL3/CategoryRender
-[SDL_GPU]: https://wiki.libsdl.org/SDL3/CategoryGPU
 [Ludum Dare]: https://ludumdare.com/
+[roadmap]: https://khaos.kappaduck.com/guides/roadmap.html
 [khaos.kappaduck.com]: https://khaos.kappaduck.com
 [rules]: https://khaos.kappaduck.com/rules/readme.html

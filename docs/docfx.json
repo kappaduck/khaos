@@ -24,6 +24,7 @@
         ],
         "exclude": [
           "_site/**",
+          "readme.md",
           "api/**",
           "design/**",
           "explorations/**",
@@ -42,9 +43,7 @@
         "src": "../demo",
         "dest": "demo",
         "files": [
-          "readme.md",
-          "*/readme.md",
-          "toc.yml"
+          "*/readme.md"
         ]
       }
     ],

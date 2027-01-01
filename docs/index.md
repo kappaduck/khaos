@@ -89,7 +89,7 @@ dotnet run --project MyGame/MyGame.Desktop   # or MyGame.Web
     <h3><i class="bi bi-grid-3x3-gap"></i> Examples</h3>
     <p>One idea per example, running right on the page, with all of its code below it to read and copy.</p>
   </div></a>
-  <a class="quack-card" href="../demo/readme.md"><div class="quack-card-body">
+  <a class="quack-card" href="demo/index.md"><div class="quack-card-body">
     <h3><i class="bi bi-controller"></i> Demos</h3>
     <p>Complete games made with Khaos, from a brick breaker to a jam game, playable in your browser.</p>
   </div></a>
