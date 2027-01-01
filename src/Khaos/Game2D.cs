@@ -12,11 +12,11 @@ using KappaDuck.Khaos.Windowing;
 namespace KappaDuck.Khaos;
 
 /// <summary>
-/// The base class of a 2D game: Khaos opens its window, then calls its methods once per frame.
+/// The base class of a 2D game. Derive from it and write what your game does, and Khaos calls each method at the right
+/// time.
 /// </summary>
 /// <remarks>
-/// Its constructor gives the size of the game in units. The window opens at that size unless the window options say
-/// otherwise, and Khaos scales the game to the window.
+/// The size of a game is in units. Its window opens at that size, and Khaos scales the game when the window changes.
 /// </remarks>
 public abstract class Game2D
 {
@@ -25,11 +25,13 @@ public abstract class Game2D
     private InputDevices? _input;
 
     /// <summary>
-    /// Creates a game of this size, with the name of the game as the title of its window.
+    /// Creates a game of this size, with its own name as the title of the window.
     /// </summary>
     /// <param name="width">The width of the game, in units.</param>
     /// <param name="height">The height of the game, in units.</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> or <paramref name="height"/> is less than 1.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="width"/> or <paramref name="height"/> is less than 1.
+    /// </exception>
     protected Game2D(int width, int height)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
@@ -39,24 +41,27 @@ public abstract class Game2D
     }
 
     /// <summary>
-    /// Creates a game of this size, whose window has this title.
+    /// Creates a game of this size, with this title for the window.
     /// </summary>
-    /// <param name="title">The title of the window. The game keeps its own name, set by <c>Product</c> in its project file.</param>
+    /// <param name="title">The title of the window.</param>
     /// <param name="width">The width of the game, in units.</param>
     /// <param name="height">The height of the game, in units.</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> or <paramref name="height"/> is less than 1.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="width"/> or <paramref name="height"/> is less than 1.
+    /// </exception>
     protected Game2D(string title, int width, int height) : this(width, height)
         => _title = title;
 
     /// <summary>
-    /// Gets the input actions of the game, such as <c>Actions.Jump</c>, read from the keyboard, the mouse and every
-    /// gamepad. Use it from <see cref="Initialize"/> or later.
+    /// The actions of your game, such as <c>Actions.Jump</c>, from the keyboard, the mouse and every gamepad.
     /// </summary>
     /// <remarks>
-    /// The actions are the values of the enum marked <see cref="InputActionsAttribute"/>. For a game played together,
-    /// read each player's own with <see cref="Players"/>.
+    /// Declare them with <see cref="InputActionsAttribute"/>. When several people play together, read each one from
+    /// <see cref="Players"/>.
     /// </remarks>
-    /// <exception cref="InvalidOperationException">The actions are not ready yet: the game is still being created.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The game is still being created. Use it from <see cref="Initialize"/> on.
+    /// </exception>
     public InputActions Actions
     {
         get => field ?? throw NotReady();
@@ -64,10 +69,11 @@ public abstract class Game2D
     }
 
     /// <summary>
-    /// Gets the assets of the game, to load its files, such as <c>Assets.Load(Assets.Sprites.Duck)</c>. Use it from
-    /// <see cref="Initialize"/> or later.
+    /// The files of your game, to load with <c>Assets.Load(Assets.Sprites.Duck)</c>.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The assets are not ready yet: the game is still being created.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The game is still being created. Use it from <see cref="Initialize"/> on.
+    /// </exception>
     public AssetLibrary Assets
     {
         get => field ?? throw NotReady();
@@ -75,24 +81,24 @@ public abstract class Game2D
     }
 
     /// <summary>
-    /// Gets or sets the color behind everything your game draws. Khaos fills the game with it before each
-    /// <see cref="Draw"/>. The default is black.
+    /// The color behind everything your game draws. Black by default.
     /// </summary>
     /// <remarks>
-    /// The bars around the game keep the color of <see cref="GraphicsOptions.LetterboxColor"/>.
+    /// The bars around the game have their own color, <see cref="GraphicsOptions.LetterboxColor"/>.
     /// </remarks>
     public Color Background { get; protected set; } = Color.Black;
 
     /// <summary>
-    /// Gets the rectangle of the whole game, from (0, 0) to the size its constructor gives, in units. It stays the same
-    /// when the window changes size.
+    /// The whole game as a rectangle, from (0, 0) to its size. It stays the same when the window changes.
     /// </summary>
     public Rect Bounds => new(0f, 0f, Size.Width, Size.Height);
 
     /// <summary>
-    /// Gets the clock of the game, to slow it down or freeze it. Use it from <see cref="Initialize"/> or later.
+    /// The clock of the game, to slow it down or freeze it.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The clock is not ready yet: the game is still being created.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The game is still being created. Use it from <see cref="Initialize"/> on.
+    /// </exception>
     public GameClock Clock
     {
         get => field ?? throw NotReady();
@@ -100,10 +106,11 @@ public abstract class Game2D
     }
 
     /// <summary>
-    /// Gets the seats of the gamepads, to read their buttons and their sticks. Use it from <see cref="Initialize"/> or
-    /// later.
+    /// The gamepads, with their buttons, their sticks and their rumble.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The gamepads are not ready yet: the game is still being created.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The game is still being created. Use it from <see cref="Initialize"/> on.
+    /// </exception>
     public GamepadSeats Gamepads
     {
         get => field ?? throw NotReady();
@@ -111,9 +118,11 @@ public abstract class Game2D
     }
 
     /// <summary>
-    /// Gets the keyboard of the player, to read its keys. Use it from <see cref="Initialize"/> or later.
+    /// The keyboard, to know which keys are down.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The keyboard is not ready yet: the game is still being created.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The game is still being created. Use it from <see cref="Initialize"/> on.
+    /// </exception>
     public Keyboard Keyboard
     {
         get => field ?? throw NotReady();
@@ -121,9 +130,11 @@ public abstract class Game2D
     }
 
     /// <summary>
-    /// Gets the mouse of the player, to read its position and its buttons. Use it from <see cref="Initialize"/> or later.
+    /// The mouse, with its position, its buttons and its wheel.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The mouse is not ready yet: the game is still being created.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The game is still being created. Use it from <see cref="Initialize"/> on.
+    /// </exception>
     public Mouse Mouse
     {
         get => field ?? throw NotReady();
@@ -131,16 +142,20 @@ public abstract class Game2D
     }
 
     /// <summary>
-    /// Gets the input of each player of a game played together, one per seat of gamepad, whether someone plays or not. Use
-    /// it from <see cref="Initialize"/> or later.
+    /// Each player, with their own actions and gamepad, for a game that several people play together. A place without a
+    /// player is in the list too.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The players are not ready yet: the game is still being created.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The game is still being created. Use it from <see cref="Initialize"/> on.
+    /// </exception>
     public ReadOnlySpan<PlayerInput> Players => _input is null ? throw NotReady() : _input.Players;
 
     /// <summary>
-    /// Gets the window the game runs in. Use it from <see cref="Initialize"/> or later.
+    /// The window of the game.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The window is not open yet: the game is still being created.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The game is still being created. Use it from <see cref="Initialize"/> on.
+    /// </exception>
     public Window Window
     {
         get => field ?? throw NotReady();
@@ -152,7 +167,7 @@ public abstract class Game2D
     internal SizeI Size { get; }
 
     /// <summary>
-    /// Closes the game once the current frame ends.
+    /// Closes the game at the end of the frame.
     /// </summary>
     public void Exit() => ExitRequested = true;
 
@@ -182,59 +197,59 @@ public abstract class Game2D
     internal void Reset() => ExitRequested = false;
 
     /// <summary>
-    /// Draws the frame. Khaos calls it once per frame, last, and shows what you drew when it returns.
+    /// Draws the picture. It runs once per frame, last.
     /// </summary>
-    /// <param name="canvas">The canvas to draw the frame on.</param>
-    /// <param name="frame">The frame, with its time and how far it is between two fixed steps.</param>
+    /// <param name="canvas">What to draw on.</param>
+    /// <param name="frame">The time of the frame, and how far it is between two fixed steps.</param>
     protected internal abstract void Draw(Canvas canvas, Frame frame);
 
     /// <summary>
-    /// Moves the game forward by one fixed step. Khaos calls it at a steady rate, 60 times per second by default, so
-    /// zero, one or several times per frame.
+    /// Moves the game forward by one step. It runs 60 times per second by default, on every computer.
     /// </summary>
-    /// <param name="time">The fixed clock, whose <see cref="GameTime.Delta"/> never changes.</param>
+    /// <param name="time">The time of the step. Its <see cref="GameTime.Delta"/> is always the same.</param>
     protected internal virtual void FixedUpdate(GameTime time)
     {
     }
 
     /// <summary>
-    /// Prepares the game. Khaos calls it once, after the window opens and before the first frame.
+    /// Prepares the game, such as loading its images. It runs once, before the first frame.
     /// </summary>
     protected internal virtual void Initialize()
     {
     }
 
     /// <summary>
-    /// Reacts to something that happened, such as a key pressed. Khaos calls it once per event, before the frame
-    /// draws.
+    /// Reacts to something that just happened, such as a key that goes down. It runs once for each event.
     /// </summary>
-    /// <param name="e">The event. Match it with a <see langword="switch"/> or <see langword="is"/>.</param>
+    /// <param name="e">
+    /// What happened. Use a <see langword="switch"/> or <see langword="is"/> to know which event it is.
+    /// </param>
     protected internal virtual void OnEvent(Event e)
     {
     }
 
     /// <summary>
-    /// Reacts to the player asking to close the game, after <see cref="OnEvent"/> receives <see cref="QuitRequested"/>.
-    /// By default it calls <see cref="Exit"/>.
+    /// Decides what to do when the player asks to close the game. By default, it calls <see cref="Exit"/>.
     /// </summary>
     /// <remarks>
-    /// Override it to ask the player first, such as "Save before quitting?", and call <see cref="Exit"/> once they
-    /// confirm.
+    /// Override it to ask first, such as "Save before quitting?", then call <see cref="Exit"/> when the player agrees.
     /// </remarks>
     protected internal virtual void OnQuitRequested() => Exit();
 
     /// <summary>
-    /// Ends the game. Khaos calls it once, after the last frame and before the window closes, when
-    /// <see cref="Initialize"/> has run.
+    /// Ends the game, such as saving the settings of the player. It runs once, while the window is still open.
     /// </summary>
     protected internal virtual void Shutdown()
     {
     }
 
     /// <summary>
-    /// Updates what follows the frames, such as an animation. Khaos calls it once per frame, after the fixed steps.
+    /// Updates what only changes the look of the game, such as an animation. It runs once per frame, after the fixed
+    /// steps.
     /// </summary>
-    /// <param name="time">The frame clock, with the time since the last frame.</param>
+    /// <param name="time">
+    /// The time of the frame. Its <see cref="GameTime.Delta"/> is the time since the last one.
+    /// </param>
     protected internal virtual void Update(GameTime time)
     {
     }

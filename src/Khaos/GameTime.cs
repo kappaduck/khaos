@@ -4,7 +4,7 @@
 namespace KappaDuck.Khaos;
 
 /// <summary>
-/// Represents where a clock of the game stands.
+/// The time that <see cref="Game2D.FixedUpdate"/> and <see cref="Game2D.Update"/> receive.
 /// </summary>
 public readonly record struct GameTime
 {
@@ -28,22 +28,22 @@ public readonly record struct GameTime
     }
 
     /// <summary>
-    /// Gets the time since the previous tick, in seconds.
+    /// The time since the last step or the last frame, in seconds. Multiply a speed by it to know how far to move.
     /// </summary>
     public float Delta { get; init; }
 
     /// <summary>
-    /// Gets the same tick in real time, which does not slow down or freeze.
+    /// The same moment in real time, for what keeps going while <see cref="GameClock"/> slows the game down or freezes it.
     /// </summary>
     public GameTime Real => _fromLoop ? new GameTime(_realDelta, _realTotal, Tick) : this;
 
     /// <summary>
-    /// Gets how many times this clock has ticked, this tick included.
+    /// The number of the step or of the frame. The first one is 1.
     /// </summary>
     public long Tick { get; init; }
 
     /// <summary>
-    /// Gets the time this clock has counted since the game started, in seconds.
+    /// The time counted since the game started, in seconds.
     /// </summary>
     public double Total { get; init; }
 

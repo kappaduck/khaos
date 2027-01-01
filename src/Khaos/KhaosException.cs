@@ -4,30 +4,29 @@
 namespace KappaDuck.Khaos;
 
 /// <summary>
-/// The base of the exceptions Khaos defines, such as <see cref="PlatformException"/>.
+/// The base of the exceptions of Khaos, such as <see cref="PlatformException"/>. Catch it to catch all of them.
 /// </summary>
 public closed class KhaosException : Exception
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="KhaosException"/> class.
+    /// Creates an exception with a default message.
     /// </summary>
     protected KhaosException()
     {
     }
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="KhaosException"/> class with a message that describes the error.
+    /// Creates an exception with this message.
     /// </summary>
-    /// <param name="message">The message that describes the error.</param>
+    /// <param name="message">What went wrong.</param>
     protected KhaosException(string? message) : base(message)
     {
     }
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="KhaosException"/> class with a message that describes the error
-    /// and the exception that caused it.
+    /// Creates an exception with this message, caused by another one.
     /// </summary>
-    /// <param name="message">The message that describes the error.</param>
+    /// <param name="message">What went wrong.</param>
     /// <param name="innerException">The exception that caused this one, or <see langword="null"/>.</param>
     protected KhaosException(string? message, Exception? innerException) : base(message, innerException)
     {
