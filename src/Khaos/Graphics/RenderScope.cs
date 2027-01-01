@@ -4,11 +4,11 @@
 namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
-/// Keeps a transform or a camera pushed on the canvas until it is disposed, which a <see langword="using"/> does.
+/// Ends a <see cref="Canvas.Push(Mathematics.Transform)"/> or a <see cref="Canvas.Push(Camera2D)"/> at the end of its
+/// <see langword="using"/>.
 /// </summary>
 /// <remarks>
-/// <see cref="Canvas.Push(Mathematics.Transform)"/> and <see cref="Canvas.Push(Camera2D)"/> give it. It cannot be kept
-/// in a field or across an <see langword="await"/>, so a push never outlives the <c>Draw</c> that made it.
+/// It cannot go in a field, nor cross an <see langword="await"/>.
 /// </remarks>
 public readonly ref struct RenderScope
 {
@@ -22,8 +22,8 @@ public readonly ref struct RenderScope
     }
 
     /// <summary>
-    /// Gives the canvas back what it had before the push.
+    /// Ends the push. A <see langword="using"/> calls it for you.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The scope is disposed twice, or before a scope pushed inside it.</exception>
+    /// <exception cref="InvalidOperationException">The push has already ended, or another one inside of it is still open.</exception>
     public void Dispose() => _canvas?.Pop(_depth);
 }

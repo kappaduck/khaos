@@ -4,16 +4,16 @@
 namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
-/// Something your game keeps and draws, such as a shape or a class of your own made of several shapes.
+/// Something that your game can draw, such as a sprite, a shape or a class of your own.
 /// </summary>
 /// <remarks>
-/// Implement it on a class. Draw it with <see cref="Canvas.Draw(IDrawable)"/>.
+/// Write it on a class of your game, then draw it with <see cref="Canvas.Draw(IDrawable)"/>.
 /// </remarks>
 public interface IDrawable
 {
     /// <summary>
-    /// Draws the object on the canvas.
+    /// Draws it.
     /// </summary>
-    /// <param name="canvas">The canvas your <c>Draw</c> method received.</param>
+    /// <param name="canvas">What to draw on.</param>
     void Draw(Canvas canvas);
 }

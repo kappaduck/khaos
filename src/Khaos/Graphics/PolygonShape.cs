@@ -8,11 +8,10 @@ using System.Numerics;
 namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
-/// A shape of any number of corners your game keeps and draws, such as a triangle, an arrow or a star, with a fill color and
-/// an optional outline.
+/// A shape with as many corners as you want, such as a triangle, an arrow or a star.
 /// </summary>
 /// <remarks>
-/// Its <see cref="Transformable.Position"/> is where the (0, 0) of its points goes.
+/// Its <see cref="Transformable.Position"/> is where the point (0, 0) of its corners goes.
 /// </remarks>
 public sealed class PolygonShape : Shape
 {
@@ -29,33 +28,33 @@ public sealed class PolygonShape : Shape
     private float _thickness;
 
     /// <summary>
-    /// Creates a polygon from its corners, in the order they go around it.
+    /// Creates a shape from its corners, one after the other around it.
     /// </summary>
-    /// <param name="points">The corners of the polygon, in units. Fewer than three draw nothing.</param>
+    /// <param name="points">The corners, in units. There are at least three, or nothing is drawn.</param>
     public PolygonShape(params ReadOnlySpan<Point> points) => Points = points;
 
     /// <summary>
-    /// Creates a polygon whose sides are all the same, around (0, 0), with a corner at the top.
+    /// Creates a shape whose sides are all the same, with a corner at the top.
     /// </summary>
     /// <param name="radius">How far each corner is from the center, in units.</param>
-    /// <param name="sides">How many sides it has, at least 3.</param>
+    /// <param name="sides">How many sides there are, 3 or more.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="sides"/> is less than 3.</exception>
     public PolygonShape(float radius, int sides) => Points = CornersAround(radius, sides);
 
     /// <summary>
-    /// Creates a polygon whose sides are all the same, at the given position, with a corner at the top.
+    /// Creates a shape whose sides are all the same, with a corner at the top, at this place.
     /// </summary>
     /// <param name="position">Where the center goes, in units.</param>
     /// <param name="radius">How far each corner is from the center, in units.</param>
-    /// <param name="sides">How many sides it has, at least 3.</param>
+    /// <param name="sides">How many sides there are, 3 or more.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="sides"/> is less than 3.</exception>
     public PolygonShape(Point position, float radius, int sides) : this(radius, sides) => Position = position;
 
     /// <summary>
-    /// Gets or sets the corners of the polygon, in units, in the order they go around it. The outline is drawn inside them.
+    /// The corners of the shape, in units, one after the other around it. The outline is inside of them.
     /// </summary>
     /// <remarks>
-    /// The polygon keeps a copy. It can have hollows, but its sides do not cross.
+    /// The sides can go in and out, as in a star, but they must not cross.
     /// </remarks>
     public ReadOnlySpan<Point> Points
     {

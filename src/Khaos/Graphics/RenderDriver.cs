@@ -4,12 +4,12 @@
 namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
-/// The graphics API the game draws with.
+/// What the game draws with.
 /// </summary>
 public enum RenderDriver
 {
     /// <summary>
-    /// Khaos picks the best one the computer supports. The default.
+    /// The best one for the computer. The default.
     /// </summary>
     Auto = 0,
 
@@ -24,12 +24,12 @@ public enum RenderDriver
     Direct3D12 = 2,
 
     /// <summary>
-    /// OpenGL, on the desktop.
+    /// OpenGL, on Windows and Linux.
     /// </summary>
     OpenGL = 3,
 
     /// <summary>
-    /// OpenGL ES 2, the one browsers use.
+    /// OpenGL ES 2, which browsers use.
     /// </summary>
     OpenGLES2 = 4,
 
@@ -39,12 +39,12 @@ public enum RenderDriver
     Vulkan = 5,
 
     /// <summary>
-    /// The modern graphics API of the platform, such as Direct3D 12 or Vulkan.
+    /// The most modern one of the system, such as Direct3D 12 or Vulkan.
     /// </summary>
     Gpu = 6,
 
     /// <summary>
-    /// The processor alone, without the graphics card. Slow, but it works everywhere.
+    /// No graphics card at all. It is slow, but it works everywhere.
     /// </summary>
     Software = 7
 }

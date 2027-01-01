@@ -7,16 +7,16 @@ using System.Numerics;
 namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
-/// The base of the objects that have a place on the screen: a position, a rotation and a scale.
+/// Something with a place on the screen, such as a sprite or a shape. It can move, turn and change size.
 /// </summary>
 /// <remarks>
-/// Derive a class of your game from it to give it the same place as a sprite, such as a group drawn as one.
+/// Derive a class of your game from it to move several things as one, such as a tank with its turret.
 /// </remarks>
 public abstract class Transformable
 {
     /// <summary>
-    /// Gets or sets the point of the object that sits on <see cref="Position"/>, and that it turns and scales around.
-    /// It is counted from the object's own corner or center, in units. (0, 0) by default.
+    /// The point of the object that goes on <see cref="Position"/>, and that it turns and grows around. (0, 0) by
+    /// default.
     /// </summary>
     public Point Origin
     {
@@ -25,7 +25,7 @@ public abstract class Transformable
     }
 
     /// <summary>
-    /// Gets or sets where the object is on the screen, in units. (0, 0) by default.
+    /// Where the object is, in units. (0, 0) by default.
     /// </summary>
     public Point Position
     {
@@ -34,7 +34,7 @@ public abstract class Transformable
     }
 
     /// <summary>
-    /// Gets or sets how much the object is turned around its <see cref="Origin"/>, clockwise on the screen.
+    /// How much the object is turned around its <see cref="Origin"/>, clockwise.
     /// </summary>
     public Angle Rotation
     {
@@ -43,7 +43,7 @@ public abstract class Transformable
     }
 
     /// <summary>
-    /// Gets or sets how much the object is stretched on each axis. (1, 1) by default, its real size.
+    /// How large the object is. At (2, 2) it is twice as large, and a negative number flips it. (1, 1) by default.
     /// </summary>
     public Vector2 Scale
     {
@@ -52,8 +52,8 @@ public abstract class Transformable
     } = Vector2.One;
 
     /// <summary>
-    /// Gets the transform from the object's own coordinates to the screen, made of its <see cref="Origin"/>,
-    /// <see cref="Scale"/>, <see cref="Rotation"/> and <see cref="Position"/>.
+    /// The transform made of its <see cref="Origin"/>, its <see cref="Scale"/>, its <see cref="Rotation"/> and its
+    /// <see cref="Position"/>.
     /// </summary>
     public Transform Transform => Transform.Create(Position, Rotation, Scale, Origin);
 

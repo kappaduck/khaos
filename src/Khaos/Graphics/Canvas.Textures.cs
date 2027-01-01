@@ -12,13 +12,13 @@ public sealed partial class Canvas
     private static readonly Rect _wholeImage = new(0f, 0f, 1f, 1f);
 
     /// <summary>
-    /// Draws an image at its real size, where one pixel of the image covers one logical unit.
+    /// Draws an image at its real size, with one pixel for each unit.
     /// </summary>
     /// <param name="texture">The image to draw.</param>
-    /// <param name="position">Where the top-left corner of the image goes, in units. The top-left corner of the game by default.</param>
+    /// <param name="position">Where the top-left corner of the image goes, in units. (0, 0) by default.</param>
     /// <exception cref="ArgumentNullException"><paramref name="texture"/> is <see langword="null"/>.</exception>
-    /// <exception cref="InvalidOperationException">The game has exited, and the texture is gone.</exception>
-    /// <exception cref="PlatformException">The graphics driver could not draw the image.</exception>
+    /// <exception cref="InvalidOperationException">The game has exited.</exception>
+    /// <exception cref="PlatformException">The graphics card could not draw it.</exception>
     public void Draw(Texture texture, Point position = default)
     {
         ArgumentNullException.ThrowIfNull(texture);
@@ -26,13 +26,13 @@ public sealed partial class Canvas
     }
 
     /// <summary>
-    /// Draws an image stretched over a rectangle.
+    /// Draws an image stretched to a rectangle.
     /// </summary>
     /// <param name="texture">The image to draw.</param>
-    /// <param name="destination">The rectangle the image fills, in units.</param>
+    /// <param name="destination">The rectangle that the image fills, in units.</param>
     /// <exception cref="ArgumentNullException"><paramref name="texture"/> is <see langword="null"/>.</exception>
-    /// <exception cref="InvalidOperationException">The game has exited, and the texture is gone.</exception>
-    /// <exception cref="PlatformException">The graphics driver could not draw the image.</exception>
+    /// <exception cref="InvalidOperationException">The game has exited.</exception>
+    /// <exception cref="PlatformException">The graphics card could not draw it.</exception>
     public void Draw(Texture texture, Rect destination)
     {
         ArgumentNullException.ThrowIfNull(texture);
@@ -40,14 +40,14 @@ public sealed partial class Canvas
     }
 
     /// <summary>
-    /// Draws a part of an image stretched over a rectangle, such as one frame of a sprite sheet.
+    /// Draws a part of an image stretched to a rectangle, such as one picture of a sprite sheet.
     /// </summary>
     /// <param name="texture">The image to draw.</param>
-    /// <param name="region">The part of the image to draw, in pixels of the image.</param>
-    /// <param name="destination">The rectangle that part fills, in units.</param>
+    /// <param name="region">The part of the image, in pixels of the image.</param>
+    /// <param name="destination">The rectangle that this part fills, in units.</param>
     /// <exception cref="ArgumentNullException"><paramref name="texture"/> is <see langword="null"/>.</exception>
-    /// <exception cref="InvalidOperationException">The game has exited, and the texture is gone.</exception>
-    /// <exception cref="PlatformException">The graphics driver could not draw the image.</exception>
+    /// <exception cref="InvalidOperationException">The game has exited.</exception>
+    /// <exception cref="PlatformException">The graphics card could not draw it.</exception>
     public void Draw(Texture texture, RectI region, Rect destination)
     {
         ArgumentNullException.ThrowIfNull(texture);
@@ -59,18 +59,18 @@ public sealed partial class Canvas
     }
 
     /// <summary>
-    /// Draws triangles that show an image, three vertices for each one.
+    /// Draws triangles that show an image.
     /// </summary>
     /// <remarks>
-    /// Each vertex takes a place in the image with its <see cref="Vertex.TextureCoordinates"/>, and its color multiplies
-    /// the image there.
+    /// Each corner says where it is in the image with <see cref="Vertex.TextureCoordinates"/>, and its color tints the
+    /// image there.
     /// </remarks>
-    /// <param name="texture">The image the triangles show.</param>
-    /// <param name="vertices">The corners of the triangles, three by three, in any order around each one.</param>
+    /// <param name="texture">The image to show.</param>
+    /// <param name="vertices">The corners, three for each triangle.</param>
     /// <exception cref="ArgumentNullException"><paramref name="texture"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">The number of vertices is not a multiple of three.</exception>
-    /// <exception cref="InvalidOperationException">The game has exited, and the texture is gone.</exception>
-    /// <exception cref="PlatformException">The graphics driver could not draw the triangles.</exception>
+    /// <exception cref="ArgumentException">A triangle does not have its three corners.</exception>
+    /// <exception cref="InvalidOperationException">The game has exited.</exception>
+    /// <exception cref="PlatformException">The graphics card could not draw it.</exception>
     public void DrawTriangles(Texture texture, params ReadOnlySpan<Vertex> vertices)
     {
         ArgumentNullException.ThrowIfNull(texture);

@@ -17,22 +17,22 @@ public sealed partial class Canvas
     private Transform[] _pushed = new Transform[8];
 
     /// <summary>
-    /// Gets the transform applied to everything drawn now, made of the pushes still open.
-    /// It is <see cref="Transform.Identity"/> outside of any push.
+    /// The transform of everything drawn now, made of each <see cref="Push(Mathematics.Transform)"/> that is still
+    /// open.
     /// </summary>
     public Transform Transform => _depth == 0 ? Transform.Identity : _pushed[_depth - 1];
 
     internal float PixelsPerUnit => _depth == 0 ? _renderer.PixelsPerUnit : _renderer.PixelsPerUnit * LargestStretch(_pushed[_depth - 1].Matrix);
 
     /// <summary>
-    /// Moves, turns and scales everything drawn next by a transform, until the scope it returns is disposed.
+    /// Moves, turns and scales everything drawn next, until the end of the <see langword="using"/>.
     /// </summary>
     /// <remarks>
-    /// Write it in a <see langword="using"/>. A push inside another one combines with it, so a group moves the
-    /// groups inside it.
+    /// Write it in a <see langword="using"/>, such as <c>using (canvas.Push(transform))</c>. A push inside of another
+    /// one adds to it, such as the turret of a tank.
     /// </remarks>
-    /// <param name="transform">The transform of the group, applied after the transform of each thing drawn inside it.</param>
-    /// <returns>The scope that gives the previous transform back when it is disposed.</returns>
+    /// <param name="transform">How to move, turn and scale what comes next.</param>
+    /// <returns>What ends the push, at the end of the <see langword="using"/>.</returns>
     public RenderScope Push(Transform transform)
     {
         GameThread.ThrowIfNotCurrent();
@@ -47,14 +47,14 @@ public sealed partial class Canvas
     }
 
     /// <summary>
-    /// Draws everything next through a camera, in its viewport, until the scope it returns is disposed.
+    /// Shows everything drawn next through a camera, until the end of the <see langword="using"/>.
     /// </summary>
     /// <remarks>
-    /// Write it in a <see langword="using"/>, outside of any other push. What is drawn after the scope fills the whole
-    /// game again.
+    /// Write it in a <see langword="using"/>, and never inside of another push. What you draw after it does not move
+    /// with the camera, such as a score.
     /// </remarks>
-    /// <param name="camera">The camera to draw through.</param>
-    /// <returns>The scope that gives the whole game back when it is disposed.</returns>
+    /// <param name="camera">The camera to look through.</param>
+    /// <returns>What ends the push, at the end of the <see langword="using"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="camera"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">Another push is still open.</exception>
     public RenderScope Push(Camera2D camera)

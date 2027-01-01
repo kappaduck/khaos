@@ -7,11 +7,11 @@ using KappaDuck.Khaos.Mathematics;
 namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
-/// The base of the shapes your game keeps and draws, <see cref="RectangleShape"/>, <see cref="CircleShape"/> and
+/// A shape that your game keeps and draws, a <see cref="RectangleShape"/>, a <see cref="CircleShape"/> or a
 /// <see cref="PolygonShape"/>.
 /// </summary>
 /// <remarks>
-/// A shape has a fill color, or an image, and an optional outline, drawn inside it.
+/// It has a color or an image inside, and an outline when you want one.
 /// </remarks>
 public abstract class Shape : Transformable, IDrawable
 {
@@ -27,7 +27,7 @@ public abstract class Shape : Transformable, IDrawable
     }
 
     /// <summary>
-    /// Gets or sets the color inside the shape. White by default.
+    /// The color inside of the shape. White by default.
     /// </summary>
     public Color FillColor
     {
@@ -36,7 +36,7 @@ public abstract class Shape : Transformable, IDrawable
     } = Color.White;
 
     /// <summary>
-    /// Gets or sets the color of the outline. Black by default.
+    /// The color of the outline. Black by default.
     /// </summary>
     public Color OutlineColor
     {
@@ -45,7 +45,7 @@ public abstract class Shape : Transformable, IDrawable
     } = Color.Black;
 
     /// <summary>
-    /// Gets or sets how thick the outline is, in units. 0 by default, which draws no outline.
+    /// How thick the outline is, in units. 0 by default, which draws none.
     /// </summary>
     public float OutlineThickness
     {
@@ -54,8 +54,7 @@ public abstract class Shape : Transformable, IDrawable
     }
 
     /// <summary>
-    /// Gets or sets the part of <see cref="Texture"/> the shape shows, in pixels of the image. <see langword="null"/> by
-    /// default, which shows the whole image.
+    /// The part of the <see cref="Texture"/> to show, in pixels of the image. The whole image by default.
     /// </summary>
     public RectI? Region
     {
@@ -71,11 +70,10 @@ public abstract class Shape : Transformable, IDrawable
     }
 
     /// <summary>
-    /// Gets or sets the image inside the shape, stretched to its width and its height. <see langword="null"/> by default,
-    /// which leaves the fill color alone.
+    /// The image inside of the shape, stretched to its size. None by default.
     /// </summary>
     /// <remarks>
-    /// The image is multiplied by <see cref="FillColor"/>, so white leaves it as it is. The outline goes over it.
+    /// <see cref="FillColor"/> tints the image, and white leaves it as it is. The outline goes over it.
     /// </remarks>
     public Texture? Texture
     {
@@ -95,12 +93,12 @@ public abstract class Shape : Transformable, IDrawable
     private protected float Outline => OutlineThickness > 0f ? OutlineThickness : 0f;
 
     /// <summary>
-    /// Draws the shape on the canvas.
+    /// Draws the shape.
     /// </summary>
-    /// <param name="canvas">The canvas your <c>Draw</c> method received.</param>
+    /// <param name="canvas">What to draw on.</param>
     /// <exception cref="ArgumentNullException"><paramref name="canvas"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The game has exited.</exception>
-    /// <exception cref="PlatformException">The graphics driver could not draw the shape.</exception>
+    /// <exception cref="PlatformException">The graphics card could not draw it.</exception>
     public void Draw(Canvas canvas)
     {
         ArgumentNullException.ThrowIfNull(canvas);

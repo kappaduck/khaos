@@ -9,10 +9,10 @@ using KappaDuck.Khaos.Mathematics;
 namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
-/// An image held by the graphics card, ready to be drawn.
+/// An image, ready to be drawn.
 /// </summary>
 /// <remarks>
-/// Load one with <see cref="AssetLibrary.Load{T}"/>. Khaos releases it when the game exits.
+/// Load it with <see cref="AssetLibrary.Load{T}"/>. Khaos frees it when the game exits.
 /// </remarks>
 public sealed class Texture
 {
@@ -41,11 +41,11 @@ public sealed class Texture
     }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the image is drawn as pixel art, with sharp pixels at any size.
+    /// Whether the image keeps its pixels sharp when it is drawn larger, for pixel art.
     /// <see cref="GraphicsOptions.PixelArt"/> by default.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The game has exited and the texture is gone.</exception>
-    /// <exception cref="PlatformException">The graphics driver refused the change.</exception>
+    /// <exception cref="InvalidOperationException">The game has exited.</exception>
+    /// <exception cref="PlatformException">The graphics card refused the change.</exception>
     public bool PixelArt
     {
         get;
@@ -60,7 +60,7 @@ public sealed class Texture
     }
 
     /// <summary>
-    /// Gets the size of the image, in pixels. Drawn at its real size, one pixel covers one logical unit.
+    /// The size of the image, in pixels. At its real size, each pixel takes one unit.
     /// </summary>
     public SizeI Size { get; private set; }
 
@@ -76,9 +76,9 @@ public sealed class Texture
     internal int Version { get; private set; }
 
     /// <summary>
-    /// Describes the texture for the debugger and the logs, such as <c>Texture ship.png 64 × 64</c>.
+    /// Describes the image for the logs, such as <c>Texture ship.png 64 × 64</c>.
     /// </summary>
-    /// <returns>The name of its file and its size, or whether it is gone.</returns>
+    /// <returns>The name of the file and the size, or that the image is gone.</returns>
     public override string ToString()
     {
         string file = Path.GetFileName(_file);
