@@ -8,7 +8,7 @@ using System.Numerics;
 namespace KappaDuck.Khaos.Assets;
 
 /// <summary>
-/// The name of a file of the game, and what the file gives once <see cref="AssetLibrary.Load{T}"/> loads it.
+/// The name of a file, such as <c>Assets.Sprites.Duck</c>, to load with <see cref="AssetLibrary.Load{T}"/>.
 /// </summary>
 /// <typeparam name="T">What the file gives, such as a <see cref="Texture"/> for an image.</typeparam>
 public readonly struct Asset<T> : IEqualityOperators<Asset<T>, Asset<T>, bool>, IEquatable<Asset<T>> where T : class
@@ -26,8 +26,8 @@ public readonly struct Asset<T> : IEqualityOperators<Asset<T>, Asset<T>, bool>, 
     }
 
     /// <summary>
-    /// Gets the path of the file from the folder of the game, such as <c>assets/sprites/duck.png</c>. Empty for an asset
-    /// that names no file.
+    /// The path of the file from the folder of the game, such as <c>assets/sprites/duck.png</c>. Empty when there is no
+    /// file.
     /// </summary>
     public string Path => field ?? string.Empty;
 
@@ -52,8 +52,8 @@ public readonly struct Asset<T> : IEqualityOperators<Asset<T>, Asset<T>, bool>, 
     public override int GetHashCode() => Path.GetHashCode(StringComparison.Ordinal);
 
     /// <summary>
-    /// Returns the path of the file.
+    /// Gives the path of the file.
     /// </summary>
-    /// <returns>The path of the file, as <see cref="Path"/>.</returns>
+    /// <returns>The path.</returns>
     public override string ToString() => Path;
 }

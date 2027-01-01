@@ -7,10 +7,17 @@ using System.Text.Json.Serialization.Metadata;
 namespace KappaDuck.Khaos.Assets;
 
 /// <summary>
-/// The base of a loader that reads JSON files into a type of your game.
+/// Reads JSON files into a type of your game, such as a level.
 /// </summary>
-/// <typeparam name="T">The type a file gives, such as a level.</typeparam>
-/// <param name="type">How to read the type, from a <c>JsonSerializerContext</c> of your game, such as <c>GameJson.Default.Level</c>.</param>
+/// <remarks>
+/// Derive a class from it, and mark it with <see cref="AssetLoaderAttribute"/>.
+/// </remarks>
+/// <typeparam name="T">What a file gives.</typeparam>
+/// <param name="type">
+/// How to read the type, such as <c>GameJson.Default.Level</c>, from a
+/// <see href="https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/source-generation">JsonSerializerContext</see>
+/// of your game.
+/// </param>
 public abstract class JsonAssetLoader<T>(JsonTypeInfo<T> type) : IAssetLoader<T> where T : class
 {
     /// <inheritdoc/>

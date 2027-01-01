@@ -12,11 +12,10 @@ using System.Runtime.ExceptionServices;
 namespace KappaDuck.Khaos.Assets;
 
 /// <summary>
-/// Loads the files of your game, and keeps what each one gives so it is loaded only once.
+/// Loads the files of your game, such as its images.
 /// </summary>
 /// <remarks>
-/// Use it from <c>Initialize</c> or later, through <see cref="Game2D.Assets"/> or by asking for it in a constructor.
-/// Khaos releases everything it loaded when the game exits.
+/// Use it with <see cref="Game2D.Assets"/>. Khaos frees everything it loaded when the game exits.
 /// </remarks>
 public sealed partial class AssetLibrary
 {
@@ -36,18 +35,14 @@ public sealed partial class AssetLibrary
     }
 
     /// <summary>
-    /// Loads a file of the game, or returns what is already loaded from it.
+    /// Loads a file of your game. Loading it again gives the same object.
     /// </summary>
-    /// <typeparam name="T">What the file gives.</typeparam>
+    /// <typeparam name="T">What the file gives, such as a <see cref="Texture"/> for an image.</typeparam>
     /// <param name="asset">The name of the file, such as <c>Assets.Sprites.Duck</c>.</param>
-    /// <returns>What the file gives, shared by everything that loads the same file.</returns>
-    /// <exception cref="ArgumentException">
-    /// <paramref name="asset"/> names no file, or its path is a full path or goes out of the folder of the game.
-    /// </exception>
-    /// <exception cref="InvalidOperationException">The game has not reached <c>Initialize</c> yet, or it has exited.</exception>
-    /// <exception cref="AssetLoadException">
-    /// The file is missing, its upper and lower case differ from the path on Windows, or Khaos cannot read it.
-    /// </exception>
+    /// <returns>What the file gives.</returns>
+    /// <exception cref="ArgumentException"><paramref name="asset"/> has no path, or a path that is not inside of the folder of the game.</exception>
+    /// <exception cref="InvalidOperationException">The game is not running. Load the file from <c>Initialize</c> until the game exits.</exception>
+    /// <exception cref="AssetLoadException">The file is missing or cannot be read, or its path does not have the same upper and lower case.</exception>
     /// <exception cref="PlatformException">The graphics card could not hold the image.</exception>
     public T Load<T>(Asset<T> asset) where T : class
     {

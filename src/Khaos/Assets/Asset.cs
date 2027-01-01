@@ -7,17 +7,23 @@ using KappaDuck.Khaos.Mathematics;
 namespace KappaDuck.Khaos.Assets;
 
 /// <summary>
-/// Names a file of the game by its path, to load it with <see cref="AssetLibrary.Load{T}"/>.
+/// Names a file by its path, to load it with <see cref="AssetLibrary.Load{T}"/>.
 /// </summary>
+/// <remarks>
+/// It is for a file that the game finds while it runs. Otherwise, use its name, such as <c>Assets.Sprites.Duck</c>, so
+/// that a missing file is an error of the build.
+/// </remarks>
 public static class Asset
 {
     /// <summary>
     /// Names a file that a loader of your game reads.
     /// </summary>
     /// <typeparam name="T">What the file gives.</typeparam>
-    /// <typeparam name="TLoader">The loader that reads it.</typeparam>
-    /// <param name="path">The path of the file from the folder of the game, such as <c>assets/levels/harbor.pond</c>.</param>
-    /// <returns>The name of the file.</returns>
+    /// <typeparam name="TLoader">The loader that reads the file.</typeparam>
+    /// <param name="path">
+    /// The path from the folder of the game, such as <c>assets/levels/harbor.pond</c>. Upper and lower case count.
+    /// </param>
+    /// <returns>What to give to <see cref="AssetLibrary.Load{T}"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="path"/> is empty or only spaces.</exception>
     public static Asset<T> Custom<T, TLoader>(string path) where T : class where TLoader : class, IAssetLoader<T>, new()
@@ -27,13 +33,12 @@ public static class Asset
     }
 
     /// <summary>
-    /// Names an image. Nothing is read until your game loads it.
+    /// Names an image.
     /// </summary>
     /// <param name="path">
-    /// The path of the image from the folder of the game, such as <c>assets/sprites/duck.png</c>. Write it with the
-    /// same upper and lower case as the file.
+    /// The path from the folder of the game, such as <c>assets/sprites/duck.png</c>. Upper and lower case count.
     /// </param>
-    /// <returns>The name of the image.</returns>
+    /// <returns>What to give to <see cref="AssetLibrary.Load{T}"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="path"/> is empty or only spaces.</exception>
     public static Asset<Texture> Image(string path)
@@ -43,12 +48,12 @@ public static class Asset
     }
 
     /// <summary>
-    /// Names an image that is not drawn yet. While its file is missing, loading it gives a magenta checker.
+    /// Names an image that is not drawn yet. The game shows a magenta checker until the file is there.
     /// </summary>
-    /// <param name="path">The path the image will have, from the folder of the game.</param>
+    /// <param name="path">The path that the image will have, from the folder of the game.</param>
     /// <param name="width">The width of the checker, in pixels.</param>
     /// <param name="height">The height of the checker, in pixels.</param>
-    /// <returns>The name of the image.</returns>
+    /// <returns>What to give to <see cref="AssetLibrary.Load{T}"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="path"/> is empty or only spaces.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> or <paramref name="height"/> is less than 1.</exception>
@@ -62,10 +67,12 @@ public static class Asset
     }
 
     /// <summary>
-    /// Names a text file, such as a level or a story. Loading it gives its whole text.
+    /// Names a text file, such as a level or a story. Loading it gives the whole text.
     /// </summary>
-    /// <param name="path">The path of the file from the folder of the game, such as <c>assets/levels/harbor.txt</c>.</param>
-    /// <returns>The name of the file.</returns>
+    /// <param name="path">
+    /// The path from the folder of the game, such as <c>assets/levels/harbor.txt</c>. Upper and lower case count.
+    /// </param>
+    /// <returns>What to give to <see cref="AssetLibrary.Load{T}"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="path"/> is empty or only spaces.</exception>
     public static Asset<string> Text(string path) => Custom<string, TextAssetLoader>(path);
