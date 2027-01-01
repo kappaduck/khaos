@@ -19,6 +19,7 @@ export default {
     openIconLinksInNewTab()
     joinTypeSuffixes()
     searchFromPage()
+    replaceMissingGames()
   }
 }
 
@@ -71,6 +72,17 @@ function openIconLinksInNewTab() {
 
   mark()
   new MutationObserver(mark).observe(navbar, { childList: true, subtree: true })
+}
+
+function replaceMissingGames() {
+  for (const frame of document.querySelectorAll('article iframe[src*="/play/"]')) {
+    fetch(frame.src, { method: 'HEAD' })
+      .then(response => {
+        if (response.status === 404)
+          frame.src = '/play/coming-soon.html'
+      })
+      .catch(() => { })
+  }
 }
 
 function searchFromPage() {

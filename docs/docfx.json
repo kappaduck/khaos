@@ -51,7 +51,8 @@
     "resource": [
       {
         "files": [
-          "images/**"
+          "images/**",
+          "play/**"
         ]
       },
       {
