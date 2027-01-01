@@ -119,6 +119,9 @@ Your code is the same, with a few things to know.
 | The logs are in the tools of the browser | Press <kbd>F12</kbd>, and open **Console** |
 | A game can read another website only when that one [allows it](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) | Try your online scores in the browser early |
 
+You do not have to remember what a browser cannot do. When you call something that does not work there, such as `Thread.Start`, your editor warns you with
+[CA1416](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1416).
+
 > [!WARNING]
 > Never put a password or a secret key in a browser game. The player downloads all of it, and .NET code
 > [cannot be protected](https://learn.microsoft.com/aspnet/core/blazor/security/webassembly/) from someone who wants to read it.
@@ -192,6 +195,8 @@ if (OperatingSystem.IsBrowser())
 
 The player can erase it at any time. Some websites also block it, and the two `catch` keep your game alive there, without a best score. The docs of .NET say
 [what else you can call](https://learn.microsoft.com/aspnet/core/client-side/dotnet-interop/).
+
+When your game also runs on a computer, [give each place its own best score](startup.md#keep-the-best-score-everywhere), without an `if`.
 
 ### Start the game when you want
 
