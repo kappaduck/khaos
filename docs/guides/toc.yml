@@ -56,6 +56,8 @@
       href: logs.md
     - name: Keep your game smooth
       href: smooth.md
+    - name: Bend an image, light the night
+      href: triangles.md
 - name: The project
   items:
     - name: Roadmap

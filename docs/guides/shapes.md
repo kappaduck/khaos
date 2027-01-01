@@ -338,6 +338,8 @@ protected override void Draw(Canvas canvas, Frame frame)
 
 The image is 64 pixels wide, and the corners on the right are at 320, so you see it 5 times. 960 units for 320 pixels also makes it 3 times larger.
 
+Triangles can also [bend an image and light the night](triangles.md).
+
 > [!IMPORTANT]
 > Draw the image with a width and a height of 16, 32, 64, 128 or 256 pixels. With another size, the browser stretches its edge instead of
 > repeating it.
