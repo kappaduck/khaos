@@ -46,6 +46,12 @@
       href: publishing.md
     - name: Your game on a web page
       href: browser.md
+    - name: Make a game in a weekend
+      href: game-jam.md
+- name: Go further
+  items:
+    - name: Settings
+      href: settings.md
 - name: The project
   items:
     - name: Roadmap
