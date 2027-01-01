@@ -5,3 +5,15 @@
 # not see
 # https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1812
 dotnet_diagnostic.CA1812.severity = none
+
+# CA1050: Declare types in namespaces
+# CA1062: Validate arguments of public methods
+# CA1515: Consider making public types internal
+# Reason: the class of an example is pasted as it is in the Game.cs of a new game. There, it is public, since Program.cs
+# is in another project, and the file already has its namespace
+# https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1050
+# https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1062
+# https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1515
+dotnet_diagnostic.CA1050.severity = none
+dotnet_diagnostic.CA1062.severity = none
+dotnet_diagnostic.CA1515.severity = none
