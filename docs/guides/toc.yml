@@ -1,3 +1,15 @@
+- name: Start
+  items:
+    - name: What is Khaos?
+      href: introduction.md
+    - name: Install
+      href: installation.md
+    - name: Your first game
+      href: getting-started.md
+    - name: What is in the project
+      href: project-structure.md
+    - name: Coming from another engine
+      href: coming-from.md
 - name: The project
   items:
     - name: Roadmap
