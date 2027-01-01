@@ -1,5 +1,4 @@
 {{!Licensed to the .NET Foundation under one or more agreements. The .NET Foundation licenses this file to you under the MIT license.}}
-{{!The modern template's _master.tmpl (docfx 2.81.0), with two changes: the title reads "Khaos | <page>" instead of "<page> | Khaos", and only "Khaos" on a page whose metadata sets _appTitleOnly (the home page); and an apple-touch-icon link next to the favicon. Copy it again from the new version when docfx is updated.}}
 {{!include(/^public/.*/)}}
 {{!include(favicon.ico)}}
 {{!include(logo.svg)}}
@@ -7,6 +6,10 @@
 <html {{#_lang}}lang="{{_lang}}"{{/_lang}}>
   <head>
     <meta charset="utf-8">
+    {{#_fromRoot}}
+      <base href="/">
+      <meta name="robots" content="noindex">
+    {{/_fromRoot}}
     {{#redirect_url}}
       <meta http-equiv="refresh" content="0;URL='{{redirect_url}}'">
     {{/redirect_url}}
@@ -20,10 +23,10 @@
       <link rel="apple-touch-icon" href="{{_rel}}images/logo/apple-touch-icon.png">
       <link rel="stylesheet" href="{{_rel}}public/docfx.min.css">
       <link rel="stylesheet" href="{{_rel}}public/main.css">
-      <meta name="docfx:navrel" content="{{_navRel}}">
-      <meta name="docfx:tocrel" content="{{_tocRel}}">
+      <meta name="docfx:navrel" content="{{#_fromRoot}}/{{/_fromRoot}}{{_navRel}}">
+      <meta name="docfx:tocrel" content="{{#_fromRoot}}/{{/_fromRoot}}{{_tocRel}}">
       {{#_noindex}}<meta name="searchOption" content="noindex">{{/_noindex}}
-      {{#_enableSearch}}<meta name="docfx:rel" content="{{_rel}}">{{/_enableSearch}}
+      {{#_enableSearch}}<meta name="docfx:rel" content="{{#_fromRoot}}/{{/_fromRoot}}{{_rel}}">{{/_enableSearch}}
       {{#_disableNewTab}}<meta name="docfx:disablenewtab" content="true">{{/_disableNewTab}}
       {{#_disableTocFilter}}<meta name="docfx:disabletocfilter" content="true">{{/_disableTocFilter}}
       {{#docurl}}<meta name="docfx:docurl" content="{{docurl}}">{{/docurl}}
@@ -66,8 +69,7 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="{{_appLogoUrl}}{{^_appLogoUrl}}{{_rel}}index.html{{/_appLogoUrl}}">
-            <img id="logo" class="svg" src="{{_rel}}{{{_appLogoPath}}}{{^_appLogoPath}}logo.svg{{/_appLogoPath}}" alt="{{_appName}}" >
-            {{_appName}}
+            <img id="logo" class="svg" src="{{_rel}}{{{_appLogoPath}}}{{^_appLogoPath}}logo.svg{{/_appLogoPath}}" alt="{{_appName}}">
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
