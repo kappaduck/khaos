@@ -44,6 +44,8 @@
       href: gamepads.md
     - name: One name for every key
       href: actions.md
+    - name: When your game grows
+      href: growing.md
 - name: Share your game
   items:
     - name: Publish your game
@@ -56,12 +58,18 @@
   items:
     - name: Settings
       href: settings.md
+    - name: What starts your game
+      href: startup.md
     - name: Logs
       href: logs.md
     - name: Keep your game smooth
       href: smooth.md
     - name: Bend an image, light the night
       href: triangles.md
+- name: Advanced
+  items:
+    - name: Talk to the system
+      href: engine.md
 - name: Help
   items:
     - name: When something goes wrong
