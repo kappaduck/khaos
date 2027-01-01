@@ -6,12 +6,11 @@ using KappaDuck.Khaos.Input.Actions;
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>
-/// What drives an input action: a key, a button of the mouse or of a gamepad, an axis or a stick of a gamepad, or a few
-/// keys or buttons read together as a direction.
+/// What drives an action, such as a key, a button or a stick.
 /// </summary>
 /// <remarks>
-/// A key, a button, an axis and a stick turn into a binding by themselves. Use <see cref="Keys(Scancode, Scancode)"/>
-/// and <see cref="Buttons(GamepadButton, GamepadButton)"/> for a direction made of keys or buttons.
+/// A single one becomes a binding by itself. Use <see cref="Keys(Scancode, Scancode)"/> and
+/// <see cref="Buttons(GamepadButton, GamepadButton)"/> to put several of them together.
 /// </remarks>
 public readonly record struct InputBinding
 {
@@ -68,9 +67,9 @@ public readonly record struct InputBinding
     public static implicit operator InputBinding(MouseButton button) => new(InputBindingKind.MouseButton, (int)button);
 
     /// <summary>
-    /// Turns a notch of the wheel of the mouse into a binding.
+    /// Turns a notch of the wheel into a binding.
     /// </summary>
-    /// <param name="wheel">The way the wheel turns.</param>
+    /// <param name="wheel">The way that the wheel turns.</param>
     public static implicit operator InputBinding(MouseWheel wheel) => new(InputBindingKind.MouseWheel, (int)wheel);
 
     /// <summary>
@@ -80,9 +79,9 @@ public readonly record struct InputBinding
     public static implicit operator InputBinding(GamepadButton button) => new(InputBindingKind.GamepadButton, (int)button);
 
     /// <summary>
-    /// Turns an axis of a gamepad, a stick direction or a trigger, into a binding.
+    /// Turns a trigger, or one direction of a stick, into a binding.
     /// </summary>
-    /// <param name="axis">The axis of the gamepad.</param>
+    /// <param name="axis">The trigger, or the direction of the stick.</param>
     public static implicit operator InputBinding(GamepadAxis axis) => new(InputBindingKind.GamepadAxis, (int)axis);
 
     /// <summary>
@@ -92,53 +91,55 @@ public readonly record struct InputBinding
     public static implicit operator InputBinding(GamepadStick stick) => new(InputBindingKind.GamepadStick, (int)stick);
 
     /// <summary>
-    /// Makes a binding from two buttons of a gamepad, for an axis: the first one pushes it to -1, the second one to 1.
+    /// Puts two buttons of a gamepad together, for an action that goes from -1 to 1.
     /// </summary>
-    /// <param name="negative">The button that pushes the axis to -1, such as <see cref="GamepadButton.DPadLeft"/>.</param>
-    /// <param name="positive">The button that pushes the axis to 1, such as <see cref="GamepadButton.DPadRight"/>.</param>
+    /// <param name="negative">The button that goes to -1.</param>
+    /// <param name="positive">The button that goes to 1.</param>
     /// <returns>The binding of the two buttons.</returns>
     public static InputBinding Buttons(GamepadButton negative, GamepadButton positive)
         => new(InputBindingKind.TwoButtons, (int)negative, (int)positive);
 
     /// <summary>
-    /// Makes a binding from four buttons of a gamepad, for a stick, such as the directional pad.
+    /// Puts four buttons of a gamepad together, for an action that is a direction.
     /// </summary>
-    /// <param name="left">The button that points left.</param>
-    /// <param name="right">The button that points right.</param>
-    /// <param name="up">The button that points up.</param>
-    /// <param name="down">The button that points down.</param>
+    /// <param name="left">The button that goes left.</param>
+    /// <param name="right">The button that goes right.</param>
+    /// <param name="up">The button that goes up.</param>
+    /// <param name="down">The button that goes down.</param>
     /// <returns>The binding of the four buttons.</returns>
     public static InputBinding Buttons(GamepadButton left, GamepadButton right, GamepadButton up, GamepadButton down)
         => new(InputBindingKind.FourButtons, (int)left, (int)right, (int)up, (int)down);
 
     /// <summary>
-    /// Makes a binding from two keys, for an axis: the first one pushes it to -1, the second one to 1.
+    /// Puts two keys together, for an action that goes from -1 to 1.
     /// </summary>
-    /// <param name="negative">The key that pushes the axis to -1, such as <see cref="Scancode.A"/>.</param>
-    /// <param name="positive">The key that pushes the axis to 1, such as <see cref="Scancode.D"/>.</param>
+    /// <param name="negative">The key that goes to -1.</param>
+    /// <param name="positive">The key that goes to 1.</param>
     /// <returns>The binding of the two keys.</returns>
     public static InputBinding Keys(Scancode negative, Scancode positive)
         => new(InputBindingKind.TwoKeys, (int)negative, (int)positive);
 
     /// <summary>
-    /// Makes a binding from four keys, for a stick, such as W, A, S and D.
+    /// Puts four keys together, for an action that is a direction, such as W, A, S and D.
     /// </summary>
-    /// <param name="left">The key that points left.</param>
-    /// <param name="right">The key that points right.</param>
-    /// <param name="up">The key that points up.</param>
-    /// <param name="down">The key that points down.</param>
+    /// <param name="left">The key that goes left.</param>
+    /// <param name="right">The key that goes right.</param>
+    /// <param name="up">The key that goes up.</param>
+    /// <param name="down">The key that goes down.</param>
     /// <returns>The binding of the four keys.</returns>
     public static InputBinding Keys(Scancode left, Scancode right, Scancode up, Scancode down)
         => new(InputBindingKind.FourKeys, (int)left, (int)right, (int)up, (int)down);
 
     /// <summary>
-    /// Reads a binding spelled as the settings spell it, such as <c>Key.Space</c>, <c>Mouse.Left</c>, <c>Wheel.Up</c>,
-    /// <c>Gamepad.South</c>, <c>Axis.RightTrigger</c>, <c>Stick.Left</c>, or two or four keys or gamepad buttons
-    /// separated by spaces. Upper and lower case do not matter.
+    /// Reads a binding from a text, such as <c>Key.Space</c> or <c>Gamepad.South</c>, as the settings write it.
     /// </summary>
-    /// <param name="text">The binding to read.</param>
-    /// <param name="binding">The binding, when the text holds one.</param>
-    /// <returns><see langword="true"/> when the text is a binding.</returns>
+    /// <remarks>
+    /// It also reads <c>Mouse.Left</c>, <c>Wheel.Up</c>, <c>Axis.RightTrigger</c>, <c>Stick.Left</c>, and two or four
+    /// keys or buttons with a space between them. Upper and lower case do not count.
+    /// </remarks>
+    /// <param name="text">The text to read.</param>
+    /// <param name="binding">The binding, when the text is one.</param>
+    /// <returns>True when the text is a binding.</returns>
     public static bool TryParse(ReadOnlySpan<char> text, out InputBinding binding)
     {
         binding = default;
@@ -179,10 +180,9 @@ public readonly record struct InputBinding
     }
 
     /// <summary>
-    /// Writes the binding the way the settings spell it, such as <c>Key.Space</c>, <c>Gamepad.South</c> or
-    /// <c>Key.A Key.D Key.W Key.S</c>.
+    /// Writes the binding as the settings do, such as <c>Key.Space</c>, or <c>Key.A Key.D</c> for two keys.
     /// </summary>
-    /// <returns>The binding, as the settings spell it.</returns>
+    /// <returns>The text of the binding.</returns>
     public override string ToString()
     {
         return Kind switch

@@ -6,63 +6,62 @@ using System.Diagnostics;
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>
-/// Makes a value of the <see cref="InputActionsAttribute"/> enum an action that is held or not, such as jump, with the
-/// keys and buttons it starts with.
+/// Makes an action that is down or up, such as a jump.
 /// </summary>
 /// <remarks>
-/// Add it more than once to give the action more bindings.
+/// Put it on a value of the enum marked <see cref="InputActionsAttribute"/>, several times for more keys and buttons.
 /// </remarks>
 [AttributeUsage(AttributeTargets.Field, AllowMultiple = true, Inherited = false)]
 [Conditional("KHAOS_INPUT_ACTIONS_METADATA")]
 public sealed class ButtonAttribute : Attribute
 {
     /// <summary>
-    /// Makes a button with no binding yet, for the settings or <see cref="InputButton.Rebind"/> to give one.
+    /// Creates a button without a key yet, for the settings or <see cref="InputButton.Rebind"/> to give one.
     /// </summary>
     public ButtonAttribute()
     {
     }
 
     /// <summary>
-    /// Makes a button driven by a key.
+    /// Creates a button from a key.
     /// </summary>
     /// <param name="key">The key.</param>
     public ButtonAttribute(Scancode key) => _ = key;
 
     /// <summary>
-    /// Makes a button driven by a button of the mouse.
+    /// Creates a button from a button of the mouse.
     /// </summary>
     /// <param name="button">The button of the mouse.</param>
     public ButtonAttribute(MouseButton button) => _ = button;
 
     /// <summary>
-    /// Makes a button driven by the wheel of the mouse, one press for each notch.
+    /// Creates a button from the wheel of the mouse, with one press for each notch.
     /// </summary>
-    /// <param name="wheel">The way the wheel turns.</param>
+    /// <param name="wheel">The way that the wheel turns.</param>
     public ButtonAttribute(MouseWheel wheel) => _ = wheel;
 
     /// <summary>
-    /// Makes a button driven by a button of a gamepad.
+    /// Creates a button from a button of a gamepad.
     /// </summary>
     /// <param name="button">The button of the gamepad.</param>
     public ButtonAttribute(GamepadButton button) => _ = button;
 
     /// <summary>
-    /// Makes a button driven by a key and by a button of a gamepad.
+    /// Creates a button from a key and a button of a gamepad.
     /// </summary>
     /// <param name="key">The key.</param>
     /// <param name="button">The button of the gamepad.</param>
     public ButtonAttribute(Scancode key, GamepadButton button) => _ = (key, button);
 
     /// <summary>
-    /// Makes a button driven by either of two keys.
+    /// Creates a button from two keys. Either one works.
     /// </summary>
     /// <param name="first">The first key.</param>
     /// <param name="second">The second key.</param>
     public ButtonAttribute(Scancode first, Scancode second) => _ = (first, second);
 
     /// <summary>
-    /// Makes a button driven by either of two keys and by a button of a gamepad.
+    /// Creates a button from two keys and a button of a gamepad. Any of them works.
     /// </summary>
     /// <param name="first">The first key.</param>
     /// <param name="second">The second key.</param>
@@ -70,7 +69,7 @@ public sealed class ButtonAttribute : Attribute
     public ButtonAttribute(Scancode first, Scancode second, GamepadButton button) => _ = (first, second, button);
 
     /// <summary>
-    /// Makes a button driven by a button of the mouse and by a button of a gamepad.
+    /// Creates a button from a button of the mouse and a button of a gamepad.
     /// </summary>
     /// <param name="mouse">The button of the mouse.</param>
     /// <param name="button">The button of the gamepad.</param>

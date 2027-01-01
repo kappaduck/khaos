@@ -6,11 +6,11 @@ using KappaDuck.Khaos.Input.Actions;
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>
-/// What one player holds in a game played together, the gamepad of a seat and the input actions read from it.
+/// One player of a game that several people play together, with their actions and their gamepad.
 /// </summary>
 /// <remarks>
-/// Player 0 also has the keyboard and the mouse, until another one takes them with <see cref="TakeKeyboard"/>. It lasts for
-/// the whole game, so a class of the game can keep it.
+/// Player 0 also has the keyboard and the mouse, until <see cref="TakeKeyboard"/> gives them to another one. A player
+/// is there for the whole game, so you can keep it.
 /// </remarks>
 public sealed class PlayerInput
 {
@@ -25,31 +25,30 @@ public sealed class PlayerInput
     }
 
     /// <summary>
-    /// Gets the input actions of this player, read from the gamepad of its seat, and from the keyboard and the mouse when it
-    /// has them.
+    /// The actions of this player, such as <c>Players[0].Actions.Jump</c>.
     /// </summary>
     public InputActions Actions { get; }
 
     /// <summary>
-    /// Gets a value indicating whether this player has something to play with, the keyboard or a connected gamepad.
+    /// Whether this player has something to play with, a gamepad or the keyboard.
     /// </summary>
     public bool Connected => _table.KeyboardSeat == Seat || Gamepad.Connected;
 
     /// <summary>
-    /// Gets the gamepad in the seat of this player, the same as <c>Gamepads[Seat]</c>.
+    /// The gamepad of this player.
     /// </summary>
     public Gamepad Gamepad { get; }
 
     /// <summary>
-    /// Gets the seat of the player, from 0, which is also its number: player 0 sits in seat 0.
+    /// The number of the player, from 0. It is also the seat of their gamepad.
     /// </summary>
     public int Seat => Gamepad.Seat;
 
     /// <summary>
-    /// Gives the keyboard and the mouse to this player. The one who had them keeps the gamepad of its seat.
+    /// Gives the keyboard and the mouse to this player, and takes them from the one who had them.
     /// </summary>
     /// <remarks>
-    /// <c>Players[1].TakeKeyboard()</c> lets two people play with one keyboard and one gamepad.
+    /// With <c>Players[1].TakeKeyboard()</c>, two people can play with one keyboard and one gamepad.
     /// </remarks>
     public void TakeKeyboard() => _table.GiveKeyboardTo(Seat);
 }
