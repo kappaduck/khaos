@@ -21,7 +21,7 @@ moved, and link to the home of a fact rather than writing it twice.
 - Build every sample from the public API as it is (see "Start from what Khaos already offers" in `CLAUDE.md`).
 - Plain sentences without colons ("To move a maximized window, use `Restore` first"), unless the colon introduces a
   code block or a list.
-- Follow the style of the guides already in `docs/guides/`.
+- Follow `docs/identity.md`, which says who reads, how Khaos speaks, and what a good sentence looks like.
 
 ## Readmes
 

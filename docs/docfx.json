@@ -25,6 +25,7 @@
         "exclude": [
           "_site/**",
           "readme.md",
+          "identity.md",
           "api/**",
           "design/**",
           "explorations/**",
