@@ -4,19 +4,22 @@
 namespace KappaDuck.Khaos.Assets;
 
 /// <summary>
-/// Reads the files of a kind that your game knows, such as its levels. Mark the class with
-/// <see cref="AssetLoaderAttribute"/> to say which files.
+/// Reads a kind of file that Khaos does not know, such as the levels of your game.
 /// </summary>
 /// <remarks>
-/// Khaos makes one loader and uses it for every file, so it keeps nothing from one file to the next.
+/// Write it on a class marked <see cref="AssetLoaderAttribute"/>. Khaos uses the same loader for all of the files, so
+/// keep nothing from one to the next.
 /// </remarks>
 /// <typeparam name="T">What a file gives.</typeparam>
 public interface IAssetLoader<T> where T : class
 {
     /// <summary>
-    /// Reads a file. An exception stops the load, and the game receives it inside an <see cref="AssetLoadException"/>.
+    /// Reads a file.
     /// </summary>
-    /// <param name="file">The content of the file. Khaos closes it.</param>
+    /// <remarks>
+    /// When it throws, the game receives an <see cref="AssetLoadException"/> with the path of the file.
+    /// </remarks>
+    /// <param name="file">What is in the file. Khaos closes it for you.</param>
     /// <returns>What the file gives.</returns>
     T Load(Stream file);
 }

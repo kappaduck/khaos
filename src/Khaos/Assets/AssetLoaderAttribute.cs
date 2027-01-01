@@ -6,20 +6,19 @@ using System.Diagnostics;
 namespace KappaDuck.Khaos.Assets;
 
 /// <summary>
-/// Gives the files with an extension to an <see cref="IAssetLoader{T}"/> of your game, so a class marked
-/// <see cref="AssetFolderAttribute"/> names them.
+/// Says which files an <see cref="IAssetLoader{T}"/> of your game reads, by the end of their name.
 /// </summary>
 /// <remarks>
-/// The longest extension wins, so a loader of <c>.height.png</c> leaves the other images to Khaos. Add it more than once
-/// for a loader that reads several extensions.
+/// Put it several times for several kinds of files. The longest one wins, so <c>.height.png</c> leaves the other images
+/// to Khaos.
 /// </remarks>
-/// <param name="extension">The extension with its dot, such as <c>.pond</c> or <c>.level.json</c>.</param>
+/// <param name="extension">The end of the name, with its dot, such as <c>.pond</c> or <c>.level.json</c>.</param>
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = true, Inherited = false)]
 [Conditional("KHAOS_ASSETS_METADATA")]
 public sealed class AssetLoaderAttribute(string extension) : Attribute
 {
     /// <summary>
-    /// Gets the extension with its dot.
+    /// The end of the name of the files, with its dot.
     /// </summary>
     public string Extension { get; } = extension;
 }
