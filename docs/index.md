@@ -95,4 +95,4 @@ dotnet new khaos -o Pond
 </div>
 
 Khaos is young. It has no sound and no text yet, and names can change until 1.0. The [roadmap](guides/roadmap.md) says what comes
-next.
+next, and [About Khaos](guides/about.md) who makes it, and why a duck.

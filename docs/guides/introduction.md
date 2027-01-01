@@ -64,3 +64,4 @@ Another engine fits better when you want to make a 3D game, sell an app on a pho
   The first ones are enough to follow [your first game](getting-started.md).
 - **You know another engine, or .NET.** [Coming from another engine](coming-from.md) puts the words you know next to those of Khaos.
 - **You want to see it first.** The [examples](../examples/readme.md) run in your browser, with their code below.
+- **You wonder who makes it, and why there is a duck.** [About Khaos](about.md) tells you.

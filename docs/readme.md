@@ -17,6 +17,7 @@ A page has one reader and answers one question. A fact is written once, and the 
 | The rules, `rules/` | Someone with an error | What happened, and how do I fix it? |
 | The performance, `performance/` | Someone who compares | How fast is it? |
 | The roadmap, `guides/roadmap.md` | Someone who waits for a feature | When does it come? |
+| About, `guides/about.md` | Someone curious | Who makes it, and can I sell my game? |
 
 Some pages are outside the site.
 

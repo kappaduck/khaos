@@ -78,3 +78,5 @@
   items:
     - name: Roadmap
       href: roadmap.md
+    - name: About Khaos
+      href: about.md
