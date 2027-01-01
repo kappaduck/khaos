@@ -6,41 +6,41 @@ using KappaDuck.Khaos.Input.Gamepads;
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>
-/// Whether the game reads gamepads, the dead zone of their sticks, the strength of their rumble, and extra mappings.
+/// How the game reads the gamepads.
 /// </summary>
 public sealed class GamepadOptions
 {
     /// <summary>
-    /// Gets or sets how far a stick must move from its center before it counts, from 0 to 0.95. 0.15 by default.
+    /// How far a stick must move before it counts, from 0 to 0.95. 0.15 by default.
     /// </summary>
     /// <remarks>
-    /// In the settings, the key is <c>input:gamepads:deadZone</c>. A game can change it for one gamepad while it runs,
-    /// with <see cref="Gamepad.DeadZone"/>.
+    /// In the settings, it is <c>input:gamepads:deadZone</c>. While the game runs, <see cref="Gamepad.DeadZone"/>
+    /// changes it for one gamepad.
     /// </remarks>
     public float DeadZone { get; set; } = RadialDeadZone.Default;
 
     /// <summary>
-    /// Gets or sets whether the game reads gamepads. <see langword="true"/> by default.
+    /// Whether the game reads gamepads. True by default.
     /// </summary>
     /// <remarks>
-    /// In the settings, the key is <c>input:gamepads:enabled</c>.
+    /// In the settings, it is <c>input:gamepads:enabled</c>.
     /// </remarks>
     public bool Enabled { get; set; } = true;
 
     /// <summary>
-    /// Gets or sets the path of a file of gamepad mappings, for gamepads Khaos does not know. None by default.
+    /// The path of a file that describes gamepads that Khaos does not know. None by default.
     /// </summary>
     /// <remarks>
-    /// In the settings, the key is <c>input:gamepads:mappingsPath</c>. A relative path starts from the folder of the game.
+    /// In the settings, it is <c>input:gamepads:mappingsPath</c>. The path starts from the folder of the game.
     /// </remarks>
     public string? MappingsPath { get; set; }
 
     /// <summary>
-    /// Gets or sets how strong every rumble is, from 0, which is none, to 1, the default.
+    /// How strong the gamepads shake, from 0, which is not at all, to 1, the default.
     /// </summary>
     /// <remarks>
-    /// In the settings, the key is <c>input:gamepads:rumbleStrength</c>. A game can change it for one gamepad while it runs,
-    /// with <see cref="Gamepad.RumbleStrength"/>.
+    /// In the settings, it is <c>input:gamepads:rumbleStrength</c>. While the game runs,
+    /// <see cref="Gamepad.RumbleStrength"/> changes it for one gamepad.
     /// </remarks>
     public float RumbleStrength { get; set; } = 1f;
 }

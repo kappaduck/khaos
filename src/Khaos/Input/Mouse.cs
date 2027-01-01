@@ -10,11 +10,11 @@ using System.Numerics;
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>
-/// The mouse of the player: where it is, which buttons are held, and what moved or was clicked since the last frame.
+/// The mouse, with its place, its buttons and its wheel.
 /// </summary>
 /// <remarks>
-/// Read it from <see cref="Game2D.FixedUpdate"/>, <see cref="Game2D.Update"/> or <see cref="Game2D.Draw"/>. Positions
-/// are in the size of the game, whatever the size of the window.
+/// Read it in <see cref="Game2D.FixedUpdate"/>, <see cref="Game2D.Update"/> or <see cref="Game2D.Draw"/>. Places are in
+/// units of the game, whatever the size of the window.
 /// </remarks>
 public sealed class Mouse
 {
@@ -43,7 +43,7 @@ public sealed class Mouse
     }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the cursor shows over the game. It is <see langword="true"/> by default.
+    /// Whether the cursor shows over the game. True by default.
     /// </summary>
     /// <exception cref="InvalidOperationException">The game has not started yet, or it has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
@@ -67,26 +67,26 @@ public sealed class Mouse
     }
 
     /// <summary>
-    /// Gets how far the mouse moved since the last frame, or since the last fixed step in
-    /// <see cref="Game2D.FixedUpdate"/>, in units of the game.
+    /// How far the mouse just moved, in units of the game.
     /// </summary>
     /// <remarks>
-    /// While the mouse is <see cref="Locked"/>, it is in the units of the mouse, so the player aims at the same speed in
-    /// every size of window.
+    /// In <see cref="Game2D.FixedUpdate"/>, it counts since the last step, and elsewhere since the last frame. While
+    /// the mouse is <see cref="Locked"/>, it counts in its own units, so the player aims at the same speed in every
+    /// size of window.
     /// </remarks>
     public Vector2 Delta => _inStep ? _deltaInStep : _deltaInFrame;
 
     /// <summary>
-    /// Gets a value indicating whether the mouse is over the window. It is <see langword="false"/> until the mouse comes in.
+    /// Whether the mouse is over the window.
     /// </summary>
     public bool InWindow { get; private set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the mouse is locked in the window. The cursor is hidden, and
-    /// <see cref="Delta"/> keeps coming when the mouse would have reached an edge.
+    /// Whether the mouse stays in the window, with its cursor hidden. <see cref="Delta"/> then has no edge to stop it,
+    /// such as to look around.
     /// </summary>
     /// <remarks>
-    /// In the browser, it starts at the next click of the player, and Escape gives the cursor back.
+    /// In the browser, it starts at the next click of the player, and Escape ends it.
     /// </remarks>
     /// <exception cref="InvalidOperationException">The game has not started yet, or it has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
@@ -97,22 +97,24 @@ public sealed class Mouse
     }
 
     /// <summary>
-    /// Gets where the mouse is, in the size of the game. It is outside the game when the mouse is over a bar.
+    /// Where the mouse is, in units of the game. It is outside of the game when the mouse is over a bar around it.
     /// </summary>
     public Point Position { get; private set; }
 
     /// <summary>
-    /// Gets how far the wheel turned since the last frame, or since the last fixed step in
-    /// <see cref="Game2D.FixedUpdate"/>. Y is positive away from the player, and X is positive to the right.
+    /// How far the wheel just turned. Y is positive away from the player, and X is positive to the right.
     /// </summary>
+    /// <remarks>
+    /// In <see cref="Game2D.FixedUpdate"/>, it counts since the last step, and elsewhere since the last frame.
+    /// </remarks>
     public Vector2 Wheel => _inStep ? _wheelInStep : _wheelInFrame;
 
     /// <summary>
-    /// Gets how many whole notches the wheel turned since the last frame, or since the last fixed step in
-    /// <see cref="Game2D.FixedUpdate"/>, positive away from the player.
+    /// How many notches the wheel just turned, positive away from the player.
     /// </summary>
     /// <remarks>
-    /// A touchpad turns by small parts of a notch, which add up here until they make one.
+    /// In <see cref="Game2D.FixedUpdate"/>, it counts since the last step, and elsewhere since the last frame. The
+    /// small moves of a touchpad add up until they make a notch.
     /// </remarks>
     public int WheelNotches => _inStep ? _notchesInStep : _notchesInFrame;
 
@@ -125,30 +127,33 @@ public sealed class Mouse
     }
 
     /// <summary>
-    /// Tells whether the button is held down right now.
+    /// Checks whether the button is down.
     /// </summary>
-    /// <param name="button">The button to read.</param>
-    /// <returns><see langword="true"/> while the player holds the button.</returns>
+    /// <param name="button">The button to check.</param>
+    /// <returns>True while the player holds it.</returns>
     public bool IsDown(MouseButton button) => (_down & MaskOf(button)) != 0;
 
     /// <summary>
-    /// Tells whether the button went down since the last frame, or since the last fixed step in
-    /// <see cref="Game2D.FixedUpdate"/>. It is true once per press, even when the button is already up again.
+    /// Checks whether the button just went down.
     /// </summary>
-    /// <param name="button">The button to read.</param>
-    /// <returns><see langword="true"/> once for each press of the button.</returns>
+    /// <remarks>
+    /// In <see cref="Game2D.FixedUpdate"/>, it counts since the last step, and elsewhere since the last frame.
+    /// </remarks>
+    /// <param name="button">The button to check.</param>
+    /// <returns>True once for each press.</returns>
     public bool WasPressed(MouseButton button) => ((_inStep ? _pressedInStep : _pressedInFrame) & MaskOf(button)) != 0;
 
     /// <summary>
-    /// Tells whether the button went down since the last frame, or since the last fixed step in
-    /// <see cref="Game2D.FixedUpdate"/>, and gives where the mouse was at that moment.
+    /// Checks whether the button just went down, and gives the place.
     /// </summary>
-    /// <param name="button">The button to read.</param>
+    /// <remarks>
+    /// In <see cref="Game2D.FixedUpdate"/>, it counts since the last step, and elsewhere since the last frame.
+    /// </remarks>
+    /// <param name="button">The button to check.</param>
     /// <param name="position">
-    /// Where the button went down, in the size of the game. <see cref="Position"/> may be further, since the mouse goes on
-    /// moving after a click.
+    /// Where the button went down, in units of the game. <see cref="Position"/> can already be further.
     /// </param>
-    /// <returns><see langword="true"/> once for each press of the button.</returns>
+    /// <returns>True once for each press.</returns>
     public bool WasPressed(MouseButton button, out Point position)
     {
         bool pressed = WasPressed(button);
@@ -158,11 +163,13 @@ public sealed class Mouse
     }
 
     /// <summary>
-    /// Tells whether the button went up since the last frame, or since the last fixed step in
-    /// <see cref="Game2D.FixedUpdate"/>.
+    /// Checks whether the button just went up.
     /// </summary>
-    /// <param name="button">The button to read.</param>
-    /// <returns><see langword="true"/> once for each release of the button.</returns>
+    /// <remarks>
+    /// In <see cref="Game2D.FixedUpdate"/>, it counts since the last step, and elsewhere since the last frame.
+    /// </remarks>
+    /// <param name="button">The button to check.</param>
+    /// <returns>True once for each release.</returns>
     public bool WasReleased(MouseButton button) => ((_inStep ? _releasedInStep : _releasedInFrame) & MaskOf(button)) != 0;
 
     internal void Apply(in Event e)

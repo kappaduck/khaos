@@ -9,13 +9,11 @@ using System.Numerics;
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>
-/// A seat for a gamepad: which buttons are held, where the sticks and the triggers are, and what went down or up since
-/// the last frame.
+/// One seat for a gamepad, with its buttons, its sticks, its triggers and its rumble.
 /// </summary>
 /// <remarks>
-/// Read it from <see cref="Game2D.FixedUpdate"/>, <see cref="Game2D.Update"/> or <see cref="Game2D.Draw"/>. A seat lasts
-/// for the whole game, so a game can keep it. While no gamepad sits in it, <see cref="Connected"/> is
-/// <see langword="false"/>, no button is held and the sticks are at rest.
+/// Read it in <see cref="Game2D.FixedUpdate"/>, <see cref="Game2D.Update"/> or <see cref="Game2D.Draw"/>. A seat is
+/// there for the whole game, so you can keep it. When it is empty, no button is down and the sticks are in the middle.
 /// </remarks>
 public sealed class Gamepad
 {
@@ -40,24 +38,22 @@ public sealed class Gamepad
     internal Gamepad(int seat) => Seat = seat;
 
     /// <summary>
-    /// Gets a value indicating whether the gamepad in this seat has motors, so <see cref="Rumble(float, float, TimeSpan)"/>
-    /// can shake it.
+    /// Whether the gamepad can shake.
     /// </summary>
     public bool CanRumble { get; private set; }
 
     /// <summary>
-    /// Gets a value indicating whether the gamepad in this seat has motors in its triggers, so
-    /// <see cref="RumbleTriggers"/> can shake them. Few gamepads do.
+    /// Whether the triggers of the gamepad can shake. Few of them can.
     /// </summary>
     public bool CanRumbleTriggers { get; private set; }
 
     /// <summary>
-    /// Gets a value indicating whether a gamepad sits in this seat right now.
+    /// Whether there is a gamepad in this seat.
     /// </summary>
     public bool Connected { get; private set; }
 
     /// <summary>
-    /// Gets or sets how far a stick must move from its center before it counts, from 0 to 0.95. It is 0.15 by default.
+    /// How far a stick must move before it counts, from 0 to 0.95. 0.15 by default.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The value is below 0, above 0.95 or not a number.</exception>
     public float DeadZone
@@ -73,42 +69,46 @@ public sealed class Gamepad
     } = RadialDeadZone.Default;
 
     /// <summary>
-    /// Gets a value indicating whether the gamepad in this seat has a light that takes a color, so <see cref="SetLight"/>
-    /// can change it. The ones of PlayStation have one since the PlayStation 4.
+    /// Whether the gamepad has a light that <see cref="SetLight"/> can change, such as the one of a PlayStation
+    /// gamepad.
     /// </summary>
     public bool HasLight { get; private set; }
 
     /// <summary>
-    /// Gets where the left stick is, each direction from -1 to 1, with the dead zone removed. X is positive to the
-    /// right and Y is positive downward, as on the screen.
+    /// Where the left stick is, from -1 to 1. X is positive to the right, and Y is positive down, as on the screen.
     /// </summary>
+    /// <remarks>
+    /// It is 0 inside of the <see cref="DeadZone"/>.
+    /// </remarks>
     public Vector2 LeftStick => RadialDeadZone.Apply(_leftStick, DeadZone);
 
     /// <summary>
-    /// Gets how far the left trigger is pressed, from 0 to 1.
+    /// How far the left trigger is pressed, from 0 to 1.
     /// </summary>
     public float LeftTrigger { get; private set; }
 
     /// <summary>
-    /// Gets the name of the gamepad in this seat, such as "DualSense Wireless Controller". It is empty while the seat is.
+    /// The name of the gamepad, such as "DualSense Wireless Controller". Empty when the seat is.
     /// </summary>
     public string Name { get; private set; } = string.Empty;
 
     /// <summary>
-    /// Gets where the right stick is, each direction from -1 to 1, with the dead zone removed. X is positive to the
-    /// right and Y is positive downward, as on the screen.
+    /// Where the right stick is, from -1 to 1. X is positive to the right, and Y is positive down, as on the screen.
     /// </summary>
+    /// <remarks>
+    /// It is 0 inside of the <see cref="DeadZone"/>.
+    /// </remarks>
     public Vector2 RightStick => RadialDeadZone.Apply(_rightStick, DeadZone);
 
     /// <summary>
-    /// Gets how far the right trigger is pressed, from 0 to 1.
+    /// How far the right trigger is pressed, from 0 to 1.
     /// </summary>
     public float RightTrigger { get; private set; }
 
     /// <summary>
-    /// Gets or sets how strong every rumble of this seat is, from 0, which is none, to 1, the default. Offer it to the player.
+    /// How strong the gamepad shakes, from 0, which is not at all, to 1, the default. Let the player choose it.
     /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">The value is below 0, above 1, or not a number.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The value is below 0, above 1 or not a number.</exception>
     public float RumbleStrength
     {
         get;
@@ -123,43 +123,41 @@ public sealed class Gamepad
     } = 1f;
 
     /// <summary>
-    /// Gets the number of the seat, from 0. It is where this gamepad sits in <see cref="Game2D.Gamepads"/>.
+    /// The number of the seat, from 0, as in <see cref="Game2D.Gamepads"/>.
     /// </summary>
     public int Seat { get; }
 
     /// <summary>
-    /// Tells what is printed on a face button of the gamepad in this seat, to show the right prompt to the player.
+    /// Gives what is printed on one of the four face buttons, to show the right one to the player.
     /// </summary>
     /// <param name="button">The button to read.</param>
     /// <returns>
-    /// The label of the button, or <see cref="GamepadButtonLabel.Unknown"/> for a button that is not a face button, or
-    /// while the seat is empty.
+    /// What is printed, or <see cref="GamepadButtonLabel.Unknown"/> for another button or an empty seat.
     /// </returns>
     public GamepadButtonLabel GetLabel(GamepadButton button)
         => (int)button is >= 0 and < FaceButtons ? _labels[(int)button] : GamepadButtonLabel.Unknown;
 
     /// <summary>
-    /// Tells whether the button is held down right now.
+    /// Checks whether the button is down.
     /// </summary>
-    /// <param name="button">The button to read.</param>
-    /// <returns><see langword="true"/> while the player holds the button.</returns>
+    /// <param name="button">The button to check.</param>
+    /// <returns>True while the player holds it.</returns>
     public bool IsDown(GamepadButton button) => (_down & MaskOf(button)) != 0;
 
     /// <summary>
-    /// Shakes the gamepad for a while. It does nothing while the seat is empty or when the gamepad has no motor.
+    /// Shakes the gamepad, when it can.
     /// </summary>
-    /// <param name="strong">The strength of the big motor, from 0 to 1. It gives a deep rumble.</param>
-    /// <param name="weak">The strength of the small motor, from 0 to 1. It gives a fine buzz.</param>
+    /// <param name="strong">How strong the big motor is, from 0 to 1. It feels deep.</param>
+    /// <param name="weak">How strong the small motor is, from 0 to 1. It feels like a buzz.</param>
     /// <param name="duration">How long the gamepad shakes.</param>
-    /// <exception cref="ArgumentOutOfRangeException">The duration is below zero.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="duration"/> is negative.</exception>
     public void Rumble(float strong, float weak, TimeSpan duration)
         => Rumble(RumbleEffect.Constant(strong, weak, duration));
 
     /// <summary>
-    /// Plays a rumble that changes over time, in place of the one that plays. It does nothing while the seat is empty or
-    /// when the gamepad has no motor.
+    /// Shakes the gamepad with an effect, when it can. The effect takes the place of the one that plays.
     /// </summary>
-    /// <param name="effect">The effect to play, from its start.</param>
+    /// <param name="effect">The effect to play.</param>
     public void Rumble(RumbleEffect effect)
     {
         GameThread.ThrowIfNotCurrent();
@@ -172,13 +170,12 @@ public sealed class Gamepad
     }
 
     /// <summary>
-    /// Shakes the triggers of the gamepad for a while, up to about a minute. It does nothing while the seat is empty or
-    /// when the triggers have no motor.
+    /// Shakes the triggers of the gamepad, when they can. It lasts about a minute at most.
     /// </summary>
-    /// <param name="left">The strength of the left trigger, from 0 to 1.</param>
-    /// <param name="right">The strength of the right trigger, from 0 to 1.</param>
+    /// <param name="left">How strong the left trigger shakes, from 0 to 1.</param>
+    /// <param name="right">How strong the right trigger shakes, from 0 to 1.</param>
     /// <param name="duration">How long the triggers shake.</param>
-    /// <exception cref="ArgumentOutOfRangeException">The duration is below zero.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="duration"/> is negative.</exception>
     public void RumbleTriggers(float left, float right, TimeSpan duration)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(duration, TimeSpan.Zero);
@@ -189,12 +186,12 @@ public sealed class Gamepad
     }
 
     /// <summary>
-    /// Changes the color of the light of the gamepad. It does nothing on a gamepad without one.
+    /// Changes the color of the light of the gamepad, when it has one.
     /// </summary>
     /// <remarks>
-    /// The seat keeps the color, so a gamepad that takes it later has it too. Until the game sets one, each seat has its own.
+    /// The seat keeps the color for the next gamepad. Without this call, each seat has a color of its own.
     /// </remarks>
-    /// <param name="color">The color of the light. Its transparency is ignored.</param>
+    /// <param name="color">The color of the light. Its transparency does not count.</param>
     public void SetLight(Color color)
     {
         GameThread.ThrowIfNotCurrent();
@@ -206,7 +203,7 @@ public sealed class Gamepad
     }
 
     /// <summary>
-    /// Stops shaking the gamepad and its triggers right away.
+    /// Stops the gamepad and its triggers from shaking.
     /// </summary>
     public void StopRumble()
     {
@@ -217,25 +214,29 @@ public sealed class Gamepad
     }
 
     /// <summary>
-    /// Describes the gamepad for the debugger and the logs, such as <c>Gamepad #0 DualSense Wireless Controller</c>.
+    /// Describes the gamepad for the logs, such as <c>Gamepad #0 DualSense Wireless Controller</c>.
     /// </summary>
-    /// <returns>Its seat and its name, or whether the seat is empty.</returns>
+    /// <returns>The seat and the name, or that the seat is empty.</returns>
     public override string ToString() => Connected ? $"Gamepad #{Seat} {Name}" : $"Gamepad #{Seat}, empty";
 
     /// <summary>
-    /// Tells whether the button went down since the last frame, or since the last fixed step in
-    /// <see cref="Game2D.FixedUpdate"/>. It is true once per press, even when the button is already up again.
+    /// Checks whether the button just went down.
     /// </summary>
-    /// <param name="button">The button to read.</param>
-    /// <returns><see langword="true"/> once for each press of the button.</returns>
+    /// <remarks>
+    /// In <see cref="Game2D.FixedUpdate"/>, it counts since the last step, and elsewhere since the last frame.
+    /// </remarks>
+    /// <param name="button">The button to check.</param>
+    /// <returns>True once for each press.</returns>
     public bool WasPressed(GamepadButton button) => ((_inStep ? _pressedInStep : _pressedInFrame) & MaskOf(button)) != 0;
 
     /// <summary>
-    /// Tells whether the button went up since the last frame, or since the last fixed step in
-    /// <see cref="Game2D.FixedUpdate"/>.
+    /// Checks whether the button just went up.
     /// </summary>
-    /// <param name="button">The button to read.</param>
-    /// <returns><see langword="true"/> once for each release of the button.</returns>
+    /// <remarks>
+    /// In <see cref="Game2D.FixedUpdate"/>, it counts since the last step, and elsewhere since the last frame.
+    /// </remarks>
+    /// <param name="button">The button to check.</param>
+    /// <returns>True once for each release.</returns>
     public bool WasReleased(GamepadButton button) => ((_inStep ? _releasedInStep : _releasedInFrame) & MaskOf(button)) != 0;
 
     internal void AdvanceRumble(float seconds)

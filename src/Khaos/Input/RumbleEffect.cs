@@ -6,7 +6,7 @@ using KappaDuck.Khaos.Input.Gamepads;
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>
-/// A rumble that changes over time, such as a few short hits or a rumble that dies out. Play it with
+/// A way to shake a gamepad that changes over time, such as a few short hits. Play it with
 /// <see cref="Gamepad.Rumble(RumbleEffect)"/>.
 /// </summary>
 public readonly record struct RumbleEffect
@@ -27,20 +27,20 @@ public readonly record struct RumbleEffect
     }
 
     /// <summary>
-    /// Gets how long the effect lasts, from its start to its end.
+    /// How long the effect lasts.
     /// </summary>
     public TimeSpan Duration => TimeSpan.FromSeconds(Seconds);
 
     internal double Seconds => _shape == Shape.Pulse ? _length * ((2d * _count) - 1d) : _length;
 
     /// <summary>
-    /// Makes a rumble that keeps the same strength from its start to its end.
+    /// Creates a rumble that keeps the same strength.
     /// </summary>
-    /// <param name="strong">The strength of the big motor, from 0 to 1. It gives a deep rumble.</param>
-    /// <param name="weak">The strength of the small motor, from 0 to 1. It gives a fine buzz.</param>
-    /// <param name="duration">How long the gamepad shakes.</param>
+    /// <param name="strong">How strong the big motor is, from 0 to 1. It feels deep.</param>
+    /// <param name="weak">How strong the small motor is, from 0 to 1. It feels like a buzz.</param>
+    /// <param name="duration">How long the rumble lasts.</param>
     /// <returns>The effect, ready to play.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">The duration is below zero.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="duration"/> is negative.</exception>
     public static RumbleEffect Constant(float strong, float weak, TimeSpan duration)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(duration, TimeSpan.Zero);
@@ -48,13 +48,13 @@ public readonly record struct RumbleEffect
     }
 
     /// <summary>
-    /// Makes a rumble that goes from one strength to another, such as an engine that dies out.
+    /// Creates a rumble that goes from one strength to another, such as an engine that stops.
     /// </summary>
-    /// <param name="from">The strength at the start, from 0 to 1.</param>
-    /// <param name="to">The strength at the end, from 0 to 1.</param>
-    /// <param name="duration">How long the effect takes to go from one strength to the other.</param>
+    /// <param name="from">How strong it is at the start, from 0 to 1.</param>
+    /// <param name="to">How strong it is at the end, from 0 to 1.</param>
+    /// <param name="duration">How long the rumble lasts.</param>
     /// <returns>The effect, ready to play.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">The duration is below zero.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="duration"/> is negative.</exception>
     public static RumbleEffect Fade(float from, float to, TimeSpan duration)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(duration, TimeSpan.Zero);
@@ -62,13 +62,13 @@ public readonly record struct RumbleEffect
     }
 
     /// <summary>
-    /// Makes a few short hits in a row, with a rest as long as a hit between two of them.
+    /// Creates a few hits in a row, with a pause as long as a hit between them.
     /// </summary>
-    /// <param name="strength">The strength of each hit, from 0 to 1.</param>
-    /// <param name="length">How long each hit lasts, and each rest.</param>
-    /// <param name="count">The number of hits, 1 or more.</param>
+    /// <param name="strength">How strong each hit is, from 0 to 1.</param>
+    /// <param name="length">How long each hit and each pause last.</param>
+    /// <param name="count">How many hits there are, 1 or more.</param>
     /// <returns>The effect, ready to play.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">The length is below zero, or the count is below 1.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="length"/> is negative, or <paramref name="count"/> is less than 1.</exception>
     public static RumbleEffect Pulse(float strength, TimeSpan length, int count)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(length, TimeSpan.Zero);
@@ -78,9 +78,9 @@ public readonly record struct RumbleEffect
     }
 
     /// <summary>
-    /// Describes the effect for the debugger and the logs, such as <c>Fade from 1 to 0 over 2 s</c>.
+    /// Describes the effect for the logs, such as <c>Fade from 1 to 0 over 2 s</c>.
     /// </summary>
-    /// <returns>Its shape, its strengths and how long it lasts.</returns>
+    /// <returns>The kind of effect, its strength and how long it lasts.</returns>
     public override string ToString() => _shape switch
     {
         Shape.Constant => $"Constant rumble {_first} and {_last} for {_length} s",
