@@ -1,42 +1,82 @@
 # Roadmap
 
-Khaos is growing toward one goal: making a complete 2D game, playable in the browser, for
-[Ludum Dare](https://ludumdare.com/) in April 2027. Each version below adds what that takes, and each one runs on
-Windows, Linux and in the browser.
+What you can make with Khaos today, and what comes next.
 
-| Version | Expected        | What you can do with it                                                                                                                                                                                                                                                            |
-| :-----: | :-------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0.1.0` | Late Dec. 2026  | **The foundations**: a window, the game loop with steady timing, events, settings and the `dotnet new khaos` template, then fast 2D drawing, shapes, sprites, a 2D camera, images checked by the compiler, scaling to any window size, keyboard, mouse, gamepads and input actions |
-| `0.2.0` | Mid Jan. 2027   | **A whole game**: music and sound effects with volume groups, text, sounds and fonts checked by the compiler, every asset loaded without freezing the game, scenes and transitions, a first debug overlay                                                                          |
-| `0.3.0` | Early Feb. 2027 | **Bigger worlds**: a camera that follows the player and shakes, sprite sheets and animations, collisions, tilemaps, timers and tweens                                                                                                                                              |
-| `0.4.0` | Late Feb. 2027  | **Polish for jams**: splash and loading screens, the full debug overlay, particles, simple menus and buttons, render targets                                                                                                                                                       |
-| `0.5.0` | Mar. 31, 2027   | **Ready for the jam**: fixes only, then the engine stays stable through the jam                                                                                                                                                                                                    |
+The goal is a complete 2D game for [Ludum Dare](https://ludumdare.com/), a game jam, in April 2027. Each version adds a part of
+it, and works on Windows, on Linux and in the browser.
 
-All of it comes in one package, `KappaDuck.Khaos`. You use what your game needs, and you can write your own
-instead.
+| Version | Expected | What you can make with it |
+| :--- | :--- | :--- |
+| [0.1.0](#010-the-foundations) | January 2027 | A game with shapes and images, played with a keyboard, a mouse or a gamepad |
+| [0.2.0](#020-sound-and-text) | Early February 2027 | A small complete game, with a score and music |
+| [0.3.0](#030-scenes) | Late February 2027 | A title, levels, a pause and an ending |
+| [0.4.0](#040-the-world) | Mid March 2027 | A level larger than the screen, with walls and animated characters |
+| [0.5.0](#050-the-finish) | March 31, 2027 | A game that looks finished |
 
-A feature is finished when its [example](../examples/readme.md) runs in the browser, so the examples are the best
-place to see what is ready.
+Dates can move, and so can a feature. The jam comes first.
+
+## 0.1.0, the foundations
+
+- A window, and a game loop that moves at the same speed on every computer
+- Shapes, images and a camera
+- The keyboard, the mouse, up to four gamepads, and actions such as "jump" that work on all of them
+- Names for your images, so a missing file is an error before the game runs
+- A template that creates a game, and a command that makes the zip for a game jam
+
+## 0.2.0, sound and text
+
+- Text, with a font ready to use or your own
+- Sounds and music, with a volume for each group
+- Motion that is smooth without any code
+- A few numbers in a corner while you work, such as the frames per second
+- Files that load while the game keeps running
+
+## 0.3.0, scenes
+
+- Scenes, for a title, a level or a pause, with a fade between them
+- Timers, and values that move over time, such as a menu that slides in
+- The triggers and the sticks of a gamepad as buttons
+- The "Made with Khaos" splash, which a game can turn off
+
+## 0.4.0, the world
+
+- Animations, from code or from Aseprite
+- A camera that follows the player, and shakes
+- Collisions with walls, floors and platforms
+- Levels made of tiles
+
+## 0.5.0, the finish
+
+- Menus and buttons, for the mouse, the keyboard and gamepads
+- Particles, such as sparks and smoke
+
+These come too if there is time. Otherwise, they wait until after the jam.
+
+- Shapes with gradients, round corners and a glow
+- Hints that show the right button, "A to jump" or "Space to jump"
+- One image for the icon of the game on every platform
+- Levels drawn in [LDtk](https://ldtk.io/)
+
+From March 31 to the end of the jam, Khaos only gets fixes, so nothing changes under your game.
 
 ## After the jam
 
-- 3D with `Game3D`, next to `Game2D` and with the same loop and tools: on Windows and Linux first, then in the browser
-- .NET 12, next to .NET 11
-- Shader effects for 2D games
+These are plans, and the order is not decided.
+
+- 3D games
 - Android
-- A screen where players change their controls, kept for the next launch
-- Playing online, in the summer of 2027: rooms that friends join with a code, over the Internet or on one local network
-- Physics, in a package of its own, and more
+- Shader effects
+- Physics, for a game that needs more than collisions
+- Games played online with friends
+- Controls that players change, and that the game remembers
+- Loading screens, minimaps, and more of the world on a wide screen
+- .NET 12
+
+No app for macOS or iOS is planned.
 
 ## 1.0.0
 
-Khaos 1.0.0 is planned for the end of 2027. Its content takes shape after the jam, with what the jam teaches. What it
-already promises:
+Khaos 1.0.0 is planned for the end of 2027. From there, the names in your code stay the same until 2.0, so an update does not
+break your game. Until then, they can change from one version to the next.
 
-- names that stay stable until 2.0, so updating Khaos does not break your game
-- .NET 12 alone, a version with long-term support
-- Windows, Linux and the browser
-- complete 2D, and a first version of `Game3D`
-
-Dates can move: the jam comes first. What changed in each version is in the
-[changelog](https://github.com/kappaduck/khaos/blob/main/changelog.md).
+What changed in each version is in the [changelog](https://github.com/kappaduck/khaos/blob/main/changelog.md).
