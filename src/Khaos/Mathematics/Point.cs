@@ -6,10 +6,13 @@ using System.Numerics;
 namespace KappaDuck.Khaos.Mathematics;
 
 /// <summary>
-/// Represents a location in floating-point coordinates, such as a position in the world or on screen.
+/// A place, such as where a ball is.
 /// </summary>
-/// <param name="x">The x-coordinate.</param>
-/// <param name="y">The y-coordinate.</param>
+/// <remarks>
+/// A move or a speed is a <see cref="Vector2"/>. A point plus a move is another point.
+/// </remarks>
+/// <param name="x">How far it is to the right.</param>
+/// <param name="y">How far it is down.</param>
 [StructLayout(LayoutKind.Sequential)]
 public readonly struct Point(float x, float y) :
     IAdditionOperators<Point, Vector2, Point>,
@@ -21,119 +24,121 @@ public readonly struct Point(float x, float y) :
     IUtf8SpanFormattable
 {
     /// <summary>
-    /// Gets the point at (0, 0).
+    /// The point at (0, 0), the top-left corner of the game.
     /// </summary>
     public static Point Zero { get; }
 
     /// <summary>
-    /// Gets the x-coordinate.
+    /// How far the point is to the right.
     /// </summary>
     public float X { get; init; } = x;
 
     /// <summary>
-    /// Gets the y-coordinate.
+    /// How far the point is down.
     /// </summary>
     public float Y { get; init; } = y;
 
     /// <summary>
-    /// Converts a point to the displacement from the origin.
+    /// Turns a point into the vector that goes to it from (0, 0).
     /// </summary>
     /// <param name="point">The point.</param>
     public static explicit operator Vector2(Point point) => new(point.X, point.Y);
 
     /// <summary>
-    /// Converts a displacement from the origin to the point it lands on.
+    /// Turns a vector into the point that it reaches from (0, 0).
     /// </summary>
-    /// <param name="vector">The displacement.</param>
+    /// <param name="vector">The vector.</param>
     public static explicit operator Point(Vector2 vector) => new(vector.X, vector.Y);
 
     /// <summary>
-    /// Moves a point by a displacement.
+    /// Moves a point.
     /// </summary>
     /// <param name="point">The point.</param>
-    /// <param name="displacement">The displacement.</param>
-    /// <returns>The moved point.</returns>
+    /// <param name="displacement">How far to move it.</param>
+    /// <returns>The new point.</returns>
     public static Point operator +(Point point, Vector2 displacement) => new(point.X + displacement.X, point.Y + displacement.Y);
 
     /// <summary>
-    /// Moves a point backward by a displacement.
+    /// Moves a point the other way.
     /// </summary>
     /// <param name="point">The point.</param>
-    /// <param name="displacement">The displacement.</param>
-    /// <returns>The moved point.</returns>
+    /// <param name="displacement">How far to move it.</param>
+    /// <returns>The new point.</returns>
     public static Point operator -(Point point, Vector2 displacement) => new(point.X - displacement.X, point.Y - displacement.Y);
 
     /// <summary>
-    /// Computes the displacement from one point to another.
+    /// Gives the vector that goes from one point to another.
     /// </summary>
-    /// <param name="to">The point the displacement ends at.</param>
-    /// <param name="from">The point the displacement starts from.</param>
-    /// <returns>The displacement that moves <paramref name="from"/> onto <paramref name="to"/>.</returns>
+    /// <param name="to">The point to reach.</param>
+    /// <param name="from">The point to start from.</param>
+    /// <returns>The vector between the two.</returns>
     public static Vector2 operator -(Point to, Point from) => new(to.X - from.X, to.Y - from.Y);
 
     /// <summary>
-    /// Determines whether two points are exactly equal.
+    /// Checks whether two points are exactly the same.
     /// </summary>
+    /// <remarks>
+    /// After some math, two values are rarely exactly the same. Use <see cref="IsApproximately(Point, float)"/> for
+    /// them.
+    /// </remarks>
     /// <param name="left">The first point.</param>
     /// <param name="right">The second point.</param>
-    /// <returns><see langword="true"/> if the points are equal; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are the same.</returns>
     public static bool operator ==(Point left, Point right) => left.Equals(right);
 
     /// <summary>
-    /// Determines whether two points differ.
+    /// Checks whether two points are different.
     /// </summary>
     /// <param name="left">The first point.</param>
     /// <param name="right">The second point.</param>
-    /// <returns><see langword="true"/> if the points differ; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are different.</returns>
     public static bool operator !=(Point left, Point right) => !left.Equals(right);
 
     /// <summary>
-    /// Computes the distance between two points.
+    /// Gives the distance between two points.
     /// </summary>
     /// <param name="from">The first point.</param>
     /// <param name="to">The second point.</param>
-    /// <returns>The distance between the two points.</returns>
+    /// <returns>The distance.</returns>
     public static float Distance(Point from, Point to) => (to - from).Length();
 
     /// <summary>
-    /// Computes the squared distance between two points.
+    /// Gives the distance between two points, multiplied by itself.
     /// </summary>
     /// <remarks>
-    /// Cheaper than <see cref="Distance(Point, Point)"/>. Compare it to a squared radius to test a range
-    /// without a square root.
+    /// It is faster than <see cref="Distance(Point, Point)"/>. To know whether something is close, compare it with a
+    /// distance multiplied by itself.
     /// </remarks>
     /// <param name="from">The first point.</param>
     /// <param name="to">The second point.</param>
-    /// <returns>The squared distance between the two points.</returns>
+    /// <returns>The distance, multiplied by itself.</returns>
     public static float DistanceSquared(Point from, Point to) => (to - from).LengthSquared();
 
     /// <summary>
-    /// Interpolates linearly between two points.
+    /// Goes from one point to another.
     /// </summary>
     /// <remarks>
-    /// Not clamped, like <see cref="Vector2.Lerp(Vector2, Vector2, float)"/>, so an <paramref name="amount"/>
-    /// of 2 lands as far past <paramref name="to"/> as <paramref name="from"/> is before it.
+    /// Below 0 or above 1, it goes past them.
     /// </remarks>
-    /// <param name="from">The point at <paramref name="amount"/> 0.</param>
-    /// <param name="to">The point at <paramref name="amount"/> 1.</param>
-    /// <param name="amount">The interpolation factor.</param>
-    /// <returns>The interpolated point.</returns>
+    /// <param name="from">The first point.</param>
+    /// <param name="to">The second point.</param>
+    /// <param name="amount">
+    /// How far to go, from 0 at the first point to 1 at the second one. The middle is at 0.5.
+    /// </param>
+    /// <returns>The point between the two.</returns>
     public static Point Lerp(Point from, Point to, float amount) => from + ((to - from) * amount);
 
     /// <summary>
-    /// Returns the point with each coordinate rounded up.
+    /// Rounds the point up to whole numbers.
     /// </summary>
     /// <returns>The rounded point.</returns>
     public PointI Ceiling() => new((int)MathF.Ceiling(X), (int)MathF.Ceiling(Y));
 
     /// <summary>
-    /// Returns the point moved inside a rectangle, to the nearest edge if it is outside.
+    /// Keeps the point inside of a rectangle. From outside, it goes to the nearest edge.
     /// </summary>
-    /// <remarks>
-    /// The result can be on the right or bottom edge, which <see cref="Rect.Contains(Point)"/> leaves out.
-    /// </remarks>
     /// <param name="bounds">The rectangle to stay in.</param>
-    /// <returns>The point of <paramref name="bounds"/> nearest to this one.</returns>
+    /// <returns>The point, inside of the rectangle.</returns>
     /// <exception cref="ArgumentException"><paramref name="bounds"/> is empty.</exception>
     public Point Clamp(Rect bounds)
     {
@@ -144,10 +149,10 @@ public readonly struct Point(float x, float y) :
     }
 
     /// <summary>
-    /// Deconstructs the point into its coordinates.
+    /// Splits the point into X and Y.
     /// </summary>
-    /// <param name="x">The x-coordinate.</param>
-    /// <param name="y">The y-coordinate.</param>
+    /// <param name="x">How far it is to the right.</param>
+    /// <param name="y">How far it is down.</param>
     public void Deconstruct(out float x, out float y) => (x, y) = (X, Y);
 
     /// <inheritdoc/>
@@ -161,7 +166,7 @@ public readonly struct Point(float x, float y) :
     public override bool Equals([NotNullWhen(true)] object? obj) => obj is Point other && Equals(other);
 
     /// <summary>
-    /// Returns the point with each coordinate rounded down.
+    /// Rounds the point down to whole numbers.
     /// </summary>
     /// <returns>The rounded point.</returns>
     public PointI Floor() => new((int)MathF.Floor(X), (int)MathF.Floor(Y));
@@ -170,40 +175,39 @@ public readonly struct Point(float x, float y) :
     public override int GetHashCode() => HashCode.Combine(X, Y);
 
     /// <summary>
-    /// Determines whether this point is within <paramref name="tolerance"/> of another on both axes.
+    /// Checks whether two points are almost at the same place.
     /// </summary>
-    /// <param name="other">The point to compare with.</param>
-    /// <param name="tolerance">The largest difference allowed on each axis.</param>
-    /// <returns><see langword="true"/> if both coordinates are within <paramref name="tolerance"/>; otherwise, <see langword="false"/>.</returns>
+    /// <param name="other">The other point.</param>
+    /// <param name="tolerance">How far apart they can be, on X and on Y.</param>
+    /// <returns>True when they are close enough.</returns>
     public bool IsApproximately(Point other, float tolerance)
         => MathF.Abs(X - other.X) <= tolerance && MathF.Abs(Y - other.Y) <= tolerance;
 
     /// <summary>
-    /// Returns the point moved toward a target by at most a given distance, without overshooting it.
+    /// Moves toward another point, without going past it.
     /// </summary>
     /// <remarks>
-    /// A negative <paramref name="maxDistance"/> moves the point away from the target.
+    /// Call it at each step, such as for an enemy that follows the player. A negative distance moves away.
     /// </remarks>
-    /// <param name="target">The point to move toward.</param>
-    /// <param name="maxDistance">The largest distance to move.</param>
-    /// <returns><paramref name="target"/> if it is within <paramref name="maxDistance"/>; otherwise, the moved point.</returns>
+    /// <param name="target">The point to reach.</param>
+    /// <param name="maxDistance">The most to move this time.</param>
+    /// <returns>The new point.</returns>
     public Point MoveTowards(Point target, float maxDistance) => (Point)((Vector2)this).MoveTowards((Vector2)target, maxDistance);
 
     /// <summary>
-    /// Returns the point with each coordinate rounded to the nearest integer, halves away from zero.
+    /// Rounds the point to the nearest whole numbers.
     /// </summary>
     /// <remarks>
-    /// Halves go away from zero (0.5 → 1, 1.5 → 2, 2.5 → 3) rather than to the nearest even integer, so
-    /// snapping to pixels does not alternate direction from one coordinate to the next.
+    /// A half goes away from 0, so 0.5 gives 1 and 2.5 gives 3.
     /// </remarks>
     /// <returns>The rounded point.</returns>
     public PointI Round()
         => new((int)MathF.Round(X, MidpointRounding.AwayFromZero), (int)MathF.Round(Y, MidpointRounding.AwayFromZero));
 
     /// <summary>
-    /// Returns the point as <c>(x, y)</c>, using the current culture.
+    /// Writes the point as <c>(x, y)</c>.
     /// </summary>
-    /// <returns>The formatted point.</returns>
+    /// <returns>The text.</returns>
     public override string ToString() => ToString(null, null);
 
     /// <inheritdoc/>
@@ -211,9 +215,9 @@ public readonly struct Point(float x, float y) :
         => GeometryFormatter.ToString(this, format, formatProvider);
 
     /// <summary>
-    /// Returns the point with each coordinate truncated toward zero.
+    /// Drops what comes after the decimal point of each number.
     /// </summary>
-    /// <returns>The truncated point.</returns>
+    /// <returns>The point in whole numbers.</returns>
     public PointI Truncate() => new((int)X, (int)Y);
 
     /// <inheritdoc/>

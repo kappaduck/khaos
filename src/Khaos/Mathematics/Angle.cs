@@ -7,16 +7,10 @@ using System.Text.Json.Serialization;
 namespace KappaDuck.Khaos.Mathematics;
 
 /// <summary>
-/// Represents an angle, stored in radians.
+/// An angle, such as how much a sprite is turned. Create it with <see cref="FromDegrees(float)"/>.
 /// </summary>
 /// <remarks>
-/// <para>
-/// Positive angles turn clockwise on screen, because the Y axis points down. This matches
-/// <see cref="Transform.CreateRotation(Angle)"/> and the rotation applied when drawing.
-/// </para>
-/// <para>
-/// Equality is exact. Use <see cref="IsApproximately(Angle, Angle)"/> to compare two computed angles.
-/// </para>
+/// A positive angle turns clockwise on the screen.
 /// </remarks>
 public readonly struct Angle :
     IAdditionOperators<Angle, Angle, Angle>,
@@ -36,35 +30,35 @@ public readonly struct Angle :
     private Angle(float radians) => Radians = radians;
 
     /// <summary>
-    /// Gets an angle of zero.
+    /// An angle of 0°.
     /// </summary>
     public static Angle Zero { get; }
 
     /// <summary>
-    /// Gets the cosine of the angle.
+    /// The cosine of the angle.
     /// </summary>
     [JsonIgnore]
     public float Cos => MathF.Cos(Radians);
 
     /// <summary>
-    /// Gets the angle in degrees.
+    /// The angle in degrees, where a full turn is 360.
     /// </summary>
     [JsonIgnore]
     public float Degrees => float.RadiansToDegrees(Radians);
 
     /// <summary>
-    /// Gets the angle in radians.
+    /// The angle in radians, where a full turn is 2π.
     /// </summary>
     public float Radians { get; init; }
 
     /// <summary>
-    /// Gets the sine of the angle.
+    /// The sine of the angle.
     /// </summary>
     [JsonIgnore]
     public float Sin => MathF.Sin(Radians);
 
     /// <summary>
-    /// Gets the tangent of the angle.
+    /// The tangent of the angle.
     /// </summary>
     [JsonIgnore]
     public float Tan => MathF.Tan(Radians);
@@ -76,123 +70,123 @@ public readonly struct Angle :
     /// </summary>
     /// <param name="left">The first angle.</param>
     /// <param name="right">The second angle.</param>
-    /// <returns>The sum of the two angles.</returns>
+    /// <returns>The two angles together.</returns>
     public static Angle operator +(Angle left, Angle right) => new(left.Radians + right.Radians);
 
     /// <summary>
-    /// Subtracts an angle from another.
+    /// Takes an angle away from another one.
     /// </summary>
-    /// <param name="left">The angle to subtract from.</param>
-    /// <param name="right">The angle to subtract.</param>
-    /// <returns>The difference of the two angles.</returns>
+    /// <param name="left">The angle to start from.</param>
+    /// <param name="right">The angle to take away.</param>
+    /// <returns>What is left.</returns>
     public static Angle operator -(Angle left, Angle right) => new(left.Radians - right.Radians);
 
     /// <summary>
-    /// Negates an angle.
+    /// Gives the same angle, turning the other way.
     /// </summary>
-    /// <param name="value">The angle to negate.</param>
-    /// <returns>The angle turning the other way.</returns>
+    /// <param name="value">The angle.</param>
+    /// <returns>The opposite angle.</returns>
     public static Angle operator -(Angle value) => new(-value.Radians);
 
     /// <summary>
-    /// Multiplies an angle by a scalar.
+    /// Multiplies an angle.
     /// </summary>
     /// <param name="left">The angle.</param>
-    /// <param name="right">The scalar.</param>
-    /// <returns>The scaled angle.</returns>
+    /// <param name="right">How many times to take it.</param>
+    /// <returns>The new angle.</returns>
     public static Angle operator *(Angle left, float right) => new(left.Radians * right);
 
     /// <summary>
-    /// Multiplies an angle by a scalar.
+    /// Multiplies an angle.
     /// </summary>
-    /// <param name="left">The scalar.</param>
+    /// <param name="left">How many times to take it.</param>
     /// <param name="right">The angle.</param>
-    /// <returns>The scaled angle.</returns>
+    /// <returns>The new angle.</returns>
     public static Angle operator *(float left, Angle right) => new(left * right.Radians);
 
     /// <summary>
-    /// Divides an angle by a scalar.
+    /// Divides an angle.
     /// </summary>
-    /// <remarks>
-    /// Follows floating-point rules, so dividing by zero gives an infinite or NaN angle and does not throw.
-    /// </remarks>
     /// <param name="left">The angle.</param>
-    /// <param name="right">The scalar.</param>
-    /// <returns>The divided angle.</returns>
+    /// <param name="right">The number to divide it by.</param>
+    /// <returns>The new angle.</returns>
     public static Angle operator /(Angle left, float right) => new(left.Radians / right);
 
     /// <summary>
-    /// Determines whether two angles are exactly equal.
+    /// Checks whether two angles are exactly the same.
     /// </summary>
+    /// <remarks>
+    /// After some math, two values are rarely exactly the same. Use <see cref="IsApproximately(Angle, Angle)"/> for
+    /// them.
+    /// </remarks>
     /// <param name="left">The first angle.</param>
     /// <param name="right">The second angle.</param>
-    /// <returns><see langword="true"/> if the angles are equal; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are the same.</returns>
     public static bool operator ==(Angle left, Angle right) => left.Equals(right);
 
     /// <summary>
-    /// Determines whether two angles differ.
+    /// Checks whether two angles are different.
     /// </summary>
     /// <param name="left">The first angle.</param>
     /// <param name="right">The second angle.</param>
-    /// <returns><see langword="true"/> if the angles differ; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are different.</returns>
     public static bool operator !=(Angle left, Angle right) => !left.Equals(right);
 
     /// <summary>
-    /// Determines whether an angle is smaller than another.
+    /// Checks whether an angle is smaller than another one.
     /// </summary>
     /// <param name="left">The first angle.</param>
     /// <param name="right">The second angle.</param>
-    /// <returns><see langword="true"/> if <paramref name="left"/> is smaller; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when the first one is smaller.</returns>
     public static bool operator <(Angle left, Angle right) => left.Radians < right.Radians;
 
     /// <summary>
-    /// Determines whether an angle is larger than another.
+    /// Checks whether an angle is larger than another one.
     /// </summary>
     /// <param name="left">The first angle.</param>
     /// <param name="right">The second angle.</param>
-    /// <returns><see langword="true"/> if <paramref name="left"/> is larger; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when the first one is larger.</returns>
     public static bool operator >(Angle left, Angle right) => left.Radians > right.Radians;
 
     /// <summary>
-    /// Determines whether an angle is smaller than or equal to another.
+    /// Checks whether an angle is smaller than, or the same as, another one.
     /// </summary>
     /// <param name="left">The first angle.</param>
     /// <param name="right">The second angle.</param>
-    /// <returns><see langword="true"/> if <paramref name="left"/> is smaller or equal; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when the first one is smaller or the same.</returns>
     public static bool operator <=(Angle left, Angle right) => left.Radians <= right.Radians;
 
     /// <summary>
-    /// Determines whether an angle is larger than or equal to another.
+    /// Checks whether an angle is larger than, or the same as, another one.
     /// </summary>
     /// <param name="left">The first angle.</param>
     /// <param name="right">The second angle.</param>
-    /// <returns><see langword="true"/> if <paramref name="left"/> is larger or equal; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when the first one is larger or the same.</returns>
     public static bool operator >=(Angle left, Angle right) => left.Radians >= right.Radians;
 
     /// <summary>
-    /// Creates an angle from a value in degrees.
+    /// Creates an angle from degrees, such as 90 for a quarter turn.
     /// </summary>
     /// <param name="degrees">The angle in degrees.</param>
     /// <returns>The angle.</returns>
     public static Angle FromDegrees(float degrees) => new(float.DegreesToRadians(degrees));
 
     /// <summary>
-    /// Creates an angle from a value in radians.
+    /// Creates an angle from radians.
     /// </summary>
     /// <param name="radians">The angle in radians.</param>
     /// <returns>The angle.</returns>
     public static Angle FromRadians(float radians) => new(radians);
 
     /// <summary>
-    /// Interpolates linearly between two angles, the shorter way around.
+    /// Goes from one angle to another, by the shorter way.
     /// </summary>
-    /// <remarks>
-    /// Not clamped, like <see cref="Point.Lerp(Point, Point, float)"/>.
-    /// </remarks>
-    /// <param name="from">The angle at <paramref name="amount"/> 0.</param>
-    /// <param name="to">The angle at <paramref name="amount"/> 1.</param>
-    /// <param name="amount">The interpolation factor.</param>
-    /// <returns>The interpolated angle.</returns>
+    /// <param name="from">The first angle.</param>
+    /// <param name="to">The second angle.</param>
+    /// <param name="amount">
+    /// How far to go, from 0 at the first angle to 1 at the second one. The middle is at 0.5.
+    /// </param>
+    /// <returns>The angle between the two.</returns>
     public static Angle Lerp(Angle from, Angle to, float amount) => from + ((to - from).NormalizeSigned() * amount);
 
     /// <inheritdoc/>
@@ -212,28 +206,26 @@ public readonly struct Angle :
     public override int GetHashCode() => Radians.GetHashCode();
 
     /// <summary>
-    /// Determines whether this angle points in approximately the same direction as another.
+    /// Checks whether two angles point almost in the same direction.
     /// </summary>
     /// <remarks>
-    /// The comparison wraps around, so 359.9° and 0.1° are 0.2° apart, and 720° is the same direction as 0°.
-    /// Compare <see cref="Radians"/> directly to tell full turns apart.
+    /// Full turns do not count, so 359.9° and 0.1° are very close, and 720° is the same direction as 0°.
     /// </remarks>
-    /// <param name="other">The angle to compare with.</param>
-    /// <param name="tolerance">The largest difference still considered equal.</param>
-    /// <returns><see langword="true"/> if the two directions are within <paramref name="tolerance"/>; otherwise, <see langword="false"/>.</returns>
+    /// <param name="other">The other angle.</param>
+    /// <param name="tolerance">How far apart they can be.</param>
+    /// <returns>True when they are close enough.</returns>
     public bool IsApproximately(Angle other, Angle tolerance)
         => MathF.Abs((this - other).NormalizeSigned().Radians) <= MathF.Abs(tolerance.Radians);
 
     /// <summary>
-    /// Returns this angle turned toward a target by at most a given step, the shorter way around and without
-    /// overshooting it.
+    /// Turns toward another angle by the shorter way, without going past it.
     /// </summary>
     /// <remarks>
-    /// A negative <paramref name="maxDelta"/> turns away from the target and stops at the opposite angle.
+    /// Call it at each step, such as to turn a turret toward the mouse.
     /// </remarks>
-    /// <param name="target">The angle to turn toward.</param>
-    /// <param name="maxDelta">The largest step to turn.</param>
-    /// <returns><paramref name="target"/> if it is within <paramref name="maxDelta"/>; otherwise, the turned angle.</returns>
+    /// <param name="target">The angle to reach.</param>
+    /// <param name="maxDelta">The most to turn this time.</param>
+    /// <returns>The new angle.</returns>
     public Angle MoveTowards(Angle target, Angle maxDelta)
     {
         float delta = (target - this).NormalizeSigned().Radians;
@@ -248,9 +240,9 @@ public readonly struct Angle :
     }
 
     /// <summary>
-    /// Wraps the angle into the range [0°, 360°).
+    /// Gives the same direction, without the full turns.
     /// </summary>
-    /// <returns>The equivalent angle within [0°, 360°).</returns>
+    /// <returns>The angle, from 0° up to 360°.</returns>
     public Angle Normalize()
     {
         float radians = Radians % float.Tau;
@@ -262,13 +254,12 @@ public readonly struct Angle :
     }
 
     /// <summary>
-    /// Wraps the angle into the range [-180°, 180°).
+    /// Gives the same direction as the shorter way to turn.
     /// </summary>
     /// <remarks>
-    /// Useful to know which way to turn. A negative result turns counter-clockwise on screen, a positive
-    /// one clockwise, and the magnitude is never more than half a turn.
+    /// A negative angle turns counterclockwise, and a positive one clockwise.
     /// </remarks>
-    /// <returns>The equivalent angle within [-180°, 180°).</returns>
+    /// <returns>The angle, from -180° up to 180°.</returns>
     public Angle NormalizeSigned()
     {
         float radians = MathF.IEEERemainder(Radians, float.Tau);
@@ -276,21 +267,19 @@ public readonly struct Angle :
     }
 
     /// <summary>
-    /// Returns the angle in degrees, such as <c>90°</c>, using the current culture.
+    /// Writes the angle in degrees, such as <c>90°</c>.
     /// </summary>
-    /// <returns>The angle in degrees.</returns>
+    /// <returns>The text.</returns>
     public override string ToString() => ToString(null, null);
 
     /// <summary>
-    /// Returns the angle in degrees, such as <c>90°</c>.
+    /// Writes the angle in degrees, such as <c>90°</c>.
     /// </summary>
-    /// <remarks>
-    /// <paramref name="format"/> is a numeric format applied to the value in degrees. For radians, format
-    /// <see cref="Radians"/> directly.
-    /// </remarks>
-    /// <param name="format">The numeric format of the value in degrees.</param>
-    /// <param name="formatProvider">The provider of culture-specific formatting.</param>
-    /// <returns>The angle in degrees.</returns>
+    /// <param name="format">The format of the number, such as <c>0.0</c>.</param>
+    /// <param name="formatProvider">
+    /// How a country writes numbers, or <see langword="null"/> for the one of the player.
+    /// </param>
+    /// <returns>The text.</returns>
     public string ToString(string? format, IFormatProvider? formatProvider)
         => GeometryFormatter.ToString(this, format, formatProvider);
 

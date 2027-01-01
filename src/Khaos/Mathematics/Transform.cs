@@ -7,8 +7,12 @@ using System.Text.Json.Serialization;
 namespace KappaDuck.Khaos.Mathematics;
 
 /// <summary>
-/// Represents a 2D affine transform, which is any combination of translation, rotation, scale and shear.
+/// Moves, turns and scales things, all at once.
 /// </summary>
+/// <remarks>
+/// A sprite makes its own. To draw several things with one, give it to <see cref="Graphics.Canvas.Push(Transform)"/>.
+/// </remarks>
+/// <param name="matrix">The matrix of the transform.</param>
 [method: JsonConstructor]
 public readonly struct Transform(Matrix3x2 matrix) :
     IMultiplyOperators<Transform, Transform, Transform>,
@@ -21,52 +25,51 @@ public readonly struct Transform(Matrix3x2 matrix) :
     private const float ShearTolerance = 1e-4f;
 
     /// <summary>
-    /// Gets the transform that leaves every point unchanged.
+    /// The transform that changes nothing.
     /// </summary>
     public static Transform Identity { get; } = new(Matrix3x2.Identity);
 
     /// <summary>
-    /// Gets the matrix of the transform.
+    /// The matrix of the transform, for math of your own.
     /// </summary>
     public Matrix3x2 Matrix { get; } = matrix;
 
     /// <summary>
-    /// Combines two transforms.
+    /// Puts two transforms together.
     /// </summary>
-    /// <param name="left">The transform applied second.</param>
-    /// <param name="right">The transform applied first.</param>
-    /// <returns>A transform equivalent to applying <paramref name="right"/>, then <paramref name="left"/>.</returns>
+    /// <param name="left">The one that comes second.</param>
+    /// <param name="right">The one that comes first.</param>
+    /// <returns>A transform that does the two.</returns>
     public static Transform operator *(Transform left, Transform right) => new(right.Matrix * left.Matrix);
 
     /// <summary>
-    /// Determines whether two transforms are exactly equal.
+    /// Checks whether two transforms are exactly the same.
     /// </summary>
     /// <remarks>
-    /// Two transforms built by different sequences of operations can be equivalent and still differ by
-    /// floating-point rounding.
+    /// After some math, two values are rarely exactly the same. Use <see cref="IsApproximately(Transform, float)"/> for
+    /// them.
     /// </remarks>
     /// <param name="left">The first transform.</param>
     /// <param name="right">The second transform.</param>
-    /// <returns><see langword="true"/> if every matrix component is equal; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are the same.</returns>
     public static bool operator ==(Transform left, Transform right) => left.Equals(right);
 
     /// <summary>
-    /// Determines whether two transforms differ.
+    /// Checks whether two transforms are different.
     /// </summary>
     /// <param name="left">The first transform.</param>
     /// <param name="right">The second transform.</param>
-    /// <returns><see langword="true"/> if any matrix component differs; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are different.</returns>
     public static bool operator !=(Transform left, Transform right) => !left.Equals(right);
 
     /// <summary>
-    /// Creates the transform that scales an object, rotates it, then moves it to its position, with
-    /// <paramref name="origin"/> as the pivot of both the scale and the rotation.
+    /// Creates the transform of an object. It scales the object, turns it, then moves it to its place.
     /// </summary>
-    /// <param name="position">Where the object's origin lands.</param>
-    /// <param name="rotation">The rotation, clockwise on screen.</param>
-    /// <param name="scale">The horizontal and vertical scale factors.</param>
-    /// <param name="origin">The pivot, in the object's own coordinates. The point that lands exactly on <paramref name="position"/>.</param>
-    /// <returns>The transform from the object's coordinates to the target coordinates.</returns>
+    /// <param name="position">Where the origin of the object goes.</param>
+    /// <param name="rotation">How much to turn, clockwise.</param>
+    /// <param name="scale">How large to make it, on X and on Y.</param>
+    /// <param name="origin">The point of the object that it turns and grows around. (0, 0) by default.</param>
+    /// <returns>The transform.</returns>
     public static Transform Create(Point position, Angle rotation, Vector2 scale, Point origin = default)
     {
         (float sin, float cos) = SinCos(rotation);
@@ -83,10 +86,10 @@ public readonly struct Transform(Matrix3x2 matrix) :
     }
 
     /// <summary>
-    /// Creates a transform that rotates points around the origin.
+    /// Creates a transform that turns around (0, 0).
     /// </summary>
-    /// <param name="rotation">The rotation, clockwise on screen.</param>
-    /// <returns>A rotation.</returns>
+    /// <param name="rotation">How much to turn, clockwise.</param>
+    /// <returns>The transform.</returns>
     public static Transform CreateRotation(Angle rotation)
     {
         (float sin, float cos) = SinCos(rotation);
@@ -94,11 +97,11 @@ public readonly struct Transform(Matrix3x2 matrix) :
     }
 
     /// <summary>
-    /// Creates a transform that rotates points around a center.
+    /// Creates a transform that turns around a point.
     /// </summary>
-    /// <param name="rotation">The rotation, clockwise on screen.</param>
+    /// <param name="rotation">How much to turn, clockwise.</param>
     /// <param name="center">The point that stays in place.</param>
-    /// <returns>A rotation around <paramref name="center"/>.</returns>
+    /// <returns>The transform.</returns>
     public static Transform CreateRotation(Angle rotation, Point center)
     {
         (float sin, float cos) = SinCos(rotation);
@@ -110,24 +113,24 @@ public readonly struct Transform(Matrix3x2 matrix) :
     }
 
     /// <summary>
-    /// Creates a transform that scales points away from the origin.
+    /// Creates a transform that makes things larger or smaller, from (0, 0).
     /// </summary>
-    /// <param name="scale">The horizontal and vertical scale factors. A negative factor mirrors that axis.</param>
-    /// <returns>A scaling.</returns>
+    /// <param name="scale">How large to make them, on X and on Y. A negative number flips them.</param>
+    /// <returns>The transform.</returns>
     public static Transform CreateScale(Vector2 scale) => new(Matrix3x2.CreateScale(scale));
 
     /// <summary>
-    /// Creates a transform that scales points away from the origin, by the same factor on both axes.
+    /// Creates a transform that makes things larger or smaller, from (0, 0).
     /// </summary>
-    /// <param name="scale">The scale factor.</param>
-    /// <returns>A uniform scaling.</returns>
+    /// <param name="scale">How large to make them.</param>
+    /// <returns>The transform.</returns>
     public static Transform CreateScale(float scale) => new(Matrix3x2.CreateScale(scale));
 
     /// <summary>
-    /// Creates a transform that moves points by a displacement.
+    /// Creates a transform that moves things.
     /// </summary>
-    /// <param name="displacement">The displacement.</param>
-    /// <returns>A translation.</returns>
+    /// <param name="displacement">How far to move them.</param>
+    /// <returns>The transform.</returns>
     public static Transform CreateTranslation(Vector2 displacement) => new(Matrix3x2.CreateTranslation(displacement));
 
     /// <inheritdoc/>
@@ -140,11 +143,11 @@ public readonly struct Transform(Matrix3x2 matrix) :
     public override int GetHashCode() => Matrix.GetHashCode();
 
     /// <summary>
-    /// Determines whether this transform is within <paramref name="tolerance"/> of another on every component of the matrix.
+    /// Checks whether two transforms are almost the same.
     /// </summary>
-    /// <param name="other">The transform to compare with.</param>
-    /// <param name="tolerance">The largest difference allowed on each component.</param>
-    /// <returns><see langword="true"/> if every component is within <paramref name="tolerance"/>; otherwise, <see langword="false"/>.</returns>
+    /// <param name="other">The other transform.</param>
+    /// <param name="tolerance">How far apart they can be, on each number of their matrix.</param>
+    /// <returns>True when they are close enough.</returns>
     public bool IsApproximately(Transform other, float tolerance)
     {
         return MathF.Abs(Matrix.M11 - other.Matrix.M11) <= tolerance
@@ -156,12 +159,9 @@ public readonly struct Transform(Matrix3x2 matrix) :
     }
 
     /// <summary>
-    /// Returns the components of the matrix as <c>(m11, m12, m21, m22, m31, m32)</c>, using the current culture.
+    /// Writes the numbers of the matrix as <c>(m11, m12, m21, m22, m31, m32)</c>.
     /// </summary>
-    /// <remarks>
-    /// The last two are the translation.
-    /// </remarks>
-    /// <returns>The formatted transform.</returns>
+    /// <returns>The text.</returns>
     public override string ToString() => ToString(null, null);
 
     /// <inheritdoc/>
@@ -169,20 +169,17 @@ public readonly struct Transform(Matrix3x2 matrix) :
         => GeometryFormatter.ToString(this, format, formatProvider);
 
     /// <summary>
-    /// Applies this transform to a point.
+    /// Gives the place of a point after the transform.
     /// </summary>
     /// <param name="point">The point.</param>
-    /// <returns>The transformed point.</returns>
+    /// <returns>The new point.</returns>
     public Point TransformPoint(Point point) => (Point)Vector2.Transform((Vector2)point, Matrix);
 
     /// <summary>
-    /// Computes the smallest axis-aligned rectangle containing a rectangle after this transform.
+    /// Gives the smallest rectangle around another one after the transform.
     /// </summary>
     /// <param name="rect">The rectangle.</param>
-    /// <returns>
-    /// The bounding rectangle of the four transformed corners. With a rotation or a shear it is larger than the
-    /// transformed shape it contains. An empty rectangle comes back unchanged.
-    /// </returns>
+    /// <returns>The rectangle around it. It is larger than the original when the transform turns it.</returns>
     public Rect TransformRect(Rect rect)
     {
         if (rect.IsEmpty)
@@ -200,27 +197,22 @@ public readonly struct Transform(Matrix3x2 matrix) :
     }
 
     /// <summary>
-    /// Applies this transform to a displacement, ignoring the translation.
+    /// Turns and scales a direction or a speed. It does not move it, since a direction has no place.
     /// </summary>
-    /// <remarks>
-    /// A displacement has no position, so moving it does nothing. Only the rotation, scale and shear apply.
-    /// Use it for velocities and directions.
-    /// </remarks>
-    /// <param name="vector">The displacement.</param>
-    /// <returns>The transformed displacement.</returns>
+    /// <param name="vector">The direction or the speed.</param>
+    /// <returns>The new vector.</returns>
     public Vector2 TransformVector(Vector2 vector) => Vector2.TransformNormal(vector, Matrix);
 
     /// <summary>
-    /// Splits this transform into a translation, a rotation and a scale.
+    /// Finds how far the transform moves, how much it turns and how much it scales.
     /// </summary>
     /// <remarks>
-    /// Fails on a shear, which a scale that differs on the two axes makes when it applies after a rotation. A mirror
-    /// comes out as a negative vertical scale.
+    /// It is not possible when the transform slants things.
     /// </remarks>
-    /// <param name="translation">When this method returns <see langword="true"/>, the translation; otherwise, <see cref="Point.Zero"/>.</param>
-    /// <param name="rotation">When this method returns <see langword="true"/>, the rotation, clockwise on screen; otherwise, <see cref="Angle.Zero"/>.</param>
-    /// <param name="scale">When this method returns <see langword="true"/>, the scale; otherwise, <see cref="Vector2.One"/>.</param>
-    /// <returns><see langword="true"/> if the transform has no shear; otherwise, <see langword="false"/>.</returns>
+    /// <param name="translation">How far it moves.</param>
+    /// <param name="rotation">How much it turns, clockwise.</param>
+    /// <param name="scale">How much it scales. A flipped transform has a negative Y.</param>
+    /// <returns>True when it is possible.</returns>
     public bool TryDecompose(out Point translation, out Angle rotation, out Vector2 scale)
     {
         Matrix3x2 m = Matrix;
@@ -256,14 +248,13 @@ public readonly struct Transform(Matrix3x2 matrix) :
         => GeometryFormatter.TryFormat(utf8Destination, out bytesWritten, [Matrix.M11, Matrix.M12, Matrix.M21, Matrix.M22, Matrix.M31, Matrix.M32], format, provider);
 
     /// <summary>
-    /// Computes the transform that undoes this one.
+    /// Finds the transform that does the opposite.
     /// </summary>
     /// <remarks>
-    /// Fails when the transform flattens space, such as a scale of zero on an axis. Many points land on the
-    /// same spot, so there is no way back.
+    /// There is none when a scale is 0, since everything is at the same place.
     /// </remarks>
-    /// <param name="inverse">When this method returns <see langword="true"/>, the inverse; otherwise, <see cref="Identity"/>.</param>
-    /// <returns><see langword="true"/> if the transform can be undone; otherwise, <see langword="false"/>.</returns>
+    /// <param name="inverse">The opposite transform, or <see cref="Identity"/> when there is none.</param>
+    /// <returns>True when there is one.</returns>
     public bool TryInvert(out Transform inverse)
     {
         if (Matrix3x2.Invert(Matrix, out Matrix3x2 result))

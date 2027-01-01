@@ -7,10 +7,10 @@ using System.Text.Json.Serialization;
 namespace KappaDuck.Khaos.Mathematics;
 
 /// <summary>
-/// Represents an axis-aligned rectangle in floating-point coordinates, from its top-left corner.
+/// A rectangle, with its top-left corner and its size.
 /// </summary>
-/// <param name="x">The x-coordinate of the left edge.</param>
-/// <param name="y">The y-coordinate of the top edge.</param>
+/// <param name="x">Where the left side is.</param>
+/// <param name="y">Where the top is.</param>
 /// <param name="width">The width.</param>
 /// <param name="height">The height.</param>
 [StructLayout(LayoutKind.Sequential)]
@@ -21,7 +21,7 @@ public readonly struct Rect(float x, float y, float width, float height) :
     IUtf8SpanFormattable
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="Rect"/> struct from its top-left corner and its size.
+    /// Creates a rectangle from its top-left corner and its size.
     /// </summary>
     /// <param name="position">The top-left corner.</param>
     /// <param name="size">The size.</param>
@@ -30,148 +30,147 @@ public readonly struct Rect(float x, float y, float width, float height) :
     }
 
     /// <summary>
-    /// Gets the rectangle (0, 0, 0, 0).
+    /// A rectangle at (0, 0), with a size of 0.
     /// </summary>
     public static Rect Zero { get; }
 
     /// <summary>
-    /// Gets the x-coordinate of the left edge.
+    /// Where the left side is.
     /// </summary>
     public float X { get; init; } = x;
 
     /// <summary>
-    /// Gets the y-coordinate of the top edge.
+    /// Where the top is.
     /// </summary>
     public float Y { get; init; } = y;
 
     /// <summary>
-    /// Gets the width.
+    /// The width.
     /// </summary>
     public float Width { get; init; } = width;
 
     /// <summary>
-    /// Gets the height.
+    /// The height.
     /// </summary>
     public float Height { get; init; } = height;
 
     /// <summary>
-    /// Gets the area.
+    /// The width multiplied by the height.
     /// </summary>
     [JsonIgnore]
     public float Area => Width * Height;
 
     /// <summary>
-    /// Gets the y-coordinate of the bottom edge.
+    /// Where the bottom is.
     /// </summary>
     [JsonIgnore]
     public float Bottom => Y + Height;
 
     /// <summary>
-    /// Gets the bottom-left corner.
+    /// The bottom-left corner.
     /// </summary>
     [JsonIgnore]
     public Point BottomLeft => new(Left, Bottom);
 
     /// <summary>
-    /// Gets the bottom-right corner.
+    /// The bottom-right corner.
     /// </summary>
     [JsonIgnore]
     public Point BottomRight => new(Right, Bottom);
 
     /// <summary>
-    /// Gets the center.
+    /// The center.
     /// </summary>
     [JsonIgnore]
     public Point Center => new(X + (Width * 0.5f), Y + (Height * 0.5f));
 
     /// <summary>
-    /// Gets a value indicating whether the width or the height is negative or not a number.
+    /// Whether the width or the height is negative or not a number.
     /// </summary>
     /// <remarks>
-    /// A width or a height of zero is not empty. A rectangle of size zero is a point, and it still counts in a
-    /// union or a bounding box. <see cref="RectI.IsEmpty"/> differs, because a rectangle of whole cells with no
-    /// width covers no cell.
+    /// A width of 0 is not empty here, but it is in a <see cref="RectI"/>.
     /// </remarks>
     [JsonIgnore]
     public bool IsEmpty => Width < 0f || Height < 0f || float.IsNaN(Width) || float.IsNaN(Height);
 
     /// <summary>
-    /// Gets the x-coordinate of the left edge. Same as <see cref="X"/>.
+    /// Where the left side is, the same as <see cref="X"/>.
     /// </summary>
     [JsonIgnore]
     public float Left => X;
 
     /// <summary>
-    /// Gets the top-left corner.
+    /// The top-left corner.
     /// </summary>
     [JsonIgnore]
     public Point Position => new(X, Y);
 
     /// <summary>
-    /// Gets the x-coordinate of the right edge.
+    /// Where the right side is.
     /// </summary>
     [JsonIgnore]
     public float Right => X + Width;
 
     /// <summary>
-    /// Gets the size.
+    /// The size.
     /// </summary>
     [JsonIgnore]
     public Size Size => new(Width, Height);
 
     /// <summary>
-    /// Gets the y-coordinate of the top edge. Same as <see cref="Y"/>.
+    /// Where the top is, the same as <see cref="Y"/>.
     /// </summary>
     [JsonIgnore]
     public float Top => Y;
 
     /// <summary>
-    /// Gets the top-left corner.
+    /// The top-left corner.
     /// </summary>
     [JsonIgnore]
     public Point TopLeft => new(Left, Top);
 
     /// <summary>
-    /// Gets the top-right corner.
+    /// The top-right corner.
     /// </summary>
     [JsonIgnore]
     public Point TopRight => new(Right, Top);
 
     /// <summary>
-    /// Determines whether two rectangles are exactly equal.
+    /// Checks whether two rectangles are exactly the same.
     /// </summary>
+    /// <remarks>
+    /// After some math, two values are rarely exactly the same. Use <see cref="IsApproximately(Rect, float)"/> for
+    /// them.
+    /// </remarks>
     /// <param name="left">The first rectangle.</param>
     /// <param name="right">The second rectangle.</param>
-    /// <returns><see langword="true"/> if the rectangles are equal; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are the same.</returns>
     public static bool operator ==(Rect left, Rect right) => left.Equals(right);
 
     /// <summary>
-    /// Determines whether two rectangles differ.
+    /// Checks whether two rectangles are different.
     /// </summary>
     /// <param name="left">The first rectangle.</param>
     /// <param name="right">The second rectangle.</param>
-    /// <returns><see langword="true"/> if the rectangles differ; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are different.</returns>
     public static bool operator !=(Rect left, Rect right) => !left.Equals(right);
 
     /// <summary>
-    /// Creates a rectangle from the coordinates of its edges.
+    /// Creates a rectangle from its four sides.
     /// </summary>
-    /// <param name="left">The x-coordinate of the left edge.</param>
-    /// <param name="top">The y-coordinate of the top edge.</param>
-    /// <param name="right">The x-coordinate of the right edge.</param>
-    /// <param name="bottom">The y-coordinate of the bottom edge.</param>
+    /// <param name="left">Where the left side is.</param>
+    /// <param name="top">Where the top is.</param>
+    /// <param name="right">Where the right side is.</param>
+    /// <param name="bottom">Where the bottom is.</param>
     /// <returns>The rectangle.</returns>
     public static Rect FromEdges(float left, float top, float right, float bottom) => new(left, top, right - left, bottom - top);
 
     /// <summary>
-    /// Computes the smallest rectangle containing a set of points.
+    /// Finds the smallest rectangle around several points.
     /// </summary>
-    /// <remarks>
-    /// A single point gives a rectangle of size zero at that point.
-    /// </remarks>
-    /// <param name="points">The points to enclose.</param>
-    /// <param name="bounds">When this method returns <see langword="true"/>, the enclosing rectangle; otherwise, <see cref="Zero"/>.</param>
-    /// <returns><see langword="true"/> if <paramref name="points"/> is not empty; otherwise, <see langword="false"/>.</returns>
+    /// <param name="points">The points.</param>
+    /// <param name="bounds">The rectangle, or <see cref="Zero"/> when there is no point.</param>
+    /// <returns>True when there is at least one point.</returns>
     public static bool TryEnclose(ReadOnlySpan<Point> points, out Rect bounds)
     {
         if (points.IsEmpty)
@@ -198,11 +197,11 @@ public readonly struct Rect(float x, float y, float width, float height) :
     }
 
     /// <summary>
-    /// Computes the smallest rectangle containing a sequence of points.
+    /// Finds the smallest rectangle around several points.
     /// </summary>
-    /// <param name="points">The points to enclose.</param>
-    /// <param name="bounds">When this method returns <see langword="true"/>, the enclosing rectangle; otherwise, <see cref="Zero"/>.</param>
-    /// <returns><see langword="true"/> if <paramref name="points"/> is not empty; otherwise, <see langword="false"/>.</returns>
+    /// <param name="points">The points.</param>
+    /// <param name="bounds">The rectangle, or <see cref="Zero"/> when there is no point.</param>
+    /// <returns>True when there is at least one point.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="points"/> is <see langword="null"/>.</exception>
     public static bool TryEnclose(IEnumerable<Point> points, out Rect bounds)
     {
@@ -228,15 +227,15 @@ public readonly struct Rect(float x, float y, float width, float height) :
     }
 
     /// <summary>
-    /// Computes the intersection of two rectangles.
+    /// Finds the part that two rectangles share.
     /// </summary>
     /// <remarks>
-    /// Rectangles sharing only an edge do not intersect.
+    /// Rectangles that only touch share nothing.
     /// </remarks>
     /// <param name="left">The first rectangle.</param>
     /// <param name="right">The second rectangle.</param>
-    /// <param name="intersection">When this method returns <see langword="true"/>, the intersection; otherwise, <see cref="Zero"/>.</param>
-    /// <returns><see langword="true"/> if the rectangles intersect; otherwise, <see langword="false"/>.</returns>
+    /// <param name="intersection">The part that they share, or <see cref="Zero"/> when there is none.</param>
+    /// <returns>True when they share a part.</returns>
     public static bool TryIntersect(Rect left, Rect right, out Rect intersection)
     {
         Rect result = FromEdges(
@@ -252,15 +251,14 @@ public readonly struct Rect(float x, float y, float width, float height) :
     }
 
     /// <summary>
-    /// Computes the smallest rectangle containing two rectangles.
+    /// Gives the smallest rectangle around two others.
     /// </summary>
     /// <remarks>
-    /// An empty rectangle is ignored, and the union of two empty rectangles is empty. It is not
-    /// <see cref="Zero"/>, a rectangle of size zero at the origin that a later union would include.
+    /// An empty rectangle does not count.
     /// </remarks>
     /// <param name="left">The first rectangle.</param>
     /// <param name="right">The second rectangle.</param>
-    /// <returns>The union of the two rectangles.</returns>
+    /// <returns>The rectangle around the two.</returns>
     public static Rect Union(Rect left, Rect right)
     {
         if (left.IsEmpty)
@@ -277,15 +275,14 @@ public readonly struct Rect(float x, float y, float width, float height) :
     }
 
     /// <summary>
-    /// Computes the smallest rectangle containing a rectangle and a point.
+    /// Gives the smallest rectangle around a rectangle and a point.
     /// </summary>
     /// <remarks>
-    /// Grows a bounding box one point at a time. An empty rectangle is ignored, so the result is then the
-    /// point itself, with a size of zero.
+    /// An empty rectangle does not count.
     /// </remarks>
     /// <param name="rect">The rectangle.</param>
     /// <param name="point">The point.</param>
-    /// <returns>The union of the rectangle and the point.</returns>
+    /// <returns>The rectangle around the two.</returns>
     public static Rect Union(Rect rect, Point point)
     {
         if (rect.IsEmpty)
@@ -299,20 +296,20 @@ public readonly struct Rect(float x, float y, float width, float height) :
     }
 
     /// <summary>
-    /// Determines whether a point is inside the rectangle.
+    /// Checks whether a point is inside of the rectangle.
     /// </summary>
     /// <remarks>
-    /// The right and bottom edges are outside.
+    /// The right side and the bottom are outside.
     /// </remarks>
-    /// <param name="point">The point to test.</param>
-    /// <returns><see langword="true"/> if the point is inside; otherwise, <see langword="false"/>.</returns>
+    /// <param name="point">The point.</param>
+    /// <returns>True when it is inside.</returns>
     public bool Contains(Point point) => point.X >= X && point.X < Right && point.Y >= Y && point.Y < Bottom;
 
     /// <summary>
-    /// Determines whether another rectangle is entirely inside this one.
+    /// Checks whether another rectangle is completely inside of this one.
     /// </summary>
-    /// <param name="other">The rectangle to test.</param>
-    /// <returns><see langword="true"/> if neither rectangle is empty and <paramref name="other"/> is inside; otherwise, <see langword="false"/>.</returns>
+    /// <param name="other">The other rectangle.</param>
+    /// <returns>True when it is inside, and none of the two is empty.</returns>
     public bool Contains(Rect other)
     {
         return !IsEmpty && !other.IsEmpty
@@ -321,10 +318,10 @@ public readonly struct Rect(float x, float y, float width, float height) :
     }
 
     /// <summary>
-    /// Determines whether every point is inside the rectangle.
+    /// Checks whether all the points are inside of the rectangle.
     /// </summary>
-    /// <param name="points">The points to test.</param>
-    /// <returns><see langword="true"/> if every point is inside, or if there is no point; otherwise, <see langword="false"/>.</returns>
+    /// <param name="points">The points.</param>
+    /// <returns>True when all of them are inside, or when there is none.</returns>
     public bool ContainsAll(ReadOnlySpan<Point> points)
     {
         foreach (Point point in points)
@@ -337,10 +334,10 @@ public readonly struct Rect(float x, float y, float width, float height) :
     }
 
     /// <summary>
-    /// Determines whether every point is inside the rectangle.
+    /// Checks whether all the points are inside of the rectangle.
     /// </summary>
-    /// <param name="points">The points to test.</param>
-    /// <returns><see langword="true"/> if every point is inside, or if there is no point; otherwise, <see langword="false"/>.</returns>
+    /// <param name="points">The points.</param>
+    /// <returns>True when all of them are inside, or when there is none.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="points"/> is <see langword="null"/>.</exception>
     public bool ContainsAll(IEnumerable<Point> points)
     {
@@ -359,10 +356,10 @@ public readonly struct Rect(float x, float y, float width, float height) :
     }
 
     /// <summary>
-    /// Determines whether at least one point is inside the rectangle.
+    /// Checks whether at least one of the points is inside of the rectangle.
     /// </summary>
-    /// <param name="points">The points to test.</param>
-    /// <returns><see langword="true"/> if at least one point is inside; otherwise, <see langword="false"/>.</returns>
+    /// <param name="points">The points.</param>
+    /// <returns>True when at least one of them is inside.</returns>
     public bool ContainsAny(ReadOnlySpan<Point> points)
     {
         foreach (Point point in points)
@@ -375,10 +372,10 @@ public readonly struct Rect(float x, float y, float width, float height) :
     }
 
     /// <summary>
-    /// Determines whether at least one point is inside the rectangle.
+    /// Checks whether at least one of the points is inside of the rectangle.
     /// </summary>
-    /// <param name="points">The points to test.</param>
-    /// <returns><see langword="true"/> if at least one point is inside; otherwise, <see langword="false"/>.</returns>
+    /// <param name="points">The points.</param>
+    /// <returns>True when at least one of them is inside.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="points"/> is <see langword="null"/>.</exception>
     public bool ContainsAny(IEnumerable<Point> points)
     {
@@ -397,10 +394,10 @@ public readonly struct Rect(float x, float y, float width, float height) :
     }
 
     /// <summary>
-    /// Deconstructs the rectangle into its components.
+    /// Splits the rectangle into its place and its size.
     /// </summary>
-    /// <param name="x">The x-coordinate of the left edge.</param>
-    /// <param name="y">The y-coordinate of the top edge.</param>
+    /// <param name="x">Where the left side is.</param>
+    /// <param name="y">Where the top is.</param>
     /// <param name="width">The width.</param>
     /// <param name="height">The height.</param>
     public void Deconstruct(out float x, out float y, out float width, out float height)
@@ -426,14 +423,10 @@ public readonly struct Rect(float x, float y, float width, float height) :
     public override int GetHashCode() => HashCode.Combine(X, Y, Width, Height);
 
     /// <summary>
-    /// Returns this rectangle with each side moved outward by an amount, around the same center.
+    /// Makes the rectangle larger on every side, around the same center.
     /// </summary>
-    /// <remarks>
-    /// A negative amount shrinks the rectangle, down to a size of zero at its center. An empty rectangle comes back
-    /// unchanged.
-    /// </remarks>
-    /// <param name="amount">The distance to move each side.</param>
-    /// <returns>The larger or smaller rectangle.</returns>
+    /// <param name="amount">How far to move each side. A negative number makes it smaller, down to a size of 0.</param>
+    /// <returns>The new rectangle.</returns>
     public Rect Grow(float amount)
     {
         if (IsEmpty)
@@ -446,13 +439,13 @@ public readonly struct Rect(float x, float y, float width, float height) :
     }
 
     /// <summary>
-    /// Determines whether this rectangle and another overlap.
+    /// Checks whether two rectangles overlap.
     /// </summary>
     /// <remarks>
-    /// Rectangles sharing only an edge do not intersect.
+    /// Rectangles that only touch do not overlap.
     /// </remarks>
     /// <param name="other">The other rectangle.</param>
-    /// <returns><see langword="true"/> if the rectangles intersect; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they overlap.</returns>
     public bool Intersects(Rect other)
     {
         return Left < other.Right && other.Left < Right
@@ -462,21 +455,21 @@ public readonly struct Rect(float x, float y, float width, float height) :
     }
 
     /// <summary>
-    /// Determines whether the rectangle and a circle overlap.
+    /// Checks whether the rectangle and a circle overlap.
     /// </summary>
     /// <remarks>
-    /// A circle that only touches a side or a corner does not intersect.
+    /// When they only touch, they do not overlap.
     /// </remarks>
     /// <param name="circle">The circle.</param>
-    /// <returns><see langword="true"/> if the rectangle and the circle intersect; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they overlap.</returns>
     public bool Intersects(Circle circle) => circle.Intersects(this);
 
     /// <summary>
-    /// Determines whether this rectangle is within <paramref name="tolerance"/> of another on every component.
+    /// Checks whether two rectangles are almost the same.
     /// </summary>
-    /// <param name="other">The rectangle to compare with.</param>
-    /// <param name="tolerance">The largest difference allowed on each of x, y, width and height.</param>
-    /// <returns><see langword="true"/> if every component is within <paramref name="tolerance"/>; otherwise, <see langword="false"/>.</returns>
+    /// <param name="other">The other rectangle.</param>
+    /// <param name="tolerance">How far apart they can be, on X, Y, the width and the height.</param>
+    /// <returns>True when they are close enough.</returns>
     public bool IsApproximately(Rect other, float tolerance)
     {
         return MathF.Abs(X - other.X) <= tolerance
@@ -486,18 +479,17 @@ public readonly struct Rect(float x, float y, float width, float height) :
     }
 
     /// <summary>
-    /// Returns this rectangle moved by a displacement.
+    /// Moves the rectangle.
     /// </summary>
-    /// <param name="displacement">The displacement.</param>
-    /// <returns>The moved rectangle.</returns>
+    /// <param name="displacement">How far to move it.</param>
+    /// <returns>The new rectangle.</returns>
     public Rect Offset(Vector2 displacement) => new(X + displacement.X, Y + displacement.Y, Width, Height);
 
     /// <summary>
-    /// Returns the integer rectangle whose edges are this rectangle's edges rounded to the nearest integer.
+    /// Rounds each side to the nearest whole number.
     /// </summary>
     /// <remarks>
-    /// Rounds the edges, not the position and the size separately, so two rectangles sharing an edge still
-    /// share it once rounded. Halves go away from zero.
+    /// Two rectangles that share a side still share it after.
     /// </remarks>
     /// <returns>The rounded rectangle.</returns>
     public RectI Round()
@@ -512,12 +504,9 @@ public readonly struct Rect(float x, float y, float width, float height) :
     }
 
     /// <summary>
-    /// Returns the smallest integer rectangle that covers this rectangle entirely.
+    /// Gives the smallest rectangle in whole numbers that covers this one.
     /// </summary>
-    /// <remarks>
-    /// The left and top edges are rounded down, the right and bottom edges up.
-    /// </remarks>
-    /// <returns>The covering rectangle.</returns>
+    /// <returns>The rounded rectangle.</returns>
     public RectI RoundOut()
     {
         return RectI.FromEdges(
@@ -528,9 +517,9 @@ public readonly struct Rect(float x, float y, float width, float height) :
     }
 
     /// <summary>
-    /// Returns the rectangle as <c>(x, y, width, height)</c>, using the current culture.
+    /// Writes the rectangle as <c>(x, y, width, height)</c>.
     /// </summary>
-    /// <returns>The formatted rectangle.</returns>
+    /// <returns>The text.</returns>
     public override string ToString() => ToString(null, null);
 
     /// <inheritdoc/>

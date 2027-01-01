@@ -7,7 +7,7 @@ using System.Text.Json.Serialization;
 namespace KappaDuck.Khaos.Mathematics;
 
 /// <summary>
-/// Represents a width and a height in whole units, such as a window, a texture or a grid.
+/// A width and a height in whole numbers, such as the ones of a window or of an image.
 /// </summary>
 /// <param name="width">The width.</param>
 /// <param name="height">The height.</param>
@@ -22,105 +22,102 @@ public readonly struct SizeI(int width, int height) :
     IUtf8SpanFormattable
 {
     /// <summary>
-    /// Gets the size (0, 0).
+    /// The size (0, 0).
     /// </summary>
     public static SizeI Zero { get; }
 
     /// <summary>
-    /// Gets the width.
+    /// The width.
     /// </summary>
     public int Width { get; init; } = width;
 
     /// <summary>
-    /// Gets the height.
+    /// The height.
     /// </summary>
     public int Height { get; init; } = height;
 
     /// <summary>
-    /// Gets the area covered by this size.
+    /// The width multiplied by the height.
     /// </summary>
-    /// <remarks>
-    /// A <see cref="long"/>, because two dimensions above 46,340 overflow an <see cref="int"/>.
-    /// </remarks>
     [JsonIgnore]
     public long Area => (long)Width * Height;
 
     /// <summary>
-    /// Gets a value indicating whether the width or the height is zero or negative.
+    /// Whether the width or the height is 0 or negative.
     /// </summary>
     [JsonIgnore]
     public bool IsEmpty => Width <= 0 || Height <= 0;
 
     /// <summary>
-    /// Converts an integer size to a floating-point size.
+    /// Turns a size in whole numbers into a <see cref="Size"/>.
     /// </summary>
-    /// <param name="size">The size to convert.</param>
+    /// <param name="size">The size.</param>
     public static implicit operator Size(SizeI size) => new(size.Width, size.Height);
 
     /// <summary>
-    /// Converts a size to the displacement spanning it, width on X and height on Y.
+    /// Turns a size into a vector, with the width on X and the height on Y.
     /// </summary>
     /// <param name="size">The size.</param>
     public static explicit operator Vector2(SizeI size) => new(size.Width, size.Height);
 
     /// <summary>
-    /// Scales both dimensions by a whole factor.
+    /// Makes a size larger.
     /// </summary>
     /// <param name="size">The size.</param>
-    /// <param name="scale">The scale factor.</param>
-    /// <returns>The scaled size.</returns>
+    /// <param name="scale">How many times larger to make it.</param>
+    /// <returns>The new size.</returns>
     public static SizeI operator *(SizeI size, int scale) => new(size.Width * scale, size.Height * scale);
 
     /// <summary>
-    /// Scales both dimensions by a whole factor.
+    /// Makes a size larger.
     /// </summary>
-    /// <param name="scale">The scale factor.</param>
+    /// <param name="scale">How many times larger to make it.</param>
     /// <param name="size">The size.</param>
-    /// <returns>The scaled size.</returns>
+    /// <returns>The new size.</returns>
     public static SizeI operator *(int scale, SizeI size) => size * scale;
 
     /// <summary>
-    /// Scales both dimensions by a fractional factor, giving a floating-point size.
+    /// Makes a size larger or smaller.
     /// </summary>
     /// <param name="size">The size.</param>
-    /// <param name="scale">The scale factor.</param>
-    /// <returns>The scaled size.</returns>
+    /// <param name="scale">How many times larger to make it.</param>
+    /// <returns>The new size.</returns>
     public static Size operator *(SizeI size, float scale) => new(size.Width * scale, size.Height * scale);
 
     /// <summary>
-    /// Scales both dimensions by a fractional factor, giving a floating-point size.
+    /// Makes a size larger or smaller.
     /// </summary>
-    /// <param name="scale">The scale factor.</param>
+    /// <param name="scale">How many times larger to make it.</param>
     /// <param name="size">The size.</param>
-    /// <returns>The scaled size.</returns>
+    /// <returns>The new size.</returns>
     public static Size operator *(float scale, SizeI size) => size * scale;
 
     /// <summary>
-    /// Divides both dimensions, giving a floating-point size.
+    /// Divides a size.
     /// </summary>
     /// <param name="size">The size.</param>
-    /// <param name="divisor">The divisor.</param>
-    /// <returns>The divided size.</returns>
+    /// <param name="divisor">How many times smaller to make it.</param>
+    /// <returns>The new size.</returns>
     public static Size operator /(SizeI size, float divisor) => new(size.Width / divisor, size.Height / divisor);
 
     /// <summary>
-    /// Determines whether two sizes are equal.
+    /// Checks whether two sizes are the same.
     /// </summary>
     /// <param name="left">The first size.</param>
     /// <param name="right">The second size.</param>
-    /// <returns><see langword="true"/> if the sizes are equal; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are the same.</returns>
     public static bool operator ==(SizeI left, SizeI right) => left.Equals(right);
 
     /// <summary>
-    /// Determines whether two sizes differ.
+    /// Checks whether two sizes are different.
     /// </summary>
     /// <param name="left">The first size.</param>
     /// <param name="right">The second size.</param>
-    /// <returns><see langword="true"/> if the sizes differ; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are different.</returns>
     public static bool operator !=(SizeI left, SizeI right) => !left.Equals(right);
 
     /// <summary>
-    /// Deconstructs the size into its dimensions.
+    /// Splits the size into its width and its height.
     /// </summary>
     /// <param name="width">The width.</param>
     /// <param name="height">The height.</param>
@@ -136,9 +133,9 @@ public readonly struct SizeI(int width, int height) :
     public override int GetHashCode() => HashCode.Combine(Width, Height);
 
     /// <summary>
-    /// Returns the size as <c>(width, height)</c>, using the current culture.
+    /// Writes the size as <c>(width, height)</c>.
     /// </summary>
-    /// <returns>The formatted size.</returns>
+    /// <returns>The text.</returns>
     public override string ToString() => ToString(null, null);
 
     /// <inheritdoc/>

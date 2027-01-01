@@ -6,7 +6,7 @@ using System.Collections;
 namespace KappaDuck.Khaos.Mathematics;
 
 /// <summary>
-/// Enumerates the cells of a <see cref="RectI"/>, row by row from the top-left one.
+/// Goes through the cells of a <see cref="RectI"/>, row by row, for <c>foreach</c>.
 /// </summary>
 public ref struct CellEnumerator : IEnumerator<PointI>
 {
@@ -33,7 +33,7 @@ public ref struct CellEnumerator : IEnumerator<PointI>
     }
 
     /// <summary>
-    /// Gets the current cell.
+    /// The current cell.
     /// </summary>
     public readonly PointI Current => new(_x, _y);
 
@@ -46,15 +46,15 @@ public ref struct CellEnumerator : IEnumerator<PointI>
     }
 
     /// <summary>
-    /// Returns this enumerator.
+    /// Gives itself, for <c>foreach</c>.
     /// </summary>
-    /// <returns>This enumerator.</returns>
+    /// <returns>The same enumerator.</returns>
     public readonly CellEnumerator GetEnumerator() => this;
 
     /// <summary>
-    /// Advances to the next cell.
+    /// Goes to the next cell.
     /// </summary>
-    /// <returns><see langword="true"/> if there is a next cell; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when there is one.</returns>
     public bool MoveNext()
     {
         if (++_x < _right)
@@ -71,7 +71,7 @@ public ref struct CellEnumerator : IEnumerator<PointI>
     }
 
     /// <summary>
-    /// Moves back to before the first cell, so the next <see cref="MoveNext"/> starts over.
+    /// Goes back before the first cell.
     /// </summary>
     public void Reset()
     {

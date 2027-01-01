@@ -6,50 +6,49 @@ using System.Numerics;
 namespace KappaDuck.Khaos.Mathematics;
 
 /// <summary>
-/// Adds to <see cref="Vector2"/> what a 2D game needs and <see cref="System.Numerics"/> does not provide.
+/// Adds to <see cref="Vector2"/> what a 2D game often needs.
 /// </summary>
 /// <remarks>
-/// Directions follow the screen. The Y axis points down, so <c>Vector2.Up</c> is (0, -1) and positive
-/// angles turn clockwise.
+/// Directions are the ones of the screen, where Y goes down, so <c>Vector2.Up</c> is (0, -1).
 /// </remarks>
 public static class Vector2Extensions
 {
     extension(Vector2)
     {
         /// <summary>
-        /// Gets the unit vector pointing down on screen, (0, 1).
+        /// A move of 1 down, (0, 1).
         /// </summary>
         public static Vector2 Down => new(0f, 1f);
 
         /// <summary>
-        /// Gets the unit vector pointing left, (-1, 0).
+        /// A move of 1 to the left, (-1, 0).
         /// </summary>
         public static Vector2 Left => new(-1f, 0f);
 
         /// <summary>
-        /// Gets the unit vector pointing right, (1, 0).
+        /// A move of 1 to the right, (1, 0).
         /// </summary>
         public static Vector2 Right => new(1f, 0f);
 
         /// <summary>
-        /// Gets the unit vector pointing up on screen, (0, -1).
+        /// A move of 1 up, (0, -1).
         /// </summary>
         public static Vector2 Up => new(0f, -1f);
 
         /// <summary>
-        /// Computes the signed angle that turns one vector onto the direction of another.
+        /// Gives how much to turn to go from one direction to another, by the shorter way.
         /// </summary>
-        /// <param name="from">The starting direction.</param>
-        /// <param name="to">The target direction.</param>
-        /// <returns>The angle in [-180°, 180°], positive when turning clockwise on screen.</returns>
+        /// <param name="from">The first direction.</param>
+        /// <param name="to">The second direction.</param>
+        /// <returns>The angle, from -180° to 180°. It is positive clockwise.</returns>
         public static Angle AngleBetween(Vector2 from, Vector2 to)
             => Angle.FromRadians(MathF.Atan2(Vector2.Cross(from, to), Vector2.Dot(from, to)));
 
         /// <summary>
-        /// Creates the vector of a given length pointing in a direction.
+        /// Creates a vector that points in a direction.
         /// </summary>
-        /// <param name="direction">The direction, clockwise on screen from <c>Vector2.Right</c>.</param>
-        /// <param name="length">The length of the vector.</param>
+        /// <param name="direction">The direction. 0° is to the right, and it goes clockwise.</param>
+        /// <param name="length">The length of the vector. 1 by default.</param>
         /// <returns>The vector.</returns>
         public static Vector2 FromAngle(Angle direction, float length = 1f)
         {
@@ -61,28 +60,25 @@ public static class Vector2Extensions
     extension(Vector2 vector)
     {
         /// <summary>
-        /// Gets the angle the vector points to, clockwise on screen from <c>Vector2.Right</c>.
+        /// The direction of the vector. 0° is to the right, and it goes clockwise.
         /// </summary>
         public Angle Angle => Angle.FromRadians(MathF.Atan2(vector.Y, vector.X));
 
         /// <summary>
-        /// Gets the vector turned a quarter turn clockwise on screen.
+        /// The vector after a quarter turn clockwise.
         /// </summary>
         public Vector2 PerpendicularClockwise => new(-vector.Y, vector.X);
 
         /// <summary>
-        /// Gets the vector turned a quarter turn counter-clockwise on screen.
+        /// The vector after a quarter turn counterclockwise.
         /// </summary>
         public Vector2 PerpendicularCounterClockwise => new(vector.Y, -vector.X);
 
         /// <summary>
-        /// Returns the vector shortened to a maximum length, keeping its direction.
+        /// Shortens the vector when it is too long, such as to limit a speed. Its direction stays the same.
         /// </summary>
-        /// <remarks>
-        /// Not <see cref="Vector2.Clamp(Vector2, Vector2, Vector2)"/>, which clamps each component separately.
-        /// </remarks>
-        /// <param name="maxLength">The maximum length.</param>
-        /// <returns>The vector, shortened if it was longer than <paramref name="maxLength"/>.</returns>
+        /// <param name="maxLength">The longest that it can be.</param>
+        /// <returns>The vector, shorter when it was too long.</returns>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxLength"/> is negative or not a number.</exception>
         public Vector2 ClampLength(float maxLength)
         {
@@ -100,23 +96,23 @@ public static class Vector2Extensions
         }
 
         /// <summary>
-        /// Determines whether the vector is within <paramref name="tolerance"/> of another on both axes.
+        /// Checks whether two vectors are almost the same.
         /// </summary>
-        /// <param name="other">The vector to compare with.</param>
-        /// <param name="tolerance">The largest difference allowed on each axis.</param>
-        /// <returns><see langword="true"/> if both components are within <paramref name="tolerance"/>; otherwise, <see langword="false"/>.</returns>
+        /// <param name="other">The other vector.</param>
+        /// <param name="tolerance">How far apart they can be, on X and on Y.</param>
+        /// <returns>True when they are close enough.</returns>
         public bool IsApproximately(Vector2 other, float tolerance)
             => MathF.Abs(vector.X - other.X) <= tolerance && MathF.Abs(vector.Y - other.Y) <= tolerance;
 
         /// <summary>
-        /// Returns the vector moved toward a target by at most a given distance, without overshooting it.
+        /// Moves toward another vector, without going past it.
         /// </summary>
         /// <remarks>
-        /// A negative <paramref name="maxDistance"/> moves the vector away from the target.
+        /// Call it at each step, such as to reach a speed little by little.
         /// </remarks>
-        /// <param name="target">The vector to move toward.</param>
-        /// <param name="maxDistance">The largest distance to move.</param>
-        /// <returns><paramref name="target"/> if it is within <paramref name="maxDistance"/>; otherwise, the moved vector.</returns>
+        /// <param name="target">The vector to reach.</param>
+        /// <param name="maxDistance">The most to move this time.</param>
+        /// <returns>The new vector.</returns>
         public Vector2 MoveTowards(Vector2 target, float maxDistance)
         {
             Vector2 delta = target - vector;
@@ -129,13 +125,13 @@ public static class Vector2Extensions
         }
 
         /// <summary>
-        /// Returns the vector with a length of one, or <see cref="Vector2.Zero"/> if it has no length.
+        /// Gives the same direction, with a length of 1.
         /// </summary>
         /// <remarks>
-        /// <see cref="Vector2.Normalize(Vector2)"/> returns NaN for a zero vector, which then spreads through every
-        /// position it touches. Use this one for input directions, which are zero whenever nothing is pressed.
+        /// A vector of 0 stays at 0, such as when the player presses nothing. <see cref="Vector2.Normalize(Vector2)"/>
+        /// gives something that is not a number there.
         /// </remarks>
-        /// <returns>The normalized vector, or <see cref="Vector2.Zero"/>.</returns>
+        /// <returns>The direction, or 0 when there is none.</returns>
         public Vector2 NormalizeOrZero()
         {
             float length = vector.Length();
@@ -143,10 +139,10 @@ public static class Vector2Extensions
         }
 
         /// <summary>
-        /// Returns the vector turned by an angle.
+        /// Turns the vector.
         /// </summary>
-        /// <param name="angle">The angle, clockwise on screen.</param>
-        /// <returns>The rotated vector.</returns>
+        /// <param name="angle">How much to turn, clockwise.</param>
+        /// <returns>The new vector.</returns>
         public Vector2 Rotate(Angle angle)
         {
             (float sin, float cos) = MathF.SinCos(angle.Radians);
