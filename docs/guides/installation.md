@@ -60,6 +60,8 @@ in what it prints.
 
 **An error starts with `KHAOS`.** It has [a page](../rules/readme.md) that says what happened and how to fix it.
 
+**Something else.** [When something goes wrong](troubleshooting.md) has the answer to the most common problems.
+
 ## Keep them up to date
 
 Run the same command as in step 3 to get the newest template. Your next game uses it, and the games you already have do not
