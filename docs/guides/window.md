@@ -40,6 +40,8 @@ Write `Bounds` rather than the numbers, and your code still works if you change 
 _kosmos.Position = Bounds.Center;
 ```
 
+Kosmos is then right in the middle, as long as [its `Origin`](sprites.md#keep-it-as-a-sprite) is in the middle of its image.
+
 The size stays the same while the game runs. To see more of the world for a moment, or to come closer, [move the camera back](camera.md).
 
 ## Choose the size of the window

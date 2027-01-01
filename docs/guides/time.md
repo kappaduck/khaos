@@ -202,7 +202,7 @@ public sealed class Game() : Game2D(960, 540)
         Texture image = Assets.Load(Assets.Kosmos);
         image.PixelArt = true;
 
-        _kosmos = new Sprite(image, new Point(480f, 480f));
+        _kosmos = new Sprite(image, new Point(480f, 480f)) { Origin = new Point(48f, 48f) };
     }
 
     protected override void FixedUpdate(GameTime time)
