@@ -10,7 +10,7 @@ You never write that loop. Khaos runs it, and calls the methods of your game at 
 | Method | When Khaos calls it | What goes there |
 | :--- | :--- | :--- |
 | `Initialize` | Once, at the start | Load your images, and place everything |
-| `OnEvent` | When something happens, such as a key that goes down | React to it once |
+| `OnEvent` | When something happens, such as a key that goes down | [React to it](events.md) once |
 | `FixedUpdate` | 60 times per second | Move things, and apply the rules of your game |
 | `Update` | Once per frame | Animate what only shows, such as a lamp that blinks |
 | `Draw` | Once per frame, last | Draw the picture |
