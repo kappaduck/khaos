@@ -72,7 +72,7 @@ public sealed class Sprite : Transformable, IDrawable
     } = Color.White;
 
     /// <summary>
-    /// The part of the image to show, in pixels of the image. The whole image by default.
+    /// The part of the image to show, in pixels of the image. <see langword="null"/> by default, for the whole image.
     /// </summary>
     /// <remarks>
     /// The size of this part is the size of the sprite, in units.

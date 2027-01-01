@@ -51,7 +51,7 @@ public readonly struct Transform(Matrix3x2 matrix) :
     /// </remarks>
     /// <param name="left">The first transform.</param>
     /// <param name="right">The second transform.</param>
-    /// <returns>True when they are the same.</returns>
+    /// <returns><see langword="true"/> when they are the same.</returns>
     public static bool operator ==(Transform left, Transform right) => left.Equals(right);
 
     /// <summary>
@@ -59,7 +59,7 @@ public readonly struct Transform(Matrix3x2 matrix) :
     /// </summary>
     /// <param name="left">The first transform.</param>
     /// <param name="right">The second transform.</param>
-    /// <returns>True when they are different.</returns>
+    /// <returns><see langword="true"/> when they are different.</returns>
     public static bool operator !=(Transform left, Transform right) => !left.Equals(right);
 
     /// <summary>
@@ -147,7 +147,7 @@ public readonly struct Transform(Matrix3x2 matrix) :
     /// </summary>
     /// <param name="other">The other transform.</param>
     /// <param name="tolerance">How far apart they can be, on each number of their matrix.</param>
-    /// <returns>True when they are close enough.</returns>
+    /// <returns><see langword="true"/> when they are close enough.</returns>
     public bool IsApproximately(Transform other, float tolerance)
     {
         return MathF.Abs(Matrix.M11 - other.Matrix.M11) <= tolerance
@@ -212,7 +212,7 @@ public readonly struct Transform(Matrix3x2 matrix) :
     /// <param name="translation">How far it moves.</param>
     /// <param name="rotation">How much it turns, clockwise.</param>
     /// <param name="scale">How much it scales. A flipped transform has a negative Y.</param>
-    /// <returns>True when it is possible.</returns>
+    /// <returns><see langword="true"/> when it is possible.</returns>
     public bool TryDecompose(out Point translation, out Angle rotation, out Vector2 scale)
     {
         Matrix3x2 m = Matrix;
@@ -254,7 +254,7 @@ public readonly struct Transform(Matrix3x2 matrix) :
     /// There is none when a scale is 0, since everything is at the same place.
     /// </remarks>
     /// <param name="inverse">The opposite transform, or <see cref="Identity"/> when there is none.</param>
-    /// <returns>True when there is one.</returns>
+    /// <returns><see langword="true"/> when there is one.</returns>
     public bool TryInvert(out Transform inverse)
     {
         if (Matrix3x2.Invert(Matrix, out Matrix3x2 result))

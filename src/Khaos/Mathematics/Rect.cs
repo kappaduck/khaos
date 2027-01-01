@@ -144,7 +144,7 @@ public readonly struct Rect(float x, float y, float width, float height) :
     /// </remarks>
     /// <param name="left">The first rectangle.</param>
     /// <param name="right">The second rectangle.</param>
-    /// <returns>True when they are the same.</returns>
+    /// <returns><see langword="true"/> when they are the same.</returns>
     public static bool operator ==(Rect left, Rect right) => left.Equals(right);
 
     /// <summary>
@@ -152,7 +152,7 @@ public readonly struct Rect(float x, float y, float width, float height) :
     /// </summary>
     /// <param name="left">The first rectangle.</param>
     /// <param name="right">The second rectangle.</param>
-    /// <returns>True when they are different.</returns>
+    /// <returns><see langword="true"/> when they are different.</returns>
     public static bool operator !=(Rect left, Rect right) => !left.Equals(right);
 
     /// <summary>
@@ -170,7 +170,7 @@ public readonly struct Rect(float x, float y, float width, float height) :
     /// </summary>
     /// <param name="points">The points.</param>
     /// <param name="bounds">The rectangle, or <see cref="Zero"/> when there is no point.</param>
-    /// <returns>True when there is at least one point.</returns>
+    /// <returns><see langword="true"/> when there is at least one point.</returns>
     public static bool TryEnclose(ReadOnlySpan<Point> points, out Rect bounds)
     {
         if (points.IsEmpty)
@@ -201,7 +201,7 @@ public readonly struct Rect(float x, float y, float width, float height) :
     /// </summary>
     /// <param name="points">The points.</param>
     /// <param name="bounds">The rectangle, or <see cref="Zero"/> when there is no point.</param>
-    /// <returns>True when there is at least one point.</returns>
+    /// <returns><see langword="true"/> when there is at least one point.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="points"/> is <see langword="null"/>.</exception>
     public static bool TryEnclose(IEnumerable<Point> points, out Rect bounds)
     {
@@ -235,7 +235,7 @@ public readonly struct Rect(float x, float y, float width, float height) :
     /// <param name="left">The first rectangle.</param>
     /// <param name="right">The second rectangle.</param>
     /// <param name="intersection">The part that they share, or <see cref="Zero"/> when there is none.</param>
-    /// <returns>True when they share a part.</returns>
+    /// <returns><see langword="true"/> when they share a part.</returns>
     public static bool TryIntersect(Rect left, Rect right, out Rect intersection)
     {
         Rect result = FromEdges(
@@ -302,14 +302,14 @@ public readonly struct Rect(float x, float y, float width, float height) :
     /// The right side and the bottom are outside.
     /// </remarks>
     /// <param name="point">The point.</param>
-    /// <returns>True when it is inside.</returns>
+    /// <returns><see langword="true"/> when it is inside.</returns>
     public bool Contains(Point point) => point.X >= X && point.X < Right && point.Y >= Y && point.Y < Bottom;
 
     /// <summary>
     /// Checks whether another rectangle is completely inside of this one.
     /// </summary>
     /// <param name="other">The other rectangle.</param>
-    /// <returns>True when it is inside, and none of the two is empty.</returns>
+    /// <returns><see langword="true"/> when it is inside, and none of the two is empty.</returns>
     public bool Contains(Rect other)
     {
         return !IsEmpty && !other.IsEmpty
@@ -321,7 +321,7 @@ public readonly struct Rect(float x, float y, float width, float height) :
     /// Checks whether all the points are inside of the rectangle.
     /// </summary>
     /// <param name="points">The points.</param>
-    /// <returns>True when all of them are inside, or when there is none.</returns>
+    /// <returns><see langword="true"/> when all of them are inside, or when there is none.</returns>
     public bool ContainsAll(ReadOnlySpan<Point> points)
     {
         foreach (Point point in points)
@@ -337,7 +337,7 @@ public readonly struct Rect(float x, float y, float width, float height) :
     /// Checks whether all the points are inside of the rectangle.
     /// </summary>
     /// <param name="points">The points.</param>
-    /// <returns>True when all of them are inside, or when there is none.</returns>
+    /// <returns><see langword="true"/> when all of them are inside, or when there is none.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="points"/> is <see langword="null"/>.</exception>
     public bool ContainsAll(IEnumerable<Point> points)
     {
@@ -359,7 +359,7 @@ public readonly struct Rect(float x, float y, float width, float height) :
     /// Checks whether at least one of the points is inside of the rectangle.
     /// </summary>
     /// <param name="points">The points.</param>
-    /// <returns>True when at least one of them is inside.</returns>
+    /// <returns><see langword="true"/> when at least one of them is inside.</returns>
     public bool ContainsAny(ReadOnlySpan<Point> points)
     {
         foreach (Point point in points)
@@ -375,7 +375,7 @@ public readonly struct Rect(float x, float y, float width, float height) :
     /// Checks whether at least one of the points is inside of the rectangle.
     /// </summary>
     /// <param name="points">The points.</param>
-    /// <returns>True when at least one of them is inside.</returns>
+    /// <returns><see langword="true"/> when at least one of them is inside.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="points"/> is <see langword="null"/>.</exception>
     public bool ContainsAny(IEnumerable<Point> points)
     {
@@ -445,7 +445,7 @@ public readonly struct Rect(float x, float y, float width, float height) :
     /// Rectangles that only touch do not overlap.
     /// </remarks>
     /// <param name="other">The other rectangle.</param>
-    /// <returns>True when they overlap.</returns>
+    /// <returns><see langword="true"/> when they overlap.</returns>
     public bool Intersects(Rect other)
     {
         return Left < other.Right && other.Left < Right
@@ -461,7 +461,7 @@ public readonly struct Rect(float x, float y, float width, float height) :
     /// When they only touch, they do not overlap.
     /// </remarks>
     /// <param name="circle">The circle.</param>
-    /// <returns>True when they overlap.</returns>
+    /// <returns><see langword="true"/> when they overlap.</returns>
     public bool Intersects(Circle circle) => circle.Intersects(this);
 
     /// <summary>
@@ -469,7 +469,7 @@ public readonly struct Rect(float x, float y, float width, float height) :
     /// </summary>
     /// <param name="other">The other rectangle.</param>
     /// <param name="tolerance">How far apart they can be, on X, Y, the width and the height.</param>
-    /// <returns>True when they are close enough.</returns>
+    /// <returns><see langword="true"/> when they are close enough.</returns>
     public bool IsApproximately(Rect other, float tolerance)
     {
         return MathF.Abs(X - other.X) <= tolerance

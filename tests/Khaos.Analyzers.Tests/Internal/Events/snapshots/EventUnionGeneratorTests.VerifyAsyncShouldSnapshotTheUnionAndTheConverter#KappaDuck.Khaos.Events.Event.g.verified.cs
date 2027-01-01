@@ -11,7 +11,7 @@ public readonly partial struct Event
     private readonly Cases _cases;
 
     /// <summary>
-    /// Creates an instance that holds a <see cref="KappaDuck.Khaos.Events.QuitRequested"/>.
+    /// Creates one that holds a <see cref="KappaDuck.Khaos.Events.QuitRequested"/>.
     /// </summary>
     /// <param name="value">The value to hold.</param>
     public Event(global::KappaDuck.Khaos.Events.QuitRequested value)
@@ -21,7 +21,7 @@ public readonly partial struct Event
     }
 
     /// <summary>
-    /// Creates an instance that holds a <see cref="KappaDuck.Khaos.Events.WindowResized"/>.
+    /// Creates one that holds a <see cref="KappaDuck.Khaos.Events.WindowResized"/>.
     /// </summary>
     /// <param name="value">The value to hold.</param>
     public Event(global::KappaDuck.Khaos.Events.WindowResized value)
@@ -31,7 +31,7 @@ public readonly partial struct Event
     }
 
     /// <summary>
-    /// Creates an instance that holds a <see cref="KappaDuck.Khaos.Events.KeyPressed"/>.
+    /// Creates one that holds a <see cref="KappaDuck.Khaos.Events.KeyPressed"/>.
     /// </summary>
     /// <param name="value">The value to hold.</param>
     public Event(global::KappaDuck.Khaos.Events.KeyPressed value)
@@ -41,7 +41,7 @@ public readonly partial struct Event
     }
 
     /// <summary>
-    /// Creates an instance that holds a <see cref="KappaDuck.Khaos.Events.CustomEvent"/>.
+    /// Creates one that holds a <see cref="KappaDuck.Khaos.Events.CustomEvent"/>.
     /// </summary>
     /// <param name="value">The value to hold.</param>
     public Event(global::KappaDuck.Khaos.Events.CustomEvent value)
@@ -51,12 +51,12 @@ public readonly partial struct Event
     }
 
     /// <summary>
-    /// Gets a value indicating whether this instance holds a value.
+    /// Whether it holds a value.
     /// </summary>
     public bool HasValue => _tag != 0;
 
     /// <summary>
-    /// Gets the value this instance holds, boxed, or <see langword="null"/> when it holds none.
+    /// The value as an object, or <see langword="null"/> when there is none.
     /// </summary>
     public object? Value => _tag switch
     {
@@ -68,10 +68,10 @@ public readonly partial struct Event
     };
 
     /// <summary>
-    /// Gets the value when this instance holds a <see cref="KappaDuck.Khaos.Events.QuitRequested"/>.
+    /// Reads the value when it is a <see cref="KappaDuck.Khaos.Events.QuitRequested"/>.
     /// </summary>
-    /// <param name="value">The value when this method returns <see langword="true"/>; otherwise the default value.</param>
-    /// <returns><see langword="true"/> if this instance holds a <see cref="KappaDuck.Khaos.Events.QuitRequested"/>; otherwise <see langword="false"/>.</returns>
+    /// <param name="value">The value, or the default one when it is something else.</param>
+    /// <returns><see langword="true"/> when it is a <see cref="KappaDuck.Khaos.Events.QuitRequested"/>.</returns>
     public bool TryGetValue(out global::KappaDuck.Khaos.Events.QuitRequested value)
     {
         if (_tag != 1)
@@ -85,10 +85,10 @@ public readonly partial struct Event
     }
 
     /// <summary>
-    /// Gets the value when this instance holds a <see cref="KappaDuck.Khaos.Events.WindowResized"/>.
+    /// Reads the value when it is a <see cref="KappaDuck.Khaos.Events.WindowResized"/>.
     /// </summary>
-    /// <param name="value">The value when this method returns <see langword="true"/>; otherwise the default value.</param>
-    /// <returns><see langword="true"/> if this instance holds a <see cref="KappaDuck.Khaos.Events.WindowResized"/>; otherwise <see langword="false"/>.</returns>
+    /// <param name="value">The value, or the default one when it is something else.</param>
+    /// <returns><see langword="true"/> when it is a <see cref="KappaDuck.Khaos.Events.WindowResized"/>.</returns>
     public bool TryGetValue(out global::KappaDuck.Khaos.Events.WindowResized value)
     {
         if (_tag != 2)
@@ -102,10 +102,10 @@ public readonly partial struct Event
     }
 
     /// <summary>
-    /// Gets the value when this instance holds a <see cref="KappaDuck.Khaos.Events.KeyPressed"/>.
+    /// Reads the value when it is a <see cref="KappaDuck.Khaos.Events.KeyPressed"/>.
     /// </summary>
-    /// <param name="value">The value when this method returns <see langword="true"/>; otherwise the default value.</param>
-    /// <returns><see langword="true"/> if this instance holds a <see cref="KappaDuck.Khaos.Events.KeyPressed"/>; otherwise <see langword="false"/>.</returns>
+    /// <param name="value">The value, or the default one when it is something else.</param>
+    /// <returns><see langword="true"/> when it is a <see cref="KappaDuck.Khaos.Events.KeyPressed"/>.</returns>
     public bool TryGetValue(out global::KappaDuck.Khaos.Events.KeyPressed value)
     {
         if (_tag != 3)
@@ -119,10 +119,10 @@ public readonly partial struct Event
     }
 
     /// <summary>
-    /// Gets the value when this instance holds a <see cref="KappaDuck.Khaos.Events.CustomEvent"/>.
+    /// Reads the value when it is a <see cref="KappaDuck.Khaos.Events.CustomEvent"/>.
     /// </summary>
-    /// <param name="value">The value when this method returns <see langword="true"/>; otherwise the default value.</param>
-    /// <returns><see langword="true"/> if this instance holds a <see cref="KappaDuck.Khaos.Events.CustomEvent"/>; otherwise <see langword="false"/>.</returns>
+    /// <param name="value">The value, or the default one when it is something else.</param>
+    /// <returns><see langword="true"/> when it is a <see cref="KappaDuck.Khaos.Events.CustomEvent"/>.</returns>
     public bool TryGetValue(out global::KappaDuck.Khaos.Events.CustomEvent value)
     {
         if (_tag != 4)
@@ -136,9 +136,9 @@ public readonly partial struct Event
     }
 
     /// <summary>
-    /// Returns the text of the value this instance holds, or <c>Event { }</c> when it holds none.
+    /// Describes the value for the logs, or gives <c>Event { }</c> when there is none.
     /// </summary>
-    /// <returns>The text of the value this instance holds.</returns>
+    /// <returns>The text of the value.</returns>
     public override string ToString() => _tag switch
     {
         1 => _cases.QuitRequested.ToString(),

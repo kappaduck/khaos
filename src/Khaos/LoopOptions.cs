@@ -29,7 +29,7 @@ public sealed class LoopOptions
 
     /// <summary>
     /// Whether the game pauses while nobody can see it, such as when its window is minimized or its browser tab is
-    /// hidden. True by default.
+    /// hidden. <see langword="true"/> by default.
     /// </summary>
     /// <remarks>
     /// In the settings, it is <c>loop:pauseWhenMinimized</c>.

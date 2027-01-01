@@ -16,12 +16,13 @@ public sealed class WindowOptions
     internal const string Section = "window";
 
     /// <summary>
-    /// Whether the window has no title bar and no borders. False by default.
+    /// Whether the window has no title bar and no borders. <see langword="false"/> by default.
     /// </summary>
     public bool Borderless { get; set; }
 
     /// <summary>
-    /// The screen that the window opens on, by its <see cref="Display.Key"/> or its name. The main screen by default.
+    /// The screen that the window opens on, by its <see cref="Display.Key"/> or its name. <see langword="null"/> by
+    /// default, for the main screen.
     /// </summary>
     /// <remarks>
     /// The window opens on the main screen when no connected screen has that name. On Linux with Wayland, only a
@@ -30,7 +31,7 @@ public sealed class WindowOptions
     public string? Display { get; set; }
 
     /// <summary>
-    /// Whether the window covers the whole screen. False by default.
+    /// Whether the window covers the whole screen. <see langword="false"/> by default.
     /// </summary>
     public bool Fullscreen { get; set; }
 
@@ -40,15 +41,17 @@ public sealed class WindowOptions
     public int Height { get; set; } = 720;
 
     /// <summary>
-    /// Where the window opens on its screen, in logical units from the top-left corner. In the middle by default.
+    /// Where the window opens on its screen, in logical units from the top-left corner. <see langword="null"/> by
+    /// default, for the middle.
     /// </summary>
     /// <remarks>
-    /// Only your code can set it, and not the settings. It does nothing where <see cref="Window.CanMove"/> is false.
+    /// Only your code can set it, and not the settings. It does nothing where <see cref="Window.CanMove"/> is
+    /// <see langword="false"/>.
     /// </remarks>
     public PointI? Position { get; set; }
 
     /// <summary>
-    /// Whether the player can resize the window by its edges. False by default.
+    /// Whether the player can resize the window by its edges. <see langword="false"/> by default.
     /// </summary>
     /// <remarks>
     /// In the browser, the window always follows the size of the page.

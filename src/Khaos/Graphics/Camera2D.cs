@@ -38,7 +38,7 @@ public sealed class Camera2D
     }
 
     /// <summary>
-    /// The limits of the level, which the camera never shows past. None by default.
+    /// The limits of the level, which the camera never shows past. <see langword="null"/> by default, without a limit.
     /// </summary>
     /// <remarks>
     /// When the level is smaller than what the camera shows, it stays in the middle.

@@ -38,7 +38,7 @@ public readonly struct Circle(Point center, float radius) :
     /// </summary>
     /// <param name="left">The first circle.</param>
     /// <param name="right">The second circle.</param>
-    /// <returns>True when they are the same.</returns>
+    /// <returns><see langword="true"/> when they are the same.</returns>
     public static bool operator ==(Circle left, Circle right) => left.Equals(right);
 
     /// <summary>
@@ -46,7 +46,7 @@ public readonly struct Circle(Point center, float radius) :
     /// </summary>
     /// <param name="left">The first circle.</param>
     /// <param name="right">The second circle.</param>
-    /// <returns>True when they are different.</returns>
+    /// <returns><see langword="true"/> when they are different.</returns>
     public static bool operator !=(Circle left, Circle right) => !left.Equals(right);
 
     /// <summary>
@@ -56,7 +56,7 @@ public readonly struct Circle(Point center, float radius) :
     /// A point on the edge is outside.
     /// </remarks>
     /// <param name="point">The point.</param>
-    /// <returns>True when it is inside.</returns>
+    /// <returns><see langword="true"/> when it is inside.</returns>
     public bool Contains(Point point) => Radius > 0f && Point.DistanceSquared(Center, point) < Radius * Radius;
 
     /// <inheritdoc/>
@@ -78,7 +78,7 @@ public readonly struct Circle(Point center, float radius) :
     /// Circles that only touch do not overlap.
     /// </remarks>
     /// <param name="other">The other circle.</param>
-    /// <returns>True when they overlap.</returns>
+    /// <returns><see langword="true"/> when they overlap.</returns>
     public bool Intersects(Circle other)
     {
         float reach = Radius + other.Radius;
@@ -93,7 +93,7 @@ public readonly struct Circle(Point center, float radius) :
     /// When they only touch, they do not overlap.
     /// </remarks>
     /// <param name="rectangle">The rectangle.</param>
-    /// <returns>True when they overlap.</returns>
+    /// <returns><see langword="true"/> when they overlap.</returns>
     public bool Intersects(Rect rectangle) => rectangle.Width > 0f && rectangle.Height > 0f && Contains(Center.Clamp(rectangle));
 
     /// <summary>

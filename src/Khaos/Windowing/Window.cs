@@ -62,7 +62,7 @@ public sealed class Window
     /// </summary>
     /// <remarks>
     /// Use <see cref="Restore"/> first when the window is maximized. It does nothing when <see cref="CanMove"/> is
-    /// false.
+    /// <see langword="false"/>.
     /// </remarks>
     /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The screen could not be read, or the operating system refused the change.</exception>
@@ -73,7 +73,8 @@ public sealed class Window
     }
 
     /// <summary>
-    /// Whether the window can have the focus. Without it, the window receives no keys. True by default.
+    /// Whether the window can have the focus. Without it, the window receives no keys. <see langword="true"/> by
+    /// default.
     /// </summary>
     /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
@@ -234,7 +235,7 @@ public sealed class Window
     /// </summary>
     /// <remarks>
     /// Use <see cref="Restore"/> first when the window is maximized. It does nothing when <see cref="CanMove"/> is
-    /// false.
+    /// <see langword="false"/>.
     /// </remarks>
     /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The position could not be read, or the operating system refused the change.</exception>
@@ -256,7 +257,7 @@ public sealed class Window
     /// Whether the player can resize the window by its edges.
     /// </summary>
     /// <remarks>
-    /// In the browser, it is always true, since the page gives the window its size.
+    /// In the browser, it is always <see langword="true"/>, since the page gives the window its size.
     /// </remarks>
     /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
@@ -392,7 +393,7 @@ public sealed class Window
     /// </summary>
     /// <remarks>
     /// Use <see cref="Restore"/> first when the window is maximized. It does nothing when <see cref="CanMove"/> is
-    /// false.
+    /// <see langword="false"/>.
     /// </remarks>
     /// <param name="display">The screen to move the window to.</param>
     /// <param name="position">Where to put the window, in logical units from the top-left corner of the screen.</param>

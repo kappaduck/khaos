@@ -100,7 +100,7 @@ public static class Vector2Extensions
         /// </summary>
         /// <param name="other">The other vector.</param>
         /// <param name="tolerance">How far apart they can be, on X and on Y.</param>
-        /// <returns>True when they are close enough.</returns>
+        /// <returns><see langword="true"/> when they are close enough.</returns>
         public bool IsApproximately(Vector2 other, float tolerance)
             => MathF.Abs(vector.X - other.X) <= tolerance && MathF.Abs(vector.Y - other.Y) <= tolerance;
 

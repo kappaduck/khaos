@@ -26,6 +26,7 @@ paths:
   | An event | What just happened | A key went down. |
 
 - End a summary with the default value, when there is one ("Black by default.").
+- Write `<see langword="true"/>`, `<see langword="false"/>` and `<see langword="null"/>`, never the plain word.
 - Say how the developer meets a type, rather than what it "represents" (the time that `Update` receives).
 - The order is `<summary>`, `<remarks>`, `<param>`, `<returns>`, then `<exception>`. An `<exception>` stays on one line, even a long
   one.

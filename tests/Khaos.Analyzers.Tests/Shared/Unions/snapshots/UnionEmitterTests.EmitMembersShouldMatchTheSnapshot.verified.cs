@@ -9,7 +9,7 @@ public readonly partial struct Sample
     private readonly global::Dropped _droppedCase;
 
     /// <summary>
-    /// Creates an instance that holds a <see cref="Quit"/>.
+    /// Creates one that holds a <see cref="Quit"/>.
     /// </summary>
     /// <param name="value">The value to hold.</param>
     public Sample(global::Quit value)
@@ -19,7 +19,7 @@ public readonly partial struct Sample
     }
 
     /// <summary>
-    /// Creates an instance that holds a <see cref="Resized"/>.
+    /// Creates one that holds a <see cref="Resized"/>.
     /// </summary>
     /// <param name="value">The value to hold.</param>
     public Sample(global::Resized value)
@@ -29,7 +29,7 @@ public readonly partial struct Sample
     }
 
     /// <summary>
-    /// Creates an instance that holds a <see cref="Dropped"/>.
+    /// Creates one that holds a <see cref="Dropped"/>.
     /// </summary>
     /// <param name="value">The value to hold.</param>
     public Sample(global::Dropped value)
@@ -39,12 +39,12 @@ public readonly partial struct Sample
     }
 
     /// <summary>
-    /// Gets a value indicating whether this instance holds a value.
+    /// Whether it holds a value.
     /// </summary>
     public bool HasValue => _tag != 0;
 
     /// <summary>
-    /// Gets the value this instance holds, boxed, or <see langword="null"/> when it holds none.
+    /// The value as an object, or <see langword="null"/> when there is none.
     /// </summary>
     public object? Value => _tag switch
     {
@@ -55,10 +55,10 @@ public readonly partial struct Sample
     };
 
     /// <summary>
-    /// Gets the value when this instance holds a <see cref="Quit"/>.
+    /// Reads the value when it is a <see cref="Quit"/>.
     /// </summary>
-    /// <param name="value">The value when this method returns <see langword="true"/>; otherwise the default value.</param>
-    /// <returns><see langword="true"/> if this instance holds a <see cref="Quit"/>; otherwise <see langword="false"/>.</returns>
+    /// <param name="value">The value, or the default one when it is something else.</param>
+    /// <returns><see langword="true"/> when it is a <see cref="Quit"/>.</returns>
     public bool TryGetValue(out global::Quit value)
     {
         if (_tag != 1)
@@ -72,10 +72,10 @@ public readonly partial struct Sample
     }
 
     /// <summary>
-    /// Gets the value when this instance holds a <see cref="Resized"/>.
+    /// Reads the value when it is a <see cref="Resized"/>.
     /// </summary>
-    /// <param name="value">The value when this method returns <see langword="true"/>; otherwise the default value.</param>
-    /// <returns><see langword="true"/> if this instance holds a <see cref="Resized"/>; otherwise <see langword="false"/>.</returns>
+    /// <param name="value">The value, or the default one when it is something else.</param>
+    /// <returns><see langword="true"/> when it is a <see cref="Resized"/>.</returns>
     public bool TryGetValue(out global::Resized value)
     {
         if (_tag != 2)
@@ -89,10 +89,10 @@ public readonly partial struct Sample
     }
 
     /// <summary>
-    /// Gets the value when this instance holds a <see cref="Dropped"/>.
+    /// Reads the value when it is a <see cref="Dropped"/>.
     /// </summary>
-    /// <param name="value">The value when this method returns <see langword="true"/>; otherwise the default value.</param>
-    /// <returns><see langword="true"/> if this instance holds a <see cref="Dropped"/>; otherwise <see langword="false"/>.</returns>
+    /// <param name="value">The value, or the default one when it is something else.</param>
+    /// <returns><see langword="true"/> when it is a <see cref="Dropped"/>.</returns>
     public bool TryGetValue(out global::Dropped value)
     {
         if (_tag != 3)

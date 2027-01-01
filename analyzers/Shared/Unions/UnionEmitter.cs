@@ -34,9 +34,9 @@ internal static class UnionEmitter
     {
         builder.AppendLine()
                .AppendLine("/// <summary>")
-               .AppendLine($"/// Returns the text of the value this instance holds, or <c>{unionName} {{ }}</c> when it holds none.")
+               .AppendLine($"/// Describes the value for the logs, or gives <c>{unionName} {{ }}</c> when there is none.")
                .AppendLine("/// </summary>")
-               .AppendLine("/// <returns>The text of the value this instance holds.</returns>");
+               .AppendLine("/// <returns>The text of the value.</returns>");
 
         using (builder.AppendBlock($"public override string ToString() => {TagField} switch", "};"))
         {
@@ -91,7 +91,7 @@ internal static class UnionEmitter
 
             builder.AppendLine()
                    .AppendLine("/// <summary>")
-                   .AppendLine($"/// Creates an instance that holds a <see cref=\"{Cref(@case.TypeName)}\"/>.")
+                   .AppendLine($"/// Creates one that holds a <see cref=\"{Cref(@case.TypeName)}\"/>.")
                    .AppendLine("/// </summary>")
                    .AppendLine("/// <param name=\"value\">The value to hold.</param>");
 
@@ -121,7 +121,7 @@ internal static class UnionEmitter
     {
         builder.AppendLine()
                .AppendLine("/// <summary>")
-               .AppendLine("/// Gets a value indicating whether this instance holds a value.")
+               .AppendLine("/// Whether it holds a value.")
                .AppendLine("/// </summary>")
                .AppendLine($"public bool HasValue => {TagField} != 0;");
     }
@@ -134,10 +134,10 @@ internal static class UnionEmitter
 
             builder.AppendLine()
                    .AppendLine("/// <summary>")
-                   .AppendLine($"/// Gets the value when this instance holds a <see cref=\"{Cref(@case.TypeName)}\"/>.")
+                   .AppendLine($"/// Reads the value when it is a <see cref=\"{Cref(@case.TypeName)}\"/>.")
                    .AppendLine("/// </summary>")
-                   .AppendLine("/// <param name=\"value\">The value when this method returns <see langword=\"true\"/>; otherwise the default value.</param>")
-                   .AppendLine($"/// <returns><see langword=\"true\"/> if this instance holds a <see cref=\"{Cref(@case.TypeName)}\"/>; otherwise <see langword=\"false\"/>.</returns>");
+                   .AppendLine("/// <param name=\"value\">The value, or the default one when it is something else.</param>")
+                   .AppendLine($"/// <returns><see langword=\"true\"/> when it is a <see cref=\"{Cref(@case.TypeName)}\"/>.</returns>");
 
             using (builder.AppendBlock($"public bool TryGetValue(out {@case.TypeName} value)"))
             {
@@ -158,7 +158,7 @@ internal static class UnionEmitter
     {
         builder.AppendLine()
                .AppendLine("/// <summary>")
-               .AppendLine("/// Gets the value this instance holds, boxed, or <see langword=\"null\"/> when it holds none.")
+               .AppendLine("/// The value as an object, or <see langword=\"null\"/> when there is none.")
                .AppendLine("/// </summary>");
 
         using (builder.AppendBlock($"public object? Value => {TagField} switch", "};"))

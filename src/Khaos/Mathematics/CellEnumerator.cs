@@ -54,7 +54,7 @@ public ref struct CellEnumerator : IEnumerator<PointI>
     /// <summary>
     /// Goes to the next cell.
     /// </summary>
-    /// <returns>True when there is one.</returns>
+    /// <returns><see langword="true"/> when there is one.</returns>
     public bool MoveNext()
     {
         if (++_x < _right)

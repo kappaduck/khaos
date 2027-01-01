@@ -54,7 +54,8 @@ public abstract class Shape : Transformable, IDrawable
     }
 
     /// <summary>
-    /// The part of the <see cref="Texture"/> to show, in pixels of the image. The whole image by default.
+    /// The part of the <see cref="Texture"/> to show, in pixels of the image. <see langword="null"/> by default, for
+    /// the whole image.
     /// </summary>
     public RectI? Region
     {
@@ -70,7 +71,7 @@ public abstract class Shape : Transformable, IDrawable
     }
 
     /// <summary>
-    /// The image inside of the shape, stretched to its size. None by default.
+    /// The image inside of the shape, stretched to its size. <see langword="null"/> by default.
     /// </summary>
     /// <remarks>
     /// <see cref="FillColor"/> tints the image, and white leaves it as it is. The outline goes over it.

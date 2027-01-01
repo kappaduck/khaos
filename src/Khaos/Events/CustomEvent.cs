@@ -28,7 +28,7 @@ public readonly record struct CustomEvent
     /// Checks whether the event carries a <typeparamref name="T"/>.
     /// </summary>
     /// <typeparam name="T">The type of the value.</typeparam>
-    /// <returns>True when it carries a <typeparamref name="T"/>.</returns>
+    /// <returns><see langword="true"/> when it carries a <typeparamref name="T"/>.</returns>
     public bool Is<T>() where T : struct => CustomEventSlots<T>.TryGetOwner(Type, out _);
 
     /// <summary>
@@ -42,7 +42,7 @@ public readonly record struct CustomEvent
     /// </summary>
     /// <typeparam name="T">The type of the value.</typeparam>
     /// <param name="value">The value, or the default one when the event carries something else.</param>
-    /// <returns>True when it carries a <typeparamref name="T"/>.</returns>
+    /// <returns><see langword="true"/> when it carries a <typeparamref name="T"/>.</returns>
     public bool TryGet<T>(out T value) where T : struct
     {
         if (CustomEventSlots<T>.TryGetOwner(Type, out CustomEventSlots<T>? slots))

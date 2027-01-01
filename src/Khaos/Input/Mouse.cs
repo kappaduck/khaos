@@ -43,7 +43,7 @@ public sealed class Mouse
     }
 
     /// <summary>
-    /// Whether the cursor shows over the game. True by default.
+    /// Whether the cursor shows over the game. <see langword="true"/> by default.
     /// </summary>
     /// <exception cref="InvalidOperationException">The game has not started yet, or it has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
@@ -130,7 +130,7 @@ public sealed class Mouse
     /// Checks whether the button is down.
     /// </summary>
     /// <param name="button">The button to check.</param>
-    /// <returns>True while the player holds it.</returns>
+    /// <returns><see langword="true"/> while the player holds it.</returns>
     public bool IsDown(MouseButton button) => (_down & MaskOf(button)) != 0;
 
     /// <summary>
@@ -140,7 +140,7 @@ public sealed class Mouse
     /// In <see cref="Game2D.FixedUpdate"/>, it counts since the last step, and elsewhere since the last frame.
     /// </remarks>
     /// <param name="button">The button to check.</param>
-    /// <returns>True once for each press.</returns>
+    /// <returns><see langword="true"/> once for each press.</returns>
     public bool WasPressed(MouseButton button) => ((_inStep ? _pressedInStep : _pressedInFrame) & MaskOf(button)) != 0;
 
     /// <summary>
@@ -153,7 +153,7 @@ public sealed class Mouse
     /// <param name="position">
     /// Where the button went down, in units of the game. <see cref="Position"/> can already be further.
     /// </param>
-    /// <returns>True once for each press.</returns>
+    /// <returns><see langword="true"/> once for each press.</returns>
     public bool WasPressed(MouseButton button, out Point position)
     {
         bool pressed = WasPressed(button);
@@ -169,7 +169,7 @@ public sealed class Mouse
     /// In <see cref="Game2D.FixedUpdate"/>, it counts since the last step, and elsewhere since the last frame.
     /// </remarks>
     /// <param name="button">The button to check.</param>
-    /// <returns>True once for each release.</returns>
+    /// <returns><see langword="true"/> once for each release.</returns>
     public bool WasReleased(MouseButton button) => ((_inStep ? _releasedInStep : _releasedInFrame) & MaskOf(button)) != 0;
 
     internal void Apply(in Event e)

@@ -83,7 +83,7 @@ public readonly struct Point(float x, float y) :
     /// </remarks>
     /// <param name="left">The first point.</param>
     /// <param name="right">The second point.</param>
-    /// <returns>True when they are the same.</returns>
+    /// <returns><see langword="true"/> when they are the same.</returns>
     public static bool operator ==(Point left, Point right) => left.Equals(right);
 
     /// <summary>
@@ -91,7 +91,7 @@ public readonly struct Point(float x, float y) :
     /// </summary>
     /// <param name="left">The first point.</param>
     /// <param name="right">The second point.</param>
-    /// <returns>True when they are different.</returns>
+    /// <returns><see langword="true"/> when they are different.</returns>
     public static bool operator !=(Point left, Point right) => !left.Equals(right);
 
     /// <summary>
@@ -179,7 +179,7 @@ public readonly struct Point(float x, float y) :
     /// </summary>
     /// <param name="other">The other point.</param>
     /// <param name="tolerance">How far apart they can be, on X and on Y.</param>
-    /// <returns>True when they are close enough.</returns>
+    /// <returns><see langword="true"/> when they are close enough.</returns>
     public bool IsApproximately(Point other, float tolerance)
         => MathF.Abs(X - other.X) <= tolerance && MathF.Abs(Y - other.Y) <= tolerance;
 

@@ -79,7 +79,7 @@ public readonly struct PointI(int x, int y) :
     /// </summary>
     /// <param name="left">The first point.</param>
     /// <param name="right">The second point.</param>
-    /// <returns>True when they are the same.</returns>
+    /// <returns><see langword="true"/> when they are the same.</returns>
     public static bool operator ==(PointI left, PointI right) => left.Equals(right);
 
     /// <summary>
@@ -87,7 +87,7 @@ public readonly struct PointI(int x, int y) :
     /// </summary>
     /// <param name="left">The first point.</param>
     /// <param name="right">The second point.</param>
-    /// <returns>True when they are different.</returns>
+    /// <returns><see langword="true"/> when they are different.</returns>
     public static bool operator !=(PointI left, PointI right) => !left.Equals(right);
 
     /// <summary>
