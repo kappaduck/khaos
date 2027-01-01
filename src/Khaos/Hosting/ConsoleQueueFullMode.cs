@@ -4,17 +4,17 @@
 namespace KappaDuck.Khaos.Hosting;
 
 /// <summary>
-/// What a log does when the terminal cannot keep up and the queue of logs waiting to be written is full.
+/// What happens to a log when the terminal is too slow and too many are already waiting.
 /// </summary>
 public enum ConsoleQueueFullMode
 {
     /// <summary>
-    /// The game waits until there is room, so no log is lost. The default.
+    /// The game waits, so no log is lost. The default.
     /// </summary>
     Wait = 0,
 
     /// <summary>
-    /// The log is dropped, so the game never waits. A line then says how many logs were dropped.
+    /// The log is lost, so the game never waits. A line then says how many were lost.
     /// </summary>
     Drop = 1
 }

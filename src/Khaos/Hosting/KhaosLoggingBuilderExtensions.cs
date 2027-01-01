@@ -14,11 +14,13 @@ public static class KhaosLoggingBuilderExtensions
     extension(ILoggingBuilder logging)
     {
         /// <summary>
-        /// Sets how each log looks in the terminal and in the browser's console. The <c>logging:console</c> section of
-        /// the settings replaces what it sets.
+        /// Changes how the logs look, in the terminal and in the console of the browser.
         /// </summary>
-        /// <param name="configure">Changes the options of the console.</param>
-        /// <returns>The logging builder, to keep setting up the logs.</returns>
+        /// <remarks>
+        /// The <c>logging:console</c> section of the settings wins over what you set here.
+        /// </remarks>
+        /// <param name="configure">Changes the options.</param>
+        /// <returns>The same builder, to keep setting up the logs.</returns>
         public ILoggingBuilder ConfigureConsole(Action<ConsoleLogOptions> configure)
         {
             ArgumentNullException.ThrowIfNull(logging);

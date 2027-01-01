@@ -18,7 +18,7 @@ using Microsoft.Extensions.Options;
 namespace KappaDuck.Khaos.Hosting;
 
 /// <summary>
-/// Collects the services and the settings of a game, then builds the <see cref="KhaosApplication"/> that runs it.
+/// Sets up a game before it starts, with its settings, its logs and its services.
 /// </summary>
 public sealed class KhaosApplicationBuilder
 {
@@ -56,39 +56,44 @@ public sealed class KhaosApplicationBuilder
     }
 
     /// <summary>
-    /// Gets the settings of the game, from the strongest to the weakest: the command line (the page address in the
-    /// browser), the environment variables that start with <c>KHAOS_</c>, <c>appsettings.{environment}.json</c> and
-    /// <c>appsettings.json</c>.
+    /// The settings of the game, from its files, the environment variables and the command line.
     /// </summary>
+    /// <remarks>
+    /// The command line wins over the environment variables that start with <c>KHAOS_</c>, then come
+    /// <c>appsettings.{environment}.json</c> and <c>appsettings.json</c>. In the browser, the address of the page takes
+    /// the place of the command line.
+    /// </remarks>
     public ConfigurationManager Configuration { get; }
 
     /// <summary>
-    /// Gets the environment the game runs in, such as <c>Development</c> or <c>Production</c>.
+    /// Where the game runs, such as <c>Development</c> while you work on it, and <c>Production</c> once you publish it.
     /// </summary>
     public IHostEnvironment Environment { get; }
 
     /// <summary>
-    /// Gets the logging of the game: where messages go and which ones are kept. The <c>logging</c> section of the
-    /// settings wins over what you set here.
+    /// The logs of the game, to choose which ones to keep and where they go.
     /// </summary>
+    /// <remarks>
+    /// The <c>logging</c> section of the settings wins over what you set here.
+    /// </remarks>
     public ILoggingBuilder Logging { get; }
 
     /// <summary>
-    /// Gets the services of the game. Register yours here, and the game's constructor can ask for them.
+    /// The services of the game. The constructor of your game can ask for what you add here.
     /// </summary>
+    /// <remarks>
+    /// This is the <see href="https://learn.microsoft.com/dotnet/core/extensions/dependency-injection">dependency injection</see> of .NET.
+    /// </remarks>
     public IServiceCollection Services => _services;
 
     /// <summary>
-    /// Builds the application that runs <typeparamref name="TGame"/>. Khaos creates the game, so its constructor can
-    /// ask for any registered service.
+    /// Builds the application that runs your game. Khaos creates the game, with the services that its constructor asks
+    /// for.
     /// </summary>
-    /// <typeparam name="TGame">The game to run.</typeparam>
+    /// <typeparam name="TGame">Your game.</typeparam>
     /// <returns>The application, ready to run.</returns>
-    /// <exception cref="InvalidOperationException"><see cref="Build{TGame}"/> was already called.</exception>
-    /// <exception cref="AggregateException">
-    /// A service cannot be created, because something it needs is not registered or the game reads the window options
-    /// in its constructor.
-    /// </exception>
+    /// <exception cref="InvalidOperationException">The application is already built.</exception>
+    /// <exception cref="AggregateException">A service cannot be created, because something it needs was not added, or because the game asks for the window options in its constructor.</exception>
     public KhaosApplication Build<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TGame>() where TGame : Game2D
     {
         if (_built)
