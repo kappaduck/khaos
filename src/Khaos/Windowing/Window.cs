@@ -9,11 +9,11 @@ using System.Text;
 namespace KappaDuck.Khaos.Windowing;
 
 /// <summary>
-/// The window your game runs in, with its title, its size, and whether it is fullscreen.
+/// The window of your game, with its title, its size and its place on the screen.
 /// </summary>
 /// <remarks>
-/// Sizes and positions are in logical units. The operating system applies some changes, such as a new size or
-/// fullscreen, a moment later, and may adjust them.
+/// Sizes and places are in logical units, which follow the scale of the screen, so a window looks as large on a sharp
+/// screen as on any other. The system can apply a change a moment later, or adjust it.
 /// </remarks>
 public sealed class Window
 {
@@ -31,9 +31,9 @@ public sealed class Window
     }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the window has no title bar and no borders.
+    /// Whether the window has no title bar and no borders.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
     public bool Borderless
     {
@@ -42,13 +42,12 @@ public sealed class Window
     }
 
     /// <summary>
-    /// Gets a value indicating whether the game can move the window with <see cref="Position"/>, <see cref="MoveTo"/>
-    /// and <see cref="Display"/>.
+    /// Whether the game can move the window.
     /// </summary>
     /// <remarks>
-    /// <see langword="false"/> on Linux with Wayland and in the browser, where the system places the window itself.
+    /// It cannot on Linux with Wayland, nor in the browser, where the system places the window.
     /// </remarks>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     public bool CanMove
     {
         get
@@ -59,13 +58,13 @@ public sealed class Window
     }
 
     /// <summary>
-    /// Gets or sets the screen the window is on.
+    /// The screen that the window is on. Set it to move the window to the middle of another screen.
     /// </summary>
     /// <remarks>
-    /// Setting a screen centers the window on it. To move a maximized window, use <see cref="Restore"/> first. Where
-    /// <see cref="CanMove"/> is <see langword="false"/>, it does nothing.
+    /// Use <see cref="Restore"/> first when the window is maximized. It does nothing when <see cref="CanMove"/> is
+    /// false.
     /// </remarks>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The screen could not be read, or the operating system refused the change.</exception>
     public Display Display
     {
@@ -74,12 +73,9 @@ public sealed class Window
     }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the window can take the keyboard focus.
+    /// Whether the window can have the focus. Without it, the window receives no keys. True by default.
     /// </summary>
-    /// <remarks>
-    /// <see langword="true"/> by default. A window that cannot take the focus receives no keys.
-    /// </remarks>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
     public bool Focusable
     {
@@ -88,18 +84,15 @@ public sealed class Window
     }
 
     /// <summary>
-    /// Gets a value indicating whether the window has the keyboard focus, which means the player is using it.
+    /// Whether the window has the focus, so the player is using it.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     public bool Focused => Has(SDL_WindowFlags.InputFocus);
 
     /// <summary>
-    /// Gets or sets a value indicating whether the window covers the whole screen.
+    /// Whether the window covers the whole screen. The screen keeps its resolution.
     /// </summary>
-    /// <remarks>
-    /// The window covers the screen it is on, and the screen keeps its resolution.
-    /// </remarks>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
     public bool Fullscreen
     {
@@ -108,28 +101,26 @@ public sealed class Window
     }
 
     /// <summary>
-    /// Gets a value indicating whether the window is hidden, with no trace on the desktop or in the taskbar.
+    /// Whether the window is hidden, even from the taskbar.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     public bool Hidden => Has(SDL_WindowFlags.Hidden);
 
     /// <summary>
-    /// Gets a value indicating whether the window is maximized.
+    /// Whether the window is maximized.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     public bool Maximized => Has(SDL_WindowFlags.Maximized);
 
     /// <summary>
-    /// Gets or sets the largest size the player can give the window, in logical units.
+    /// The largest size that the player can give the window, in logical units.
     /// </summary>
     /// <remarks>
-    /// A width or a height of 0, the default, means no limit on that side. In the browser, the page gives the window
-    /// its size, so setting it does nothing.
+    /// A side of 0 has no limit, which is the default. In the browser, setting it does nothing, since the page gives
+    /// the window its size.
     /// </remarks>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// The width or the height is negative, or smaller than <see cref="MinimumSize"/> on a side both limit.
-    /// </exception>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The width or the height is negative, or smaller than the one of <see cref="MinimumSize"/>.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
     public SizeI MaximumSize
     {
@@ -155,22 +146,20 @@ public sealed class Window
     }
 
     /// <summary>
-    /// Gets a value indicating whether the window is minimized to the taskbar.
+    /// Whether the window is minimized.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     public bool Minimized => Has(SDL_WindowFlags.Minimized);
 
     /// <summary>
-    /// Gets or sets the smallest size the player can give the window, in logical units.
+    /// The smallest size that the player can give the window, in logical units.
     /// </summary>
     /// <remarks>
-    /// A width or a height of 0, the default, means no limit on that side. In the browser, the page gives the window
-    /// its size, so setting it does nothing.
+    /// A side of 0 has no limit, which is the default. In the browser, setting it does nothing, since the page gives
+    /// the window its size.
     /// </remarks>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// The width or the height is negative, or larger than <see cref="MaximumSize"/> on a side both limit.
-    /// </exception>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The width or the height is negative, or larger than the one of <see cref="MaximumSize"/>.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
     public SizeI MinimumSize
     {
@@ -196,19 +185,19 @@ public sealed class Window
     }
 
     /// <summary>
-    /// Gets a value indicating whether the window is completely covered by other windows, or not visible at all.
+    /// Whether the player cannot see the window at all, such as when another one covers it.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     public bool Occluded => Has(SDL_WindowFlags.Occluded);
 
     /// <summary>
-    /// Gets or sets how opaque the whole window is, from 0 (invisible) to 1 (fully opaque, the default).
+    /// How opaque the window is, from 0, which is invisible, to 1, the default.
     /// </summary>
     /// <remarks>
-    /// In the browser, the window always stays opaque.
+    /// In the browser, the window is always opaque.
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The value is below 0, above 1 or not a number.</exception>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
     public float Opacity
     {
@@ -231,24 +220,23 @@ public sealed class Window
     }
 
     /// <summary>
-    /// Gets how many real pixels the screen has for each logical unit of the window, such as 1 at 100 % or 2 at 200 %.
+    /// How many real pixels one logical unit takes, such as 1 at 100 % or 2 at 200 %.
     /// </summary>
     /// <remarks>
-    /// It changes when the player moves the window to another screen or changes the scale setting of their screen.
+    /// It changes when the window goes to another screen, or when the player changes the scale of the screen.
     /// </remarks>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The density could not be read.</exception>
     public float PixelDensity => SDL3.ThrowIfZero(unsafe (SDL3.GetWindowDisplayScale(Handle)));
 
     /// <summary>
-    /// Gets or sets where the window is on its screen, in logical units from the top-left corner of
-    /// <see cref="Display"/>.
+    /// Where the window is on its <see cref="Display"/>, in logical units from the top-left corner of the screen.
     /// </summary>
     /// <remarks>
-    /// To move a maximized window, use <see cref="Restore"/> first. Where <see cref="CanMove"/> is
-    /// <see langword="false"/>, setting it does nothing.
+    /// Use <see cref="Restore"/> first when the window is maximized. It does nothing when <see cref="CanMove"/> is
+    /// false.
     /// </remarks>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The position could not be read, or the operating system refused the change.</exception>
     public PointI Position
     {
@@ -265,13 +253,12 @@ public sealed class Window
     }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the player can resize the window by dragging its edges.
+    /// Whether the player can resize the window by its edges.
     /// </summary>
     /// <remarks>
-    /// In the browser, the page gives the window its size, so it is always <see langword="true"/> and setting it does
-    /// nothing.
+    /// In the browser, it is always true, since the page gives the window its size.
     /// </remarks>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
     public bool Resizable
     {
@@ -288,14 +275,14 @@ public sealed class Window
     }
 
     /// <summary>
-    /// Gets or sets the size of the inside of the window, without its borders and title bar, in logical units.
+    /// The size of the window in logical units, without its borders and its title bar.
     /// </summary>
     /// <remarks>
-    /// The operating system can keep the window smaller than asked, for example to fit it on the screen. In the
-    /// browser, the page gives the window its size, so setting it does nothing.
+    /// The system can make it smaller, such as to fit the screen. In the browser, setting it does nothing, since the
+    /// page gives the window its size.
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The width or the height is 0 or negative.</exception>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
     public SizeI Size
     {
@@ -321,12 +308,9 @@ public sealed class Window
     }
 
     /// <summary>
-    /// Gets the size of the inside of the window in real pixels on the screen.
+    /// The size of the window in real pixels. On a screen at 200 %, it is twice as large as <see cref="Size"/>.
     /// </summary>
-    /// <remarks>
-    /// Equal to <see cref="Size"/> on a screen at 100 %; twice as large on a screen at 200 %.
-    /// </remarks>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The size could not be read.</exception>
     public SizeI SizeInPixels
     {
@@ -338,13 +322,13 @@ public sealed class Window
     }
 
     /// <summary>
-    /// Gets or sets the text in the title bar of the window.
+    /// The title of the window.
     /// </summary>
     /// <remarks>
-    /// For a title that changes all the time, such as a frame counter, use
+    /// For a title that changes all the time, such as one with the frames per second, use
     /// <see cref="SetTitle(ref DefaultInterpolatedStringHandler)"/>.
     /// </remarks>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
     public string Title
     {
@@ -368,13 +352,12 @@ public sealed class Window
     internal bool HiddenByGame { get; private set; }
 
     /// <summary>
-    /// Hides the window from the desktop and the taskbar. The game keeps running.
+    /// Hides the window, even from the taskbar. The game keeps running.
     /// </summary>
     /// <remarks>
-    /// The player cannot bring a hidden window back, so show it again with <see cref="Show"/>. In the browser, the
-    /// page shows the game, so it does nothing.
+    /// Only <see cref="Show"/> brings it back, since the player cannot. In the browser, it does nothing.
     /// </remarks>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
     public void Hide()
     {
@@ -388,52 +371,51 @@ public sealed class Window
     }
 
     /// <summary>
-    /// Makes the window as large as the screen allows, keeping its title bar and borders.
+    /// Makes the window as large as the screen allows, with its title bar.
     /// </summary>
     /// <remarks>
-    /// Only a window the player can resize can be maximized; see <see cref="Resizable"/>.
+    /// It works only when the window is <see cref="Resizable"/>.
     /// </remarks>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
     public void Maximize() => SDL3.ThrowIfFailed(unsafe (SDL3.MaximizeWindow(Handle)));
 
     /// <summary>
     /// Minimizes the window to the taskbar.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
     public void Minimize() => SDL3.ThrowIfFailed(unsafe (SDL3.MinimizeWindow(Handle)));
 
     /// <summary>
-    /// Moves the window to a screen, at a position on that screen in logical units.
+    /// Moves the window to a place on a screen.
     /// </summary>
     /// <remarks>
-    /// The same as setting <see cref="Display"/> then <see cref="Position"/>, in one move. To move a maximized window,
-    /// use <see cref="Restore"/> first. Where <see cref="CanMove"/> is <see langword="false"/>, it does nothing.
+    /// Use <see cref="Restore"/> first when the window is maximized. It does nothing when <see cref="CanMove"/> is
+    /// false.
     /// </remarks>
     /// <param name="display">The screen to move the window to.</param>
-    /// <param name="position">The distance from the top-left corner of that screen to the top-left corner of the window.</param>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <param name="position">Where to put the window, in logical units from the top-left corner of the screen.</param>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The screen could not be read, or the operating system refused the change.</exception>
     public void MoveTo(Display display, PointI position)
         => SDL3.ThrowIfFailed(TryMoveKeepingSize(display, position.X, position.Y) || !CanMove);
 
     /// <summary>
-    /// Brings a maximized or minimized window back to its size and place before.
+    /// Gives a maximized or minimized window the size and the place that it had before.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
     public void Restore() => SDL3.ThrowIfFailed(unsafe (SDL3.RestoreWindow(Handle)));
 
     /// <summary>
-    /// Changes the text in the title bar of the window, from an interpolated string.
+    /// Changes the title of the window, from a text with values in it, such as <c>$"Score {score}"</c>.
     /// </summary>
     /// <remarks>
-    /// Use it for a title that changes all the time, such as a frame counter. For a title that rarely changes, setting
-    /// <see cref="Title"/> is just as good.
+    /// Use it for a title that changes all the time. Otherwise, set <see cref="Title"/>.
     /// </remarks>
-    /// <param name="title">The new title, as an interpolated string.</param>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <param name="title">The new title.</param>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
     public void SetTitle(ref DefaultInterpolatedStringHandler title)
     {
@@ -448,13 +430,10 @@ public sealed class Window
     }
 
     /// <summary>
-    /// Changes the text in the title bar of the window, from characters you already have.
+    /// Changes the title of the window, from characters that you already have.
     /// </summary>
-    /// <remarks>
-    /// For text you already hold, such as the name a player is typing.
-    /// </remarks>
     /// <param name="title">The new title.</param>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
     public void SetTitle(ReadOnlySpan<char> title)
     {
@@ -478,12 +457,9 @@ public sealed class Window
     }
 
     /// <summary>
-    /// Shows a window hidden with <see cref="Hide"/>.
+    /// Shows a window that <see cref="Hide"/> has hidden. In the browser, it does nothing.
     /// </summary>
-    /// <remarks>
-    /// In the browser, the page shows the game, so it does nothing.
-    /// </remarks>
-    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited and closed it.</exception>
+    /// <exception cref="InvalidOperationException">The window is not open yet, or the game has exited.</exception>
     /// <exception cref="PlatformException">The operating system refused the change.</exception>
     public void Show()
     {
@@ -497,9 +473,9 @@ public sealed class Window
     }
 
     /// <summary>
-    /// Describes the window for the debugger and the logs, such as <c>Window "Ball" 1280 × 720</c>.
+    /// Describes the window for the logs, such as <c>Window "Ball" 1280 × 720</c>.
     /// </summary>
-    /// <returns>The title and the size, or whether the window is not open yet or closed.</returns>
+    /// <returns>The title and the size, or whether the window is closed or not open yet.</returns>
     public override string ToString()
     {
         if (_handle is null)

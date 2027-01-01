@@ -32,9 +32,7 @@ public sealed class GameClock
     /// default.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The value is below 0, above 100 or not a number.</exception>
-    /// <exception cref="InvalidOperationException">
-    /// The call comes from another thread than the one of the game.
-    /// </exception>
+    /// <exception cref="InvalidOperationException">The call comes from another thread than the one of the game.</exception>
     public float Speed
     {
         get;
@@ -57,9 +55,7 @@ public sealed class GameClock
     /// </remarks>
     /// <param name="duration">How long the freeze lasts, in real time.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="duration"/> is negative.</exception>
-    /// <exception cref="InvalidOperationException">
-    /// The call comes from another thread than the one of the game.
-    /// </exception>
+    /// <exception cref="InvalidOperationException">The call comes from another thread than the one of the game.</exception>
     public void Freeze(TimeSpan duration)
     {
         GameThread.ThrowIfNotCurrent();
