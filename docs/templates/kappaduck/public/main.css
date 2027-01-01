@@ -548,6 +548,11 @@ article .table > thead > tr > th {
   background-color: var(--quack-surface);
 }
 
+/* A number keeps its unit, as in 2.67 μs */
+article .table > :not(caption) > * > [style*="right"] {
+  white-space: nowrap;
+}
+
 article .table > tbody > tr:last-child > * {
   border-bottom-width: 0;
 }
