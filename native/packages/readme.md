@@ -1,32 +1,28 @@
 # KappaDuck.Khaos.Native
 
-SDL3 for [KappaDuck.Khaos](https://www.nuget.org/packages/KappaDuck.Khaos/), on the desktop and in the browser.
+The native libraries under [Khaos](https://www.nuget.org/packages/KappaDuck.Khaos/), a .NET game engine.
 
-[![NuGet Version](https://img.shields.io/nuget/v/KappaDuck.Khaos.Native?style=flat&label=NuGet)](https://www.nuget.org/packages/KappaDuck.Khaos.Native/)
+**You do not need to install this package.** `KappaDuck.Khaos` brings it to your game.
 
-## Overview
+It holds [SDL3](https://www.libsdl.org/), [SDL_image](https://github.com/libsdl-org/SDL_image),
+[SDL_ttf](https://github.com/libsdl-org/SDL_ttf) and [SDL_mixer](https://github.com/libsdl-org/SDL_mixer), already compiled. When
+you publish your game, it takes only what its platform needs.
 
-This package ships SDL3 and its extensions ([SDL_image], [SDL_ttf], [SDL_mixer]), prebuilt for every platform Khaos
-runs on. It is referenced by [KappaDuck.Khaos](https://www.nuget.org/packages/KappaDuck.Khaos/) and does not need to
-be installed directly.
+## Where it runs
 
-A game only gets what it runs on:
+| Platform | What it needs |
+| :--- | :--- |
+| Windows | 64 bits |
+| Linux | 64 bits, with glibc 2.41 or later, such as Debian 13, Ubuntu 25.04, Fedora 42 or Arch Linux |
+| The browser | A game on .NET 11. The libraries are compiled with Emscripten `6.0.3` |
 
-- **Desktop**: native libraries under `runtimes/<rid>/native/`. `dotnet publish` copies the ones of the runtime identifier
-  it publishes for.
-- **WebAssembly**: static libraries under `wasm/<tfm>/`, which the `wasm-tools` workload links into the game's
-  `dotnet.native.wasm`. They are never copied: players download what is linked in, nothing more.
+## The files it opens
 
-## Formats
+They are the same on every platform.
 
-The same formats on the desktop and in WebAssembly:
-
-- **Images**: PNG and APNG, JPEG, WebP, GIF, QOI, BMP, TGA, SVG, ICO, CUR, ANI.
-- **Fonts**: TrueType and OpenType with HarfBuzz shaping and colour emoji.
-- **Audio**: WAV, AIFF, Ogg Vorbis, Opus, FLAC, MP3, tracker modules (MOD, XM, S3M, IT...).
-
-On the desktop, the codecs are compiled into the four libraries. In WebAssembly, the libraries they need are separate
-static libraries under `wasm/<tfm>/deps/`, linked into the game with the four.
+- **Images**: PNG, JPEG, WebP, GIF, QOI, BMP, TGA, SVG, ICO, CUR and ANI
+- **Fonts**: TrueType and OpenType, with emoji in color and scripts such as Arabic
+- **Sounds**: WAV, AIFF, Ogg Vorbis, Opus, FLAC, MP3, and tracker modules such as MOD, XM, S3M and IT
 
 ## Bundled versions
 
@@ -37,42 +33,24 @@ static libraries under `wasm/<tfm>/deps/`, linked into the game with the four.
 | SDL_ttf   | `3.2.2`  |
 | SDL_mixer | `3.2.6`  |
 
-The same version on every platform. For the versions bundled in other releases and which Khaos release uses them,
-see the [SDL compatibility table](https://github.com/kappaduck/khaos#sdl-compatibility).
+For the other versions of Khaos, see the [SDL compatibility table](https://github.com/kappaduck/khaos#sdl-compatibility).
 
-## Supported platforms
+## What a new version means
 
-| Platform    | Runtime identifier or target framework | Notes                            |
-| :---------- | :------------------------------------- | :------------------------------- |
-| Windows     | `win-x64`                              |                                  |
-| Linux       | `linux-x64`                            | glibc 2.41 or later              |
-| WebAssembly | `net11.0`                              | compiled with Emscripten `6.0.3` |
+This package has its own version, apart from Khaos and from SDL.
 
-On Linux the libraries need glibc 2.41 or later (Debian 13, Ubuntu 25.04, Fedora 42, Arch). They are built in the
-Steam Runtime 4 SDK; see `native/readme.md` in the repository for why and when it changes.
+- **Patch** (1.2.**1**): a fix, or an SDL update that only fixes things.
+- **Minor** (1.**3**.0): something new, such as a format, a platform, a version of .NET or a new function of SDL.
+- **Major** (**2**.0.0): something that is gone, or a new generation of SDL.
 
-For WebAssembly, the `wasm-tools` workload picks its Emscripten from the game's target framework, so the libraries are
-compiled once per supported .NET version, with that version's Emscripten.
+## Licenses
 
-## Versioning
+The package is under the MIT license, and SDL is under the zlib license. The libraries inside of them have licenses of their own, all
+permissive, so you can sell your game.
 
-This package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) independently of SDL:
+Publishing your game copies these licenses beside it, in `licenses/sdl/`. To take care of it yourself, set
+`KhaosPublishNativeLicenses` to `false` in your project.
 
-- **Patch**: packaging fixes or SDL patch updates with no new native API.
-- **Minor**: SDL updates that add native API, or new libraries, formats, platforms or .NET versions.
-- **Major**: removed libraries, formats, platforms or .NET versions, or a new SDL major version.
+One of them asks for a line in the credits or the readme of your game.
 
-## License
-
-The package is licensed under the MIT license. SDL and its extensions are distributed under the zlib
-license. The libraries compiled into them keep their own licenses, all permissive; every one of them is in the
-package under `licenses/`.
-
-`dotnet publish` copies those licenses next to your game, under `licenses/sdl/`. Set
-`KhaosPublishNativeLicenses` to `false` to handle them yourself. The FreeType License also asks for a
-credit in your game's documentation: "Portions of this software are copyright © The FreeType Project
-(<www.freetype.org>)."
-
-[SDL_image]: https://github.com/libsdl-org/SDL_image
-[SDL_mixer]: https://github.com/libsdl-org/SDL_mixer
-[SDL_ttf]: https://github.com/libsdl-org/SDL_ttf
+> This game is based in part on the work of the FreeType Team (https://www.freetype.org).

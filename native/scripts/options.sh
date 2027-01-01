@@ -3,7 +3,7 @@
 # build-windows.sh and build-wasm.sh, so a format turned on or off here changes the desktop and the
 # browser together. Each script adds what only its platform needs.
 #
-# The list of formats is also in tools/native/smoke-test.cs, check-wasm.sh and native/readme.md: change them together.
+# The list of formats is also in tools/native/smoke-test.cs, check-wasm.sh and native/packages/readme.md: change them together.
 
 sdl_options=(-DSDL_TESTS=OFF -DSDL_TEST_LIBRARY=OFF -DSDL_EXAMPLES=OFF)
 
