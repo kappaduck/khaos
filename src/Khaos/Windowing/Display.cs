@@ -10,10 +10,10 @@ using System.Numerics;
 namespace KappaDuck.Khaos.Windowing;
 
 /// <summary>
-/// A screen connected to the computer.
+/// A screen of the computer.
 /// </summary>
 /// <remarks>
-/// A screen unplugged and plugged back becomes a new <see cref="Display"/>. In the browser, the game always has a
+/// A screen that is unplugged then plugged back is a new <see cref="Display"/>. In the browser, the game always has a
 /// single screen.
 /// </remarks>
 public readonly struct Display : IEqualityOperators<Display, Display, bool>, IEquatable<Display>
@@ -25,9 +25,9 @@ public readonly struct Display : IEqualityOperators<Display, Display, bool>, IEq
     internal Display(uint id) => Id = id;
 
     /// <summary>
-    /// Gets the main screen of the computer, the one the player chose as primary in the system settings.
+    /// The main screen, the one that the player chose in the settings of the computer.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The game has not reached <c>Initialize</c> yet, or it has exited.</exception>
+    /// <exception cref="InvalidOperationException">The game is not running. Use the screens from <c>Initialize</c> until it exits.</exception>
     /// <exception cref="PlatformException">No screen is connected.</exception>
     public static Display Primary
     {
@@ -39,9 +39,9 @@ public readonly struct Display : IEqualityOperators<Display, Display, bool>, IEq
     }
 
     /// <summary>
-    /// Gets a value indicating whether the screen is still connected.
+    /// Whether the screen is still connected.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The game has not reached <c>Initialize</c> yet, or it has exited.</exception>
+    /// <exception cref="InvalidOperationException">The game is not running. Use the screens from <c>Initialize</c> until it exits.</exception>
     public bool Connected
     {
         get
@@ -52,13 +52,13 @@ public readonly struct Display : IEqualityOperators<Display, Display, bool>, IEq
     }
 
     /// <summary>
-    /// Gets a name that tells the screen apart from the others and stays the same from one run to the next.
+    /// A name that only this screen has, the same from one run to the next. Save it to open the game on the same
+    /// screen.
     /// </summary>
     /// <remarks>
-    /// It is the <see cref="Name"/>, unless another connected screen has the same name. Then the screens with that name
-    /// are counted from left to right, and the second one is <c>U28E590 #2</c>.
+    /// It is the <see cref="Name"/>. When two screens share it, the second one from the left is <c>U28E590 #2</c>.
     /// </remarks>
-    /// <exception cref="InvalidOperationException">The game has not reached <c>Initialize</c> yet, or it has exited.</exception>
+    /// <exception cref="InvalidOperationException">The game is not running. Use the screens from <c>Initialize</c> until it exits.</exception>
     /// <exception cref="PlatformException">The screen is no longer connected.</exception>
     public string Key
     {
@@ -90,14 +90,12 @@ public readonly struct Display : IEqualityOperators<Display, Display, bool>, IEq
     }
 
     /// <summary>
-    /// Gets the name of the screen, as the system shows it, such as <c>U28E590</c>.
+    /// The name of the screen, such as <c>U28E590</c>.
     /// </summary>
     /// <remarks>
-    /// <para>
-    /// Two screens of the same model have the same name. To tell them apart use <see cref="Key"/>.
-    /// </para>
+    /// Two screens of the same model have the same name. Use <see cref="Key"/> to tell them apart.
     /// </remarks>
-    /// <exception cref="InvalidOperationException">The game has not reached <c>Initialize</c> yet, or it has exited.</exception>
+    /// <exception cref="InvalidOperationException">The game is not running. Use the screens from <c>Initialize</c> until it exits.</exception>
     /// <exception cref="PlatformException">The screen is no longer connected.</exception>
     public string Name
     {
@@ -111,91 +109,81 @@ public readonly struct Display : IEqualityOperators<Display, Display, bool>, IEq
     }
 
     /// <summary>
-    /// Gets how many real pixels the screen has for each logical unit, which is its scale setting in the system
-    /// settings, such as 1 at 100 %, 1.5 at 150 % or 2 at 200 %.
+    /// How many real pixels one logical unit takes, such as 1 at 100 % or 1.5 at 150 %.
     /// </summary>
     /// <remarks>
-    /// A window on this screen has the same pixel density.
+    /// It is the scale that the player chose for the screen.
     /// </remarks>
-    /// <exception cref="InvalidOperationException">The game has not reached <c>Initialize</c> yet, or it has exited.</exception>
+    /// <exception cref="InvalidOperationException">The game is not running. Use the screens from <c>Initialize</c> until it exits.</exception>
     /// <exception cref="PlatformException">The screen is no longer connected.</exception>
     public float PixelDensity => CurrentMode().PixelDensity * ContentScale();
 
     /// <summary>
-    /// Gets how many times per second the screen refreshes, in hertz, such as 60 or 144. 0 when the system does not
-    /// say.
+    /// How many times per second the screen refreshes, such as 60 or 144. It is 0 when the system does not say.
     /// </summary>
-    /// <remarks>
-    /// With vertical sync, the game draws one frame per refresh.
-    /// </remarks>
-    /// <exception cref="InvalidOperationException">The game has not reached <c>Initialize</c> yet, or it has exited.</exception>
+    /// <exception cref="InvalidOperationException">The game is not running. Use the screens from <c>Initialize</c> until it exits.</exception>
     /// <exception cref="PlatformException">The screen is no longer connected.</exception>
     public float RefreshRate => CurrentMode().RefreshRate;
 
     /// <summary>
-    /// Gets the size of the whole screen in logical units, the same unit as the size of a window.
+    /// The size of the whole screen, in logical units like the size of a window.
     /// </summary>
-    /// <remarks>
-    /// Use <see cref="SizeInPixels"/> for the real resolution.
-    /// </remarks>
-    /// <exception cref="InvalidOperationException">The game has not reached <c>Initialize</c> yet, or it has exited.</exception>
+    /// <exception cref="InvalidOperationException">The game is not running. Use the screens from <c>Initialize</c> until it exits.</exception>
     /// <exception cref="PlatformException">The screen is no longer connected.</exception>
     public SizeI Size => WindowScale.ToLogical(NativeBounds().Size, ContentScale());
 
     /// <summary>
-    /// Gets the resolution of the screen in real pixels, such as 2560 × 1440.
+    /// The resolution of the screen in real pixels, such as 2560 × 1440.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The game has not reached <c>Initialize</c> yet, or it has exited.</exception>
+    /// <exception cref="InvalidOperationException">The game is not running. Use the screens from <c>Initialize</c> until it exits.</exception>
     /// <exception cref="PlatformException">The screen is no longer connected.</exception>
     public SizeI SizeInPixels => WindowScale.ToPixels(NativeBounds().Size, CurrentMode().PixelDensity);
 
     /// <summary>
-    /// Gets the part of the screen that the taskbar, the dock or a menu bar leaves free, in logical units, from the
-    /// top-left corner of the screen.
+    /// The part of the screen that the taskbar leaves free, in logical units from the top-left corner of the screen.
     /// </summary>
     /// <remarks>
-    /// When the system does not say, the area is the whole screen.
+    /// It is the whole screen when the system does not say.
     /// </remarks>
-    /// <exception cref="InvalidOperationException">The game has not reached <c>Initialize</c> yet, or it has exited.</exception>
+    /// <exception cref="InvalidOperationException">The game is not running. Use the screens from <c>Initialize</c> until it exits.</exception>
     /// <exception cref="PlatformException">The screen is no longer connected.</exception>
     public RectI UsableArea => WindowScale.ToLogical(NativeUsableArea(), ContentScale());
 
     /// <summary>
-    /// Gets the same area as <see cref="UsableArea"/>, in real pixels.
+    /// The part of the screen that the taskbar leaves free, in real pixels from the top-left corner of the screen.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The game has not reached <c>Initialize</c> yet, or it has exited.</exception>
+    /// <exception cref="InvalidOperationException">The game is not running. Use the screens from <c>Initialize</c> until it exits.</exception>
     /// <exception cref="PlatformException">The screen is no longer connected.</exception>
     public RectI UsableAreaInPixels => WindowScale.ToPixels(NativeUsableArea(), CurrentMode().PixelDensity);
 
     internal uint Id { get; }
 
     /// <summary>
-    /// Determines whether two values stand for the same screen.
+    /// Checks whether two values are the same screen.
     /// </summary>
     /// <param name="left">The first screen.</param>
     /// <param name="right">The second screen.</param>
-    /// <returns><see langword="true"/> if both stand for the same screen; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are the same screen.</returns>
     public static bool operator ==(Display left, Display right) => left.Equals(right);
 
     /// <summary>
-    /// Determines whether two values stand for different screens.
+    /// Checks whether two values are different screens.
     /// </summary>
     /// <param name="left">The first screen.</param>
     /// <param name="right">The second screen.</param>
-    /// <returns><see langword="true"/> if they stand for different screens; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are different screens.</returns>
     public static bool operator !=(Display left, Display right) => !left.Equals(right);
 
     /// <summary>
-    /// Finds the connected screen that has this key or this name.
+    /// Finds a screen by its <see cref="Key"/> or its <see cref="Name"/>.
     /// </summary>
     /// <remarks>
-    /// The key or the name must match exactly, case included. A name that several screens share gives the leftmost one.
-    /// When one of two screens of the same model is unplugged, the key of either gives the one left.
+    /// Upper and lower case count. When several screens share the name, it gives the one on the left.
     /// </remarks>
-    /// <param name="key">The key of the screen, as <see cref="Key"/> gives it, or its <see cref="Name"/>.</param>
-    /// <returns>The screen, or <see langword="null"/> when no connected screen has that key or that name.</returns>
+    /// <param name="key">The key or the name to look for.</param>
+    /// <returns>The screen, or <see langword="null"/> when no connected screen has it.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
-    /// <exception cref="InvalidOperationException">The game has not reached <c>Initialize</c> yet, or it has exited.</exception>
+    /// <exception cref="InvalidOperationException">The game is not running. Use the screens from <c>Initialize</c> until it exits.</exception>
     public static Display? Find(string key)
     {
         ArgumentNullException.ThrowIfNull(key);
@@ -205,10 +193,10 @@ public readonly struct Display : IEqualityOperators<Display, Display, bool>, IEq
     }
 
     /// <summary>
-    /// Lists every screen connected right now.
+    /// Lists the screens that are connected now.
     /// </summary>
-    /// <returns>A new list of the screens, from the system each time.</returns>
-    /// <exception cref="InvalidOperationException">The game has not reached <c>Initialize</c> yet, or it has exited.</exception>
+    /// <returns>The screens, in a new list each time.</returns>
+    /// <exception cref="InvalidOperationException">The game is not running. Use the screens from <c>Initialize</c> until it exits.</exception>
     public static IReadOnlyList<Display> GetAll()
     {
         using OwnedBuffer<uint> screens = GetScreens();
@@ -231,9 +219,9 @@ public readonly struct Display : IEqualityOperators<Display, Display, bool>, IEq
     public override int GetHashCode() => Id.GetHashCode();
 
     /// <summary>
-    /// Describes the screen for the debugger and the logs, with its <see cref="Name"/>.
+    /// Gives the name of the screen, for the logs.
     /// </summary>
-    /// <returns>The name of the screen, or <c>Display</c> and its number once the screen is gone.</returns>
+    /// <returns>The name, or <c>Display</c> and a number once the screen is gone.</returns>
     public override string ToString()
     {
         if (GameThread.IsCurrent && SDL3.GetDisplayName(Id) is not null)

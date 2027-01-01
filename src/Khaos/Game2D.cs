@@ -29,9 +29,7 @@ public abstract class Game2D
     /// </summary>
     /// <param name="width">The width of the game, in units.</param>
     /// <param name="height">The height of the game, in units.</param>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="width"/> or <paramref name="height"/> is less than 1.
-    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> or <paramref name="height"/> is less than 1.</exception>
     protected Game2D(int width, int height)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
@@ -46,9 +44,7 @@ public abstract class Game2D
     /// <param name="title">The title of the window.</param>
     /// <param name="width">The width of the game, in units.</param>
     /// <param name="height">The height of the game, in units.</param>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="width"/> or <paramref name="height"/> is less than 1.
-    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> or <paramref name="height"/> is less than 1.</exception>
     protected Game2D(string title, int width, int height) : this(width, height)
         => _title = title;
 
@@ -59,9 +55,7 @@ public abstract class Game2D
     /// Declare them with <see cref="InputActionsAttribute"/>. When several people play together, read each one from
     /// <see cref="Players"/>.
     /// </remarks>
-    /// <exception cref="InvalidOperationException">
-    /// The game is still being created. Use it from <see cref="Initialize"/> on.
-    /// </exception>
+    /// <exception cref="InvalidOperationException">The game is still being created. Use it from <see cref="Initialize"/> on.</exception>
     public InputActions Actions
     {
         get => field ?? throw NotReady();
@@ -71,9 +65,7 @@ public abstract class Game2D
     /// <summary>
     /// The files of your game, to load with <c>Assets.Load(Assets.Sprites.Duck)</c>.
     /// </summary>
-    /// <exception cref="InvalidOperationException">
-    /// The game is still being created. Use it from <see cref="Initialize"/> on.
-    /// </exception>
+    /// <exception cref="InvalidOperationException">The game is still being created. Use it from <see cref="Initialize"/> on.</exception>
     public AssetLibrary Assets
     {
         get => field ?? throw NotReady();
@@ -96,9 +88,7 @@ public abstract class Game2D
     /// <summary>
     /// The clock of the game, to slow it down or freeze it.
     /// </summary>
-    /// <exception cref="InvalidOperationException">
-    /// The game is still being created. Use it from <see cref="Initialize"/> on.
-    /// </exception>
+    /// <exception cref="InvalidOperationException">The game is still being created. Use it from <see cref="Initialize"/> on.</exception>
     public GameClock Clock
     {
         get => field ?? throw NotReady();
@@ -108,9 +98,7 @@ public abstract class Game2D
     /// <summary>
     /// The gamepads, with their buttons, their sticks and their rumble.
     /// </summary>
-    /// <exception cref="InvalidOperationException">
-    /// The game is still being created. Use it from <see cref="Initialize"/> on.
-    /// </exception>
+    /// <exception cref="InvalidOperationException">The game is still being created. Use it from <see cref="Initialize"/> on.</exception>
     public GamepadSeats Gamepads
     {
         get => field ?? throw NotReady();
@@ -120,9 +108,7 @@ public abstract class Game2D
     /// <summary>
     /// The keyboard, to know which keys are down.
     /// </summary>
-    /// <exception cref="InvalidOperationException">
-    /// The game is still being created. Use it from <see cref="Initialize"/> on.
-    /// </exception>
+    /// <exception cref="InvalidOperationException">The game is still being created. Use it from <see cref="Initialize"/> on.</exception>
     public Keyboard Keyboard
     {
         get => field ?? throw NotReady();
@@ -132,9 +118,7 @@ public abstract class Game2D
     /// <summary>
     /// The mouse, with its position, its buttons and its wheel.
     /// </summary>
-    /// <exception cref="InvalidOperationException">
-    /// The game is still being created. Use it from <see cref="Initialize"/> on.
-    /// </exception>
+    /// <exception cref="InvalidOperationException">The game is still being created. Use it from <see cref="Initialize"/> on.</exception>
     public Mouse Mouse
     {
         get => field ?? throw NotReady();
@@ -145,17 +129,13 @@ public abstract class Game2D
     /// Each player, with their own actions and gamepad, for a game that several people play together. A place without a
     /// player is in the list too.
     /// </summary>
-    /// <exception cref="InvalidOperationException">
-    /// The game is still being created. Use it from <see cref="Initialize"/> on.
-    /// </exception>
+    /// <exception cref="InvalidOperationException">The game is still being created. Use it from <see cref="Initialize"/> on.</exception>
     public ReadOnlySpan<PlayerInput> Players => _input is null ? throw NotReady() : _input.Players;
 
     /// <summary>
     /// The window of the game.
     /// </summary>
-    /// <exception cref="InvalidOperationException">
-    /// The game is still being created. Use it from <see cref="Initialize"/> on.
-    /// </exception>
+    /// <exception cref="InvalidOperationException">The game is still being created. Use it from <see cref="Initialize"/> on.</exception>
     public Window Window
     {
         get => field ?? throw NotReady();

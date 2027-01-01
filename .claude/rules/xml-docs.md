@@ -26,7 +26,8 @@ paths:
 
 - End a summary with the default value, when there is one ("Black by default.").
 - Say how the developer meets a type, rather than what it "represents" (the time that `Update` receives).
-- The order is `<summary>`, `<remarks>`, `<param>`, `<returns>`, then `<exception>`.
+- The order is `<summary>`, `<remarks>`, `<param>`, `<returns>`, then `<exception>`. An `<exception>` stays on one line, even a long
+  one.
 - Write for the people in "Who Khaos is for" (`CLAUDE.md`), and write the shortest version first, then cut again.
 
 ## The safety contract of an unsafe member
