@@ -160,6 +160,8 @@ At 60 frames per second, a frame has 16 milliseconds for everything. When one ta
   game for a moment to clean up. `Point`, `Vector2`, `Color` and the other small values of Khaos are free, so create as many as you
   like.
 
+[Keep your game smooth](smooth.md) shows how to find what is slow.
+
 ## Change the speed of the loop
 
 You rarely need this. These settings go in `appsettings.json`.
