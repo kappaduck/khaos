@@ -34,7 +34,8 @@ A number that starts with `11` means that you are ready.
 dotnet new install KappaDuck.Khaos.Templates
 ```
 
-A template is a model for new projects. This one makes a game that already runs, so you never start from an empty page.
+A template is a model for new projects. This one makes a game that already runs, so you never start from an empty page. You use it from the
+terminal, or from the **Create a new project** window of Visual Studio.
 
 ## 4. The tools for the browser
 

@@ -80,14 +80,15 @@ When you know your way around, you may not want the ducks.
 dotnet new khaos -o Pond --empty
 ```
 
-Here is everything that the command accepts.
+In Visual Studio, check **Empty game** in the last window, which also has the platform and the title. Here is everything that the
+command accepts.
 
 | Option | What it does |
 | :--- | :--- |
 | `--platform both`, `desktop` or `browser` | Where people play your game. It is `both` when you say nothing |
 | `--title "Duck Pond"` | The name that players see |
 | `--empty` | Starts without the ducks |
-| `--aot` | Publishes the Windows or Linux game as a native program. It needs the C++ tools of your system |
+| `--aot` | Publishes the Windows or Linux game as [a native program](publishing.md#make-it-one-native-program). It needs the C++ tools of your system |
 | `--khaos-version 0.1.0` | Takes another version of Khaos |
 
 ## No `using` for Khaos

@@ -9,6 +9,10 @@ You need no experience with games. If you have not installed Khaos yet, [do it f
 
 ## Create the game
 
+There are two ways, and they give you the same game. Take the terminal with any editor, or stay in Visual Studio if you use it.
+
+### With the terminal
+
 Open a terminal in the folder where you keep your projects, and run these three lines.
 
 ```bash
@@ -18,6 +22,36 @@ dotnet run --project Pond.Desktop
 ```
 
 The first line creates a game named Pond, the second goes into its folder, and the third runs it.
+
+### With Visual Studio
+
+1. On the first screen, choose **Create a new project**. When a project is already open, it is in **File**, **New**, **Project**.
+2. Search for `Khaos`, select **Khaos game**, and choose **Next**.
+
+   ![The window Create a new project. Khaos is in the search box, and Khaos game is selected, with a small duck](../images/guides/vs-search.webp)
+
+3. Write `Pond` as the name and choose a folder. Check **Place solution and project in the same directory**, and choose **Next**.
+
+   ![The window Configure your new project, with the name Pond, the folder C:\Games, and the box checked](../images/guides/vs-name.webp)
+
+4. Keep the options as they are, and choose **Create**.
+
+   ![The window Additional information, with Platform on both, Empty game not checked, and the title Pond](../images/guides/vs-options.webp)
+
+5. Press <kbd>F5</kbd> to run the game.
+
+You can change the three options of the last window for your next game.
+
+| Option | What it does |
+| :--- | :--- |
+| **Platform** | Where people play your game. It is `desktop` for Windows and Linux, `browser`, or `both` |
+| **Empty game** | Starts with an empty window, without the ducks |
+| **Game title** | The name that players see |
+
+If you do not find **Khaos game**, choose **Clear all** beside the search, and search again. If it is still not there,
+[install the template](installation.md#3-the-khaos-template), then close Visual Studio and open it again.
+
+### Meet Kosmos
 
 A window opens, with a duck in its pond. This is Kosmos. Click anywhere to add another duck, and press <kbd>Esc</kbd> when you have
 enough of them.
@@ -232,7 +266,7 @@ dotnet publish Pond.Web -c Release
 Your game is the file `Pond.zip`, in `Pond.Web/bin/Release/net11.0/publish/`. On [itch.io](https://itch.io), create a project, choose
 **HTML Game** as its kind, and upload the zip. Your friend opens the page and plays, on any computer.
 
-The `readme.md` of your game has the commands for Windows and Linux too.
+[Publish your game](publishing.md) goes further, with Windows, Linux, a name and an icon.
 
 ## Make it yours
 

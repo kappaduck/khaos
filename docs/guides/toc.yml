@@ -40,6 +40,10 @@
       href: gamepads.md
     - name: One name for every key
       href: actions.md
+- name: Share your game
+  items:
+    - name: Publish your game
+      href: publishing.md
 - name: The project
   items:
     - name: Roadmap
