@@ -14,6 +14,8 @@
   items:
     - name: How a game runs
       href: game-loop.md
+    - name: Play with time
+      href: time.md
     - name: Draw
       href: drawing.md
     - name: Show an image
@@ -28,6 +30,8 @@
       href: transforms.md
     - name: Follow the player
       href: camera.md
+    - name: Your game and its window
+      href: window.md
     - name: Fit every window
       href: scaling.md
     - name: React to events
@@ -58,6 +62,10 @@
       href: smooth.md
     - name: Bend an image, light the night
       href: triangles.md
+- name: Help
+  items:
+    - name: When something goes wrong
+      href: troubleshooting.md
 - name: The project
   items:
     - name: Roadmap

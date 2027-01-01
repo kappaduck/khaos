@@ -98,15 +98,15 @@ Khaos has its own, in the same file. Write only those that you want to change. U
 | Name | What it does | When you say nothing |
 | :--- | :--- | :--- |
 | `window:title` | The text in the title bar | The name of your game |
-| `window:width`, `window:height` | [The size of the window](scaling.md#two-sizes) | The size of your game |
+| `window:width`, `window:height` | [The size of the window](window.md#choose-the-size-of-the-window) | The size of your game |
 | `window:fullscreen` | Opens over the whole screen | `false` |
 | `window:resizable` | The player can drag its edges | `false` |
 | `window:borderless` | No title bar | `false` |
-| `window:display` | [The screen where it opens](scaling.md#choose-the-screen) | The main one |
+| `window:display` | [The screen where it opens](window.md#choose-the-screen) | The main one |
 | `graphics:scaling` | [How the game fits the window](scaling.md#when-the-shape-is-different) | `letterbox` |
 | `graphics:letterboxColor` | The color of the bars around it | Black |
 | `graphics:pixelArt` | [Keeps the pixels sharp](sprites.md#keep-the-pixels-sharp) | `false` |
-| `graphics:vsync`, `graphics:maxFrameRate` | [How many pictures per second](game-loop.md#change-the-speed-of-the-loop) | One for each picture of the screen |
+| `graphics:vsync`, `graphics:maxFrameRate` | [How many pictures per second](game-loop.md#30-60-or-144-pictures-per-second) | One for each picture of the screen |
 | `loop:pauseWhenMinimized` | [Stops when nobody is watching](game-loop.md#when-nobody-is-watching) | `true` |
 | `input:actions` | [The keys of each action](actions.md#let-the-player-change-a-key) | Those of your code |
 | `input:gamepads` | [The dead zone and the rumble](gamepads.md#change-it-for-every-gamepad) | 0.15, and full strength |
@@ -176,7 +176,7 @@ builder.ConfigureWindow(window => window.Resizable = true)
        .ConfigureGraphics(graphics => graphics.PixelArt = true);
 ```
 
-The [number of steps per second](game-loop.md#change-the-speed-of-the-loop) is only there, since a player who changes it changes the rules of the game.
+The [number of steps per second](game-loop.md#change-the-metronome) is only there, since a player who changes it changes the rules of the game.
 
 ### A version for your testers
 
