@@ -20,6 +20,8 @@
       href: sprites.md
     - name: Make your own shapes
       href: shapes.md
+    - name: The maths of a game
+      href: maths.md
     - name: Your files
       href: assets.md
     - name: Move several parts as one

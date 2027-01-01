@@ -117,7 +117,7 @@ public void Wobble(float seconds)
 }
 ```
 
-`MathF.Sin` goes up and down like a wave, between -1 and 1. So the radius goes from 62 to 78. The 3 is how many bumps there are, and the 5 is how
+`MathF.Sin` goes up and down [like a wave](maths.md#go-up-and-down), between -1 and 1. So the radius goes from 62 to 78. The 3 is how many bumps there are, and the 5 is how
 fast they turn. Change these numbers, and see what your jelly becomes.
 
 Keep the same array of corners from one frame to the next, as `_corners` here. Then nothing is thrown away, and the game stays smooth.
