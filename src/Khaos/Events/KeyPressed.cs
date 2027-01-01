@@ -7,9 +7,9 @@ using KappaDuck.Khaos.Input;
 namespace KappaDuck.Khaos.Events;
 
 /// <summary>
-/// A key went down. It arrives once per press, and holding the key does not repeat it.
+/// A key went down. It comes once, even when the player holds the key.
 /// </summary>
-/// <param name="Code">The position of the key on the keyboard, whatever its layout.</param>
+/// <param name="Code">The key, by its place on the keyboard, whatever the language of the keyboard.</param>
 [KhaosEvent(SDL_EventType.KeyDown)]
 public readonly record struct KeyPressed(Scancode Code)
 {

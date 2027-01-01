@@ -10,7 +10,7 @@ namespace KappaDuck.Khaos.Events;
 /// <summary>
 /// The window changed size.
 /// </summary>
-/// <param name="Size">The new size of the inside of the window, in logical units, like <see cref="Window.Size"/>.</param>
+/// <param name="Size">The new size, in logical units, as in <see cref="Window.Size"/>.</param>
 [KhaosEvent(SDL_EventType.WindowResized)]
 public readonly record struct WindowResized(SizeI Size)
 {

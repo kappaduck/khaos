@@ -9,7 +9,7 @@ namespace KappaDuck.Khaos.Events;
 /// <summary>
 /// A key went up.
 /// </summary>
-/// <param name="Code">The position of the key on the keyboard, whatever its layout.</param>
+/// <param name="Code">The key, by its place on the keyboard, whatever the language of the keyboard.</param>
 [KhaosEvent(SDL_EventType.KeyUp)]
 public readonly record struct KeyReleased(Scancode Code)
 {

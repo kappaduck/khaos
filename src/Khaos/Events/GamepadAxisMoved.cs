@@ -10,9 +10,9 @@ namespace KappaDuck.Khaos.Events;
 /// A stick or a trigger of a gamepad moved.
 /// </summary>
 /// <param name="Seat">The seat of the gamepad.</param>
-/// <param name="Axis">The stick direction or the trigger that moved.</param>
+/// <param name="Axis">The trigger, or the direction of the stick, that moved.</param>
 /// <param name="Value">
-/// Where it is now, from -1 to 1 for a stick and from 0 to 1 for a trigger. It is the raw value, without the dead zone.
+/// Where it is now, from -1 to 1 for a stick and from 0 to 1 for a trigger. The dead zone does not change it.
 /// </param>
 [KhaosEvent(SDL_EventType.GamepadAxisMotion)]
 public readonly record struct GamepadAxisMoved(int Seat, GamepadAxis Axis, float Value)

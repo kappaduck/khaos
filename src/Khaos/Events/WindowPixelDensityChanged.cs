@@ -7,10 +7,12 @@ using KappaDuck.Khaos.Windowing;
 namespace KappaDuck.Khaos.Events;
 
 /// <summary>
-/// The window now has more or fewer real pixels for each logical unit, because the player moved it to another screen
-/// or changed the scale setting of their screen.
+/// The pixel density of the window changed, because it went to another screen or the player changed the scale of the
+/// screen.
 /// </summary>
-/// <param name="PixelDensity">The new number of real pixels per logical unit, like <see cref="Window.PixelDensity"/>.</param>
+/// <param name="PixelDensity">
+/// How many real pixels one logical unit takes now, as in <see cref="Window.PixelDensity"/>.
+/// </param>
 [KhaosEvent(SDL_EventType.WindowDisplayScaleChanged)]
 public readonly record struct WindowPixelDensityChanged(float PixelDensity)
 {

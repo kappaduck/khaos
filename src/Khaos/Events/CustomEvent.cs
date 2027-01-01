@@ -6,9 +6,11 @@ using KappaDuck.Khaos.Events.Internals;
 namespace KappaDuck.Khaos.Events;
 
 /// <summary>
-/// An event the game sent itself with <see cref="EventQueue.TryPush{T}(T)"/>. Read what it carries with
-/// <see cref="TryGet{T}(out T)"/>, inside <c>OnEvent</c>.
+/// An event of your own, sent with <see cref="EventQueue.TryPush{T}(T)"/>.
 /// </summary>
+/// <remarks>
+/// Read its value with <see cref="TryGet{T}(out T)"/> during <see cref="Game2D.OnEvent"/>, since it is gone after.
+/// </remarks>
 [KhaosEvent(SDL_EventType.User, SDL_EventType.Last)]
 public readonly record struct CustomEvent
 {
@@ -23,26 +25,24 @@ public readonly record struct CustomEvent
     internal SDL_EventType Type { get; }
 
     /// <summary>
-    /// Tells whether this event carries a <typeparamref name="T"/>.
+    /// Checks whether the event carries a <typeparamref name="T"/>.
     /// </summary>
-    /// <typeparam name="T">The type of the value the game sent.</typeparam>
-    /// <returns><see langword="true"/> if this event carries a <typeparamref name="T"/>; otherwise <see langword="false"/>.</returns>
+    /// <typeparam name="T">The type of the value.</typeparam>
+    /// <returns>True when it carries a <typeparamref name="T"/>.</returns>
     public bool Is<T>() where T : struct => CustomEventSlots<T>.TryGetOwner(Type, out _);
 
     /// <summary>
-    /// Returns the text of the value this event carries, such as <c>LevelFinished { Level = 3 }</c>, until
-    /// <c>OnEvent</c> returns, and <c>CustomEvent { }</c> after.
+    /// Describes the value for the logs, such as <c>LevelFinished { Level = 3 }</c>.
     /// </summary>
-    /// <returns>The text of the value this event carries.</returns>
+    /// <returns>The text of the value, or <c>CustomEvent { }</c> once <see cref="Game2D.OnEvent"/> is over.</returns>
     public override string ToString() => CustomEventRegistry.Describe(Type, Code) ?? "CustomEvent { }";
 
     /// <summary>
-    /// Reads the value this event carries when it is a <typeparamref name="T"/>. The value can be read until
-    /// <c>OnEvent</c> returns.
+    /// Reads the value of the event when it is a <typeparamref name="T"/>.
     /// </summary>
-    /// <typeparam name="T">The type of the value the game sent.</typeparam>
-    /// <param name="value">The value when this method returns <see langword="true"/>; otherwise the default value.</param>
-    /// <returns><see langword="true"/> if this event carries a <typeparamref name="T"/>; otherwise <see langword="false"/>.</returns>
+    /// <typeparam name="T">The type of the value.</typeparam>
+    /// <param name="value">The value, or the default one when the event carries something else.</param>
+    /// <returns>True when it carries a <typeparamref name="T"/>.</returns>
     public bool TryGet<T>(out T value) where T : struct
     {
         if (CustomEventSlots<T>.TryGetOwner(Type, out CustomEventSlots<T>? slots))
