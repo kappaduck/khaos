@@ -44,6 +44,8 @@
   items:
     - name: Publish your game
       href: publishing.md
+    - name: Your game on a web page
+      href: browser.md
 - name: The project
   items:
     - name: Roadmap

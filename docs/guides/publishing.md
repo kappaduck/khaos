@@ -11,6 +11,8 @@ nothing to install, neither .NET nor Khaos.
 
 Not sure? Start with the browser. Your friends click on a link and play, on Windows, on Linux, on a Mac or on a phone.
 
+This page uses commands. You can also do it [from your editor](#from-your-editor).
+
 The samples use a game with the name `Pond`. Replace it with yours.
 
 ## In the browser
@@ -31,7 +33,7 @@ To put it on [itch.io](https://itch.io), which is free, follow these steps.
 4. Save it as a **draft**, open its page and play.
 5. When all is well, make it public and send the link.
 
-Any other website works too. Put the files of the zip on it, and open `index.html` from there.
+[Your game on a web page](browser.md) shows how to change this page, and how to put the game in your own website.
 
 > [!NOTE]
 > A double click on `index.html`, on your computer, does not start the game. A browser refuses to load a game from a folder, so try it on a draft
@@ -54,7 +56,7 @@ publish/
 └─ many .dll files       your code, .NET and Khaos
 ```
 
-You can leave out the `.pdb` files. They only help to find errors.
+You can leave out the `.pdb` files. They only help to find errors. To have fewer files, [put the game in one](#put-it-in-one-file).
 
 The window with the logs, which opens beside your game while you work, does not open for your players.
 
@@ -84,6 +86,45 @@ chmod +x Pond
 Write these two lines on the page of your game. When you make the zip on Linux, nobody needs them.
 
 Your game runs on Ubuntu 24.04, Debian 13, Fedora 41, Arch Linux and everything newer. On an older system, send the link of the browser version.
+
+## From your editor
+
+The commands above do all of it. If you would rather click, your editor makes the same folder for Windows and Linux.
+
+### Visual Studio
+
+1. In **Solution Explorer**, right-click `Pond.Desktop` and choose **Publish**.
+2. Choose **Folder**, then **Next**, and keep the folder that it proposes. Choose **Finish**.
+3. Choose **Show all settings**, and check these three.
+
+   | Setting | Choose |
+   | :--- | :--- |
+   | **Configuration** | Release |
+   | **Deployment mode** | Self-contained, so that players have nothing to install |
+   | **Target runtime** | `win-x64` for Windows, or `linux-x64` for Linux |
+
+   ![The window Profile settings, with Release, Self-contained and win-x64](../images/guides/vs-publish.webp)
+
+4. Choose **Save**, then **Publish**.
+
+Your game is in `Pond.Desktop/bin/Release/net11.0/win-x64/publish/`, as with the command.
+
+The error `NETSDK1102` means that **Deployment mode** is not on **Self-contained**.
+
+Visual Studio remembers these choices, so the next time is one click.
+
+> [!IMPORTANT]
+> For the browser, use the command. Visual Studio says that `Pond.Web` is published, and makes no file. Choose **View**, then **Terminal**, and write
+> `dotnet publish Pond.Web -c Release`.
+
+### Rider
+
+Add a configuration of the type **Publish to folder**, and make the same three choices. The
+[docs of Rider](https://www.jetbrains.com/help/rider/Run_Debug_Configuration_Publish_to_Folder.html) show each field.
+
+### Visual Studio Code
+
+Open the terminal inside the editor, with **Terminal**, then **New Terminal**, and use the commands.
 
 ## Give it a name and an icon
 
@@ -131,10 +172,30 @@ Add the names of those who made the images that you found. You can name Khaos to
 
 You can make a whole game without this part. Come back when you need it.
 
+### Put it in one file
+
+The folder for Windows or Linux holds about seventy files, and a player can wonder which one to open. There are two ways to have fewer of them.
+
+| | What the player sees | The zip |
+| :--- | :--- | :--- |
+| As it is | `Pond.exe` among many files | 15 MB |
+| One file | `Pond.exe`, `appsettings.json`, `assets` and `licenses` | 11 MB |
+| [A native program](#make-it-one-native-program) | The same, with four `.dll` files | 6 MB |
+
+For one file, add these two lines to `Pond.Desktop.csproj`, below `PublishTrimmed`.
+
+```xml
+<PublishSingleFile>true</PublishSingleFile>
+<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+```
+
+The commands do not change. Your images stay in `assets`, beside the program, so still send the whole folder. The first time that it starts, the game
+[writes a few files](https://learn.microsoft.com/dotnet/core/deploying/single-file/overview) in a folder of the player.
+
 ### Make it one native program
 
-.NET can turn your whole game into a native program. It starts faster, the folder has about twenty files in place of seventy, and the zip goes from
-15 MB to 6 MB. Replace these two lines of `Pond.Desktop.csproj`.
+.NET can also turn your whole game into a native program. It starts faster, and makes the smallest zip. Replace these two lines of
+`Pond.Desktop.csproj`, and do not add those of the single file.
 
 ```xml
 <SelfContained>true</SelfContained>
