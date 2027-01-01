@@ -6,14 +6,13 @@ using System.Numerics;
 namespace KappaDuck.Khaos.Mathematics;
 
 /// <summary>
-/// Represents a location in integer coordinates, such as a pixel, a grid cell or a display position.
+/// A place in whole numbers, such as a cell of a grid or a pixel of an image.
 /// </summary>
 /// <remarks>
-/// Subtracting two points gives the <see cref="Vector2"/> between them. To step to a neighboring cell,
-/// use <see cref="Offset(int, int)"/>.
+/// To go to the next cell, use <see cref="Offset(int, int)"/>.
 /// </remarks>
-/// <param name="x">The x-coordinate.</param>
-/// <param name="y">The y-coordinate.</param>
+/// <param name="x">How far it is to the right.</param>
+/// <param name="y">How far it is down.</param>
 [StructLayout(LayoutKind.Sequential)]
 public readonly struct PointI(int x, int y) :
     IAdditionOperators<PointI, Vector2, Point>,
@@ -25,99 +24,90 @@ public readonly struct PointI(int x, int y) :
     IUtf8SpanFormattable
 {
     /// <summary>
-    /// Gets the point at (0, 0).
+    /// The point at (0, 0).
     /// </summary>
     public static PointI Zero { get; }
 
     /// <summary>
-    /// Gets the x-coordinate.
+    /// How far the point is to the right.
     /// </summary>
     public int X { get; init; } = x;
 
     /// <summary>
-    /// Gets the y-coordinate.
+    /// How far the point is down.
     /// </summary>
     public int Y { get; init; } = y;
 
     /// <summary>
-    /// Converts an integer point to a floating-point point.
+    /// Turns a point in whole numbers into a <see cref="Point"/>.
     /// </summary>
-    /// <remarks>
-    /// Exact for coordinates up to 2^24 (16,777,216) in magnitude, like any <see cref="int"/> to
-    /// <see cref="float"/> conversion.
-    /// </remarks>
-    /// <param name="point">The point to convert.</param>
+    /// <param name="point">The point.</param>
     public static implicit operator Point(PointI point) => new(point.X, point.Y);
 
     /// <summary>
-    /// Converts a point to the displacement from the origin.
+    /// Turns a point into the vector that goes to it from (0, 0).
     /// </summary>
     /// <param name="point">The point.</param>
     public static explicit operator Vector2(PointI point) => new(point.X, point.Y);
 
     /// <summary>
-    /// Moves a point by a displacement, giving a floating-point location.
+    /// Moves a point.
     /// </summary>
     /// <param name="point">The point.</param>
-    /// <param name="displacement">The displacement.</param>
-    /// <returns>The moved point.</returns>
+    /// <param name="displacement">How far to move it.</param>
+    /// <returns>The new point.</returns>
     public static Point operator +(PointI point, Vector2 displacement) => new(point.X + displacement.X, point.Y + displacement.Y);
 
     /// <summary>
-    /// Moves a point backward by a displacement, giving a floating-point location.
+    /// Moves a point the other way.
     /// </summary>
     /// <param name="point">The point.</param>
-    /// <param name="displacement">The displacement.</param>
-    /// <returns>The moved point.</returns>
+    /// <param name="displacement">How far to move it.</param>
+    /// <returns>The new point.</returns>
     public static Point operator -(PointI point, Vector2 displacement) => new(point.X - displacement.X, point.Y - displacement.Y);
 
     /// <summary>
-    /// Computes the displacement from one point to another.
+    /// Gives the vector that goes from one point to another.
     /// </summary>
-    /// <remarks>
-    /// Computed in floating point, so it does not overflow for points far apart.
-    /// </remarks>
-    /// <param name="to">The point the displacement ends at.</param>
-    /// <param name="from">The point the displacement starts from.</param>
-    /// <returns>The displacement that moves <paramref name="from"/> onto <paramref name="to"/>.</returns>
+    /// <param name="to">The point to reach.</param>
+    /// <param name="from">The point to start from.</param>
+    /// <returns>The vector between the two.</returns>
     public static Vector2 operator -(PointI to, PointI from) => new((float)to.X - from.X, (float)to.Y - from.Y);
 
     /// <summary>
-    /// Determines whether two points are equal.
+    /// Checks whether two points are the same.
     /// </summary>
     /// <param name="left">The first point.</param>
     /// <param name="right">The second point.</param>
-    /// <returns><see langword="true"/> if the points are equal; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are the same.</returns>
     public static bool operator ==(PointI left, PointI right) => left.Equals(right);
 
     /// <summary>
-    /// Determines whether two points differ.
+    /// Checks whether two points are different.
     /// </summary>
     /// <param name="left">The first point.</param>
     /// <param name="right">The second point.</param>
-    /// <returns><see langword="true"/> if the points differ; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are different.</returns>
     public static bool operator !=(PointI left, PointI right) => !left.Equals(right);
 
     /// <summary>
-    /// Computes the distance between two points.
+    /// Gives the distance between two points.
     /// </summary>
-    /// <remarks>
-    /// Computed in floating point, so it does not overflow for points far apart.
-    /// </remarks>
     /// <param name="from">The first point.</param>
     /// <param name="to">The second point.</param>
-    /// <returns>The distance between the two points.</returns>
+    /// <returns>The distance.</returns>
     public static float Distance(PointI from, PointI to) => (to - from).Length();
 
     /// <summary>
-    /// Computes the squared distance between two points.
+    /// Gives the distance between two points, multiplied by itself.
     /// </summary>
     /// <remarks>
-    /// Computed in whole numbers, so it is exact. Compare it to a squared radius to test a range without a square root.
+    /// It is exact, and faster than <see cref="Distance(PointI, PointI)"/>. To know whether something is close, compare
+    /// it with a distance multiplied by itself.
     /// </remarks>
     /// <param name="from">The first point.</param>
     /// <param name="to">The second point.</param>
-    /// <returns>The squared distance between the two points.</returns>
+    /// <returns>The distance, multiplied by itself.</returns>
     public static long DistanceSquared(PointI from, PointI to)
     {
         long dx = (long)to.X - from.X;
@@ -127,10 +117,10 @@ public readonly struct PointI(int x, int y) :
     }
 
     /// <summary>
-    /// Returns the cell moved inside a rectangle, to the nearest cell if it is outside.
+    /// Keeps the cell inside of a rectangle. From outside, it goes to the nearest cell.
     /// </summary>
     /// <param name="bounds">The rectangle to stay in.</param>
-    /// <returns>The cell of <paramref name="bounds"/> nearest to this one.</returns>
+    /// <returns>The cell, inside of the rectangle.</returns>
     /// <exception cref="ArgumentException"><paramref name="bounds"/> is empty.</exception>
     public PointI Clamp(RectI bounds)
     {
@@ -141,10 +131,10 @@ public readonly struct PointI(int x, int y) :
     }
 
     /// <summary>
-    /// Deconstructs the point into its coordinates.
+    /// Splits the point into X and Y.
     /// </summary>
-    /// <param name="x">The x-coordinate.</param>
-    /// <param name="y">The y-coordinate.</param>
+    /// <param name="x">How far it is to the right.</param>
+    /// <param name="y">How far it is down.</param>
     public void Deconstruct(out int x, out int y) => (x, y) = (X, Y);
 
     /// <inheritdoc/>
@@ -157,17 +147,17 @@ public readonly struct PointI(int x, int y) :
     public override int GetHashCode() => HashCode.Combine(X, Y);
 
     /// <summary>
-    /// Returns this point moved by a whole number of units on each axis.
+    /// Moves the point by whole numbers, such as to the next cell.
     /// </summary>
-    /// <param name="dx">The horizontal offset.</param>
-    /// <param name="dy">The vertical offset.</param>
-    /// <returns>The moved point.</returns>
+    /// <param name="dx">How far to move it to the right.</param>
+    /// <param name="dy">How far to move it down.</param>
+    /// <returns>The new point.</returns>
     public PointI Offset(int dx, int dy) => new(X + dx, Y + dy);
 
     /// <summary>
-    /// Returns the point as <c>(x, y)</c>, using the current culture.
+    /// Writes the point as <c>(x, y)</c>.
     /// </summary>
-    /// <returns>The formatted point.</returns>
+    /// <returns>The text.</returns>
     public override string ToString() => ToString(null, null);
 
     /// <inheritdoc/>

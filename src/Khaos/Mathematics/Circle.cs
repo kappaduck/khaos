@@ -7,7 +7,7 @@ using System.Text.Json.Serialization;
 namespace KappaDuck.Khaos.Mathematics;
 
 /// <summary>
-/// Represents a circle in floating-point coordinates, from its center.
+/// A circle, with its center and its radius.
 /// </summary>
 /// <param name="center">The center.</param>
 /// <param name="radius">The radius.</param>
@@ -18,45 +18,45 @@ public readonly struct Circle(Point center, float radius) :
     IUtf8SpanFormattable
 {
     /// <summary>
-    /// Gets the smallest rectangle around the circle.
+    /// The smallest rectangle around the circle.
     /// </summary>
     [JsonIgnore]
     public Rect Bounds => new(Center.X - Radius, Center.Y - Radius, Radius * 2f, Radius * 2f);
 
     /// <summary>
-    /// Gets the center.
+    /// The center.
     /// </summary>
     public Point Center { get; init; } = center;
 
     /// <summary>
-    /// Gets the radius.
+    /// The radius.
     /// </summary>
     public float Radius { get; init; } = radius;
 
     /// <summary>
-    /// Determines whether two circles are exactly equal.
+    /// Checks whether two circles are the same.
     /// </summary>
     /// <param name="left">The first circle.</param>
     /// <param name="right">The second circle.</param>
-    /// <returns><see langword="true"/> if the circles are equal; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are the same.</returns>
     public static bool operator ==(Circle left, Circle right) => left.Equals(right);
 
     /// <summary>
-    /// Determines whether two circles differ.
+    /// Checks whether two circles are different.
     /// </summary>
     /// <param name="left">The first circle.</param>
     /// <param name="right">The second circle.</param>
-    /// <returns><see langword="true"/> if the circles differ; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are different.</returns>
     public static bool operator !=(Circle left, Circle right) => !left.Equals(right);
 
     /// <summary>
-    /// Determines whether a point is inside the circle.
+    /// Checks whether a point is inside of the circle.
     /// </summary>
     /// <remarks>
-    /// The edge is outside.
+    /// A point on the edge is outside.
     /// </remarks>
-    /// <param name="point">The point to test.</param>
-    /// <returns><see langword="true"/> if the point is inside; otherwise, <see langword="false"/>.</returns>
+    /// <param name="point">The point.</param>
+    /// <returns>True when it is inside.</returns>
     public bool Contains(Point point) => Radius > 0f && Point.DistanceSquared(Center, point) < Radius * Radius;
 
     /// <inheritdoc/>
@@ -72,13 +72,13 @@ public readonly struct Circle(Point center, float radius) :
     public override int GetHashCode() => HashCode.Combine(Center, Radius);
 
     /// <summary>
-    /// Determines whether this circle and another overlap.
+    /// Checks whether two circles overlap.
     /// </summary>
     /// <remarks>
-    /// Circles that only touch do not intersect.
+    /// Circles that only touch do not overlap.
     /// </remarks>
     /// <param name="other">The other circle.</param>
-    /// <returns><see langword="true"/> if the circles intersect; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they overlap.</returns>
     public bool Intersects(Circle other)
     {
         float reach = Radius + other.Radius;
@@ -87,19 +87,19 @@ public readonly struct Circle(Point center, float radius) :
     }
 
     /// <summary>
-    /// Determines whether the circle and a rectangle overlap.
+    /// Checks whether the circle and a rectangle overlap.
     /// </summary>
     /// <remarks>
-    /// A circle that only touches a side or a corner does not intersect.
+    /// When they only touch, they do not overlap.
     /// </remarks>
     /// <param name="rectangle">The rectangle.</param>
-    /// <returns><see langword="true"/> if the circle and the rectangle intersect; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they overlap.</returns>
     public bool Intersects(Rect rectangle) => rectangle.Width > 0f && rectangle.Height > 0f && Contains(Center.Clamp(rectangle));
 
     /// <summary>
-    /// Returns the circle as <c>(x, y, radius)</c>, using the current culture.
+    /// Writes the circle as <c>(x, y, radius)</c>.
     /// </summary>
-    /// <returns>The formatted circle.</returns>
+    /// <returns>The text.</returns>
     public override string ToString() => ToString(null, null);
 
     /// <inheritdoc/>

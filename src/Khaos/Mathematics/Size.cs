@@ -7,7 +7,7 @@ using System.Text.Json.Serialization;
 namespace KappaDuck.Khaos.Mathematics;
 
 /// <summary>
-/// Represents a width and a height in floating-point units.
+/// A width and a height.
 /// </summary>
 /// <param name="width">The width.</param>
 /// <param name="height">The height.</param>
@@ -21,91 +21,93 @@ public readonly struct Size(float width, float height) :
     IUtf8SpanFormattable
 {
     /// <summary>
-    /// Gets the size (0, 0).
+    /// The size (0, 0).
     /// </summary>
     public static Size Zero { get; }
 
     /// <summary>
-    /// Gets the width.
+    /// The width.
     /// </summary>
     public float Width { get; init; } = width;
 
     /// <summary>
-    /// Gets the height.
+    /// The height.
     /// </summary>
     public float Height { get; init; } = height;
 
     /// <summary>
-    /// Gets the area covered by this size.
+    /// The width multiplied by the height.
     /// </summary>
     [JsonIgnore]
     public float Area => Width * Height;
 
     /// <summary>
-    /// Gets a value indicating whether the width or the height is negative or not a number.
+    /// Whether the width or the height is negative or not a number.
     /// </summary>
     /// <remarks>
-    /// A width or a height of zero is not empty, as with <see cref="Rect.IsEmpty"/>, because a size of zero is the
-    /// size of a point. <see cref="SizeI.IsEmpty"/> differs, because a size of whole cells with no width covers no
-    /// cell.
+    /// A width of 0 is not empty here, but it is in a <see cref="SizeI"/>.
     /// </remarks>
     [JsonIgnore]
     public bool IsEmpty => Width < 0f || Height < 0f || float.IsNaN(Width) || float.IsNaN(Height);
 
     /// <summary>
-    /// Converts a size to the displacement spanning it, width on X and height on Y.
+    /// Turns a size into a vector, with the width on X and the height on Y.
     /// </summary>
     /// <param name="size">The size.</param>
     public static explicit operator Vector2(Size size) => new(size.Width, size.Height);
 
     /// <summary>
-    /// Scales both dimensions.
+    /// Makes a size larger or smaller.
     /// </summary>
     /// <param name="size">The size.</param>
-    /// <param name="scale">The scale factor.</param>
-    /// <returns>The scaled size.</returns>
+    /// <param name="scale">How many times larger to make it.</param>
+    /// <returns>The new size.</returns>
     public static Size operator *(Size size, float scale) => new(size.Width * scale, size.Height * scale);
 
     /// <summary>
-    /// Scales both dimensions.
+    /// Makes a size larger or smaller.
     /// </summary>
-    /// <param name="scale">The scale factor.</param>
+    /// <param name="scale">How many times larger to make it.</param>
     /// <param name="size">The size.</param>
-    /// <returns>The scaled size.</returns>
+    /// <returns>The new size.</returns>
     public static Size operator *(float scale, Size size) => size * scale;
 
     /// <summary>
-    /// Divides both dimensions.
+    /// Divides a size.
     /// </summary>
     /// <param name="size">The size.</param>
-    /// <param name="divisor">The divisor.</param>
-    /// <returns>The divided size.</returns>
+    /// <param name="divisor">How many times smaller to make it.</param>
+    /// <returns>The new size.</returns>
     public static Size operator /(Size size, float divisor) => new(size.Width / divisor, size.Height / divisor);
 
     /// <summary>
-    /// Determines whether two sizes are exactly equal.
+    /// Checks whether two sizes are exactly the same.
     /// </summary>
+    /// <remarks>
+    /// After some math, two values are rarely exactly the same. Use <see cref="IsApproximately(Size, float)"/> for
+    /// them.
+    /// </remarks>
     /// <param name="left">The first size.</param>
     /// <param name="right">The second size.</param>
-    /// <returns><see langword="true"/> if the sizes are equal; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are the same.</returns>
     public static bool operator ==(Size left, Size right) => left.Equals(right);
 
     /// <summary>
-    /// Determines whether two sizes differ.
+    /// Checks whether two sizes are different.
     /// </summary>
     /// <param name="left">The first size.</param>
     /// <param name="right">The second size.</param>
-    /// <returns><see langword="true"/> if the sizes differ; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are different.</returns>
     public static bool operator !=(Size left, Size right) => !left.Equals(right);
 
     /// <summary>
-    /// Returns the size with each dimension rounded up.
+    /// Rounds the size up to whole numbers.
     /// </summary>
     /// <returns>The rounded size.</returns>
     public SizeI Ceiling() => new((int)MathF.Ceiling(Width), (int)MathF.Ceiling(Height));
 
     /// <summary>
-    /// Deconstructs the size into its dimensions.
+    /// Splits the size into its width and its height.
     /// </summary>
     /// <param name="width">The width.</param>
     /// <param name="height">The height.</param>
@@ -122,7 +124,7 @@ public readonly struct Size(float width, float height) :
     public override bool Equals([NotNullWhen(true)] object? obj) => obj is Size other && Equals(other);
 
     /// <summary>
-    /// Returns the size with each dimension rounded down.
+    /// Rounds the size down to whole numbers.
     /// </summary>
     /// <returns>The rounded size.</returns>
     public SizeI Floor() => new((int)MathF.Floor(Width), (int)MathF.Floor(Height));
@@ -131,25 +133,25 @@ public readonly struct Size(float width, float height) :
     public override int GetHashCode() => HashCode.Combine(Width, Height);
 
     /// <summary>
-    /// Determines whether this size is within <paramref name="tolerance"/> of another in both dimensions.
+    /// Checks whether two sizes are almost the same.
     /// </summary>
-    /// <param name="other">The size to compare with.</param>
-    /// <param name="tolerance">The largest difference allowed on each dimension.</param>
-    /// <returns><see langword="true"/> if both dimensions are within <paramref name="tolerance"/>; otherwise, <see langword="false"/>.</returns>
+    /// <param name="other">The other size.</param>
+    /// <param name="tolerance">How far apart they can be, on the width and on the height.</param>
+    /// <returns>True when they are close enough.</returns>
     public bool IsApproximately(Size other, float tolerance)
         => MathF.Abs(Width - other.Width) <= tolerance && MathF.Abs(Height - other.Height) <= tolerance;
 
     /// <summary>
-    /// Returns the size with each dimension rounded to the nearest integer, halves away from zero.
+    /// Rounds the size to the nearest whole numbers.
     /// </summary>
     /// <returns>The rounded size.</returns>
     public SizeI Round()
         => new((int)MathF.Round(Width, MidpointRounding.AwayFromZero), (int)MathF.Round(Height, MidpointRounding.AwayFromZero));
 
     /// <summary>
-    /// Returns the size as <c>(width, height)</c>, using the current culture.
+    /// Writes the size as <c>(width, height)</c>.
     /// </summary>
-    /// <returns>The formatted size.</returns>
+    /// <returns>The text.</returns>
     public override string ToString() => ToString(null, null);
 
     /// <inheritdoc/>
@@ -157,9 +159,9 @@ public readonly struct Size(float width, float height) :
         => GeometryFormatter.ToString(this, format, formatProvider);
 
     /// <summary>
-    /// Returns the size with each dimension truncated toward zero.
+    /// Drops what comes after the decimal point of each number.
     /// </summary>
-    /// <returns>The truncated size.</returns>
+    /// <returns>The size in whole numbers.</returns>
     public SizeI Truncate() => new((int)Width, (int)Height);
 
     /// <inheritdoc/>
