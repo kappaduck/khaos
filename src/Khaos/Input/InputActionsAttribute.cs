@@ -6,11 +6,11 @@ using System.Diagnostics;
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>
-/// Marks the enum that lists the input actions of the game, one value per action, such as <c>Jump</c> or <c>Move</c>.
+/// Marks the enum of the actions of your game, such as <c>Jump</c> and <c>Move</c>. A game has one.
 /// </summary>
 /// <remarks>
-/// Give each value its kind and its default bindings with <see cref="ButtonAttribute"/>, <see cref="AxisAttribute"/>
-/// or <see cref="StickAttribute"/>. A game has one such enum.
+/// Give each value a <see cref="ButtonAttribute"/>, an <see cref="AxisAttribute"/> or a <see cref="StickAttribute"/>,
+/// with the keys that it starts with.
 /// </remarks>
 [AttributeUsage(AttributeTargets.Enum, Inherited = false)]
 [Conditional("KHAOS_INPUT_ACTIONS_METADATA")]

@@ -4,14 +4,14 @@
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>
-/// How the game reads the player, such as whether gamepads are on.
+/// How the game reads the player.
 /// </summary>
 public sealed class InputOptions
 {
     internal const string Section = "input";
 
     /// <summary>
-    /// Gets the options of the gamepads.
+    /// The options of the gamepads.
     /// </summary>
     public GamepadOptions Gamepads { get; } = new();
 

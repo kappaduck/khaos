@@ -7,17 +7,17 @@ using System.Reflection;
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>
-/// Gives Khaos the input actions of a game. Khaos writes one for the enum marked <see cref="InputActionsAttribute"/>
-/// and puts it on the assembly of the game; a game does not use it directly.
+/// Holds the actions of a game. Khaos writes it from the enum marked <see cref="InputActionsAttribute"/>, so you never
+/// use it yourself.
 /// </summary>
 [AttributeUsage(AttributeTargets.Assembly, Inherited = false)]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public abstract class InputActionSetAttribute : Attribute
 {
     /// <summary>
-    /// Makes the input actions of the game, in the order of their enum.
+    /// Creates the actions of the game.
     /// </summary>
-    /// <returns>The actions of the game.</returns>
+    /// <returns>The actions, in the order of the enum.</returns>
     public abstract InputActionDefinition[] CreateActions();
 
     internal static InputActionDefinition[] Find(Assembly assembly)

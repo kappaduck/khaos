@@ -4,11 +4,11 @@
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>
-/// What is printed on a face button of a gamepad, to show the right prompt to the player.
+/// What is printed on a face button of a gamepad, to show the right one to the player.
 /// </summary>
 public enum GamepadButtonLabel
 {
-    /// <summary>The label is not known, or the button is not a face button.</summary>
+    /// <summary>Khaos does not know, or the button is not a face button.</summary>
     Unknown = 0,
 
     /// <summary>The letter A.</summary>

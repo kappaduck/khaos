@@ -4,9 +4,12 @@
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>
-/// The position of a key on the keyboard, named after the key at that place on a US keyboard. <see cref="W"/> is the
-/// same key on a QWERTY and an AZERTY keyboard, so the controls of a game work on every layout.
+/// A key, by its place on the keyboard. It has the name of the key at that place on a US keyboard.
 /// </summary>
+/// <remarks>
+/// <see cref="W"/>, <see cref="A"/>, <see cref="S"/> and <see cref="D"/> are at the same place for every player, even
+/// when their keyboard prints other letters there.
+/// </remarks>
 public enum Scancode
 {
     /// <summary>No key, or a key Khaos does not know.</summary>
@@ -150,7 +153,7 @@ public enum Scancode
     /// <summary>The key at the place of \ on a US keyboard.</summary>
     Backslash = 49,
 
-    /// <summary>The key left of Enter on an ISO keyboard.</summary>
+    /// <summary>The key on the left of Enter, on a European keyboard.</summary>
     NonUSHash = 50,
 
     /// <summary>The key at the place of ; on a US keyboard.</summary>
@@ -300,7 +303,7 @@ public enum Scancode
     /// <summary>The . key of the numeric keypad.</summary>
     KeypadPeriod = 99,
 
-    /// <summary>The key between left Shift and Z on an ISO keyboard.</summary>
+    /// <summary>The key between the left Shift and Z, on a European keyboard.</summary>
     NonUSBackslash = 100,
 
     /// <summary>The menu key, next to the right Ctrl.</summary>

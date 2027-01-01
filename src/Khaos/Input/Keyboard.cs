@@ -7,11 +7,10 @@ using System.Diagnostics;
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>
-/// The keyboard of the player: which keys are held, and which ones went down or up since the last frame.
+/// The keyboard, with the keys that are down and the ones that just went down or up.
 /// </summary>
 /// <remarks>
-/// Read it from <see cref="Game2D.FixedUpdate"/>, <see cref="Game2D.Update"/> or <see cref="Game2D.Draw"/>. A key is
-/// named by its place on the keyboard, see <see cref="Scancode"/>.
+/// Read it in <see cref="Game2D.FixedUpdate"/>, <see cref="Game2D.Update"/> or <see cref="Game2D.Draw"/>.
 /// </remarks>
 [DebuggerTypeProxy(typeof(DebugView))]
 public sealed class Keyboard
@@ -29,26 +28,30 @@ public sealed class Keyboard
     }
 
     /// <summary>
-    /// Tells whether the key is held down right now.
+    /// Checks whether the key is down.
     /// </summary>
-    /// <param name="key">The key to read.</param>
-    /// <returns><see langword="true"/> while the player holds the key.</returns>
+    /// <param name="key">The key to check.</param>
+    /// <returns>True while the player holds it.</returns>
     public bool IsDown(Scancode key) => _down.Contains(key);
 
     /// <summary>
-    /// Tells whether the key went down since the last frame, or since the last fixed step in
-    /// <see cref="Game2D.FixedUpdate"/>. It is true once per press, even when the key is already up again.
+    /// Checks whether the key just went down.
     /// </summary>
-    /// <param name="key">The key to read.</param>
-    /// <returns><see langword="true"/> once for each press of the key.</returns>
+    /// <remarks>
+    /// In <see cref="Game2D.FixedUpdate"/>, it counts since the last step, and elsewhere since the last frame.
+    /// </remarks>
+    /// <param name="key">The key to check.</param>
+    /// <returns>True once for each press.</returns>
     public bool WasPressed(Scancode key) => _inStep ? _pressedInStep.Contains(key) : _pressedInFrame.Contains(key);
 
     /// <summary>
-    /// Tells whether the key went up since the last frame, or since the last fixed step in
-    /// <see cref="Game2D.FixedUpdate"/>.
+    /// Checks whether the key just went up.
     /// </summary>
-    /// <param name="key">The key to read.</param>
-    /// <returns><see langword="true"/> once for each release of the key.</returns>
+    /// <remarks>
+    /// In <see cref="Game2D.FixedUpdate"/>, it counts since the last step, and elsewhere since the last frame.
+    /// </remarks>
+    /// <param name="key">The key to check.</param>
+    /// <returns>True once for each release.</returns>
     public bool WasReleased(Scancode key) => _inStep ? _releasedInStep.Contains(key) : _releasedInFrame.Contains(key);
 
     internal void Apply(in Event e)

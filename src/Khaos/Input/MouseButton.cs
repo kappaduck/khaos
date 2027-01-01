@@ -8,18 +8,18 @@ namespace KappaDuck.Khaos.Input;
 /// </summary>
 public enum MouseButton
 {
-    /// <summary>The left button, the main one.</summary>
+    /// <summary>The left button.</summary>
     Left = 1,
 
-    /// <summary>The middle button, often the wheel when it is pressed.</summary>
+    /// <summary>The wheel, pressed like a button.</summary>
     Middle = 2,
 
     /// <summary>The right button.</summary>
     Right = 3,
 
-    /// <summary>The first side button, often used as "back".</summary>
+    /// <summary>The first button on the side, often to go back.</summary>
     X1 = 4,
 
-    /// <summary>The second side button, often used as "forward".</summary>
+    /// <summary>The second button on the side, often to go forward.</summary>
     X2 = 5
 }

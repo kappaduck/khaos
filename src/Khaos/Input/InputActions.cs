@@ -7,11 +7,11 @@ using System.ComponentModel;
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>
-/// The input actions of the game, such as jump or move, read from every device or from one player.
+/// The actions of your game, such as <c>Actions.Jump</c>.
 /// </summary>
 /// <remarks>
-/// Each value of the enum marked <see cref="InputActionsAttribute"/> becomes a property here, such as
-/// <c>Actions.Jump</c>.
+/// Each value of the enum marked <see cref="InputActionsAttribute"/> is a property here. <see cref="Game2D.Actions"/>
+/// reads every device, and <see cref="PlayerInput.Actions"/> the ones of one player.
 /// </remarks>
 public sealed class InputActions
 {
@@ -25,13 +25,16 @@ public sealed class InputActions
     }
 
     /// <summary>
-    /// Gets a value indicating whether any key or button went down since the last frame, or since the last fixed step in
-    /// <see cref="Game2D.FixedUpdate"/>, even one that drives no action. A stick, a trigger and the wheel do not count.
+    /// Whether any key or button just went down, such as for "Press any key".
     /// </summary>
+    /// <remarks>
+    /// In <see cref="Game2D.FixedUpdate"/>, it counts since the last step, and elsewhere since the last frame. The
+    /// sticks, the triggers and the wheel do not count.
+    /// </remarks>
     public bool AnyPressed => _table.AnyPressed(_slot);
 
     /// <summary>
-    /// Reads an action that reads from -1 to 1. The properties Khaos writes for the actions call it; use them instead.
+    /// Reads an action that goes from -1 to 1. Use its own property instead, such as <c>Actions.Steer</c>.
     /// </summary>
     /// <param name="action">The place of the action in its enum, from 0.</param>
     /// <returns>The action.</returns>
@@ -45,7 +48,7 @@ public sealed class InputActions
     }
 
     /// <summary>
-    /// Reads an action that is held or not. The properties Khaos writes for the actions call it; use them instead.
+    /// Reads an action that is down or up. Use its own property instead, such as <c>Actions.Jump</c>.
     /// </summary>
     /// <param name="action">The place of the action in its enum, from 0.</param>
     /// <returns>The action.</returns>
@@ -59,7 +62,7 @@ public sealed class InputActions
     }
 
     /// <summary>
-    /// Reads an action that reads a direction. The properties Khaos writes for the actions call it; use them instead.
+    /// Reads an action that is a direction. Use its own property instead, such as <c>Actions.Move</c>.
     /// </summary>
     /// <param name="action">The place of the action in its enum, from 0.</param>
     /// <returns>The action.</returns>

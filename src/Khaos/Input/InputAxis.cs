@@ -6,11 +6,10 @@ using KappaDuck.Khaos.Input.Actions;
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>
-/// An input action that reads from -1 to 1, such as steering, or from 0 to 1, such as a trigger.
+/// An action that goes from -1 to 1, such as steering.
 /// </summary>
 /// <remarks>
-/// When several bindings move at once, the one that pushes furthest gives the value: a key held beats a stick pushed
-/// halfway, and nothing adds up past 1.
+/// When the player uses several of its keys and sticks at once, the one that goes furthest wins.
 /// </remarks>
 public readonly struct InputAxis
 {
@@ -26,44 +25,44 @@ public readonly struct InputAxis
     }
 
     /// <summary>
-    /// Gets the keys, buttons and axes that drive the action, the ones it started with or the ones of <see cref="Rebind"/>.
+    /// The keys, the buttons and the sticks that drive the action now.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The action is empty: it was never read from <c>Actions</c>.</exception>
+    /// <exception cref="InvalidOperationException">The action does not come from <see cref="Game2D.Actions"/>.</exception>
     public ReadOnlySpan<InputBinding> Bindings => Table.BindingsOf(_action);
 
     /// <summary>
-    /// Gets the name of the action, such as "Steer", as the enum and the settings spell it.
+    /// The name of the action, such as "Steer".
     /// </summary>
-    /// <exception cref="InvalidOperationException">The action is empty: it was never read from <c>Actions</c>.</exception>
+    /// <exception cref="InvalidOperationException">The action does not come from <see cref="Game2D.Actions"/>.</exception>
     public string Name => Table.NameOf(_action);
 
     /// <summary>
-    /// Gets where the action is right now, from -1 to 1. A stick has its dead zone removed, and a key reads 0 or 1.
+    /// Where the action is, from -1 to 1. A trigger or a single key goes from 0 to 1.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The action is empty: it was never read from <c>Actions</c>.</exception>
+    /// <exception cref="InvalidOperationException">The action does not come from <see cref="Game2D.Actions"/>.</exception>
     public float Value => Table.AxisValue(_slot, _action);
 
     private InputActionTable Table => _table ?? throw new InvalidOperationException("This axis is empty. Read it from Actions, or from the Actions of a player, in Initialize or later.");
 
     /// <summary>
-    /// Replaces the bindings of the action, for every player, until the game closes.
+    /// Changes the keys of the action, for every player, until the game closes.
     /// </summary>
     /// <param name="bindings">
-    /// The new bindings: a key or a button (0 to 1), two keys or two buttons (-1 to 1), or an axis of a gamepad. None
-    /// leaves the action unbound.
+    /// The new ones, each a key, a button, two keys, two buttons, or one direction of a stick. Without any, nothing
+    /// drives the action.
     /// </param>
-    /// <exception cref="ArgumentException">A binding is a button of the mouse, a stick, or four keys or buttons.</exception>
-    /// <exception cref="InvalidOperationException">The action is empty: it was never read from <c>Actions</c>.</exception>
+    /// <exception cref="ArgumentException">One of them cannot be used for an axis, such as a button of the mouse.</exception>
+    /// <exception cref="InvalidOperationException">The action does not come from <see cref="Game2D.Actions"/>.</exception>
     public void Rebind(params ReadOnlySpan<InputBinding> bindings) => Table.Rebind(_action, bindings);
 
     /// <summary>
-    /// Gives the action back the bindings the game started with, the ones of its enum or of the settings.
+    /// Gives the action back the keys that it had when the game started.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The action is empty: it was never read from <c>Actions</c>.</exception>
+    /// <exception cref="InvalidOperationException">The action does not come from <see cref="Game2D.Actions"/>.</exception>
     public void ResetBindings() => Table.ResetBindings(_action);
 
     /// <summary>
-    /// Describes the action for the debugger and the logs, such as <c>Steer: -0.5</c>.
+    /// Describes the action for the logs, such as <c>Steer: -0.5</c>.
     /// </summary>
     /// <returns>The name of the action and its value.</returns>
     public override string ToString() => _table is null ? "InputAxis, empty" : $"{Name}: {Value}";

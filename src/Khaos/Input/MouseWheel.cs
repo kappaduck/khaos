@@ -4,7 +4,7 @@
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>
-/// A notch of the wheel of the mouse, as a button of an action. To zoom, read <see cref="Mouse.Wheel"/> instead.
+/// A notch of the wheel, used as the button of an action. To zoom, read <see cref="Mouse.Wheel"/> instead.
 /// </summary>
 public enum MouseWheel
 {

@@ -4,7 +4,7 @@
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>
-/// A stick of a gamepad, read as one direction.
+/// A stick of a gamepad.
 /// </summary>
 public enum GamepadStick
 {

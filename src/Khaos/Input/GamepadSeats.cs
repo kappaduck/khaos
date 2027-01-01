@@ -12,11 +12,10 @@ using System.Diagnostics;
 namespace KappaDuck.Khaos.Input;
 
 /// <summary>
-/// The seats of the gamepads. Each seat is a <see cref="Gamepad"/> that lasts for the whole game, whether a gamepad sits
-/// in it or not.
+/// The four seats for gamepads. The first gamepad takes seat 0, and the next one seat 1.
 /// </summary>
 /// <remarks>
-/// The first gamepad takes seat 0, the next one seat 1.
+/// Each seat is a <see cref="Gamepad"/> that is there for the whole game, even when it is empty.
 /// </remarks>
 [DebuggerDisplay("Count = {Count}")]
 [DebuggerTypeProxy(typeof(DebugView))]
@@ -35,7 +34,7 @@ public sealed partial class GamepadSeats : IReadOnlyList<Gamepad>
     }
 
     /// <summary>
-    /// Gets how many gamepads are connected right now.
+    /// How many gamepads are connected.
     /// </summary>
     public int ConnectedCount
     {
@@ -54,13 +53,12 @@ public sealed partial class GamepadSeats : IReadOnlyList<Gamepad>
     }
 
     /// <summary>
-    /// Gets the number of seats, which is 4. It does not change when a gamepad comes or leaves.
+    /// How many seats there are, always 4.
     /// </summary>
     public int Count => SeatAssigner.Count;
 
     /// <summary>
-    /// Gets the gamepad of the first seat that has one, for a game with a single player. While no gamepad is connected,
-    /// it is the empty seat 0, which reads as at rest.
+    /// The first gamepad that is connected, for a game with one player. Without any, it is seat 0, which is empty.
     /// </summary>
     public Gamepad FirstConnected
     {
@@ -77,7 +75,7 @@ public sealed partial class GamepadSeats : IReadOnlyList<Gamepad>
     }
 
     /// <summary>
-    /// Gets the gamepad of a seat, from 0.
+    /// The seat with this number, from 0.
     /// </summary>
     /// <param name="seat">The number of the seat.</param>
     /// <exception cref="ArgumentOutOfRangeException">No seat has this number.</exception>
@@ -93,9 +91,9 @@ public sealed partial class GamepadSeats : IReadOnlyList<Gamepad>
     }
 
     /// <summary>
-    /// Goes through the seats in order, connected or not.
+    /// Goes through the seats, empty or not.
     /// </summary>
-    /// <returns>An enumerator over the seats.</returns>
+    /// <returns>What <c>foreach</c> uses to go through the seats.</returns>
     public Enumerator GetEnumerator() => new(_gamepads);
 
     IEnumerator<Gamepad> IEnumerable<Gamepad>.GetEnumerator() => GetEnumerator();
@@ -288,7 +286,7 @@ public sealed partial class GamepadSeats : IReadOnlyList<Gamepad>
     private static partial void NotOpened(ILogger logger, string reason);
 
     /// <summary>
-    /// Goes through the seats of a <see cref="GamepadSeats"/>.
+    /// Goes through the seats, for <c>foreach</c>.
     /// </summary>
     public struct Enumerator : IEnumerator<Gamepad>
     {
@@ -302,23 +300,23 @@ public sealed partial class GamepadSeats : IReadOnlyList<Gamepad>
         }
 
         /// <summary>
-        /// Gets the gamepad of the current seat.
+        /// The current seat.
         /// </summary>
         public readonly Gamepad Current => _gamepads[_index];
 
         readonly object IEnumerator.Current => Current;
 
         /// <summary>
-        /// Does nothing, since the enumerator holds nothing to release.
+        /// Does nothing, since there is nothing to release.
         /// </summary>
         public readonly void Dispose()
         {
         }
 
         /// <summary>
-        /// Moves to the next seat.
+        /// Goes to the next seat.
         /// </summary>
-        /// <returns><see langword="true"/> while a seat is left.</returns>
+        /// <returns>True when there is one.</returns>
         public bool MoveNext() => ++_index < _gamepads.Length;
 
         /// <summary>
