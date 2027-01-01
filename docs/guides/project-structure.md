@@ -25,6 +25,7 @@ Texture heron = Assets.Load(Assets.Birds.Heron);
 
 Your editor completes these names while you type. If you rename or delete the image, your game does not build, and the error
 [tells you why](../rules/khaos402.md). You find out now, not when a friend plays.
+[Your files](assets.md) goes further, with levels and texts.
 
 ## Three projects, one game
 
