@@ -47,7 +47,7 @@ dotnet docfx docs/docfx.json --serve
 Open `http://localhost:8080`. The games on the pages are empty there, since only the real site publishes them.
 
 A guide is a Markdown file in `guides/`, with a line in `guides/toc.yml`. The look of the site is in
-`templates/kappaduck/public/main.css`.
+`templates/kappaduck/public/main.css`. The page for an address that does not exist is `404.md`.
 
 ## Add an example
 

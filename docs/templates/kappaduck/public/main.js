@@ -18,6 +18,7 @@ export default {
 
     openIconLinksInNewTab()
     joinTypeSuffixes()
+    searchFromPage()
   }
 }
 
@@ -70,6 +71,19 @@ function openIconLinksInNewTab() {
 
   mark()
   new MutationObserver(mark).observe(navbar, { childList: true, subtree: true })
+}
+
+function searchFromPage() {
+  const form = document.querySelector('.khaos-search')
+  const query = document.getElementById('search-query')
+  if (!form || !query)
+    return
+
+  form.addEventListener('submit', event => {
+    event.preventDefault()
+    query.value = form.querySelector('input').value
+    query.dispatchEvent(new Event('input'))
+  })
 }
 
 function joinTypeSuffixes() {

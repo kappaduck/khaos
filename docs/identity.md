@@ -98,9 +98,19 @@ Kosmos welcomes you, then helps when something goes wrong. It appears nowhere el
 | Kosmos | Where |
 | :--- | :--- |
 | Happy, the logo itself | The game that `dotnet new khaos` creates, where it bounces around its pond |
-| Worried, `kosmos-worried.svg` | The page a browser shows when the game stops on an error |
+| Worried, `kosmos-worried.svg` | The page a browser shows when the game stops on an error, and the one the site shows for an address that does not exist |
 
 Kosmos never speaks. It is a picture beside the text, and the text explains.
+
+A guide warns its reader with an alert (`> [!NOTE]`), never with Kosmos.
+
+| Alert | For |
+| :--- | :--- |
+| `NOTE` | Something good to know |
+| `TIP` | A faster or easier way |
+| `IMPORTANT` | Something to do, or the rest does not work |
+| `WARNING` | Something that can cause a problem |
+| `CAUTION` | Something the reader could lose |
 
 ## The colors
 
@@ -110,6 +120,7 @@ Kosmos never speaks. It is a picture beside the text, and the text explains.
 | Red, `#E8314F` | Its beak | The chaos. Rare, for one thing on a page |
 | Ink, `#0B2321` | Its eye | The dark of the logo |
 
-The teal is an accent, not a background. When everything is teal, nothing stands out.
+Everything else is a neutral gray, white or almost black. The teal is an accent, not a background. When everything is teal,
+nothing stands out.
 
 Text keeps a contrast of at least 4.5 to 1 with what is behind it ([WCAG](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)).

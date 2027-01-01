@@ -60,6 +60,8 @@
         "files": [
           "logo/khaos-mark.svg",
           "logo/khaos-mark-light.svg",
+          "logo/kosmos-worried.svg",
+          "logo/kosmos-worried-light.svg",
           "logo/favicon.ico",
           "logo/apple-touch-icon.png",
           "github/khaos-lockup-dark.svg",
@@ -82,7 +84,7 @@
       "_appTitle": "Khaos",
       "_description": "Make chaos. Khaos keeps the order. A .NET game framework in plain C# for Windows, Linux and the browser.",
       "_lang": "en",
-      "_appLogoPath": "images/logo/khaos-mark.svg",
+      "_appLogoPath": "images/github/khaos-lockup-dark.svg",
       "_appFaviconPath": "images/logo/favicon.ico",
       "_enableSearch": true,
       "_gitContribute": {
