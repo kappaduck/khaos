@@ -9,7 +9,7 @@
   ],
   "identity": "KappaDuck.Khaos.Templates.Game",
   "name": "Khaos game",
-  "description": "A KappaDuck.Khaos game for the desktop, the browser, or both from the same code.",
+  "description": "A 2D game in C# for Windows, Linux and the browser, made with Khaos.",
   "shortName": "khaos",
   "sourceName": "MyGame.1",
   "preferNameDirectory": true,
@@ -28,36 +28,36 @@
       "choices": [
         {
           "choice": "both",
-          "description": "Desktop and browser from the same code: the game, a desktop app and a browser app."
+          "description": "Windows, Linux and the browser, from the same code."
         },
         {
           "choice": "desktop",
-          "description": "Desktop only, one project."
+          "description": "Windows and Linux, in one project."
         },
         {
           "choice": "browser",
-          "description": "Browser only, one project. Made for game jams."
+          "description": "The browser, in one project. A good choice for a game jam."
         }
       ],
       "defaultValue": "both",
-      "description": "Where the game runs."
+      "description": "Where people play your game."
     },
     "aot": {
       "type": "parameter",
       "datatype": "bool",
       "defaultValue": "false",
-      "description": "Publish the desktop game as one native executable (NativeAOT). Needs the C++ build tools, and each system builds its own version."
+      "description": "Publish the desktop game as a native program (NativeAOT). It needs the C++ build tools, and each system builds its own."
     },
     "empty": {
       "type": "parameter",
       "datatype": "bool",
       "defaultValue": "false",
-      "description": "Start from an empty window instead of the bouncing ducks."
+      "description": "Start with an empty window, without the ducks."
     },
     "title": {
       "type": "parameter",
       "datatype": "text",
-      "description": "The game's title: the readme's heading and the page's title until the game sets its own. Defaults to the name."
+      "description": "The name that players see. It is the name of the project when you leave it empty."
     },
     "titleOrName": {
       "type": "generated",
@@ -80,7 +80,7 @@
       "datatype": "text",
       "defaultValue": "KHAOS_PACKAGE_VERSION",
       "replaces": "KHAOS_VERSION",
-      "description": "Version of the Khaos packages. Defaults to the version of this template."
+      "description": "The version of Khaos. It is the one of this template when you leave it empty."
     },
     "httpPort": {
       "type": "generated",
@@ -112,6 +112,7 @@
         {
           "condition": "(empty)",
           "exclude": [
+            "MyGame.1/Duck.cs",
             "MyGame.1/assets/kosmos.png"
           ]
         },

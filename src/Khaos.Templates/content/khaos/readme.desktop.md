@@ -1,36 +1,45 @@
 # KHAOS_TITLE
 
-A [Khaos](https://github.com/kappaduck/khaos) game for Windows and Linux.
+A game for Windows and Linux, made with [Khaos](https://khaos.kappaduck.com).
 
-| Path | What it is |
-| :--- | :--------- |
-| `MyGame.1/` | The game: its code, its settings (`appsettings.json`) and its `assets/`. |
-| `Directory.Packages.props` | The Khaos version. |
-| `Directory.Build.props` | net11.0, nullable reference types, implicit usings. |
+## Play it
 
 ```bash
 dotnet run --project MyGame.1
-dotnet publish MyGame.1 -c Release -r win-x64     # or linux-x64
 ```
 
-## Environments
+## Where things are
 
-The game runs in `Development` while you work on it, and in `Production` once published. Its settings are in
-`MyGame.1/appsettings.json`, and those of one environment go in a file of their own, such as `appsettings.Development.json`.
+| | |
+| :--- | :--- |
+| `MyGame.1/Game.cs` | Your game. Start here |
+| `MyGame.1/assets/` | Your images |
+| `MyGame.1/appsettings.json` | Settings, such as the color around the game |
+| `Directory.Build.props` | The name of your game, its version and its author |
+| `Directory.Packages.props` | The version of Khaos |
+
+## Share it
 
 ```bash
-dotnet run --project MyGame.1 -lp Staging     # try another environment
+dotnet publish MyGame.1 -c Release -r win-x64      # on Windows
+dotnet publish MyGame.1 -c Release -r linux-x64    # on Linux
 ```
 
-[Configuration and environments](https://khaos.kappaduck.com/guides/configuration.html) says more.
+Your game is in the `publish` folder that the command prints. Put the whole folder in a zip and share it. Players have nothing to
+install.
 
-## Adding the browser later
+## Add the browser later
 
-Make the same game again with both platforms:
+Create the game again, this time for every platform.
 
 ```bash
 dotnet new khaos --name MyGame.1 --output ../MyGame.1-both
 ```
 
 Then copy your code, your `assets/` and your `appsettings.json` into its `MyGame.1/` folder. Leave `Program.cs` and
-`MyGame.1.csproj` behind, since each of the two apps has its own.
+`MyGame.1.csproj` behind, since the new game has its own.
+
+## Learn more
+
+- [Your first game](https://khaos.kappaduck.com/guides/getting-started.html) goes through this project, step by step.
+- [The examples](https://khaos.kappaduck.com/examples/readme.html) each show one thing, with code to copy.

@@ -1,65 +1,49 @@
 # KHAOS_TITLE
 
-A [Khaos](https://github.com/kappaduck/khaos) game, on the desktop and in the browser from the same code.
+A game for Windows, Linux and the browser, made with [Khaos](https://khaos.kappaduck.com).
 
-| Folder                     | What it is                                                                                             |
-| :------------------------- | :----------------------------------------------------------------------------------------------------- |
-| `MyGame.1/`                  | The game: its code, its settings (`appsettings.json`) and its `assets/`.                               |
-| `MyGame.1.Desktop/`          | Runs the game on Windows and Linux: `Program.cs` sets the settings and starts it.                      |
-| `MyGame.1.Web/`              | Runs the game in the browser, the same way. `wwwroot/` holds its page: `index.html` and `css/app.css`. |
-| `Directory.Packages.props` | The Khaos version, in one place for every project.                                                     |
-| `Directory.Build.props`    | What every project shares: net11.0, nullable reference types, implicit usings.                         |
-
-The game references `KappaDuck.Khaos`, and each app references the game. Khaos brings the rest to every
-project (its native libraries, the Khaos global usings, the assets folder).
-
-## Desktop
+## Play it
 
 ```bash
-dotnet run --project MyGame.1.Desktop
-dotnet publish MyGame.1.Desktop -c Release -r win-x64     # or linux-x64
+dotnet run --project MyGame.1.Desktop    # on your computer
+dotnet run --project MyGame.1.Web        # in your browser, at the address it prints
 ```
 
-## Browser
+The browser needs `dotnet workload install wasm-tools`, once on your computer. Its first build can take a few minutes.
 
-Once per machine: `dotnet workload install wasm-tools`.
+## Where things are
 
-```bash
-dotnet run --project MyGame.1.Web
-```
+| | |
+| :--- | :--- |
+| `MyGame.1/Game.cs` | Your game. Start here |
+| `MyGame.1/assets/` | Your images |
+| `MyGame.1/appsettings.json` | Settings, such as the color around the game |
+| `MyGame.1.Desktop/` | Starts the game on Windows and Linux |
+| `MyGame.1.Web/` | Starts the game in the browser. Its page is in `wwwroot/` |
+| `Directory.Build.props` | The name of your game, its version and its author |
+| `Directory.Packages.props` | The version of Khaos |
 
-Then open the address it prints.
+## Share it
 
-## Publish for a game jam
+### In a browser
 
 ```bash
 dotnet publish MyGame.1.Web -c Release
 ```
 
-`MyGame.1.zip` appears in `MyGame.1.Web/bin/Release/net11.0/publish/`: upload it to itch.io as an
-HTML game, with `index.html` at the root. itch.io compresses the files while it sends them.
+Your game is `MyGame.1.zip`, in `MyGame.1.Web/bin/Release/net11.0/publish/`. On [itch.io](https://itch.io), upload it as an HTML game.
 
-Try the published game before you upload it, with a small web server:
-
-```bash
-dotnet tool install --global dotnet-serve
-dotnet serve -d MyGame.1.Web/bin/Release/net11.0/publish/wwwroot -o
-```
-
-## Environments
-
-The game runs in `Development` while you work on it, and in `Production` once published. Its settings are in
-`MyGame.1/appsettings.json`, and those of one environment go in a file of their own, such as `appsettings.Development.json`.
+### On Windows and Linux
 
 ```bash
-dotnet run --project MyGame.1.Desktop -lp Staging     # try another environment
+dotnet publish MyGame.1.Desktop -c Release -r win-x64      # on Windows
+dotnet publish MyGame.1.Desktop -c Release -r linux-x64    # on Linux
 ```
 
-In the browser, the environment goes in the address, `http://localhost:KHAOS_HTTP_PORT/?arg=--environment&arg=Staging`.
+Your game is in the `publish` folder that the command prints. Put the whole folder in a zip and share it. Players have nothing to
+install.
 
-[Configuration and environments](https://khaos.kappaduck.com/guides/configuration.html) says more.
+## Learn more
 
-## Program.cs
-
-Each app has its own `Program.cs`: it builds the application, sets the settings and runs the game. Anything
-only one platform needs, such as a link with the web page, goes there.
+- [Your first game](https://khaos.kappaduck.com/guides/getting-started.html) goes through this project, step by step.
+- [The examples](https://khaos.kappaduck.com/examples/readme.html) each show one thing, with code to copy.
