@@ -50,7 +50,7 @@ There are two ways to know that a key is down. You can listen to its event, or a
 | React to something that your own game did | `OnEvent` |
 | Catch any key, such as for "press a key to start" | `OnEvent`, with `case KeyPressed:` |
 
-To move the player, ask. The question is where the code that moves is, so everything is in one place.
+To move the player, ask. The question is where the code that moves is, so everything is in one place. [Keyboard and mouse](input.md) shows how.
 
 ## Pause when the player looks away
 
