@@ -4,58 +4,56 @@
 #:property Product="Mouse"
 
 return KhaosApplication.CreateBuilder(args)
-                       .Build<Stamps>()
+                       .Build<Game>()
                        .Run();
 
-internal sealed class Stamps() : Game2D(960, 540)
+// <game>
+public sealed class Game() : Game2D(960, 540)
 {
-    private const float LargestBrush = 64f;
-    private const float SmallestBrush = 4f;
+    private readonly List<Circle> _lilies = [];
 
-    private readonly Point[] _centers = new Point[128];
-    private readonly float[] _radii = new float[128];
-
-    private float _brush = 16f;
-    private int _next;
-    private int _stamps;
+    private Sprite _kosmos;
+    private float _size = 40f;
 
     protected override void Initialize()
     {
-        Background = Color.DarkSlateGray;
-        Mouse.CursorVisible = false;
+        Background = new Color(24, 62, 104);
+
+        Texture image = Assets.Load(Assets.Kosmos);
+        image.PixelArt = true;
+
+        _kosmos = new Sprite(image, Bounds.Center) { Origin = new Point(48f, 48f) };
+    }
+
+    // <mouse>
+    protected override void FixedUpdate(GameTime time)
+    {
+        if (Mouse.WasPressed(MouseButton.Left, out Point click))
+            _lilies.Add(new Circle(click, _size));
+
+        if (Mouse.WasPressed(MouseButton.Right, out Point target))
+            _lilies.RemoveAll(lily => lily.Contains(target));
     }
 
     protected override void Update(GameTime time)
     {
-        _brush = Math.Clamp(_brush + (4f * Mouse.Wheel.Y), SmallestBrush, LargestBrush);
-
-        if (Mouse.WasPressed(MouseButton.Left, out Point click))
-            Stamp(click);
-
-        if (Mouse.WasPressed(MouseButton.Middle))
-            _stamps = _next = 0;
+        _size = Math.Clamp(_size + (5f * Mouse.Wheel.Y), 10f, 90f);
+        _kosmos.Scale = new Vector2(Mouse.Position.X < _kosmos.Position.X ? -2f : 2f, 2f);
     }
-
-    private void Stamp(Point center)
-    {
-        _centers[_next] = center;
-        _radii[_next] = _brush;
-
-        _next = (_next + 1) % _centers.Length;
-        _stamps = Math.Min(_stamps + 1, _centers.Length);
-    }
+    // </mouse>
 
     protected override void Draw(Canvas canvas, Frame frame)
     {
-        for (int i = 0; i < _stamps; i++)
-            canvas.Fill(new Circle(_centers[i], _radii[i]), Color.Coral);
+        foreach (Circle lily in _lilies)
+            canvas.Fill(lily, Color.SeaGreen);
 
-        if (!Mouse.InWindow)
-            return;
+        canvas.Draw(_kosmos);
 
-        if (Mouse.IsDown(MouseButton.Right))
-            canvas.Fill(new Circle(Mouse.Position, _brush), Color.Khaki);
-
-        canvas.Draw(new Circle(Mouse.Position, _brush), Color.White, 2f);
+        if (Mouse.InWindow)
+            canvas.Draw(new Circle(Mouse.Position, _size), Color.White, 2f);
     }
 }
+// </game>
+
+[AssetFolder("assets")]
+internal static partial class Assets;

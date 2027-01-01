@@ -1,38 +1,32 @@
-# Input actions
+# One name for every key
 
-Sail a paper boat across the pond with WASD, the arrows, the directional pad or the left stick. Space or the bottom
-face button sounds the horn, and a ring spreads across the water. Plug in more gamepads and more boats join, one per
-gamepad: the keyboard always sails the gold one. Press Tab, then any key, and the horn moves to that key. Escape
-closes the game.
+Kosmos swims with the letters, the arrows or a gamepad, and the game never knows which one. <kbd>Space</kbd> or the bottom button makes a ripple.
 
-<iframe src="/examples/input/actions/play/?click" title="Input actions, running in the browser" width="960" height="540" style="width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0;" allow="fullscreen; gamepad; autoplay"></iframe>
+> [!NOTE]
+> This one needs a keyboard or a gamepad. On a phone, you can only read its code.
 
-What to look at: the game never names a key or a button where it plays.
+<iframe src="/examples/input/actions/play/?click" title="One name for every key, running in the browser" width="960" height="540" style="width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0;" allow="fullscreen; gamepad; autoplay"></iframe>
 
-- `Controls` lists what the player can do, one value per action. The attributes give each one its kind and its
-  default keys and buttons. `Sail` is a stick with four bindings, and the one pushed furthest wins, so the keys and
-  the stick never add up to a faster boat.
-- `player.Actions.Sail` and `player.Actions.Horn` read one player: player 0 has the keyboard and the gamepad in seat
-  0, the others have the gamepad of their seat. A game played alone reads `Actions.Horn`, which listens to every
-  device.
-- `WasPressed` is read in `FixedUpdate`, where it is true in one step only, so each press sounds the horn once, even
-  when Space and the face button are both held.
-- `Rebind` gives the horn its new key while the game runs. It lasts until the game closes. To keep a binding for the
-  next launch, write it in `appsettings.json`:
+## The lines to remember
 
-  ```json
-  {
-    "input": {
-      "actions": {
-        "Horn": [ "Key.Enter", "Gamepad.South" ]
-      }
-    }
-  }
-  ```
+[!code-csharp[](actions.cs#actions)]
 
-In the browser, a gamepad shows up after its first button press.
+[!code-csharp[](actions.cs#swim)]
 
-See [Input actions](../../../guides/actions.md) for the whole picture: the three kinds of actions, how bindings
-combine, players, the settings, and what an action costs.
+- **The list names what the player does**, with the keys and the buttons of each one. The keys of a `[Stick]` are left, right, up and down.
+- **`Actions.Swim.Value`** is the direction, whatever the player uses. Its length is never more than 1, so Kosmos does not swim faster on a diagonal.
+- **`Actions.Ripple.WasPressed`** answers the same question as a key does.
 
-[!code-csharp[](actions.cs)]
+## Try this
+
+- Add the left button of the mouse to `Ripple`, with `[Button(MouseButton.Left)]`.
+- Add an action of your own, such as `Dive`, and type `Actions.` to find it.
+- Give a friend a duck that follows `Players[1].Actions.Swim.Value`.
+
+## The whole game
+
+Create a game with `dotnet new khaos -o Pond`. In its `Game.cs`, keep the first line, `namespace Pond;`, and put this below.
+
+[!code-csharp[](actions.cs#game)]
+
+[One name for every key](../../../guides/actions.md) goes further, and lets the player change a key.

@@ -1,23 +1,30 @@
-# Mouse
+# Play with the mouse
 
-Move the mouse to move the brush. Click to leave a stamp, turn the wheel to change the size of the brush, and hold
-the right button to fill it. A click on the wheel wipes the stamps.
+Kosmos looks at the mouse. A click grows a lily, the right button removes it, and the wheel changes the size of the next one.
 
-<iframe src="/examples/input/mouse/play/?click" title="Mouse, running in the browser" width="960" height="540" style="width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0;" allow="fullscreen; gamepad; autoplay"></iframe>
+> [!NOTE]
+> This one needs a mouse. On a phone, a finger is the left button, so you can only grow lilies.
 
-What to look at: everything comes from `Mouse`, read where it is needed.
+<iframe src="/examples/input/mouse/play/?click" title="Play with the mouse, running in the browser" width="960" height="540" style="width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0;" allow="fullscreen; gamepad; autoplay"></iframe>
 
-- `Mouse.Position` is where the mouse is, in the size of the game. The game is 960 × 540, so the middle is
-  (480, 270) in a small window, in fullscreen and on this page alike.
-- `Mouse.WasPressed` is true once per click, so one click leaves one stamp. It also gives where the mouse was at that moment,
-  so the stamp is under the click even when the hand goes on moving.
-- `Mouse.IsDown` is true for as long as a button is held, which fills the brush.
-- `Mouse.Wheel` is how far the wheel turned since the last frame. `Wheel.Y` is positive when you roll it away from
-  you.
-- `Mouse.CursorVisible = false` in `Initialize` hides the cursor, so the brush takes its place.
-- `Mouse.InWindow` is false when the mouse is away, and the brush goes with it.
+## The lines to remember
 
-See [Keyboard and mouse](../../../guides/input.md) for the whole picture, and
-[Scaling to any window](../../../guides/scaling.md) for the size of the game.
+[!code-csharp[](mouse.cs#mouse)]
 
-[!code-csharp[](mouse.cs)]
+- **`WasPressed` with `out`** gives the place of the click at that moment. The mouse can already be further.
+- **`Mouse.Position`** is in the units of your game, in a small window and in fullscreen.
+- **`Mouse.Wheel.Y`** is how much the wheel turned since the last picture, and 0 when it did not.
+
+## Try this
+
+- Let the player paint, with `IsDown` in place of `WasPressed`.
+- Hide the mouse with `Mouse.CursorVisible = false;` in `Initialize`. The circle takes its place.
+- Make Kosmos swim to the last lily.
+
+## The whole game
+
+Create a game with `dotnet new khaos -o Pond`. In its `Game.cs`, keep the first line, `namespace Pond;`, and put this below.
+
+[!code-csharp[](mouse.cs#game)]
+
+[Keyboard and mouse](../../../guides/input.md#aim-with-the-mouse) explains all of it, and goes further.
