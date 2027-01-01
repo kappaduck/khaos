@@ -54,7 +54,7 @@ private static async Task LoadScoresAsync()
 }
 ```
 
-The [custom events example](../examples/events/custom-events/readme.md) shows it in a whole game.
+[React to events](../guides/events.md#wait-for-something-slow) explains it.
 
 ## Not reported
 
