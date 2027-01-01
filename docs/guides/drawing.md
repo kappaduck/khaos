@@ -270,4 +270,4 @@ public sealed class Game() : Game2D(1280, 720)
 
 Create what you keep in a field or in `Initialize`, never in `Draw`, which runs again for each frame.
 
-Next, [show an image](sprites.md), or [move several parts as one](transforms.md).
+Next, [show an image](sprites.md), [make your own shapes](shapes.md), or [move several parts as one](transforms.md).
