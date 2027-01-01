@@ -123,9 +123,11 @@ The version of SDL inside each version of Khaos. `source` is the code of this re
 
 ## How AI is used
 
-Claude, an AI, helps with Khaos. It explores ideas with prototypes, helps to shape the API, answers questions and writes the docs.
-The code of the engine is written by hand, sometimes from one of these prototypes, and everything is read before it is merged. A
-commit with something written by an AI has a `Co-Authored-By` line.
+Claude, an AI, is a tool here, as an editor or a debugger is. It tries ideas with prototypes, helps to shape the API, answers
+questions and writes the docs.
+
+Khaos is not vibe coded. The code of the engine is written by hand, sometimes from one of these prototypes, and everything is read
+before it is merged.
 
 ## Thanks
 

@@ -131,6 +131,6 @@ A bug or a new feature starts with an issue, so we agree on it before you write 
 - [ ] You ran it on the desktop and in the browser.
 - [ ] A new public member has its XML comment, and its guide says how to use it.
 - [ ] `changelog.md` has a line, when someone who makes a game can see the change.
-- [ ] A commit with text written by an AI has a `Co-Authored-By` line. The code is written by hand.
+- [ ] The code is written by hand.
 
 GitHub then builds everything on Windows and Linux, runs the tests, and comments on your pull request.
