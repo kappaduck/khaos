@@ -52,7 +52,7 @@ Khaos is also young. It has no sound, no text and no scenes yet, and the [roadma
 | `Instantiate` and `Destroy` | `new`, and a list that you add to and remove from |
 | A prefab | A class |
 | The order of the layers | The order in which you draw |
-| The actions of the Input System | `Actions`, which you declare [in code](../examples/input/actions/readme.md) |
+| The actions of the Input System | `Actions`, which you declare [in code](actions.md) |
 | `Input.GetKeyDown` | `Keyboard.WasPressed` |
 | `Camera` | `Camera2D` |
 | The `Assets` folder | The `assets` folder, and `Assets.Load` |
@@ -75,7 +75,7 @@ Khaos is also young. It has no sound, no text and no scenes yet, and the [roadma
 | `Camera2D` | `Camera2D` |
 | `add_child` and `queue_free` | A list that you add to and remove from |
 | `z_index` | The order in which you draw |
-| The input map | `Actions`, which you declare [in code](../examples/input/actions/readme.md) |
+| The input map | `Actions`, which you declare [in code](actions.md) |
 | `Input.is_action_just_pressed` | `Actions.Jump.WasPressed` |
 | `load("res://duck.png")` | `Assets.Load(Assets.Duck)` |
 

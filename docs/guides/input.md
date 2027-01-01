@@ -347,5 +347,5 @@ What is between the parentheses of the class is a
 
 ### One name for several keys
 
-When your game also listens to a gamepad, the list of keys becomes long. Give it a name, such as `Jump`, and ask for the name. The
-[example of the actions](../examples/input/actions/readme.md) shows how.
+When your game also listens to a gamepad, the list of keys becomes long. Give it a name, such as `Jump`, and ask for the name.
+[One name for every key](actions.md) shows how.
