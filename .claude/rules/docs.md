@@ -6,6 +6,9 @@ paths:
 
 # Writing the docs
 
+"What goes where" in `docs/readme.md` gives each page its reader and its question. Read it before a page is added or
+moved, and link to the home of a fact rather than writing it twice.
+
 ## The guides in `docs/`
 
 - Write for the people in "Who Khaos is for" (`CLAUDE.md`). Be technical, but not too much: say what a thing does for

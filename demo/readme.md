@@ -1,28 +1,34 @@
-# Demo
+# Demos
 
-Whole games made with Khaos, to show what it can do. Each one has its own genre and shows features that no other demo
-shows. They have the shape that `dotnet new khaos` creates.
+Whole games made with Khaos, where an example shows one feature. Their page on the site is `docs/demo/index.md`, and the
+readme of each demo is its own page there.
 
 ```text
 demo/<Name>/
 ├─ <Name>/            the game: code, configuration, assets/
 ├─ <Name>.Desktop/    the desktop app: Program.cs and a reference to the game
-└─ <Name>.Web/        the browser app: the same, on Microsoft.NET.Sdk.WebAssembly
+├─ <Name>.Web/        the browser app: the same, on Microsoft.NET.Sdk.WebAssembly
+└─ readme.md          the game on its page, how to play, what to look at in the code
 ```
 
-| Demo                             | Shows                                                                                      |
-| :------------------------------- | :----------------------------------------------------------------------------------------- |
-| [Brickfall](Brickfall/readme.md) | Shapes, input actions, the clock that freezes and slows down, a camera that shakes, rumble |
-
-To run a demo on the desktop, then in the browser:
+They have the shape that `dotnet new khaos` creates, and build against `src/` directly.
 
 ```bash
 dotnet run --project demo/<Name>/<Name>.Desktop
 dotnet run --project demo/<Name>/<Name>.Web
 ```
 
-They have their own solution, `demo/demo.slnx`, with the engine beside them. Open it to work on a demo, or build them all:
+`demo/demo.slnx` is the solution of the demos, with the engine beside them. `khaos.slnx` does not hold them, so building
+the engine never builds them. After a change to the public API, build them yourself. A pull request does it too.
 
 ```bash
 dotnet build demo/demo.slnx
 ```
+
+## Adding a demo
+
+A demo joins the others when it has a genre and features that none of them shows. Otherwise, improve one that exists.
+
+1. Create it under `demo/<Name>/`, in the shape above, and add its projects to `demo/demo.slnx`.
+2. Write its `readme.md`, with the iframe on `/demo/<Name>/play/`.
+3. Add its line to `docs/demo/index.md` and to `docs/demo/toc.yml`.

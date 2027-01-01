@@ -144,7 +144,7 @@ on that hot path, and picks signatures that keep it free:
 
 ## Questions about the code
 
-The code conventions are in `docs/guides/contributing.md`, and the style is enforced by `.editorconfig`,
+The code conventions are in `contributing.md`, those of the tests in `tests/readme.md`, and the style is enforced by `.editorconfig`,
 `rules/*.editorconfig` and the analyzers in `analyzers/`. Read them before answering a question about the code, so the
 answer fits the repository. To follow a type or a call, use the C# language server (definitions, references) before
 searching the files by hand.

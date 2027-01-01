@@ -109,7 +109,7 @@ return KhaosApplication.CreateBuilder(args)
 ## Links
 
 - [Documentation](https://khaos.kappaduck.com): API reference, guides and playable examples
-- [Roadmap](https://github.com/kappaduck/khaos#roadmap): what each version brings, up to the 2D release ready for Ludum Dare in April 2027
+- [Roadmap](https://khaos.kappaduck.com/guides/roadmap.html): what each version brings, up to the 2D release ready for Ludum Dare in April 2027
 - [Changelog](https://github.com/kappaduck/khaos/blob/main/changelog.md)
 - [Source code, samples and SDL versions](https://github.com/kappaduck/khaos)
 

@@ -35,6 +35,30 @@ A script called with the wrong arguments prints its usage.
 `mutation/report.cs checks` reads `GITHUB_TOKEN`, `HeadSha`, `GITHUB_REPOSITORY`, `GITHUB_WORKSPACE`,
 `GITHUB_SERVER_URL` and `GITHUB_RUN_ID` from the environment.
 
+## Try Khaos in your own game
+
+To use your clone in a game, the way the game would use NuGet:
+
+```bash
+dotnet tools/packages/pack-local.cs
+```
+
+It packs Khaos, installs the template from it, and prints the commands that create a game.
+
+For the games you create in Visual Studio, add the packages once to your machine. Run this outside of the clone, or it
+changes the `nuget.config` of the repository.
+
+```bash
+dotnet nuget add source "<path of your clone>/artifacts/local-feed" --name khaos-local
+dotnet nuget remove source khaos-local    # once you are done
+```
+
+To check the template and the samples of the readmes, as a pull request does:
+
+```bash
+dotnet tools/packages/check-template.cs --platform all
+```
+
 ## Testing
 
 ```bash
