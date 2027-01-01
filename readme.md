@@ -1,222 +1,117 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kappaduck/khaos/main/assets/github/khaos-lockup-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kappaduck/khaos/main/assets/github/khaos-lockup-light.svg">
     <img src="https://raw.githubusercontent.com/kappaduck/khaos/main/assets/github/khaos-lockup-light.svg" alt="Khaos" width="384">
   </picture>
 </p>
 
-<p align="center">Make chaos. Khaos keeps the order.</p>
+<p align="center"><strong>Make chaos. Khaos keeps the order.</strong></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/.NET-11.0-512BD4" alt=".NET 11.0">
-  <a href="https://www.nuget.org/packages/KappaDuck.Khaos/"><img src="https://img.shields.io/nuget/v/KappaDuck.Khaos?style=flat&label=NuGet" alt="NuGet Version"></a>
+  <a href="https://www.nuget.org/packages/KappaDuck.Khaos/"><img src="https://img.shields.io/nuget/v/KappaDuck.Khaos?style=flat&label=NuGet" alt="The version on NuGet"></a>
+  <img src="https://img.shields.io/badge/.NET-11-512BD4" alt=".NET 11">
+  <a href="license.txt"><img src="https://img.shields.io/badge/license-MIT-2cc1af" alt="MIT license"></a>
 </p>
 
-## Overview
+<p align="center">Khaos is a .NET game engine. Write your whole game in C#, and play it on Windows, on Linux and in the browser.</p>
 
-Khaos is a .NET 11 game framework built on SDL3 and its extensions ([SDL_image], [SDL_mixer], [SDL_ttf]).
+<p align="center">
+  <a href="https://khaos.kappaduck.com/demo/Brickfall/readme.html"><img src="assets/github/brickfall.webp" alt="A ball breaks a wall of colored bricks, and the pieces fly" width="640"></a>
+</p>
 
-It wraps SDL in a clean, idiomatic C# API, and takes care of the window, the loop and the platform. `Game2D` draws
-with [SDL_Renderer].
+<p align="center">This is Brickfall, made with Khaos. <a href="https://khaos.kappaduck.com/demo/Brickfall/readme.html"><strong>Play it in your browser</strong></a>.</p>
 
-## Why Khaos
+## Start a game
 
-Your game can be chaos, with enemies everywhere and explosions on every side. Khaos keeps the order under it.
+Install the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0), then run these three lines.
 
-- **Your game is a .NET app.** It is plain C#, with no pointers, no native handles and no C-style calls. Dependency
-  injection, logging and configuration come from `Microsoft.Extensions`, so what you know from ASP.NET Core works here.
-- **The compiler is on your team.** `Event` is a source-generated union, so `OnEvent` pattern-matches on cases like
-  `KeyPressed` without boxing or allocating, and a game declares its own events with `[CustomEvents]`. Input actions
-  name what the player does (`Jump`, `Move`) and bind it to keys, mouse buttons and gamepads. [Analyzers][rules]
-  report a mistake while you type, and each rule has a page that explains why.
-- **Every frame counts.** The framework avoids allocating on every frame, so the garbage collector stays out of the
-  way, and a project of allocation tests checks it. The simulation runs on a fixed step, drawing smooths the motion
-  between two steps, and the [performance](https://khaos.kappaduck.com/performance/) is measured on every release.
-- **One game, every platform.** `dotnet new khaos` sets up the game with a desktop and a web application. The
-  `assets/` folder goes along, so the game loads a file by the same name on Windows, Linux and in the browser.
+```bash
+dotnet new install KappaDuck.Khaos.Templates
+dotnet new khaos -o Pond
+dotnet run --project Pond/Pond.Desktop
+```
+
+A window opens, with a duck in its pond. Click to add more.
+
+The same game runs in your browser. It needs one more install, the first time only.
+
+```bash
+dotnet workload install wasm-tools
+dotnet run --project Pond/Pond.Web
+```
 
 ## Usage
 
-```csharp
-// Pong/PongGame.cs: the game, a library shared by the desktop and web applications
-namespace Pong;
+Open `Pond.slnx` in your editor, and replace everything in `Game.cs` with this.
 
-public sealed class PongGame() : Game2D("Pong!", 1280, 720)
+```csharp
+// Pond/Game.cs
+namespace Pond;
+
+public sealed class Game() : Game2D(1280, 720)
 {
-    private Sprite _ball;
-    private Point _previous;
-    private Point _position;
-    private Vector2 _velocity = new(240f, 180f);
+    private readonly List<Circle> _lilies = [];
+    private Texture _kosmos;
 
     protected override void Initialize()
     {
-        Texture ball = Assets.Load(Assets.Sprites.Ball);
-
-        Background = Color.Teal;
-        _ball = new Sprite(ball) { Origin = new Point(ball.Size.Width / 2f, ball.Size.Height / 2f) };
-        _previous = _position = Bounds.Center;
-    }
-
-    protected override void OnEvent(Event e)
-    {
-        if (e is KeyPressed { Code: Scancode.Escape })
-            Exit();
+        Background = Color.MidnightBlue;
+        _kosmos = Assets.Load(Assets.Kosmos);
     }
 
     protected override void FixedUpdate(GameTime time)
     {
-        _previous = _position;
-        _position += _velocity * time.Delta;
-    }
-
-    protected override void Update(GameTime time)
-    {
-        // Cosmetic only, so it follows the real clock and stays smooth whatever the simulation rate.
-        _ball.Rotation += Angle.FromDegrees(180f * time.Delta);
+        if (Mouse.WasPressed(MouseButton.Left, out Point click))
+            _lilies.Add(new Circle(click, 40f));
     }
 
     protected override void Draw(Canvas canvas, Frame frame)
     {
-        _ball.Position = Point.Lerp(_previous, _position, frame.Alpha);
+        foreach (Circle lily in _lilies)
+            canvas.Fill(lily, Color.SeaGreen);
 
-        canvas.Draw(_ball);
+        canvas.Draw(_kosmos, Mouse.Position);
     }
 }
 ```
 
-```csharp
-// Pong.Desktop/Program.cs: configure any settings, then run the game. Pong.Web has its own too.
-using Pong;
+Run it again. Kosmos, the duck, follows your mouse, and each click grows a lily pad.
 
-return KhaosApplication.CreateBuilder(args)
-                       .Build<PongGame>()
-                       .Run();
-```
+- `Initialize` runs once, at the start. Load your images there.
+- `FixedUpdate` runs 60 times per second. The rules of your game go there.
+- `Draw` shows the picture, as often as the screen can.
 
-`FixedUpdate` runs on the simulation clock and `Update` on the real one. `Draw` gets neither: `frame.Alpha` is
-how far the frame sits between two simulation steps, so the ball is drawn between its last two positions instead of
-jumping from one to the next. The canvas is handed to `Draw` and nowhere else, so nothing can draw outside of it.
+[Your first game](https://khaos.kappaduck.com/guides/getting-started.html) goes on from here, up to a game that you can share.
 
-`Assets.Sprites.Ball` is `assets/sprites/ball.png`. The template comes with the class `Assets`, marked `[AssetFolder("assets")]`, and Khaos gives it
-a name for each image of the folder. An image that is renamed or missing is an error of the build.
+## Why Khaos
 
-More samples and documentation can be found at [Documentation](#documentation).
-
-> [!NOTE]
-> The public API is still a prototype. Expect frequent changes.
-
-## Installation
-
-### With the template
-
-The quickest start is the template. By default it sets up the game and two applications that run it, one for the
-desktop and one for the browser. `--platform` makes a single project for one of them instead:
-
-```bash
-dotnet new install KappaDuck.Khaos.Templates
-
-dotnet new khaos -o Pong                       # the game, a desktop and a web application
-dotnet new khaos -o Pong --platform desktop    # one project for Windows and Linux
-dotnet new khaos -o Pong --platform browser    # one project for the browser, made for game jams
-```
-
-The template keeps the Khaos version in one place, `Directory.Packages.props`.
-
-### Without the template
-
-Every project references one package from [NuGet], `KappaDuck.Khaos`. It brings SDL for every platform and sees
-what the project is: a `Microsoft.NET.Sdk` executable runs on Windows and Linux, a `Microsoft.NET.Sdk.WebAssembly`
-one runs in the browser.
-
-```bash
-dotnet package add KappaDuck.Khaos -v 0.1.0
-```
-
-or via your `.csproj`, on the desktop:
-
-```xml
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
-    <OutputType>Exe</OutputType>
-  </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="KappaDuck.Khaos" Version="0.1.0" />
-  </ItemGroup>
-</Project>
-```
-
-In the browser, the project uses the WebAssembly SDK and needs the `wasm-tools` workload
-(`dotnet workload install wasm-tools`):
-
-```xml
-<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
-  <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
-    <OutputType>Exe</OutputType>
-  </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="KappaDuck.Khaos" Version="0.1.0" />
-  </ItemGroup>
-</Project>
-```
-
-For both from the same code, put the game in a library that references `KappaDuck.Khaos`, then add one executable
-per platform, as above, that references the library instead of the package.
-
-You can also install via the NuGet Package Manager in Visual Studio or JetBrains Rider.
-
-> [!WARNING]
-> Khaos is still in early development. Expect breaking changes and frequent updates. Always use the latest version for the best experience.
-
-### Beta packages
-
-Pre-release versions are published to NuGet.org alongside stable releases. To install the latest beta:
-
-```bash
-dotnet package add KappaDuck.Khaos --prerelease
-```
-
-## Packages
-
-| Package                     | What it brings                                                                                              |
-| :-------------------------- | :---------------------------------------------------------------------------------------------------------- |
-| `KappaDuck.Khaos`           | The framework: game loop, windowing, input, 2D rendering, assets, hosting, analyzers, the WebAssembly build |
-| `KappaDuck.Khaos.Native`    | SDL3 for Windows, Linux and WebAssembly, referenced by `KappaDuck.Khaos`                                    |
-| `KappaDuck.Khaos.Templates` | `dotnet new khaos`: a game with its desktop and web applications                                            |
-
-## Roadmap
-
-The first goal is a 2D game made with Khaos that runs on desktop and in the browser, ready for [Ludum Dare] in April
-2027. The [roadmap] says what each version brings, up to the jam and after it.
-
-## Documentation
-
-Full API documentation and samples are available:
-
-- [Full API reference][khaos.kappaduck.com]
-- [Performance](https://khaos.kappaduck.com/performance/): how fast Khaos is, measured on every release
-- **[Examples][examples]**: one concept per example, playable in the documentation
-- **[`demo/`][demo]**: games made with Khaos, from small ones that each show a few features to a full game, playable in the documentation
+- **Your code is the project.** There is no editor to learn. Open your usual one and write C#.
+- **One game, every platform.** The same code runs on Windows, on Linux and in the browser. One command makes the file to share.
+- **It stays smooth.** What Khaos does in each frame allocates nothing, so .NET has nothing to clean up in the middle of a jump.
+- **Mistakes show while you type.** An image that is missing or a method that never runs is underlined in your editor, and
+  [each message has a page](https://khaos.kappaduck.com/rules/readme.html) that explains it.
+- **No pointers.** Khaos is built on [SDL3](https://www.libsdl.org/), and your game never has to know.
 
 > [!NOTE]
-> The documentation is a work in progress.
+> Khaos is young. It has shapes, images, a camera, the keyboard, the mouse and gamepads, but no sound and no text yet. The
+> [roadmap](https://khaos.kappaduck.com/guides/roadmap.html) says when they come. Until 1.0, names can change from one version to the next.
 
-## Cross-platform support
+There is no app for macOS or iOS. Players on a Mac can play the browser version.
 
-Khaos supports Windows, Linux and the browser thanks to SDL3's abstraction layer and .NET on WebAssembly.
+## Learn more
 
-A game uses the same API on all three. Where a platform differs underneath, Khaos handles it, and the guides say when a
-game can see the difference: in the browser, for example, the game always has a single screen.
+| | |
+| :--- | :--- |
+| [Guides](https://khaos.kappaduck.com/guides/introduction.html) | From your first game to one you publish |
+| [Examples](https://khaos.kappaduck.com/examples/readme.html) | One small program for each thing, to play and to copy |
+| [Demos](https://khaos.kappaduck.com/demo/) | Whole games, with their code |
+| [API reference](https://khaos.kappaduck.com/api/) | Every class and method |
+| [Performance](https://khaos.kappaduck.com/performance/) | How fast Khaos is, measured at each version |
+| [Changelog](changelog.md) | What changed in each version |
 
 ## SDL compatibility
 
-SDL3 native libraries are bundled via `KappaDuck.Khaos.Native`, on the desktop and in the browser. The table below shows
-the SDL versions included in each release of the package.
-The `source` row tracks the main branch and every other row lists the native version that Khaos release depends on.
+The version of SDL inside each version of Khaos. `source` is the code of this repository.
 
 |  Khaos   | Native  |   SDL3   | SDL_image | SDL_ttf | SDL_mixer |
 | :------: | :-----: | :------: | :-------: | :-----: | :-------: |
@@ -224,51 +119,22 @@ The `source` row tracks the main branch and every other row lists the native ver
 
 ## Contributing
 
-[Contributing](contributing.md) sets up a clone of the repository, with its tests and its sandbox, and says what a pull
-request needs.
+[Contributing](contributing.md) takes you from a clone to a pull request.
 
-## AI disclosure
+## How AI is used
 
-Khaos is written by hand. AI (Claude) is a tool here, not an author of the code:
+Claude, an AI, helps with Khaos. It explores ideas with prototypes, helps to shape the API, answers questions and writes the docs.
+The code of the engine is written by hand, sometimes from one of these prototypes, and everything is read before it is merged. A
+commit with something written by an AI has a `Co-Authored-By` line.
 
-- **Design**: it helps shape a public API from the side of the developer who will use it (the code a game
-  writes, the cases to cover, how other engines solve it), in `docs/design/`.
-- **Documentation**: it helps write the guides and the XML documentation of the public API.
-- **Questions**: it answers questions about a bug or the performance, and shows its sources.
+## Thanks
 
-It writes no code of the framework: no C#, no tests, no build scripts, no CI. Everything it writes is
-reviewed, and a commit with AI-written changes says so with a `Co-Authored-By` line. The rules it follows are
-in `CLAUDE.md`.
+Khaos is built on [SDL3](https://www.libsdl.org/), [SDL_image](https://github.com/libsdl-org/SDL_image),
+[SDL_ttf](https://github.com/libsdl-org/SDL_ttf) and [SDL_mixer](https://github.com/libsdl-org/SDL_mixer).
 
-## Credits
+It learned a lot from [SFML](https://www.sfml-dev.org/), [LazyFoo](https://lazyfoo.net/index.php),
+[Sayers.SDL2.Core](https://github.com/JeremySayers/Sayers.SDL2.Core), [SDL3-CS](https://github.com/flibitijibibo/SDL3-CS),
+[Godot](https://godotengine.org/), [Unity](https://unity.com/), [MonoGame](https://monogame.net/) and
+[raylib](https://www.raylib.com/).
 
-Built on
-
-- [SDL3]
-- [SDL_image]
-- [SDL_ttf]
-- [SDL_mixer]
-
-Inspired by
-
-- [SFML](https://www.sfml-dev.org/)
-- [LazyFoo](https://lazyfoo.net/index.php)
-- [Sayers.SDL2.Core](https://github.com/JeremySayers/Sayers.SDL2.Core)
-- [SDL3-CS](https://github.com/flibitijibibo/SDL3-CS)
-- [Godot](https://godotengine.org/)
-- [Unity](https://unity.com/)
-- [MonoGame](https://monogame.net/)
-- [raylib](https://www.raylib.com/)
-
-[examples]: https://khaos.kappaduck.com/examples/
-[demo]: https://khaos.kappaduck.com/demo/
-[NuGet]: https://www.nuget.org/packages/KappaDuck.Khaos/
-[SDL3]: https://www.libsdl.org/
-[SDL_image]: https://github.com/libsdl-org/SDL_image
-[SDL_mixer]: https://github.com/libsdl-org/SDL_mixer
-[SDL_ttf]: https://github.com/libsdl-org/SDL_ttf
-[SDL_Renderer]: https://wiki.libsdl.org/SDL3/CategoryRender
-[Ludum Dare]: https://ludumdare.com/
-[roadmap]: https://khaos.kappaduck.com/guides/roadmap.html
-[khaos.kappaduck.com]: https://khaos.kappaduck.com
-[rules]: https://khaos.kappaduck.com/rules/readme.html
+Khaos is free, under the [MIT license](license.txt).
