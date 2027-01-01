@@ -22,8 +22,8 @@ concurrency:
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
-  # The glibc of the Linux build image (Steam Runtime 4 = Debian 13 = glibc 2.41).
-  GLIBC_MAX: '2.41'
+  # The glibc of Ubuntu 24.04, the oldest system that runs a game. The build image has 2.41, but the libraries use nothing newer.
+  GLIBC_MAX: '2.39'
 
 jobs:
   version:
@@ -180,7 +180,8 @@ jobs:
 
   build-smoke-test:
     name: Build the smoke test
-    runs-on: ubuntu-latest
+    # The smoke test needs a glibc as new as this runner's, and it has to start on Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     needs: version
     if: needs.version.outputs.published != 'true' || github.event_name == 'workflow_dispatch'
     timeout-minutes: 15
@@ -216,6 +217,7 @@ jobs:
       fail-fast: false
       matrix:
         image:
+          - ubuntu:24.04
           - ubuntu:rolling
           - fedora:latest
           - archlinux:latest
