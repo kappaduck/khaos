@@ -31,7 +31,7 @@ public sealed class Keyboard
     /// Checks whether the key is down.
     /// </summary>
     /// <param name="key">The key to check.</param>
-    /// <returns>True while the player holds it.</returns>
+    /// <returns><see langword="true"/> while the player holds it.</returns>
     public bool IsDown(Scancode key) => _down.Contains(key);
 
     /// <summary>
@@ -41,7 +41,7 @@ public sealed class Keyboard
     /// In <see cref="Game2D.FixedUpdate"/>, it counts since the last step, and elsewhere since the last frame.
     /// </remarks>
     /// <param name="key">The key to check.</param>
-    /// <returns>True once for each press.</returns>
+    /// <returns><see langword="true"/> once for each press.</returns>
     public bool WasPressed(Scancode key) => _inStep ? _pressedInStep.Contains(key) : _pressedInFrame.Contains(key);
 
     /// <summary>
@@ -51,7 +51,7 @@ public sealed class Keyboard
     /// In <see cref="Game2D.FixedUpdate"/>, it counts since the last step, and elsewhere since the last frame.
     /// </remarks>
     /// <param name="key">The key to check.</param>
-    /// <returns>True once for each release.</returns>
+    /// <returns><see langword="true"/> once for each release.</returns>
     public bool WasReleased(Scancode key) => _inStep ? _releasedInStep.Contains(key) : _releasedInFrame.Contains(key);
 
     internal void Apply(in Event e)

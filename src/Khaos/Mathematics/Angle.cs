@@ -121,7 +121,7 @@ public readonly struct Angle :
     /// </remarks>
     /// <param name="left">The first angle.</param>
     /// <param name="right">The second angle.</param>
-    /// <returns>True when they are the same.</returns>
+    /// <returns><see langword="true"/> when they are the same.</returns>
     public static bool operator ==(Angle left, Angle right) => left.Equals(right);
 
     /// <summary>
@@ -129,7 +129,7 @@ public readonly struct Angle :
     /// </summary>
     /// <param name="left">The first angle.</param>
     /// <param name="right">The second angle.</param>
-    /// <returns>True when they are different.</returns>
+    /// <returns><see langword="true"/> when they are different.</returns>
     public static bool operator !=(Angle left, Angle right) => !left.Equals(right);
 
     /// <summary>
@@ -137,7 +137,7 @@ public readonly struct Angle :
     /// </summary>
     /// <param name="left">The first angle.</param>
     /// <param name="right">The second angle.</param>
-    /// <returns>True when the first one is smaller.</returns>
+    /// <returns><see langword="true"/> when the first one is smaller.</returns>
     public static bool operator <(Angle left, Angle right) => left.Radians < right.Radians;
 
     /// <summary>
@@ -145,7 +145,7 @@ public readonly struct Angle :
     /// </summary>
     /// <param name="left">The first angle.</param>
     /// <param name="right">The second angle.</param>
-    /// <returns>True when the first one is larger.</returns>
+    /// <returns><see langword="true"/> when the first one is larger.</returns>
     public static bool operator >(Angle left, Angle right) => left.Radians > right.Radians;
 
     /// <summary>
@@ -153,7 +153,7 @@ public readonly struct Angle :
     /// </summary>
     /// <param name="left">The first angle.</param>
     /// <param name="right">The second angle.</param>
-    /// <returns>True when the first one is smaller or the same.</returns>
+    /// <returns><see langword="true"/> when the first one is smaller or the same.</returns>
     public static bool operator <=(Angle left, Angle right) => left.Radians <= right.Radians;
 
     /// <summary>
@@ -161,7 +161,7 @@ public readonly struct Angle :
     /// </summary>
     /// <param name="left">The first angle.</param>
     /// <param name="right">The second angle.</param>
-    /// <returns>True when the first one is larger or the same.</returns>
+    /// <returns><see langword="true"/> when the first one is larger or the same.</returns>
     public static bool operator >=(Angle left, Angle right) => left.Radians >= right.Radians;
 
     /// <summary>
@@ -213,7 +213,7 @@ public readonly struct Angle :
     /// </remarks>
     /// <param name="other">The other angle.</param>
     /// <param name="tolerance">How far apart they can be.</param>
-    /// <returns>True when they are close enough.</returns>
+    /// <returns><see langword="true"/> when they are close enough.</returns>
     public bool IsApproximately(Angle other, Angle tolerance)
         => MathF.Abs((this - other).NormalizeSigned().Radians) <= MathF.Abs(tolerance.Radians);
 

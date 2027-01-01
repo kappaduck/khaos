@@ -7,36 +7,36 @@
 namespace Meadow;
 
 /// <summary>
-/// The input actions of <c>Controls</c>, read as properties of <see cref="KappaDuck.Khaos.Input.InputActions"/>.
+/// The actions of <c>Controls</c>, as properties of <see cref="KappaDuck.Khaos.Input.InputActions"/>.
 /// </summary>
 public static class ControlsInputActions
 {
     extension(global::KappaDuck.Khaos.Input.InputActions actions)
     {
         /// <summary>
-        /// Gets the input action <c>Jump</c>, which is held or not.
+        /// The action <c>Jump</c>, which is down or up.
         /// </summary>
         public global::KappaDuck.Khaos.Input.InputButton Jump => actions.Button(0);
 
         /// <summary>
-        /// Gets the input action <c>Steer</c>, which reads from -1 to 1.
+        /// The action <c>Steer</c>, which goes from -1 to 1.
         /// </summary>
         public global::KappaDuck.Khaos.Input.InputAxis Steer => actions.Axis(1);
 
         /// <summary>
-        /// Gets the input action <c>Move</c>, which reads a direction.
+        /// The action <c>Move</c>, which is a direction.
         /// </summary>
         public global::KappaDuck.Khaos.Input.InputStick Move => actions.Stick(2);
 
         /// <summary>
-        /// Gets the input action <c>Pause</c>, which is held or not.
+        /// The action <c>Pause</c>, which is down or up.
         /// </summary>
         public global::KappaDuck.Khaos.Input.InputButton Pause => actions.Button(3);
     }
 }
 
 /// <summary>
-/// Gives Khaos the input actions of <c>Controls</c> when the game starts.
+/// Gives Khaos the actions of <c>Controls</c> when the game starts.
 /// </summary>
 [global::System.AttributeUsage(global::System.AttributeTargets.Assembly, Inherited = false)]
 internal sealed class ControlsInputActionsAttribute : global::KappaDuck.Khaos.Input.InputActionSetAttribute

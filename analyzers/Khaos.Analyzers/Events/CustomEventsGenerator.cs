@@ -77,8 +77,8 @@ public sealed class CustomEventsGenerator : IIncrementalGenerator
                .AppendLine("/// <summary>")
                .AppendLine($"/// Reads a custom event as a <see cref=\"{UnionEmitter.Cref(group.TypeName)}\"/>.")
                .AppendLine("/// </summary>")
-               .AppendLine("/// <param name=\"e\">The custom event that <c>OnEvent</c> received.</param>")
-               .AppendLine("/// <returns>The event it carries, or a value that holds none when it carries none of the events of this group.</returns>");
+               .AppendLine("/// <param name=\"e\">The event that <c>OnEvent</c> received.</param>")
+               .AppendLine("/// <returns>The event, or an empty one when it is not in this group.</returns>");
 
         using (builder.AppendBlock($"public static {group.TypeName} From({CustomEventType} e)"))
         {
@@ -106,7 +106,7 @@ public sealed class CustomEventsGenerator : IIncrementalGenerator
             using (builder.AppendBlock($"extension({CustomEventType} e)"))
             {
                 builder.AppendLine("/// <summary>")
-                       .AppendLine($"/// Gets the event as a <see cref=\"{UnionEmitter.Cref(group.TypeName)}\"/>, which holds no value when the event is none of its events.")
+                       .AppendLine($"/// The event as a <see cref=\"{UnionEmitter.Cref(group.TypeName)}\"/>, or an empty one when it is not in this group.")
                        .AppendLine("/// </summary>")
                        .AppendLine($"public {group.TypeName} {Identifiers.Escape(group.Name)} => {group.TypeName}.From(e);");
             }

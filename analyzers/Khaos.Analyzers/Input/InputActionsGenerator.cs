@@ -48,7 +48,7 @@ public sealed class InputActionsGenerator : IIncrementalGenerator
         }
 
         builder.AppendLine("/// <summary>")
-               .AppendLine($"/// The input actions of <c>{set.Name}</c>, read as properties of <see cref=\"{InputActionsType["global::".Length..]}\"/>.")
+               .AppendLine($"/// The actions of <c>{set.Name}</c>, as properties of <see cref=\"{InputActionsType["global::".Length..]}\"/>.")
                .AppendLine("/// </summary>");
 
         ReadOnlySpan<InputAction> actions = set.Actions.AsSpan();
@@ -58,7 +58,7 @@ public sealed class InputActionsGenerator : IIncrementalGenerator
 
         builder.AppendLine()
                .AppendLine("/// <summary>")
-               .AppendLine($"/// Gives Khaos the input actions of <c>{set.Name}</c> when the game starts.")
+               .AppendLine($"/// Gives Khaos the actions of <c>{set.Name}</c> when the game starts.")
                .AppendLine("/// </summary>")
                .AppendLine("[global::System.AttributeUsage(global::System.AttributeTargets.Assembly, Inherited = false)]");
 
@@ -102,14 +102,14 @@ public sealed class InputActionsGenerator : IIncrementalGenerator
         }
 
         builder.AppendLine("/// <summary>")
-               .AppendLine($"/// Gets the input action <c>{action.Name}</c>, {Describe(action.Kind)}.")
+               .AppendLine($"/// The action <c>{action.Name}</c>, {Describe(action.Kind)}.")
                .AppendLine("/// </summary>");
 
         static string Describe(string kind) => kind switch
         {
-            "Axis" => "which reads from -1 to 1",
-            "Stick" => "which reads a direction",
-            _ => "which is held or not"
+            "Axis" => "which goes from -1 to 1",
+            "Stick" => "which is a direction",
+            _ => "which is down or up"
         };
     }
 

@@ -34,7 +34,7 @@ public sealed class ConsoleLogOptions
     public string TimestampFormat { get; set; } = "HH:mm:ss.fff";
 
     /// <summary>
-    /// Whether the time is in UTC, and not in the time zone of the computer. False by default.
+    /// Whether the time is in UTC, and not in the time zone of the computer. <see langword="false"/> by default.
     /// </summary>
     public bool UseUtcTimestamp { get; set; }
 }

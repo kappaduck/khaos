@@ -20,7 +20,7 @@ public sealed class GamepadOptions
     public float DeadZone { get; set; } = RadialDeadZone.Default;
 
     /// <summary>
-    /// Whether the game reads gamepads. True by default.
+    /// Whether the game reads gamepads. <see langword="true"/> by default.
     /// </summary>
     /// <remarks>
     /// In the settings, it is <c>input:gamepads:enabled</c>.
@@ -28,7 +28,7 @@ public sealed class GamepadOptions
     public bool Enabled { get; set; } = true;
 
     /// <summary>
-    /// The path of a file that describes gamepads that Khaos does not know. None by default.
+    /// The path of a file that describes gamepads that Khaos does not know. <see langword="null"/> by default.
     /// </summary>
     /// <remarks>
     /// In the settings, it is <c>input:gamepads:mappingsPath</c>. The path starts from the folder of the game.

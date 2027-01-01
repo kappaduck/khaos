@@ -12,7 +12,7 @@ public readonly partial struct LauncherEvents
     private readonly global::Launcher.PlayerRenamed _playerRenamedCase;
 
     /// <summary>
-    /// Creates an instance that holds a <see cref="Launcher.LevelCompleted"/>.
+    /// Creates one that holds a <see cref="Launcher.LevelCompleted"/>.
     /// </summary>
     /// <param name="value">The value to hold.</param>
     public LauncherEvents(global::Launcher.LevelCompleted value)
@@ -22,7 +22,7 @@ public readonly partial struct LauncherEvents
     }
 
     /// <summary>
-    /// Creates an instance that holds a <see cref="Launcher.DownloadFinished"/>.
+    /// Creates one that holds a <see cref="Launcher.DownloadFinished"/>.
     /// </summary>
     /// <param name="value">The value to hold.</param>
     public LauncherEvents(global::Launcher.DownloadFinished value)
@@ -32,7 +32,7 @@ public readonly partial struct LauncherEvents
     }
 
     /// <summary>
-    /// Creates an instance that holds a <see cref="Launcher.PlayerRenamed"/>.
+    /// Creates one that holds a <see cref="Launcher.PlayerRenamed"/>.
     /// </summary>
     /// <param name="value">The value to hold.</param>
     public LauncherEvents(global::Launcher.PlayerRenamed value)
@@ -42,12 +42,12 @@ public readonly partial struct LauncherEvents
     }
 
     /// <summary>
-    /// Gets a value indicating whether this instance holds a value.
+    /// Whether it holds a value.
     /// </summary>
     public bool HasValue => _tag != 0;
 
     /// <summary>
-    /// Gets the value this instance holds, boxed, or <see langword="null"/> when it holds none.
+    /// The value as an object, or <see langword="null"/> when there is none.
     /// </summary>
     public object? Value => _tag switch
     {
@@ -58,10 +58,10 @@ public readonly partial struct LauncherEvents
     };
 
     /// <summary>
-    /// Gets the value when this instance holds a <see cref="Launcher.LevelCompleted"/>.
+    /// Reads the value when it is a <see cref="Launcher.LevelCompleted"/>.
     /// </summary>
-    /// <param name="value">The value when this method returns <see langword="true"/>; otherwise the default value.</param>
-    /// <returns><see langword="true"/> if this instance holds a <see cref="Launcher.LevelCompleted"/>; otherwise <see langword="false"/>.</returns>
+    /// <param name="value">The value, or the default one when it is something else.</param>
+    /// <returns><see langword="true"/> when it is a <see cref="Launcher.LevelCompleted"/>.</returns>
     public bool TryGetValue(out global::Launcher.LevelCompleted value)
     {
         if (_tag != 1)
@@ -75,10 +75,10 @@ public readonly partial struct LauncherEvents
     }
 
     /// <summary>
-    /// Gets the value when this instance holds a <see cref="Launcher.DownloadFinished"/>.
+    /// Reads the value when it is a <see cref="Launcher.DownloadFinished"/>.
     /// </summary>
-    /// <param name="value">The value when this method returns <see langword="true"/>; otherwise the default value.</param>
-    /// <returns><see langword="true"/> if this instance holds a <see cref="Launcher.DownloadFinished"/>; otherwise <see langword="false"/>.</returns>
+    /// <param name="value">The value, or the default one when it is something else.</param>
+    /// <returns><see langword="true"/> when it is a <see cref="Launcher.DownloadFinished"/>.</returns>
     public bool TryGetValue(out global::Launcher.DownloadFinished value)
     {
         if (_tag != 2)
@@ -92,10 +92,10 @@ public readonly partial struct LauncherEvents
     }
 
     /// <summary>
-    /// Gets the value when this instance holds a <see cref="Launcher.PlayerRenamed"/>.
+    /// Reads the value when it is a <see cref="Launcher.PlayerRenamed"/>.
     /// </summary>
-    /// <param name="value">The value when this method returns <see langword="true"/>; otherwise the default value.</param>
-    /// <returns><see langword="true"/> if this instance holds a <see cref="Launcher.PlayerRenamed"/>; otherwise <see langword="false"/>.</returns>
+    /// <param name="value">The value, or the default one when it is something else.</param>
+    /// <returns><see langword="true"/> when it is a <see cref="Launcher.PlayerRenamed"/>.</returns>
     public bool TryGetValue(out global::Launcher.PlayerRenamed value)
     {
         if (_tag != 3)
@@ -111,8 +111,8 @@ public readonly partial struct LauncherEvents
     /// <summary>
     /// Reads a custom event as a <see cref="Launcher.LauncherEvents"/>.
     /// </summary>
-    /// <param name="e">The custom event that <c>OnEvent</c> received.</param>
-    /// <returns>The event it carries, or a value that holds none when it carries none of the events of this group.</returns>
+    /// <param name="e">The event that <c>OnEvent</c> received.</param>
+    /// <returns>The event, or an empty one when it is not in this group.</returns>
     public static global::Launcher.LauncherEvents From(global::KappaDuck.Khaos.Events.CustomEvent e)
     {
         if (e.TryGet(out global::Launcher.LevelCompleted value1))
@@ -128,9 +128,9 @@ public readonly partial struct LauncherEvents
     }
 
     /// <summary>
-    /// Returns the text of the value this instance holds, or <c>LauncherEvents { }</c> when it holds none.
+    /// Describes the value for the logs, or gives <c>LauncherEvents { }</c> when there is none.
     /// </summary>
-    /// <returns>The text of the value this instance holds.</returns>
+    /// <returns>The text of the value.</returns>
     public override string ToString() => _tag switch
     {
         1 => _cases.LevelCompleted.ToString(),
@@ -162,7 +162,7 @@ public static class LauncherEventsExtensions
     extension(global::KappaDuck.Khaos.Events.CustomEvent e)
     {
         /// <summary>
-        /// Gets the event as a <see cref="Launcher.LauncherEvents"/>, which holds no value when the event is none of its events.
+        /// The event as a <see cref="Launcher.LauncherEvents"/>, or an empty one when it is not in this group.
         /// </summary>
         public global::Launcher.LauncherEvents LauncherEvents => global::Launcher.LauncherEvents.From(e);
     }

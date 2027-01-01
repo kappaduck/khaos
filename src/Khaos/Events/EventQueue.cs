@@ -35,8 +35,8 @@ public static class EventQueue
     /// <typeparam name="T">The type of the event.</typeparam>
     /// <param name="payload">The event to send.</param>
     /// <returns>
-    /// True when the event is on its way. False when too many events of this type are already waiting, or when the game
-    /// is not running.
+    /// <see langword="true"/> when the event is on its way. <see langword="false"/> when too many events of this type
+    /// are already waiting, or when the game is not running.
     /// </returns>
     /// <exception cref="InvalidOperationException">The game has too many types of events.</exception>
     public static bool TryPush<T>(T payload) where T : struct

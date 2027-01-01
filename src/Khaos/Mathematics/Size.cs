@@ -89,7 +89,7 @@ public readonly struct Size(float width, float height) :
     /// </remarks>
     /// <param name="left">The first size.</param>
     /// <param name="right">The second size.</param>
-    /// <returns>True when they are the same.</returns>
+    /// <returns><see langword="true"/> when they are the same.</returns>
     public static bool operator ==(Size left, Size right) => left.Equals(right);
 
     /// <summary>
@@ -97,7 +97,7 @@ public readonly struct Size(float width, float height) :
     /// </summary>
     /// <param name="left">The first size.</param>
     /// <param name="right">The second size.</param>
-    /// <returns>True when they are different.</returns>
+    /// <returns><see langword="true"/> when they are different.</returns>
     public static bool operator !=(Size left, Size right) => !left.Equals(right);
 
     /// <summary>
@@ -137,7 +137,7 @@ public readonly struct Size(float width, float height) :
     /// </summary>
     /// <param name="other">The other size.</param>
     /// <param name="tolerance">How far apart they can be, on the width and on the height.</param>
-    /// <returns>True when they are close enough.</returns>
+    /// <returns><see langword="true"/> when they are close enough.</returns>
     public bool IsApproximately(Size other, float tolerance)
         => MathF.Abs(Width - other.Width) <= tolerance && MathF.Abs(Height - other.Height) <= tolerance;
 

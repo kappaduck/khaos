@@ -27,7 +27,8 @@ public sealed class GraphicsOptions
     public int MaxFrameRate { get; set; }
 
     /// <summary>
-    /// Whether images keep their pixels sharp when they are drawn larger, for pixel art. False by default.
+    /// Whether images keep their pixels sharp when they are drawn larger, for pixel art. <see langword="false"/> by
+    /// default.
     /// </summary>
     /// <remarks>
     /// In the settings, it is <c>graphics:pixelArt</c>.

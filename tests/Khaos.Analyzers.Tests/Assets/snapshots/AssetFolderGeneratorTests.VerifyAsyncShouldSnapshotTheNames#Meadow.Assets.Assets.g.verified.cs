@@ -7,107 +7,107 @@ namespace Meadow;
 static partial class Assets
 {
     /// <summary>
-    /// Gets the names of the files of <c>assets/duck</c>.
+    /// The names of the files of <c>assets/duck</c>.
     /// </summary>
     public static Folder_Duck Duck => default;
 
     /// <summary>
-    /// Gets the names of the files of <c>assets/levels</c>.
+    /// The names of the files of <c>assets/levels</c>.
     /// </summary>
     public static Folder_Levels Levels => default;
 
     /// <summary>
-    /// Gets the names of the files of <c>assets/sprites</c>.
+    /// The names of the files of <c>assets/sprites</c>.
     /// </summary>
     public static Folder_Sprites Sprites => default;
 
     /// <summary>
-    /// Gets the name of the image <c>assets/ball.png</c>.
+    /// The image <c>assets/ball.png</c>.
     /// </summary>
     public static global::KappaDuck.Khaos.Assets.Asset<global::KappaDuck.Khaos.Graphics.Texture> Ball => global::KappaDuck.Khaos.Assets.Asset.Image("assets/ball.png");
 
     /// <summary>
-    /// Gives the names of <c>assets</c> to the property <c>Assets</c> of the game.
+    /// Puts the names of <c>assets</c> on the property <c>Assets</c> of the game.
     /// </summary>
     /// <param name="library">The assets of the game.</param>
     extension(global::KappaDuck.Khaos.Assets.AssetLibrary library)
     {
         /// <summary>
-        /// Gets the names of the files of <c>assets/duck</c>.
+        /// The names of the files of <c>assets/duck</c>.
         /// </summary>
         public Folder_Duck Duck => default;
 
         /// <summary>
-        /// Gets the names of the files of <c>assets/levels</c>.
+        /// The names of the files of <c>assets/levels</c>.
         /// </summary>
         public Folder_Levels Levels => default;
 
         /// <summary>
-        /// Gets the names of the files of <c>assets/sprites</c>.
+        /// The names of the files of <c>assets/sprites</c>.
         /// </summary>
         public Folder_Sprites Sprites => default;
 
         /// <summary>
-        /// Gets the name of the image <c>assets/ball.png</c>.
+        /// The image <c>assets/ball.png</c>.
         /// </summary>
         public global::KappaDuck.Khaos.Assets.Asset<global::KappaDuck.Khaos.Graphics.Texture> Ball => global::KappaDuck.Khaos.Assets.Asset.Image("assets/ball.png");
     }
 
     /// <summary>
-    /// Names the files of <c>assets/duck</c>.
+    /// The names of the files of <c>assets/duck</c>.
     /// </summary>
     public readonly struct Folder_Duck
     {
         /// <summary>
-        /// Gets the name of the image <c>assets/duck/duck.png</c>.
+        /// The image <c>assets/duck/duck.png</c>.
         /// </summary>
         public global::KappaDuck.Khaos.Assets.Asset<global::KappaDuck.Khaos.Graphics.Texture> Duck => global::KappaDuck.Khaos.Assets.Asset.Image("assets/duck/duck.png");
     }
 
     /// <summary>
-    /// Names the files of <c>assets/levels</c>.
+    /// The names of the files of <c>assets/levels</c>.
     /// </summary>
     public readonly struct Folder_Levels
     {
         /// <summary>
-        /// Gets the name of the file <c>assets/levels/harbor.pond</c>.
+        /// The file <c>assets/levels/harbor.pond</c>.
         /// </summary>
         internal global::KappaDuck.Khaos.Assets.Asset<global::Meadow.Level> Harbor => global::KappaDuck.Khaos.Assets.Asset.Custom<global::Meadow.Level, global::Meadow.LevelLoader>("assets/levels/harbor.pond");
 
         /// <summary>
-        /// Gets the name of the file <c>assets/levels/story.txt</c>.
+        /// The file <c>assets/levels/story.txt</c>.
         /// </summary>
         public global::KappaDuck.Khaos.Assets.Asset<string> Story => global::KappaDuck.Khaos.Assets.Asset.Text("assets/levels/story.txt");
     }
 
     /// <summary>
-    /// Names the files of <c>assets/sprites</c>.
+    /// The names of the files of <c>assets/sprites</c>.
     /// </summary>
     public readonly struct Folder_Sprites
     {
         /// <summary>
-        /// Gets the names of the files of <c>assets/sprites/bosses</c>.
+        /// The names of the files of <c>assets/sprites/bosses</c>.
         /// </summary>
         public Folder_Sprites_Bosses Bosses => default;
 
         /// <summary>
-        /// Gets the name of the image <c>assets/sprites/boss.png</c>, which is not drawn yet.
+        /// The image <c>assets/sprites/boss.png</c>, which is not drawn yet.
         /// </summary>
         public global::KappaDuck.Khaos.Assets.Asset<global::KappaDuck.Khaos.Graphics.Texture> Boss => global::KappaDuck.Khaos.Assets.Asset.PlaceholderImage("assets/sprites/boss.png", 64, 64);
 
         /// <summary>
-        /// Gets the name of the image <c>assets/sprites/water-lily.png</c>.
+        /// The image <c>assets/sprites/water-lily.png</c>.
         /// </summary>
         public global::KappaDuck.Khaos.Assets.Asset<global::KappaDuck.Khaos.Graphics.Texture> WaterLily => global::KappaDuck.Khaos.Assets.Asset.Image("assets/sprites/water-lily.png");
     }
 
     /// <summary>
-    /// Names the files of <c>assets/sprites/bosses</c>.
+    /// The names of the files of <c>assets/sprites/bosses</c>.
     /// </summary>
     public readonly struct Folder_Sprites_Bosses
     {
         /// <summary>
-        /// Gets the name of the image <c>assets/sprites/bosses/crab.png</c>.
+        /// The image <c>assets/sprites/bosses/crab.png</c>.
         /// </summary>
         public global::KappaDuck.Khaos.Assets.Asset<global::KappaDuck.Khaos.Graphics.Texture> Crab => global::KappaDuck.Khaos.Assets.Asset.Image("assets/sprites/bosses/crab.png");
     }

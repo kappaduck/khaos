@@ -106,7 +106,7 @@ public sealed class AssetFolderGenerator : IIncrementalGenerator
             {
                 builder.AppendLine()
                        .AppendLine("/// <summary>")
-                       .AppendLine($"/// Names the files of <c>{Escape(folder.Path)}</c>.")
+                       .AppendLine($"/// The names of the files of <c>{Escape(folder.Path)}</c>.")
                        .AppendLine("/// </summary>");
 
                 using (builder.AppendBlock($"public readonly struct {folder.TypeName}"))
@@ -124,7 +124,7 @@ public sealed class AssetFolderGenerator : IIncrementalGenerator
 
         builder.AppendLine()
                .AppendLine("/// <summary>")
-               .AppendLine($"/// Gives the names of <c>{Escape(root.Path)}</c> to the property <c>Assets</c> of the game.")
+               .AppendLine($"/// Puts the names of <c>{Escape(root.Path)}</c> on the property <c>Assets</c> of the game.")
                .AppendLine("/// </summary>")
                .AppendLine("/// <param name=\"library\">The assets of the game.</param>");
 
@@ -141,7 +141,7 @@ public sealed class AssetFolderGenerator : IIncrementalGenerator
             Separate(builder, ref first);
 
             builder.AppendLine("/// <summary>")
-                   .AppendLine($"/// Gets the names of the files of <c>{Escape(child.Path)}</c>.")
+                   .AppendLine($"/// The names of the files of <c>{Escape(child.Path)}</c>.")
                    .AppendLine("/// </summary>")
                    .AppendLine($"public {modifiers}{New(child.Name, hides)}{child.TypeName} {child.Name} => default;");
         }
@@ -151,7 +151,7 @@ public sealed class AssetFolderGenerator : IIncrementalGenerator
             Separate(builder, ref first);
 
             builder.AppendLine("/// <summary>")
-                   .AppendLine($"/// Gets the name of the {(file.Kind.IsImage ? "image" : "file")} <c>{Escape(file.Path)}</c>{Describe(file.Placeholder)}.")
+                   .AppendLine($"/// The {(file.Kind.IsImage ? "image" : "file")} <c>{Escape(file.Path)}</c>{Describe(file.Placeholder)}.")
                    .AppendLine("/// </summary>")
                    .AppendLine($"{(file.Kind.IsPublic ? "public" : "internal")} {modifiers}{New(file.Name, hides)}{AssetType}<{file.Kind.TypeName}> {file.Name} => {AssetType}.{Create(file)};");
         }

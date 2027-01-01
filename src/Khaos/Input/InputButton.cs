@@ -35,7 +35,8 @@ public readonly struct InputButton
     /// How long the player has held the action, in seconds of the game. It is 0 when the action is up.
     /// </summary>
     /// <remarks>
-    /// It is still there when <see cref="WasReleased"/> is true, such as to know how strong a shot is.
+    /// It is still there when <see cref="WasReleased"/> is <see langword="true"/>, such as to know how strong a shot
+    /// is.
     /// </remarks>
     /// <exception cref="InvalidOperationException">The action does not come from <see cref="Game2D.Actions"/>.</exception>
     public float HeldFor => Table.HeldFor(_slot, _action);
@@ -53,7 +54,7 @@ public readonly struct InputButton
     public string Name => Table.NameOf(_action);
 
     /// <summary>
-    /// Whether the action just went down. It is true once for each press.
+    /// Whether the action just went down. It is <see langword="true"/> once for each press.
     /// </summary>
     /// <remarks>
     /// In <see cref="Game2D.FixedUpdate"/>, it counts since the last step, and elsewhere since the last frame.
@@ -62,7 +63,7 @@ public readonly struct InputButton
     public bool WasPressed => Table.WasPressed(_slot, _action);
 
     /// <summary>
-    /// Whether the action just went up. It is true once for each release.
+    /// Whether the action just went up. It is <see langword="true"/> once for each release.
     /// </summary>
     /// <remarks>
     /// In <see cref="Game2D.FixedUpdate"/>, it counts since the last step, and elsewhere since the last frame.

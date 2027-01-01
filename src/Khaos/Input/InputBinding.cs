@@ -139,7 +139,7 @@ public readonly record struct InputBinding
     /// </remarks>
     /// <param name="text">The text to read.</param>
     /// <param name="binding">The binding, when the text is one.</param>
-    /// <returns>True when the text is a binding.</returns>
+    /// <returns><see langword="true"/> when the text is a binding.</returns>
     public static bool TryParse(ReadOnlySpan<char> text, out InputBinding binding)
     {
         binding = default;

@@ -128,7 +128,7 @@ public readonly struct RectI(int x, int y, int width, int height) :
     /// </summary>
     /// <param name="left">The first rectangle.</param>
     /// <param name="right">The second rectangle.</param>
-    /// <returns>True when they are the same.</returns>
+    /// <returns><see langword="true"/> when they are the same.</returns>
     public static bool operator ==(RectI left, RectI right) => left.Equals(right);
 
     /// <summary>
@@ -136,7 +136,7 @@ public readonly struct RectI(int x, int y, int width, int height) :
     /// </summary>
     /// <param name="left">The first rectangle.</param>
     /// <param name="right">The second rectangle.</param>
-    /// <returns>True when they are different.</returns>
+    /// <returns><see langword="true"/> when they are different.</returns>
     public static bool operator !=(RectI left, RectI right) => !left.Equals(right);
 
     /// <summary>
@@ -154,7 +154,7 @@ public readonly struct RectI(int x, int y, int width, int height) :
     /// </summary>
     /// <param name="points">The cells.</param>
     /// <param name="bounds">The rectangle, or <see cref="Zero"/> when there is no cell.</param>
-    /// <returns>True when there is at least one cell.</returns>
+    /// <returns><see langword="true"/> when there is at least one cell.</returns>
     public static bool TryEnclose(ReadOnlySpan<PointI> points, out RectI bounds)
     {
         if (points.IsEmpty)
@@ -185,7 +185,7 @@ public readonly struct RectI(int x, int y, int width, int height) :
     /// </summary>
     /// <param name="points">The cells.</param>
     /// <param name="bounds">The rectangle, or <see cref="Zero"/> when there is no cell.</param>
-    /// <returns>True when there is at least one cell.</returns>
+    /// <returns><see langword="true"/> when there is at least one cell.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="points"/> is <see langword="null"/>.</exception>
     public static bool TryEnclose(IEnumerable<PointI> points, out RectI bounds)
     {
@@ -219,7 +219,7 @@ public readonly struct RectI(int x, int y, int width, int height) :
     /// <param name="left">The first rectangle.</param>
     /// <param name="right">The second rectangle.</param>
     /// <param name="intersection">The part that they share, or <see cref="Zero"/> when there is none.</param>
-    /// <returns>True when they share a part.</returns>
+    /// <returns><see langword="true"/> when they share a part.</returns>
     public static bool TryIntersect(RectI left, RectI right, out RectI intersection)
     {
         RectI result = FromEdges(
@@ -274,14 +274,14 @@ public readonly struct RectI(int x, int y, int width, int height) :
     /// The right side and the bottom are outside.
     /// </remarks>
     /// <param name="point">The cell.</param>
-    /// <returns>True when it is inside.</returns>
+    /// <returns><see langword="true"/> when it is inside.</returns>
     public bool Contains(PointI point) => point.X >= X && point.X < Right && point.Y >= Y && point.Y < Bottom;
 
     /// <summary>
     /// Checks whether another rectangle is completely inside of this one.
     /// </summary>
     /// <param name="other">The other rectangle.</param>
-    /// <returns>True when it is inside, and none of the two is empty.</returns>
+    /// <returns><see langword="true"/> when it is inside, and none of the two is empty.</returns>
     public bool Contains(RectI other)
     {
         return !IsEmpty && !other.IsEmpty
@@ -293,7 +293,7 @@ public readonly struct RectI(int x, int y, int width, int height) :
     /// Checks whether all the cells are inside of the rectangle.
     /// </summary>
     /// <param name="points">The cells.</param>
-    /// <returns>True when all of them are inside, or when there is none.</returns>
+    /// <returns><see langword="true"/> when all of them are inside, or when there is none.</returns>
     public bool ContainsAll(ReadOnlySpan<PointI> points)
     {
         foreach (PointI point in points)
@@ -309,7 +309,7 @@ public readonly struct RectI(int x, int y, int width, int height) :
     /// Checks whether all the cells are inside of the rectangle.
     /// </summary>
     /// <param name="points">The cells.</param>
-    /// <returns>True when all of them are inside, or when there is none.</returns>
+    /// <returns><see langword="true"/> when all of them are inside, or when there is none.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="points"/> is <see langword="null"/>.</exception>
     public bool ContainsAll(IEnumerable<PointI> points)
     {
@@ -331,7 +331,7 @@ public readonly struct RectI(int x, int y, int width, int height) :
     /// Checks whether at least one of the cells is inside of the rectangle.
     /// </summary>
     /// <param name="points">The cells.</param>
-    /// <returns>True when at least one of them is inside.</returns>
+    /// <returns><see langword="true"/> when at least one of them is inside.</returns>
     public bool ContainsAny(ReadOnlySpan<PointI> points)
     {
         foreach (PointI point in points)
@@ -347,7 +347,7 @@ public readonly struct RectI(int x, int y, int width, int height) :
     /// Checks whether at least one of the cells is inside of the rectangle.
     /// </summary>
     /// <param name="points">The cells.</param>
-    /// <returns>True when at least one of them is inside.</returns>
+    /// <returns><see langword="true"/> when at least one of them is inside.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="points"/> is <see langword="null"/>.</exception>
     public bool ContainsAny(IEnumerable<PointI> points)
     {
@@ -414,7 +414,7 @@ public readonly struct RectI(int x, int y, int width, int height) :
     /// Rectangles that only touch do not overlap.
     /// </remarks>
     /// <param name="other">The other rectangle.</param>
-    /// <returns>True when they overlap.</returns>
+    /// <returns><see langword="true"/> when they overlap.</returns>
     public bool Intersects(RectI other)
     {
         return Math.Min(Right, other.Right) > Math.Max(Left, other.Left)

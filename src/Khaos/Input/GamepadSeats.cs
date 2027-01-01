@@ -316,7 +316,7 @@ public sealed partial class GamepadSeats : IReadOnlyList<Gamepad>
         /// <summary>
         /// Goes to the next seat.
         /// </summary>
-        /// <returns>True when there is one.</returns>
+        /// <returns><see langword="true"/> when there is one.</returns>
         public bool MoveNext() => ++_index < _gamepads.Length;
 
         /// <summary>

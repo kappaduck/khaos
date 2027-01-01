@@ -163,7 +163,7 @@ public readonly struct Display : IEqualityOperators<Display, Display, bool>, IEq
     /// </summary>
     /// <param name="left">The first screen.</param>
     /// <param name="right">The second screen.</param>
-    /// <returns>True when they are the same screen.</returns>
+    /// <returns><see langword="true"/> when they are the same screen.</returns>
     public static bool operator ==(Display left, Display right) => left.Equals(right);
 
     /// <summary>
@@ -171,7 +171,7 @@ public readonly struct Display : IEqualityOperators<Display, Display, bool>, IEq
     /// </summary>
     /// <param name="left">The first screen.</param>
     /// <param name="right">The second screen.</param>
-    /// <returns>True when they are different screens.</returns>
+    /// <returns><see langword="true"/> when they are different screens.</returns>
     public static bool operator !=(Display left, Display right) => !left.Equals(right);
 
     /// <summary>

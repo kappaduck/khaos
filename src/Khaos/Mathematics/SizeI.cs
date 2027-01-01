@@ -105,7 +105,7 @@ public readonly struct SizeI(int width, int height) :
     /// </summary>
     /// <param name="left">The first size.</param>
     /// <param name="right">The second size.</param>
-    /// <returns>True when they are the same.</returns>
+    /// <returns><see langword="true"/> when they are the same.</returns>
     public static bool operator ==(SizeI left, SizeI right) => left.Equals(right);
 
     /// <summary>
@@ -113,7 +113,7 @@ public readonly struct SizeI(int width, int height) :
     /// </summary>
     /// <param name="left">The first size.</param>
     /// <param name="right">The second size.</param>
-    /// <returns>True when they are different.</returns>
+    /// <returns><see langword="true"/> when they are different.</returns>
     public static bool operator !=(SizeI left, SizeI right) => !left.Equals(right);
 
     /// <summary>

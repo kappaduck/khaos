@@ -58,7 +58,7 @@ public readonly partial struct Color(byte r, byte g, byte b, byte a = byte.MaxVa
     /// </summary>
     /// <param name="left">The first color.</param>
     /// <param name="right">The second color.</param>
-    /// <returns>True when they are the same.</returns>
+    /// <returns><see langword="true"/> when they are the same.</returns>
     public static bool operator ==(Color left, Color right) => left.Equals(right);
 
     /// <summary>
@@ -66,7 +66,7 @@ public readonly partial struct Color(byte r, byte g, byte b, byte a = byte.MaxVa
     /// </summary>
     /// <param name="left">The first color.</param>
     /// <param name="right">The second color.</param>
-    /// <returns>True when they are different.</returns>
+    /// <returns><see langword="true"/> when they are different.</returns>
     public static bool operator !=(Color left, Color right) => !left.Equals(right);
 
     /// <summary>
@@ -129,7 +129,7 @@ public readonly partial struct Color(byte r, byte g, byte b, byte a = byte.MaxVa
     /// </remarks>
     /// <param name="hex">The text.</param>
     /// <param name="color">The color, or <see cref="Transparent"/> when the text is not one.</param>
-    /// <returns>True when the text is a color.</returns>
+    /// <returns><see langword="true"/> when the text is a color.</returns>
     public static bool TryFromHex(ReadOnlySpan<char> hex, out Color color)
     {
         color = default;
