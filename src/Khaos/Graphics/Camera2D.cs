@@ -7,16 +7,16 @@ using System.Numerics;
 namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
-/// Shows a part of a level larger than the game, moved, zoomed and turned, in the whole game or in a part of it.
+/// Shows a part of a level that is larger than the game. It can move, zoom and turn.
 /// </summary>
 /// <remarks>
-/// Draw the level through it with <see cref="Canvas.Push(Camera2D)"/>. A new camera shows the level as it is, from
-/// its corner (0, 0).
+/// Draw the level through it with <see cref="Canvas.Push(Camera2D)"/>. A new camera starts at the top-left corner of
+/// the level.
 /// </remarks>
 public sealed class Camera2D
 {
     /// <summary>
-    /// Creates a camera that fills the game, aimed at the middle of what it shows.
+    /// Creates a camera that fills the whole game.
     /// </summary>
     /// <param name="size">The size of the game, in units.</param>
     /// <exception cref="ArgumentOutOfRangeException">The width or the height of <paramref name="size"/> is less than 1.</exception>
@@ -27,7 +27,7 @@ public sealed class Camera2D
     /// <summary>
     /// Creates a camera that fills a part of the game, such as one half for a second player or a corner for a map.
     /// </summary>
-    /// <param name="viewport">The part of the game it fills, in units. A <see cref="RectI"/> gives whole units.</param>
+    /// <param name="viewport">The part of the game to fill, in units.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="viewport"/> has a negative size, or a number that is not finite.</exception>
     public Camera2D(Rect viewport)
     {
@@ -38,13 +38,12 @@ public sealed class Camera2D
     }
 
     /// <summary>
-    /// Gets or sets the area of the level the camera never shows past, such as the whole level. <see langword="null"/>
-    /// by default, with no limit.
+    /// The limits of the level, which the camera never shows past. None by default.
     /// </summary>
     /// <remarks>
-    /// When the bounds are smaller than what the camera shows on an axis, the camera centers on them on that axis.
+    /// When the level is smaller than what the camera shows, it stays in the middle.
     /// </remarks>
-    /// <exception cref="ArgumentException">The bounds have a negative size or a size that is not a number.</exception>
+    /// <exception cref="ArgumentException">The size of the limits is negative or not a number.</exception>
     public Rect? Bounds
     {
         get;
@@ -58,27 +57,25 @@ public sealed class Camera2D
     }
 
     /// <summary>
-    /// Gets or sets the point of the level in the middle of the camera, in units. <see cref="Bounds"/> can stop the
-    /// camera before it.
+    /// The point of the level to show in the middle, in units. <see cref="Bounds"/> can stop the camera before it.
     /// </summary>
     public Point Center { get; set; }
 
     /// <summary>
-    /// Gets or sets how much the camera is turned, clockwise. The level turns the other way on the screen.
+    /// How much the camera is turned, clockwise. The level turns the other way on the screen.
     /// </summary>
     public Angle Rotation { get; set; }
 
     /// <summary>
-    /// Gets the transform from the level to the game, through the camera and its viewport.
+    /// The transform that takes a point of the level to its place in the game.
     /// </summary>
     public Transform Transform => Place(new Point(Viewport.X + (Viewport.Width * 0.5f), Viewport.Y + (Viewport.Height * 0.5f)));
 
     /// <summary>
-    /// Gets or sets the part of the game the camera fills, in units. A <see cref="RectI"/> gives whole units.
+    /// The part of the game that the camera fills, in units.
     /// </summary>
     /// <remarks>
-    /// A viewport that moves smoothly, such as a split screen that slides open, keeps what it shows smooth. Its edges
-    /// move by whole units.
+    /// When it moves, its edges go from one whole unit to the next, and what it shows stays smooth.
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The size is negative, or a number is not finite.</exception>
     public Rect Viewport
@@ -92,8 +89,11 @@ public sealed class Camera2D
     }
 
     /// <summary>
-    /// Gets the area of the level the camera shows, in units. With a rotation, it is the box around what it shows.
+    /// The part of the level that the camera shows, in units.
     /// </summary>
+    /// <remarks>
+    /// When the camera is turned, it is the rectangle around this part.
+    /// </remarks>
     public Rect VisibleArea
     {
         get
@@ -104,10 +104,9 @@ public sealed class Camera2D
     }
 
     /// <summary>
-    /// Gets or sets how large the camera shows the level. 1 by default; 2 shows everything twice as large, and 0.5
-    /// shows twice as much of the level.
+    /// How large the level looks. At 2, everything is twice as large, and at 0.5, twice as small. 1 by default.
     /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">The zoom is 0 or less, or not a finite number.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The value is 0 or less, or not finite.</exception>
     public float Zoom
     {
         get;
@@ -143,16 +142,16 @@ public sealed class Camera2D
     }
 
     /// <summary>
-    /// Finds where a point of the level is in the game, such as to write a name over a tank.
+    /// Gives the place of a point of the level in the game, such as to write a name over a tank.
     /// </summary>
     /// <param name="point">The point of the level, in units.</param>
-    /// <returns>The point in the game, in units.</returns>
+    /// <returns>Its place in the game, in units.</returns>
     public Point ToScreen(Point point) => Transform.TransformPoint(point);
 
     /// <summary>
-    /// Finds which point of the level is under a point of the game.
+    /// Gives the point of the level at a place in the game, such as under the mouse.
     /// </summary>
-    /// <param name="point">The point of the game, in units.</param>
+    /// <param name="point">The place in the game, in units.</param>
     /// <returns>The point of the level, in units.</returns>
     public Point ToWorld(Point point)
     {

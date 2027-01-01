@@ -7,10 +7,10 @@ using System.Numerics;
 namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
-/// Represents how the game waits for the screen before it shows each frame, which is called vertical sync (VSync).
+/// How the game waits for the screen before it shows a frame.
 /// </summary>
 /// <remarks>
-/// <see cref="Enabled"/> by default. In the browser, the page always draws at the screen's rate, and this does nothing.
+/// <see cref="Enabled"/> by default. In the browser, it does nothing, since the page always follows the screen.
 /// </remarks>
 public readonly struct VSync : IEqualityOperators<VSync, VSync, bool>, IEquatable<VSync>
 {
@@ -21,22 +21,21 @@ public readonly struct VSync : IEqualityOperators<VSync, VSync, bool>, IEquatabl
     private VSync(int interval) => Interval = interval;
 
     /// <summary>
-    /// Gets the VSync that waits for the screen, but shows a late frame right away instead of waiting for the next
-    /// refresh.
+    /// Waits for the screen, but shows a late frame right away.
     /// </summary>
     /// <remarks>
-    /// A late frame can tear the picture a little, but the game does not stutter. Where the graphics card does not
-    /// support it, the game uses <see cref="Enabled"/>.
+    /// The picture can tear a little, but the game does not stutter. When the graphics card cannot do it, the game uses
+    /// <see cref="Enabled"/>.
     /// </remarks>
     public static VSync Adaptive => new(AdaptiveInterval);
 
     /// <summary>
-    /// Gets the VSync that does not wait for the screen, so the game draws as fast as it can.
+    /// Does not wait for the screen, so the game draws as fast as it can.
     /// </summary>
     public static VSync Disabled => default;
 
     /// <summary>
-    /// Gets the VSync that shows one frame for each refresh of the screen.
+    /// Shows one frame each time the screen refreshes.
     /// </summary>
     public static VSync Enabled => new(1);
 
@@ -49,14 +48,14 @@ public readonly struct VSync : IEqualityOperators<VSync, VSync, bool>, IEquatabl
     public static bool operator !=(VSync left, VSync right) => !left.Equals(right);
 
     /// <summary>
-    /// Returns the VSync that shows one frame every few refreshes of the screen.
+    /// Shows one frame, then waits for several refreshes of the screen.
     /// </summary>
     /// <remarks>
-    /// <c>Every(2)</c> shows 30 frames per second on a 60 Hz screen. Where the graphics card does not support it, the
-    /// game uses <see cref="Enabled"/>.
+    /// <c>Every(2)</c> gives 30 frames per second on a screen that refreshes 60 times. When the graphics card cannot do
+    /// it, the game uses <see cref="Enabled"/>.
     /// </remarks>
-    /// <param name="refreshes">The number of refreshes per frame, from 1 to 4.</param>
-    /// <returns>The VSync that waits for <paramref name="refreshes"/> refreshes before each frame.</returns>
+    /// <param name="refreshes">How many refreshes each frame lasts, from 1 to 4.</param>
+    /// <returns>What to give to <see cref="GraphicsOptions.VSync"/>.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="refreshes"/> is not from 1 to 4.</exception>
     public static VSync Every(int refreshes)
     {
@@ -76,9 +75,9 @@ public readonly struct VSync : IEqualityOperators<VSync, VSync, bool>, IEquatabl
     public override int GetHashCode() => Interval.GetHashCode();
 
     /// <summary>
-    /// Returns the name of the VSync, which is <c>Disabled</c>, <c>Enabled</c>, <c>Adaptive</c> or <c>Every(n)</c>.
+    /// Gives its name, such as <c>Enabled</c> or <c>Every(2)</c>.
     /// </summary>
-    /// <returns>The name of the VSync.</returns>
+    /// <returns>The name.</returns>
     public override string ToString() => Interval switch
     {
         0 => nameof(Disabled),

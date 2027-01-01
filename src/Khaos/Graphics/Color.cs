@@ -9,12 +9,12 @@ using System.Text.Unicode;
 namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
-/// Represents a color by its red, green, blue and alpha channels, each from 0 to 255.
+/// A color, made of red, green, blue and alpha.
 /// </summary>
-/// <param name="r">The red channel, from 0 to 255.</param>
-/// <param name="g">The green channel, from 0 to 255.</param>
-/// <param name="b">The blue channel, from 0 to 255.</param>
-/// <param name="a">The alpha channel, from 0 (transparent) to 255 (opaque). 255 by default.</param>
+/// <param name="r">How much red there is, from 0 to 255.</param>
+/// <param name="g">How much green there is, from 0 to 255.</param>
+/// <param name="b">How much blue there is, from 0 to 255.</param>
+/// <param name="a">How opaque the color is, from 0, which is transparent, to 255, the default.</param>
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct Color(byte r, byte g, byte b, byte a = byte.MaxValue) :
     IEqualityOperators<Color, Color, bool>,
@@ -29,68 +29,66 @@ public readonly partial struct Color(byte r, byte g, byte b, byte a = byte.MaxVa
     private const int RgbDigits = 6;
 
     /// <summary>
-    /// Gets a fully transparent color, with every channel at 0.
+    /// A color that cannot be seen, with everything at 0.
     /// </summary>
     public static Color Transparent => default;
 
     /// <summary>
-    /// Gets the red channel, from 0 to 255.
+    /// How much red there is, from 0 to 255.
     /// </summary>
     public byte R { get; init; } = r;
 
     /// <summary>
-    /// Gets the green channel, from 0 to 255.
+    /// How much green there is, from 0 to 255.
     /// </summary>
     public byte G { get; init; } = g;
 
     /// <summary>
-    /// Gets the blue channel, from 0 to 255.
+    /// How much blue there is, from 0 to 255.
     /// </summary>
     public byte B { get; init; } = b;
 
     /// <summary>
-    /// Gets the alpha channel, from 0 (transparent) to 255 (opaque).
+    /// How opaque the color is, from 0, which is transparent, to 255.
     /// </summary>
     public byte A { get; init; } = a;
 
     /// <summary>
-    /// Determines whether two colors are equal.
+    /// Checks whether two colors are the same.
     /// </summary>
     /// <param name="left">The first color.</param>
     /// <param name="right">The second color.</param>
-    /// <returns><see langword="true"/> if every channel is equal; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are the same.</returns>
     public static bool operator ==(Color left, Color right) => left.Equals(right);
 
     /// <summary>
-    /// Determines whether two colors differ.
+    /// Checks whether two colors are different.
     /// </summary>
     /// <param name="left">The first color.</param>
     /// <param name="right">The second color.</param>
-    /// <returns><see langword="true"/> if a channel differs; otherwise, <see langword="false"/>.</returns>
+    /// <returns>True when they are different.</returns>
     public static bool operator !=(Color left, Color right) => !left.Equals(right);
 
     /// <summary>
-    /// Creates a color from a number written <c>0xRRGGBBAA</c>.
+    /// Creates a color from a number written <c>0xRRGGBBAA</c>, such as <c>0x6495EDFF</c>.
     /// </summary>
     /// <remarks>
-    /// The alpha is part of the number, so it takes eight digits. Write <c>0x6495EDFF</c> for an opaque color. With six,
-    /// each channel takes the place of the next one, which gives another color.
+    /// Always write the alpha, which is <c>FF</c> for an opaque color. With six digits, the number is another color.
     /// </remarks>
-    /// <param name="value">The packed color, red in the highest byte and alpha in the lowest.</param>
+    /// <param name="value">The number.</param>
     /// <returns>The color.</returns>
     public static Color FromHex(uint value) => new((byte)(value >> 24), (byte)(value >> 16), (byte)(value >> 8), (byte)value);
 
     /// <summary>
-    /// Creates a color from hexadecimal text such as <c>#6495ED</c>, as written in CSS or in a paint program.
+    /// Creates a color from a text such as <c>#6495ED</c>, as in CSS or in a paint program.
     /// </summary>
     /// <remarks>
-    /// The <c>#</c> is optional, and so is the case. It accepts <c>RGB</c>, <c>RGBA</c>, <c>RRGGBB</c> and
-    /// <c>RRGGBBAA</c>, where each letter is one hexadecimal digit. A short layout doubles each digit, so <c>#ABC</c> is
-    /// <c>#AABBCC</c>, and a color without alpha is opaque.
+    /// It reads <c>#RGB</c>, <c>#RGBA</c>, <c>#RRGGBB</c> and <c>#RRGGBBAA</c>, with or without the <c>#</c>. A color
+    /// without alpha is opaque.
     /// </remarks>
-    /// <param name="hex">The hexadecimal text.</param>
+    /// <param name="hex">The text.</param>
     /// <returns>The color.</returns>
-    /// <exception cref="FormatException"><paramref name="hex"/> is not a hexadecimal color.</exception>
+    /// <exception cref="FormatException"><paramref name="hex"/> is not a color.</exception>
     public static Color FromHex(ReadOnlySpan<char> hex)
     {
         if (!TryFromHex(hex, out Color color))
@@ -100,16 +98,14 @@ public readonly partial struct Color(byte r, byte g, byte b, byte a = byte.MaxVa
     }
 
     /// <summary>
-    /// Blends two colors, channel by channel, alpha included.
+    /// Mixes two colors.
     /// </summary>
-    /// <param name="from">The color at 0.</param>
-    /// <param name="to">The color at 1.</param>
+    /// <param name="from">The first color.</param>
+    /// <param name="to">The second color.</param>
     /// <param name="amount">
-    /// How far to go from <paramref name="from"/> to <paramref name="to"/>. Not clamped, like
-    /// <see cref="Point.Lerp(Point, Point, float)"/>: outside 0 and 1 it goes past the colors, and each channel stays between
-    /// 0 and 255. An amount that is not a number gives <paramref name="from"/>.
+    /// How far to go from the first color, at 0, to the second one, at 1. The middle is at 0.5.
     /// </param>
-    /// <returns>The blended color, each channel rounded to the nearest whole number, halves up.</returns>
+    /// <returns>The mixed color.</returns>
     public static Color Lerp(Color from, Color to, float amount)
     {
         if (float.IsNaN(amount))
@@ -126,14 +122,14 @@ public readonly partial struct Color(byte r, byte g, byte b, byte a = byte.MaxVa
     }
 
     /// <summary>
-    /// Tries to create a color from hexadecimal text such as <c>#6495ED</c>, as written in CSS or in a paint program.
+    /// Reads a color from a text such as <c>#6495ED</c>, and says whether it is one.
     /// </summary>
     /// <remarks>
-    /// Accepts the same layouts as <see cref="FromHex(ReadOnlySpan{char})"/>.
+    /// It reads <c>#RGB</c>, <c>#RGBA</c>, <c>#RRGGBB</c> and <c>#RRGGBBAA</c>, with or without the <c>#</c>.
     /// </remarks>
-    /// <param name="hex">The hexadecimal text.</param>
-    /// <param name="color">The color, or <see cref="Transparent"/> when <paramref name="hex"/> is not a hexadecimal color.</param>
-    /// <returns><see langword="true"/> when <paramref name="hex"/> is a hexadecimal color; otherwise, <see langword="false"/>.</returns>
+    /// <param name="hex">The text.</param>
+    /// <param name="color">The color, or <see cref="Transparent"/> when the text is not one.</param>
+    /// <returns>True when the text is a color.</returns>
     public static bool TryFromHex(ReadOnlySpan<char> hex, out Color color)
     {
         color = default;
@@ -158,12 +154,12 @@ public readonly partial struct Color(byte r, byte g, byte b, byte a = byte.MaxVa
     }
 
     /// <summary>
-    /// Deconstructs the color into its channels.
+    /// Splits the color into red, green, blue and alpha.
     /// </summary>
-    /// <param name="r">The red channel.</param>
-    /// <param name="g">The green channel.</param>
-    /// <param name="b">The blue channel.</param>
-    /// <param name="a">The alpha channel.</param>
+    /// <param name="r">How much red there is.</param>
+    /// <param name="g">How much green there is.</param>
+    /// <param name="b">How much blue there is.</param>
+    /// <param name="a">How opaque the color is.</param>
     public void Deconstruct(out byte r, out byte g, out byte b, out byte a) => (r, g, b, a) = (R, G, B, A);
 
     /// <inheritdoc/>
@@ -176,25 +172,27 @@ public readonly partial struct Color(byte r, byte g, byte b, byte a = byte.MaxVa
     public override int GetHashCode() => ToHex().GetHashCode();
 
     /// <summary>
-    /// Packs the color into a number written <c>0xRRGGBBAA</c>.
+    /// Gives the color as a number written <c>0xRRGGBBAA</c>.
     /// </summary>
-    /// <returns>The packed color, red in the highest byte and alpha in the lowest.</returns>
+    /// <returns>The number.</returns>
     public uint ToHex() => ((uint)R << 24) | ((uint)G << 16) | ((uint)B << 8) | A;
 
     /// <summary>
-    /// Returns the color as <c>(r, g, b, a)</c>, using the current culture.
+    /// Writes the color as <c>(r, g, b, a)</c>.
     /// </summary>
-    /// <returns>The formatted color.</returns>
+    /// <returns>The text.</returns>
     public override string ToString() => ToString(null, null);
 
     /// <summary>
-    /// Returns the color as <c>(r, g, b, a)</c>, or as <c>#RRGGBBAA</c> with the <c>X</c> format (<c>x</c> for lowercase).
+    /// Writes the color as <c>(r, g, b, a)</c>, or as <c>#RRGGBBAA</c> with the format <c>X</c>.
     /// </summary>
     /// <param name="format">
-    /// <c>X</c> or <c>x</c> for hexadecimal text; otherwise, a numeric format applied to each channel.
+    /// <c>X</c>, or <c>x</c> for small letters. Any other format is the one of each number.
     /// </param>
-    /// <param name="formatProvider">The culture, or <see langword="null"/> for the current culture.</param>
-    /// <returns>The formatted color.</returns>
+    /// <param name="formatProvider">
+    /// How a country writes numbers, or <see langword="null"/> for the one of the player.
+    /// </param>
+    /// <returns>The text.</returns>
     public string ToString(string? format, IFormatProvider? formatProvider)
         => GeometryFormatter.ToString(this, format, formatProvider);
 
@@ -223,13 +221,10 @@ public readonly partial struct Color(byte r, byte g, byte b, byte a = byte.MaxVa
     }
 
     /// <summary>
-    /// Returns the same color, more or less transparent.
+    /// Gives the same color, more or less opaque.
     /// </summary>
-    /// <param name="opacity">
-    /// The new opacity, from 0 (transparent) to 1 (opaque). It is clamped, and a value that is not a number leaves the
-    /// color as it is.
-    /// </param>
-    /// <returns>The color, its alpha replaced.</returns>
+    /// <param name="opacity">How opaque to make it, from 0, which is transparent, to 1.</param>
+    /// <returns>The new color.</returns>
     public Color WithOpacity(float opacity)
     {
         if (float.IsNaN(opacity))

@@ -7,7 +7,7 @@ using KappaDuck.Khaos.Mathematics;
 namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
-/// A circle your game keeps and draws, with a fill color and an optional outline.
+/// A circle that your game keeps and draws.
 /// </summary>
 /// <remarks>
 /// Its <see cref="Transformable.Position"/> is where its center goes.
@@ -15,20 +15,20 @@ namespace KappaDuck.Khaos.Graphics;
 public sealed class CircleShape : Shape
 {
     /// <summary>
-    /// Creates a circle without a radius.
+    /// Creates a circle with a radius of 0.
     /// </summary>
     public CircleShape()
     {
     }
 
     /// <summary>
-    /// Creates a circle of the given radius.
+    /// Creates a circle with this radius.
     /// </summary>
     /// <param name="radius">The radius of the circle, in units.</param>
     public CircleShape(float radius) => Radius = radius;
 
     /// <summary>
-    /// Creates a circle of the given radius, at the given position.
+    /// Creates a circle with this radius, at this place.
     /// </summary>
     /// <param name="position">Where the center goes, in units.</param>
     /// <param name="radius">The radius of the circle, in units.</param>
@@ -39,7 +39,7 @@ public sealed class CircleShape : Shape
     }
 
     /// <summary>
-    /// Gets or sets the radius of the circle, in units. The outline is drawn inside it.
+    /// The radius of the circle, in units. The outline is inside of it.
     /// </summary>
     public float Radius
     {

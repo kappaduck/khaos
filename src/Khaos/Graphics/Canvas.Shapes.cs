@@ -12,13 +12,13 @@ public sealed partial class Canvas
     /// Draws the outline of a circle.
     /// </summary>
     /// <remarks>
-    /// The outline stays inside the circle, so its outer edge is the circle you gave.
+    /// The outline is inside of the circle.
     /// </remarks>
-    /// <param name="circle">The circle to outline, in units.</param>
-    /// <param name="color">The color of the outline. Its alpha lets what is behind show through.</param>
+    /// <param name="circle">The circle, in units.</param>
+    /// <param name="color">The color of the outline. With a lower alpha, what is behind shows through.</param>
     /// <param name="thickness">How thick the outline is, in units. 1 by default.</param>
     /// <exception cref="InvalidOperationException">The game has exited.</exception>
-    /// <exception cref="PlatformException">The graphics driver could not draw the circle.</exception>
+    /// <exception cref="PlatformException">The graphics card could not draw it.</exception>
     public void Draw(Circle circle, Color color, float thickness = 1f)
     {
         if (!ShapeGeometry.CanBeSeen(circle.Radius) || !ShapeGeometry.CanBeSeen(thickness))
@@ -37,13 +37,13 @@ public sealed partial class Canvas
     /// Draws the outline of a rectangle.
     /// </summary>
     /// <remarks>
-    /// The outline stays inside the rectangle, so its outer edge is the rectangle you gave.
+    /// The outline is inside of the rectangle.
     /// </remarks>
-    /// <param name="rectangle">The rectangle to outline, in units.</param>
-    /// <param name="color">The color of the outline. Its alpha lets what is behind show through.</param>
+    /// <param name="rectangle">The rectangle, in units.</param>
+    /// <param name="color">The color of the outline. With a lower alpha, what is behind shows through.</param>
     /// <param name="thickness">How thick the outline is, in units. 1 by default.</param>
     /// <exception cref="InvalidOperationException">The game has exited.</exception>
-    /// <exception cref="PlatformException">The graphics driver could not draw the rectangle.</exception>
+    /// <exception cref="PlatformException">The graphics card could not draw it.</exception>
     public void Draw(Rect rectangle, Color color, float thickness = 1f)
     {
         if (!ShapeGeometry.CanBeSeen(rectangle) || !ShapeGeometry.CanBeSeen(thickness))
@@ -57,17 +57,14 @@ public sealed partial class Canvas
     }
 
     /// <summary>
-    /// Draws a straight line between two points.
+    /// Draws a line between two points.
     /// </summary>
-    /// <remarks>
-    /// The line is centered on the two points and ends flat at both.
-    /// </remarks>
     /// <param name="from">Where the line starts, in units.</param>
     /// <param name="to">Where the line ends, in units.</param>
-    /// <param name="color">The color of the line. Its alpha lets what is behind show through.</param>
+    /// <param name="color">The color of the line. With a lower alpha, what is behind shows through.</param>
     /// <param name="thickness">How thick the line is, in units. 1 by default.</param>
     /// <exception cref="InvalidOperationException">The game has exited.</exception>
-    /// <exception cref="PlatformException">The graphics driver could not draw the line.</exception>
+    /// <exception cref="PlatformException">The graphics card could not draw it.</exception>
     public void DrawLine(Point from, Point to, Color color, float thickness = 1f)
     {
         if (from == to || !ShapeGeometry.CanBeSeen(thickness))
@@ -81,24 +78,24 @@ public sealed partial class Canvas
     }
 
     /// <summary>
-    /// Draws triangles, three vertices for each one, whose colors blend into each other.
+    /// Draws triangles, whose colors change little by little from one corner to the other.
     /// </summary>
     /// <remarks>
-    /// It draws them all at once, so give every triangle of a gradient, a trail or a ground to one call.
+    /// Draw all the triangles of a gradient or of a trail with one call.
     /// </remarks>
-    /// <param name="vertices">The corners of the triangles, three by three, in any order around each one.</param>
-    /// <exception cref="ArgumentException">The number of vertices is not a multiple of three.</exception>
+    /// <param name="vertices">The corners, three for each triangle.</param>
+    /// <exception cref="ArgumentException">A triangle does not have its three corners.</exception>
     /// <exception cref="InvalidOperationException">The game has exited.</exception>
-    /// <exception cref="PlatformException">The graphics driver could not draw the triangles.</exception>
+    /// <exception cref="PlatformException">The graphics card could not draw it.</exception>
     public void DrawTriangles(params ReadOnlySpan<Vertex> vertices) => DrawVertices(null, new SizeI(1, 1), vertices);
 
     /// <summary>
     /// Fills a circle with one color.
     /// </summary>
-    /// <param name="circle">The circle to fill, in units.</param>
-    /// <param name="color">The color to fill it with. Its alpha lets what is behind show through.</param>
+    /// <param name="circle">The circle, in units.</param>
+    /// <param name="color">The color of the circle. With a lower alpha, what is behind shows through.</param>
     /// <exception cref="InvalidOperationException">The game has exited.</exception>
-    /// <exception cref="PlatformException">The graphics driver could not draw the circle.</exception>
+    /// <exception cref="PlatformException">The graphics card could not draw it.</exception>
     public void Fill(Circle circle, Color color)
     {
         if (!ShapeGeometry.CanBeSeen(circle.Radius))
@@ -116,10 +113,10 @@ public sealed partial class Canvas
     /// <summary>
     /// Fills a rectangle with one color.
     /// </summary>
-    /// <param name="rectangle">The rectangle to fill, in units.</param>
-    /// <param name="color">The color to fill it with. Its alpha lets what is behind show through.</param>
+    /// <param name="rectangle">The rectangle, in units.</param>
+    /// <param name="color">The color of the rectangle. With a lower alpha, what is behind shows through.</param>
     /// <exception cref="InvalidOperationException">The game has exited.</exception>
-    /// <exception cref="PlatformException">The graphics driver could not draw the rectangle.</exception>
+    /// <exception cref="PlatformException">The graphics card could not draw it.</exception>
     public void Fill(Rect rectangle, Color color)
     {
         if (!ShapeGeometry.CanBeSeen(rectangle))

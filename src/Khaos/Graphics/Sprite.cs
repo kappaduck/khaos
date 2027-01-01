@@ -7,11 +7,11 @@ using KappaDuck.Khaos.Mathematics;
 namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
-/// An image your game keeps and draws, whole or in part, that can move, turn, scale and change color.
+/// An image that your game keeps and draws. It can move, turn, change size and change color.
 /// </summary>
 /// <remarks>
-/// Its <see cref="Transformable.Position"/> is where its top-left corner goes. Several sprites can share one
-/// <see cref="Texture"/>.
+/// Its <see cref="Transformable.Position"/> is where its top-left corner goes, unless you change its
+/// <see cref="Transformable.Origin"/>. Several sprites can share one <see cref="Graphics.Texture"/>.
 /// </remarks>
 public sealed class Sprite : Transformable, IDrawable
 {
@@ -20,9 +20,9 @@ public sealed class Sprite : Transformable, IDrawable
     private int _textureVersion;
 
     /// <summary>
-    /// Creates a sprite that shows a whole image.
+    /// Creates a sprite from a whole image.
     /// </summary>
-    /// <param name="texture">The image the sprite shows.</param>
+    /// <param name="texture">The image to show.</param>
     /// <exception cref="ArgumentNullException"><paramref name="texture"/> is <see langword="null"/>.</exception>
     public Sprite(Texture texture)
     {
@@ -31,9 +31,9 @@ public sealed class Sprite : Transformable, IDrawable
     }
 
     /// <summary>
-    /// Creates a sprite that shows a part of an image, such as one frame of a sprite sheet.
+    /// Creates a sprite from a part of an image, such as one picture of a sprite sheet.
     /// </summary>
-    /// <param name="texture">The image the sprite shows.</param>
+    /// <param name="texture">The image to show.</param>
     /// <param name="region">The part of the image to show, in pixels of the image.</param>
     /// <exception cref="ArgumentNullException"><paramref name="texture"/> is <see langword="null"/>.</exception>
     public Sprite(Texture texture, RectI region)
@@ -45,25 +45,25 @@ public sealed class Sprite : Transformable, IDrawable
     }
 
     /// <summary>
-    /// Creates a sprite that shows a whole image, at the given position.
+    /// Creates a sprite from a whole image, at this place.
     /// </summary>
-    /// <param name="texture">The image the sprite shows.</param>
-    /// <param name="position">Where the top-left corner goes, in units.</param>
+    /// <param name="texture">The image to show.</param>
+    /// <param name="position">Where the top-left corner of the sprite goes, in units.</param>
     /// <exception cref="ArgumentNullException"><paramref name="texture"/> is <see langword="null"/>.</exception>
     public Sprite(Texture texture, Point position) : this(texture) => Position = position;
 
     /// <summary>
-    /// Creates a sprite that shows a part of an image, at the given position.
+    /// Creates a sprite from a part of an image, at this place.
     /// </summary>
-    /// <param name="texture">The image the sprite shows.</param>
-    /// <param name="position">Where the top-left corner goes, in units.</param>
+    /// <param name="texture">The image to show.</param>
+    /// <param name="position">Where the top-left corner of the sprite goes, in units.</param>
     /// <param name="region">The part of the image to show, in pixels of the image.</param>
     /// <exception cref="ArgumentNullException"><paramref name="texture"/> is <see langword="null"/>.</exception>
     public Sprite(Texture texture, Point position, RectI region) : this(texture, region) => Position = position;
 
     /// <summary>
-    /// Gets or sets the color the image is multiplied by. White by default, which leaves the image as it is. Its alpha
-    /// fades the sprite.
+    /// The color to tint the image with. White by default, which leaves it as it is. With a lower alpha, the sprite
+    /// fades.
     /// </summary>
     public Color Color
     {
@@ -72,9 +72,11 @@ public sealed class Sprite : Transformable, IDrawable
     } = Color.White;
 
     /// <summary>
-    /// Gets or sets the part of <see cref="Texture"/> the sprite shows, in pixels of the image. <see langword="null"/> by
-    /// default, which shows the whole image. The size of that part is the size of the sprite, in units.
+    /// The part of the image to show, in pixels of the image. The whole image by default.
     /// </summary>
+    /// <remarks>
+    /// The size of this part is the size of the sprite, in units.
+    /// </remarks>
     public RectI? Region
     {
         get;
@@ -89,7 +91,7 @@ public sealed class Sprite : Transformable, IDrawable
     }
 
     /// <summary>
-    /// Gets or sets the image the sprite shows. A <see cref="Region"/> your game chose stays the same with a new image.
+    /// The image to show. The <see cref="Region"/> stays the same with a new image.
     /// </summary>
     /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
     public Texture Texture
@@ -108,12 +110,12 @@ public sealed class Sprite : Transformable, IDrawable
     }
 
     /// <summary>
-    /// Draws the sprite on the canvas.
+    /// Draws the sprite.
     /// </summary>
-    /// <param name="canvas">The canvas your <c>Draw</c> method received.</param>
+    /// <param name="canvas">What to draw on.</param>
     /// <exception cref="ArgumentNullException"><paramref name="canvas"/> is <see langword="null"/>.</exception>
-    /// <exception cref="InvalidOperationException">The game has exited, and the texture is gone.</exception>
-    /// <exception cref="PlatformException">The graphics driver could not draw the sprite.</exception>
+    /// <exception cref="InvalidOperationException">The game has exited.</exception>
+    /// <exception cref="PlatformException">The graphics card could not draw it.</exception>
     public void Draw(Canvas canvas)
     {
         ArgumentNullException.ThrowIfNull(canvas);

@@ -6,10 +6,10 @@ using KappaDuck.Khaos.Graphics.Rendering;
 namespace KappaDuck.Khaos.Graphics;
 
 /// <summary>
-/// What your game draws on. Khaos shows it to the player once <c>Draw</c> returns.
+/// What your game draws on, in <see cref="Game2D.Draw"/>.
 /// </summary>
 /// <remarks>
-/// Khaos hands it to your <c>Draw</c> method once per frame. Positions and sizes are in the units of your game.
+/// Places and sizes are in units of the game. What you draw last goes on top.
 /// </remarks>
 public sealed partial class Canvas
 {
@@ -21,15 +21,15 @@ public sealed partial class Canvas
     internal Canvas(Renderer renderer) => _renderer = renderer;
 
     /// <summary>
-    /// Fills the whole game with one color, over what was already drawn.
+    /// Fills the whole game with one color, over everything drawn before.
     /// </summary>
     /// <remarks>
-    /// A frame already starts with the color of <see cref="Game2D.Background"/>. The bars around the game keep the color
-    /// of <see cref="GraphicsOptions.LetterboxColor"/>.
+    /// Each frame already starts with the color of <see cref="Game2D.Background"/>. The bars around the game keep the
+    /// one of <see cref="GraphicsOptions.LetterboxColor"/>.
     /// </remarks>
     /// <param name="color">The color to fill the game with.</param>
     /// <exception cref="InvalidOperationException">The game has exited.</exception>
-    /// <exception cref="PlatformException">The graphics driver could not clear the screen.</exception>
+    /// <exception cref="PlatformException">The graphics card could not draw it.</exception>
     public void Clear(Color color)
     {
         if (!_renderer.HasBars)
@@ -52,9 +52,9 @@ public sealed partial class Canvas
     }
 
     /// <summary>
-    /// Draws something your game keeps, such as a shape or a class of your own.
+    /// Draws something that your game keeps, such as a sprite, a shape or a class of your own.
     /// </summary>
-    /// <param name="drawable">The object to draw.</param>
+    /// <param name="drawable">What to draw.</param>
     /// <exception cref="ArgumentNullException"><paramref name="drawable"/> is <see langword="null"/>.</exception>
     public void Draw(IDrawable drawable)
     {
