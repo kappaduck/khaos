@@ -72,6 +72,8 @@
       href: engine.md
 - name: Help
   items:
+    - name: Questions
+      href: questions.md
     - name: When something goes wrong
       href: troubleshooting.md
 - name: The project

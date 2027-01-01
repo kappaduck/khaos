@@ -55,7 +55,9 @@ There is no app for macOS or iOS. Players on a Mac can play the browser version.
 
 Khaos is a good choice when you want to write code, and make a 2D game that is quick to share.
 
-Another engine fits better when you want to make a 3D game, sell an app on a phone, or build your levels in an editor.
+Today, another engine fits better when you want to make a 3D game, sell an app on a phone, or build your levels in an editor.
+
+Still not sure? The [questions](questions.md) of other people have short answers.
 
 ## Where to go next
 
