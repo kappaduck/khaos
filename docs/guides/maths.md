@@ -7,8 +7,8 @@ you need, and leave the others for another day.
 
 | What you see | The idea |
 | :--- | :--- |
-| Kosmos swims to the mouse | [A steady speed](#go-somewhere) |
-| The moth glides to it | [A part of the way](#go-somewhere) |
+| Kosmos goes to the mouse | [A steady speed](#go-straight-to-a-place) |
+| The moth glides to it | [A part of the way that is left](#glide-to-a-place) |
 | The lamp turns toward it | [An angle](#look-at-something) |
 | The fireflies go around Kosmos | [An angle and a length](#go-around-something) |
 | The lanterns go up and down | [A wave](#go-up-and-down) |
@@ -39,28 +39,43 @@ float distance = way.Length();            // about 360
 
 A speed is a move too, for one second. Multiply it by `time.Delta`, and you have [the move of this step](game-loop.md#move-at-the-same-speed-everywhere).
 
-## Go somewhere
+## Go straight to a place
 
-There are two ways to reach a target. Kosmos goes at a steady speed, and stops on it.
+Kosmos goes to the mouse at a steady speed, 150 units per second, and stops on it.
 
 ```csharp
 _kosmos.Position = _kosmos.Position.MoveTowards(Mouse.Position, 150f * time.Delta);
 ```
 
-The moth goes a part of the way each time. It is fast when the target is far, and slows down as it arrives.
+Give `MoveTowards` where to go, and how far it can go in this step. Take it for an enemy, an elevator or a door.
+
+## Glide to a place
+
+The moth has no speed. At each step, it goes *a part of the way that is left*. Say that it is 100 units away, and goes a quarter of the way each time.
+
+| Step | It goes | It is still |
+| :--- | :--- | :--- |
+| 1 | 25 units | 75 units away |
+| 2 | 19 units | 56 units away |
+| 3 | 14 units | 42 units away |
+
+Nobody told it to slow down. The way that is left gets shorter, so a quarter of it does too. It leaves fast, and lands softly.
+
+`Point.Lerp` finds the point that is a part of the way between two others.
+
+![Between the moth and the place where it goes, 0 is on the moth, 0.25 at a quarter of the way, 0.5 in the middle and 1 on the place](../images/guides/lerp.svg)
+
+Give it where the moth is, where it goes, and the part. What comes back is the new place of the moth.
 
 ```csharp
+// In FixedUpdate
 Point above = Mouse.Position + new Vector2(0f, -70f);
-float part = 1f - MathF.Exp(-4f * time.Delta);
-
-_moth = Point.Lerp(_moth, above, part);
+_moth = Point.Lerp(_moth, above, 0.06f);
 ```
 
-`Point.Lerp` gives a point between two others. With 0 you are at the first one, with 1 at the second one, and with 0.25 at a quarter of the way. The
-line with `MathF.Exp` makes it look the same on every computer. Write a larger number than 4 to go faster.
+There are 60 steps in a second, so a part is small. Here it is 0.06, which is 6% of what is left. Try 0.02 for a lazy moth, and 0.3 for a nervous one.
 
-Take the first one for an enemy or an elevator, and the second one for a camera or a menu. `Color.Lerp` and `float.Lerp` do the same with a color
-and a number.
+Take it for a camera that follows, or a menu that slides in. `Color.Lerp` and `float.Lerp` do the same with a color and a number.
 
 ## Look at something
 
@@ -158,7 +173,7 @@ Color color = _colors[Random.Shared.Next(_colors.Length)];         // one of the
 
 ## The whole garden
 
-It uses the image of [Kosmos](sprites.md#put-an-image-in-your-game).
+It uses `kosmos.png`, which comes with a new game.
 
 <details>
 <summary>The whole <code>Game.cs</code></summary>
@@ -181,14 +196,8 @@ public sealed class Game() : Game2D(960, 540)
     {
         Background = Color.MidnightBlue;
 
-        Texture sheet = Assets.Load(Assets.KosmosSwim);
-        sheet.PixelArt = true;
-
-        _kosmos = new Sprite(sheet, new Point(480f, 300f), new RectI(0, 0, 16, 16))
-        {
-            Origin = new Point(8f, 8f),
-            Scale = new Vector2(5f, 5f)
-        };
+        Texture image = Assets.Load(Assets.Kosmos);
+        _kosmos = new Sprite(image, new Point(480f, 300f)) { Origin = new Point(48f, 48f) };
     }
 
     protected override void FixedUpdate(GameTime time)
@@ -198,8 +207,7 @@ public sealed class Game() : Game2D(960, 540)
 
         // A glide, a little above the mouse
         Point above = Mouse.Position + new Vector2(0f, -70f);
-        float part = 1f - MathF.Exp(-4f * time.Delta);
-        _moth = Point.Lerp(_moth, above, part);
+        _moth = Point.Lerp(_moth, above, 0.06f);
 
         // The lamp turns to the mouse
         Angle wanted = (Mouse.Position - _beam.Position).Angle;
@@ -277,6 +285,18 @@ if (ball.IsApproximately(hole, 0.5f))
 ```
 
 `IsApproximately` says whether they are closer than the number that you give. `MoveTowards` stops exactly on its target, so there `==` works.
+
+### Glide in `Update`
+
+In `FixedUpdate`, every step is as long as the others. In `Update`, a step is longer on a slow computer, so the same part would make the moth slower there.
+This line gives the right part for each step.
+
+```csharp
+float part = 1f - MathF.Exp(-4f * time.Delta);
+_moth = Point.Lerp(_moth, above, part);
+```
+
+Write a larger number than 4 to go faster. You do not have to know why it works to use it.
 
 ### Bounce
 
