@@ -134,7 +134,7 @@ To learn about the window, or to catch any key, [listen to the events](events.md
 Your code is the same there. Three things are different for the player.
 
 - **The game hears the keyboard after a click on it.** The button that starts it is enough.
-- **A finger is a left click.** A game that only needs it works on a phone. There is no keyboard there, no wheel and no right button.
+- **A finger is a left click.** A game that only needs it [works on a phone](finger.md). There is no keyboard there, no wheel and no right button.
 - **The browser keeps some keys for itself**, such as <kbd>Ctrl</kbd>+<kbd>N</kbd>. Choose <kbd>Shift</kbd> rather than
   <kbd>Ctrl</kbd> for a key that the player holds.
 

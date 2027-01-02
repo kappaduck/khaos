@@ -57,9 +57,7 @@ The page is yours. [Make the page yours](page-style.md) changes its colors and i
 The page already fits. What matters is how people play.
 
 - **A finger is a left click.** A game that only needs the mouse works as it is.
-- **There is no keyboard**, no right button and no wheel. Draw buttons for what the player needs, and
-  [touch them](touching.md#touch-with-the-mouse) with `Contains`.
-- **A finger hides what is under it**, and is much larger than a mouse. Make the buttons large, near the bottom corners.
+- **There is no keyboard**, no right button and no wheel. [Play with a finger](finger.md) makes a game that needs only a thumb.
 - **Your game is wide, and a phone is tall.** Ask the player to turn it, or make a tall game, such as `Game2D(720, 1280)`.
 
 Try it on a real phone, with a draft page on [itch.io](#put-it-on-itchio).
