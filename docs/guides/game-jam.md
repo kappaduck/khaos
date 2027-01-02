@@ -53,7 +53,7 @@ Choose its size now, since your drawings depend on it. `Game2D(960, 540)` is a g
 - **Play with shapes first.** A [circle and a rectangle](drawing.md) are enough to know whether the game is fun. Draw the images after.
 - **Use images that do not exist yet.** A [placeholder](assets.md#use-an-image-before-it-is-drawn) keeps their place until you draw them.
 - **Put the rules in `FixedUpdate`**, so that the game has [the same speed](game-loop.md#move-at-the-same-speed-everywhere) on every computer.
-- **Write how to play on the page**, [above the Play button](browser.md#change-the-words). Khaos does not draw text, and there is no better place for it.
+- **Write how to play on the page**, [above the Play button](page-style.md#change-the-words). Khaos does not draw text, and there is no better place for it.
 - **Commit each time that something works.** When you break the game at two in the morning, you go back in ten seconds.
 - **Publish every evening**, and not only at the end. What breaks in the browser then breaks while you have time.
 - **Ask someone to play before the last day.** Watch them, and say nothing. They will show you what to fix.

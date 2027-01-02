@@ -39,7 +39,7 @@ Pond/
 Your game is in `Pond`, and it does not start by itself. The other two start it, each in its own way, because a program for
 Windows and a web page are not built the same. You write the game once, and both use it.
 
-`Pond.Web/wwwroot/` is the page around your game in the browser, with its **Play** button. [You can change all of it](browser.md).
+`Pond.Web/wwwroot/` is the page around your game in the browser, with its **Play** button. [You can change its colors and its words](page-style.md).
 
 ### If you need only one
 
