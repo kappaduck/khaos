@@ -84,9 +84,13 @@ A warning reminds you of it in each build, until the image is there.
 
 ## Change an image while you play
 
-Run your game on your computer, open one of its images in a paint program, and save. The game shows the new one right away.
+Your images have *hot reload*. Run your game, open one of its images in a paint program, change it, and save. The game goes on, and shows the new image right
+away. You do not stop it, and you do not build it again.
 
-It works while you make your game, and not in the version that you share.
+It is the best way to draw a character, since you see it move while you paint it.
+
+> [!NOTE]
+> It works only while you make your game, on your computer. The game that you share and the browser version do not look at your files.
 
 ## Which images to use
 
