@@ -3,7 +3,7 @@
 You write the game in `Pond`, and it does not start by itself. Two small files start it, `Program.cs` in `Pond.Desktop` and `Program.cs` in `Pond.Web`. This
 page says what they do, and why you may want to write in them.
 
-![Two boxes, Pond.Desktop and Pond.Web, each with its Program.cs. Each one starts the same game, and gives it its own way to keep the best score](../images/guides/startup.svg)
+![Two boxes, Pond.Desktop and Pond.Web, each with its Program.cs. Each one starts the same game, and gives it its own way to keep the high score](../images/guides/startup.svg)
 
 ## Three steps
 
@@ -29,16 +29,16 @@ KhaosApplicationBuilder builder = KhaosApplication.CreateBuilder(args);
 return builder.Build<Game>().Run();
 ```
 
-## Keep the best score everywhere
+## Keep the high score everywhere
 
-On a computer, the best score goes in a file. A web page has no files, and the browser keeps it in another way. The game should not care. It only wants to
+On a computer, the high score goes in a file. A web page has no files, and the browser keeps it in another way. The game should not care. It only wants to
 read a number, and to write one.
 
 Say so in `Pond`, with an [interface](https://learn.microsoft.com/dotnet/csharp/fundamentals/types/interfaces). It is a promise, without the code that keeps
 it.
 
 ```csharp
-public interface IBestScore
+public interface IHighScoreStorage
 {
     int Read();
 
@@ -49,22 +49,22 @@ public interface IBestScore
 Your game asks for it between its parentheses, and uses it.
 
 ```csharp
-public sealed class Game(IBestScore best) : Game2D(1280, 720)
+public sealed class Game(IHighScoreStorage storage) : Game2D(1280, 720)
 {
-    private int _best;
+    private int _highScore;
     private int _score;
 
-    protected override void Initialize() => _best = best.Read();
+    protected override void Initialize() => _highScore = storage.Read();
 
     private void CatchDuck()
     {
         _score++;
 
-        if (_score <= _best)
+        if (_score <= _highScore)
             return;
 
-        _best = _score;
-        best.Write(_best);
+        _highScore = _score;
+        storage.Write(_highScore);
     }
 }
 ```
@@ -76,11 +76,11 @@ This class goes in `Pond.Desktop`. Each player has a folder for what the program
 ```csharp
 using Pond;
 
-internal sealed class ScoreFile : IBestScore
+internal sealed class HighScoreFileStorage : IHighScoreStorage
 {
     private readonly string _folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Pond");
 
-    private string Name => Path.Combine(_folder, "best-score.txt");
+    private string Name => Path.Combine(_folder, "high-score.txt");
 
     public int Read() => File.Exists(Name) && int.TryParse(File.ReadAllText(Name), out int score) ? score : 0;
 
@@ -99,26 +99,26 @@ using Pond;
 
 KhaosApplicationBuilder builder = KhaosApplication.CreateBuilder(args);
 
-builder.Services.AddSingleton<IBestScore, ScoreFile>();
+builder.Services.AddSingleton<IHighScoreStorage, HighScoreFileStorage>();
 
 return builder.Build<Game>().Run();
 ```
 
-The line says *when somebody asks for an `IBestScore`, give them a `ScoreFile`*. *Singleton* means that there is only one, for the whole game.
+The line says *when somebody asks for an `IHighScoreStorage`, give them a `HighScoreFileStorage`*. *Singleton* means that there is only one, for the whole game.
 
 ### In the browser
 
-Put the class `BrowserStorage` of [your game on a web page](browser.md#keep-the-best-score) in `Pond.Web`, with its `AllowUnsafeBlocks` in `Pond.Web.csproj`.
-This one uses it.
+A browser has a small place for this, its *local storage*. Put the class `LocalStorage` of [the page of your game](web-page.md#keep-something-in-the-browser) in
+`Pond.Web`, with its `AllowUnsafeBlocks` in `Pond.Web.csproj`. This one uses it.
 
 ```csharp
 using Pond;
 
-internal sealed class BrowserScore : IBestScore
+internal sealed class HighScoreLocalStorage : IHighScoreStorage
 {
-    public int Read() => int.TryParse(BrowserStorage.Read("best-score"), out int score) ? score : 0;
+    public int Read() => int.TryParse(LocalStorage.Read("high-score"), out int score) ? score : 0;
 
-    public void Write(int score) => BrowserStorage.Write("best-score", $"{score}");
+    public void Write(int score) => LocalStorage.Write("high-score", $"{score}");
 }
 ```
 
@@ -132,13 +132,13 @@ using System.Runtime.Versioning;
 
 KhaosApplicationBuilder builder = KhaosApplication.CreateBuilder(args);
 
-builder.Services.AddSingleton<IBestScore, BrowserScore>();
+builder.Services.AddSingleton<IHighScoreStorage, HighScoreLocalStorage>();
 
 return builder.Build<Game>().Run();
 ```
 
 The line with `SupportedOSPlatform` is already there in a new game. It tells C# that this project runs only in a browser. Without it, your editor warns you
-that `BrowserStorage` does not work anywhere else.
+that `LocalStorage` does not work anywhere else.
 
 That is all. There is no `if` in your game to know where it runs, and nothing to change in it the day you add another place.
 
@@ -147,7 +147,7 @@ That is all. There is no `if` in your game to know where it runs, and nothing to
 The game stops at once, with a long message. Look for this part, which names what is missing.
 
 ```text
-Unable to resolve service for type 'Pond.IBestScore' while attempting to activate 'Pond.Game'.
+Unable to resolve service for type 'Pond.IHighScoreStorage' while attempting to activate 'Pond.Game'.
 ```
 
 > [!NOTE]
@@ -170,7 +170,7 @@ builder.ConfigureWindow(window => window.Resizable = true)
 | `ConfigureLoop` | [The metronome](game-loop.md#change-the-metronome), and the pause when nobody is watching |
 | `ConfigureInput` | [The sticks and the rumble](gamepads.md#change-it-for-every-gamepad) |
 | `ConfigureLogging` | [The logs](logs.md) to keep |
-| `ConfigureEngine` | [How Khaos talks to the system](engine.md). You can forget this one |
+| `ConfigureEngine` | [How you talk to the engine](engine.md). You can forget this one |
 
 ### In the code or in the file
 
@@ -216,10 +216,10 @@ return KhaosApplication.CreateBuilder(args)
 
 ### Something else while you work
 
-While you test, you do not want to lose your real best score. Give the game another one.
+While you test, you do not want to lose your real high score. Give the game another one.
 
 ```csharp
-internal sealed class TestScore : IBestScore
+internal sealed class HighScoreTestStorage : IHighScoreStorage
 {
     public int Read() => 3;
 
@@ -231,9 +231,9 @@ internal sealed class TestScore : IBestScore
 
 ```csharp
 if (builder.Environment.IsDevelopment())
-    builder.Services.AddSingleton<IBestScore, TestScore>();
+    builder.Services.AddSingleton<IHighScoreStorage, HighScoreTestStorage>();
 else
-    builder.Services.AddSingleton<IBestScore, ScoreFile>();
+    builder.Services.AddSingleton<IHighScoreStorage, HighScoreFileStorage>();
 ```
 
 `IsDevelopment` is true with `dotnet run` and in your editor, and false in the game that you publish.
