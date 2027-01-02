@@ -1,50 +1,42 @@
-# KHAOS504: Push of the canvas has no using
+# KHAOS504: This Push never ends
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Graphics       |
-| Severity | Warning        |
-| Where    | Your game code |
+**Warning**, when you call `canvas.Push` without a `using`.
 
-## Cause
+Everything that you draw after it moves too, and not only what you wanted.
 
-`canvas.Push` is called, and nothing keeps what it gives.
+## Fix it
 
-## Why
-
-A push lasts until what it gives is disposed, which a `using` does at the end of its block. Without one, everything drawn after it moves
-too. Khaos stops the game at the end of the frame to tell you, but only while you develop it. A published game goes on without a word.
-
-## Reported
-
-```csharp
-canvas.Push(transform);
-//~~~~~~~~~~~~~~~~~~~~ KHAOS504: what 'Push' gives is not disposed, so what it pushed never ends; write it in a 'using'
-canvas.Draw(_duck);
-```
-
-## Fix
-
-Say what the push is for, with a block:
+Put what should move in a block. The push ends with it.
 
 ```csharp
 using (canvas.Push(transform))
 {
-    canvas.Draw(_duck);
+    canvas.Draw(_kosmos);
 }
 ```
 
-Or keep it until the end of the method. A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) writes this one:
+Or let the push last until the end of the method. Put the cursor on the line, press <kbd>Ctrl</kbd>+<kbd>.</kbd>, and your editor writes this one.
 
 ```csharp
 using RenderScope scope = canvas.Push(transform);
-canvas.Draw(_duck);
+canvas.Draw(_kosmos);
 ```
 
-## Not reported
+## What you see
 
-A scope that you keep in a variable and dispose by yourself. One that you drop on purpose with `_ =`.
+```csharp
+canvas.Push(transform);
+canvas.Draw(_kosmos);
+```
 
-## Suppressing
+```text
+warning KHAOS504: what 'Push' gives is not disposed, so what it pushed never ends; write it in a 'using'
+```
 
-There is no reason to: the game would stop while you develop it.
+## Why
+
+`Push` gives you something that says when to stop, and `using` uses it at the right moment. Without it, Khaos does not know.
+
+While you make your game, Khaos stops it at the end of the picture to tell you. Once you share it, the game goes on and looks wrong.
+
+[Draw through it](../guides/transforms.md#draw-through-it) shows a push at work.

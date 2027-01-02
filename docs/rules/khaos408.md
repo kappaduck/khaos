@@ -1,39 +1,44 @@
-# KHAOS408: [PlaceholderImage] cannot be used
+# KHAOS408: This placeholder cannot work
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Assets         |
-| Severity | Error          |
-| Where    | Your game code |
+**Error**, when something is wrong in `[PlaceholderImage]`.
 
-## Cause
+The end of the message says what.
 
-The path of a `[PlaceholderImage]` is not in the folder of its class, is not the one of an image, or is there twice. Or its size is below 1,
-or its class has no `[AssetFolder]`.
+## Fix it
 
-## Why
+Write the path that the image will have, from `assets`, and its size in pixels.
 
-A placeholder names an image that will be in the folder of its class, and Khaos draws a checker of its size until then.
+```csharp
+[AssetFolder("assets")]
+[PlaceholderImage("assets/boss.png", 64, 64)]
+internal static partial class Assets;
+```
 
-## Reported
+| The message says | What to do |
+| :--- | :--- |
+| `is not in 'assets'` | Add the folder at the start. <kbd>Ctrl</kbd>+<kbd>.</kbd> does it for you |
+| `is not an image that Khaos names` | Use a `.png` |
+| `has a size below 1` | Give the size that the image will have |
+| `is there twice` | Remove one |
+| `has no letter and no digit` | Choose a name with letters |
+| `is in the folder of 'Birds'` | Move the line to that class |
+| `which has no [AssetFolder]` | Add `[AssetFolder("assets")]` above the class |
+
+## What you see
 
 ```csharp
 [AssetFolder("assets")]
 [PlaceholderImage("boss.png", 64, 64)]
-//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ KHAOS408: 'boss.png' is not in 'assets', the folder of 'Assets'; write its path from there
 internal static partial class Assets;
 ```
 
-## Fix
-
-Write the path that the image will have, as your game loads it, and the size it will have in pixels:
-
-```csharp
-[PlaceholderImage("assets/boss.png", 64, 64)]
+```text
+error KHAOS408: 'boss.png' is not in 'assets', the folder of 'Assets'; write its path from there
 ```
 
-When only the folder is missing, a quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) writes it.
+## Why
 
-## Suppressing
+Khaos gives a name to an image that does not exist yet, and draws a magenta checker in its place. It needs the path for the name, and the size for the
+checker.
 
-Not possible: the name would not exist.
+[Use an image before it is drawn](../guides/assets.md#use-an-image-before-it-is-drawn) shows one in a game.

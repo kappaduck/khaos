@@ -1,40 +1,35 @@
-# KHAOS405: path of a file that has a name
+# KHAOS405: This file has a name
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Assets         |
-| Severity | Suggestion     |
-| Where    | Your game code |
+**Suggestion**, when you write the path of a file that already has a name.
 
-## Cause
+Your game works. The name is only safer. You see this one in your editor, and never when you build.
 
-`Asset.Image`, `Asset.Text` or `Asset.Custom` is given the path of a file that a class marked `[AssetFolder]` already names.
+## Fix it
+
+Use the name. Put the cursor on the path, press <kbd>Ctrl</kbd>+<kbd>.</kbd>, and your editor does it for you, for one path or for all of them.
+
+```csharp
+_kosmos = new Sprite(Assets.Load(Assets.Kosmos));
+```
+
+## What you see
+
+```csharp
+_kosmos = new Sprite(Assets.Load(Asset.Image("assets/kosmos.png")));
+```
+
+```text
+KHAOS405: 'assets/kosmos.png' has a name that the compiler checks; use 'Assets.Kosmos'
+```
 
 ## Why
 
-The path works, but nothing checks it before your game runs. If you rename the file, your game still builds, and stops when it loads it. The
-name comes from the file itself, so the build finds the mistake, and your editor proposes the name after the dot.
+Rename the file one day, and the path still looks right. Your game builds, then stops when it loads it. With the name, the build tells you.
 
-Khaos says nothing for a path that your code puts together, such as `$"assets/cards/{number}.png"`, nor for a file out of `assets/`. That is
-what `Asset.Image` is for.
+A path that your code puts together, such as `$"assets/cards/{_number}.png"`, is fine. That is what `Asset.Image` is for.
 
-## Reported
-
-```csharp
-_duck = new Sprite(Assets.Load(Asset.Image("assets/duck.png")));
-//                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ KHAOS405: 'assets/duck.png' has a name that the compiler checks; use 'Assets.Duck'
-```
-
-It is a suggestion, so your editor shows it, and a build does not.
-
-## Fix
-
-Use the name. A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) writes it for you, for this path or for all of them:
-
-```csharp
-_duck = new Sprite(Assets.Load(Assets.Duck));
-```
-
-## Suppressing
+## When to turn it off
 
 When you prefer paths. Your game works the same way.
+
+[Turn one off](readme.md#turn-one-off) shows how.

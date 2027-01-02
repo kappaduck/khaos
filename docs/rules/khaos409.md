@@ -1,33 +1,31 @@
-# KHAOS409: placeholder image has no file yet
+# KHAOS409: This image is still to draw
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Assets         |
-| Severity | Warning        |
-| Where    | Your game code |
+**Warning**, when an image with a `[PlaceholderImage]` is not in its folder yet.
 
-## Cause
+Nothing is broken. It is a reminder, so the magenta checker does not reach your players.
 
-An image of a `[PlaceholderImage]` is still not in its folder.
+## Fix it
 
-## Why
+Draw the image, and save it at the path of the message. Your code does not change.
 
-Your game runs and shows a magenta checker in its place. The players would see it too, so the warning stays until the image is
-drawn.
-
-## Reported
+## What you see
 
 ```csharp
 [AssetFolder("assets")]
 [PlaceholderImage("assets/boss.png", 64, 64)]
-//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ KHAOS409: 'assets/boss.png' is not there yet, so the game shows a magenta checker
 internal static partial class Assets;
 ```
 
-## Fix
+```text
+warning KHAOS409: 'assets/boss.png' is not there yet, so the game shows a magenta checker
+```
 
-Draw the image and save it at that path. Nothing else changes in your code.
+## Why
 
-## Suppressing
+Among fifty images, one is soon forgotten. This list, in each build, is everything that you still have to draw.
 
-While you work on the game, if the list is long. Turn it on again before you publish.
+## When to turn it off
+
+While you work, if the list is long. Turn it on again before you share your game.
+
+[Turn one off](readme.md#turn-one-off) shows how.

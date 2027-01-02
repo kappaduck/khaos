@@ -1,40 +1,30 @@
-# KHAOS403: two files give the same name
+# KHAOS403: Two files have the same name
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Assets         |
-| Severity | Error          |
-| Where    | Your game code |
+**Error**, when two files of a folder give the same name to your code.
 
-## Cause
+Your code could not say which one it wants.
 
-Two files, or a file and a folder, give the same name in one folder. Or a file gives the name of its class, or a name that the property `Assets` of
-your game already has, such as `Load`.
+## Fix it
+
+Rename one of them, or move it to another folder. The message says which one.
+
+## What you see
+
+Both `ball.jpg` and `ball.png` are in the `assets` folder.
+
+```text
+error KHAOS403: 'assets/ball.png' gives the name 'Ball', as 'assets/ball.jpg' does; rename it
+```
 
 ## Why
 
-A name is the one of the file without its extension, with the letters and the digits only. So `ball.png` and `ball.jpg` are both `Ball`,
-and `water-lily.png` and `water_lily.png` are both `WaterLily`. C# also refuses a member with the name of its class.
+A name only keeps the letters and the digits of the file, without its extension. So these are the same.
 
-In a class named `Assets`, your game reads the names from its property `Assets`, which already has `Load`, `LoadAsync`, `Equals`, `GetHashCode`,
-`GetType`, `ReferenceEquals` and `ToString`. A file such as `assets/load.png` cannot have one of them. In a folder, such as
-`assets/sprites/load.png`, it can.
+| The files | Their name |
+| :--- | :--- |
+| `ball.png` and `ball.jpg` | `Ball` |
+| `water-lily.png` and `water_lily.png` | `WaterLily` |
+| `birds.png` and the folder `birds` | `Birds` |
 
-## Reported
-
-```csharp
-// assets/ball.jpg
-// assets/ball.png
-
-[AssetFolder("assets")]
-internal static partial class Assets;
-//                            ~~~~~~ KHAOS403: 'assets/ball.png' gives the name 'Ball', as 'assets/ball.jpg' does; rename it
-```
-
-## Fix
-
-Rename the file, or move it to another folder.
-
-## Suppressing
-
-Not possible: the file would have no name.
+Some names are also taken from the start. A file cannot have the name of its class, such as `assets.png` in `Assets`. And `Assets` already has a `Load`, so
+`assets/load.png` needs another name. In a folder, such as `assets/menu/load.png`, it is fine.

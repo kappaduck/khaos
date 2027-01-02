@@ -1,44 +1,23 @@
-# KHAOS104: a method of the game is async void
+# KHAOS104: The game does not wait for this method
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Hosting        |
-| Severity | Warning        |
-| Where    | Your game code |
+**Warning**, when `Initialize`, `Update` or another method of your game is `async void`.
 
-## Cause
+Khaos calls it and goes on without waiting. What comes after the `await` runs later, in a place where nothing of Khaos can be used.
 
-Your game overrides a method such as `Initialize` or `Update` with `async void`.
+## Fix it
 
-## Why
-
-Khaos calls the method and does not wait for it. The game goes on after the first `await`, and what follows runs later, on another thread.
-Nothing of Khaos can be used there. While you develop, Khaos stops the game with a message. Once your game is published, that check is gone,
-and the window or the drawing can break in a way that is hard to find. An exception there ends the program too.
-
-## Reported
-
-```csharp
-protected override async void Initialize()
-//                            ~~~~~~~~~~ KHAOS104: 'Initialize' is async void, so what follows its first await leaves the
-//                                       thread of the game; do the work in a method that returns a Task, and send what it
-//                                       gives with EventQueue.TryPush
-{
-    _scores = await LoadScoresAsync();
-}
-```
-
-## Fix
-
-Do the work in a method that returns a `Task`, and send the result to the game as an event. `EventQueue.TryPush` works from any thread, and
-`OnEvent` runs on the one of the game:
+Do the slow work in a method that returns a `Task`, and send the answer as an event. First, say what the event is.
 
 ```csharp
 public readonly record struct ScoresLoaded(int Best);
 
 [CustomEvents(typeof(ScoresLoaded))]
 public readonly partial struct PondEvents;
+```
 
+Then send it, and receive it in `OnEvent`.
+
+```csharp
 protected override void Initialize() => _ = LoadScoresAsync();
 
 protected override void OnEvent(Event e)
@@ -54,12 +33,32 @@ private static async Task LoadScoresAsync()
 }
 ```
 
-[React to events](../guides/events.md#wait-for-something-slow) explains it.
+[Wait for something slow](../guides/events.md#wait-for-something-slow) explains each line.
 
-## Not reported
+## What you see
 
-An `async` method of your own.
+```csharp
+protected override async void Initialize()
+{
+    string text = await File.ReadAllTextAsync("scores.txt");
+    _best = int.Parse(text);
+}
+```
 
-## Suppressing
+```text
+warning KHAOS104: 'Initialize' is async void, so what follows its first await leaves the thread of the game; do the work in a method that returns a Task, and send what it gives with EventQueue.TryPush
+```
 
-Only when nothing of Khaos is used after the `await`, and nothing there can fail.
+## Why
+
+A game does everything in one line, one thing after the other. That line is a *thread*. After an `await`, your code goes on in another one, beside the game.
+If both touch the window or the drawing at the same time, they break in ways that are hard to find.
+
+While you make your game, Khaos sees it and stops with a message. Once you share it, nobody checks anymore. An error after the `await` also closes the
+game.
+
+## When to turn it off
+
+When nothing after the `await` uses Khaos, and nothing there can fail.
+
+[Turn one off](readme.md#turn-one-off) shows how.

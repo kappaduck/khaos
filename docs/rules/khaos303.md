@@ -1,45 +1,50 @@
-# KHAOS303: input action has no kind or two kinds
+# KHAOS303: The action needs one kind
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Input          |
-| Severity | Error          |
-| Where    | Your game code |
+**Error**, when an action has none of `[Button]`, `[Axis]` and `[Stick]`, or has two of them.
 
-## Cause
+Khaos cannot know what the action gives to your game.
 
-A value of the enum marked `[InputActions]` has none of `[Button]`, `[Axis]` and `[Stick]`, or has two of them.
+## Fix it
 
-## Why
+Write one above the action. Put the cursor on its name, press <kbd>Ctrl</kbd>+<kbd>.</kbd>, and your editor proposes them.
 
-Each action is one kind: a button that is held or not, an axis from -1 to 1, or a stick that reads a direction. The
-attribute gives that kind, and Khaos writes the property of the action from it. Without one, Khaos cannot tell what
-`Actions.Jump` reads. With two, it cannot choose.
+```csharp
+[InputActions]
+internal enum Controls
+{
+    [Button(Scancode.Space)]
+    Jump,
 
-## Reported
+    [Stick(Scancode.A, Scancode.D, Scancode.W, Scancode.S)]
+    [Stick(GamepadStick.Left)]
+    Move
+}
+```
+
+The same one can be there several times, with other keys. To jump with a button and move with a stick, make two actions.
+
+You do not know the key yet? Write `[Button]` with nothing after it.
+
+## What you see
 
 ```csharp
 [InputActions]
 internal enum Controls
 {
     Jump,
-//  ~~~~ KHAOS303: 'Jump' in 'Controls' has no kind; mark it [Button], [Axis] or [Stick]
 
     [Button(Scancode.Space)]
     [Stick(GamepadStick.Left)]
     Move
-//  ~~~~ KHAOS303: 'Move' in 'Controls' is marked both [Button] and [Stick]; give it one kind
 }
 ```
 
-## Fix
+```text
+error KHAOS303: 'Jump' in 'Controls' has no kind; mark it [Button], [Axis] or [Stick]
+error KHAOS303: 'Move' in 'Controls' is marked both [Button] and [Stick]; give it one kind
+```
 
-Give the value one kind. A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) proposes the three, or which one to keep when it has two. Repeat the same attribute for more bindings: `[Stick(Scancode.A, Scancode.D, Scancode.W,
-Scancode.S)]` then `[Stick(GamepadStick.Left)]`. For an action with no binding yet, write the attribute with nothing
-inside, such as `[Button]`.
+## Why
 
-To jump with a button and move with a stick, declare two actions.
-
-## Suppressing
-
-Not possible: Khaos writes no property for the action until it has one kind. The other actions of the enum keep theirs.
+A button is down or up, an axis gives a number, and a stick gives a direction. So `Actions.Jump` does not give the same thing for each kind.
+[Three kinds of actions](../guides/actions.md#three-kinds-of-actions) helps you choose.

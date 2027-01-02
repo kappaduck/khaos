@@ -1,22 +1,23 @@
-# KHAOS304: input action is named like a member of InputActions
+# KHAOS304: The name of the action is taken
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Input          |
-| Severity | Warning        |
-| Where    | Your game code |
+**Warning**, when an action has the name of something that `Actions` already has, such as `Button` or `Equals`.
 
-## Cause
+Your game builds, and cannot read this action.
 
-A value of the enum marked `[InputActions]` has the name of a public member of `InputActions`, such as `Button`,
-`Axis`, `Stick`, `Equals` or `ToString`.
+## Fix it
 
-## Why
+Name the action after what the player does.
 
-The game reads an action through a property of `InputActions` named after it: `Actions.Jump`. When `InputActions`
-already has a member with that name, C# picks that member, and the action is out of reach.
+```csharp
+[InputActions]
+internal enum Controls
+{
+    [Button(Scancode.Space)]
+    Jump
+}
+```
 
-## Reported
+## What you see
 
 ```csharp
 [InputActions]
@@ -24,15 +25,13 @@ internal enum Controls
 {
     [Button(Scancode.Space)]
     Button
-//  ~~~~~~ KHAOS304: 'Button' in 'Controls' has the name of a member of InputActions, so 'Actions.Button' reads that
-//         member instead of the action; rename the action
 }
 ```
 
-## Fix
+```text
+warning KHAOS304: 'Button' in 'Controls' has the name of a member of InputActions, so 'Actions.Button' reads that member instead of the action; rename the action
+```
 
-Name the action after what the player does, such as `Jump` or `Confirm`.
+## Why
 
-## Suppressing
-
-Only if the game never reads the action. The settings still reach it by its name.
+You read an action with `Actions` and its name. When two things have that name, C# takes the one that was there first, and it is not yours.

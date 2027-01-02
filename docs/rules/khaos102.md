@@ -1,35 +1,12 @@
-# KHAOS102: a property of the game is read in its constructor
+# KHAOS102: Too early to use it
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Hosting        |
-| Severity | Warning        |
-| Where    | Your game code |
+**Warning**, when the constructor of your game uses the window, the assets or another part of Khaos.
 
-## Cause
+They are not ready yet at that moment. Your game would stop as soon as it starts.
 
-The constructor of your game reads one of these properties: `Actions`, `Assets`, `Clock`, `Gamepads`, `Keyboard`, `Mouse`, `Players` or
-`Window`.
+## Fix it
 
-## Why
-
-Khaos creates your game first, then opens its window and gives it the rest. Until `Initialize`, these properties throw, so your game would
-stop as it starts.
-
-## Reported
-
-```csharp
-internal sealed class PondGame : Game2D
-{
-    public PondGame() : base(640, 360) => Window.Title = "Pond";
-    //                                    ~~~~~~ KHAOS102: 'Window' is not ready in the constructor of 'PondGame'; use it from
-    //                                           Initialize on
-}
-```
-
-## Fix
-
-Move the line to `Initialize`:
+Move the line to `Initialize`.
 
 ```csharp
 internal sealed class PondGame() : Game2D(640, 360)
@@ -38,10 +15,22 @@ internal sealed class PondGame() : Game2D(640, 360)
 }
 ```
 
-## Not reported
+## What you see
 
-`Background`, `Bounds` and `Exit`, which work from the start. A property inside a lambda, which can run later.
+```csharp
+internal sealed class PondGame : Game2D
+{
+    public PondGame() : base(640, 360) => Window.Title = "Pond";
+}
+```
 
-## Suppressing
+```text
+warning KHAOS102: 'Window' is not ready in the constructor of 'PondGame'; use it from Initialize on
+```
 
-There is no reason to: the property throws.
+## Why
+
+Khaos creates your game, opens the window, then calls `Initialize`. Everything is ready from there. Before, `Actions`, `Assets`, `Clock`, `Gamepads`,
+`Keyboard`, `Mouse`, `Players` and `Window` have nothing to give.
+
+`Background`, `Bounds` and `Exit` work from the start, so you can use them in the constructor.

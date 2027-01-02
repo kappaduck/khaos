@@ -18,6 +18,7 @@ export default {
 
     openIconLinksInNewTab()
     joinTypeSuffixes()
+    keepNamesWhole()
     searchFromPage()
     replaceMissingGames()
   }
@@ -96,6 +97,17 @@ function searchFromPage() {
     query.value = form.querySelector('input').value
     query.dispatchEvent(new Event('input'))
   })
+}
+
+function keepNamesWhole() {
+  for (const title of document.querySelectorAll('article h1[data-uid]')) {
+    const text = title.textContent.trim()
+    if (!text.startsWith('Namespace '))
+      continue
+
+    const parts = text.split(/(?<=\.)/)
+    title.replaceChildren(...parts.flatMap(part => [part, document.createElement('wbr')]))
+  }
 }
 
 function joinTypeSuffixes() {

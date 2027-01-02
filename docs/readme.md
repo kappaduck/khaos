@@ -35,6 +35,12 @@ Some pages are outside the site.
 - The `///` comments and the readmes of NuGet and the template ship inside the packages. A mistake there stays until the
   next version, so read them again before a release.
 
+The API comes from the `///` comments. Three files complete it.
+
+- `api/index.md` is its home page. A new topic gets its line there.
+- `namespaces.md` has the words at the top of each namespace, with the guides that go with it.
+- `api-filter.yml` leaves out the members that every type of .NET has, such as `Equals`.
+
 [The identity of Khaos](identity.md) says how a page speaks, with examples. Read it before you write one.
 
 ## See the site

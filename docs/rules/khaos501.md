@@ -1,51 +1,42 @@
-# KHAOS501: color of six digits has no alpha
+# KHAOS501: This color is not the one you think
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Graphics       |
-| Severity | Warning        |
-| Where    | Your game code |
+**Warning**, when you give six digits to `Color.FromHex`, such as `0xFF0000`.
 
-## Cause
+It looks red, and it is a green that nobody sees.
 
-`Color.FromHex` is given a number of six digits, such as `0xFF0000`.
+## Fix it
+
+Add `FF` at the end. Put the cursor on the number, press <kbd>Ctrl</kbd>+<kbd>.</kbd>, and your editor does it for you.
+
+```csharp
+Background = Color.FromHex(0xFF0000FF);
+```
+
+Or write it as in a paint program, as a text with a `#`. Six digits are fine there.
+
+```csharp
+Background = Color.FromHex("#FF0000");
+```
+
+## What you see
+
+```csharp
+Background = Color.FromHex(0xFF0000);
+```
+
+```text
+warning KHAOS501: '0xFF0000' has no alpha, so each channel takes the place of the next one; write '0xFF0000FF' for an opaque color
+```
 
 ## Why
 
-The number is read as `0xRRGGBBAA`, with the alpha at its end. With six digits, each channel takes the place of the next one, so the red
-that you copied from a paint program becomes a green that nobody sees.
+A color has four parts of two digits, red, green, blue and *alpha*. The alpha says how much you see through it. `FF` is solid, and `00` is invisible.
 
-| You write | You get |
-| :-------- | :------ |
-| `0xFF0000` | Red 0, green 255, blue 0, alpha 0 |
-| `0xFFFFFF` | Red 0, green 255, blue 255, alpha 255 |
+A number starts to fill them from the end. With two digits missing, everything moves by one place.
 
-## Reported
+| You write | Red | Green | Blue | Alpha |
+| :--- | :--- | :--- | :--- | :--- |
+| `0xFF0000` | `00` | `FF` | `00` | `00` |
+| `0xFF0000FF` | `FF` | `00` | `00` | `FF` |
 
-```csharp
-canvas.Clear(Color.FromHex(0xFF0000));
-//                         ~~~~~~~~ KHAOS501: '0xFF0000' has no alpha, so each channel takes the place of the next one;
-//                                  write '0xFF0000FF' for an opaque color
-```
-
-## Fix
-
-Add the alpha, `FF` for an opaque color. A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) does it for you:
-
-```csharp
-canvas.Clear(Color.FromHex(0xFF0000FF));
-```
-
-The text form takes six digits, as in CSS:
-
-```csharp
-canvas.Clear(Color.FromHex("#FF0000"));
-```
-
-## Not reported
-
-A number of eight digits, whatever its value, such as `0x00FF00FF`. A number that comes from a variable.
-
-## Suppressing
-
-When the first channel really is 0, write its two digits instead: `0x00FF0000`.
+If you do want a color without red, write its zeros too, such as `0x00FF0000`. With eight digits, the warning goes away.

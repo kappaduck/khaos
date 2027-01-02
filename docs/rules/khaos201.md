@@ -1,45 +1,38 @@
-# KHAOS201: [CustomEvents] is not on a readonly partial struct
+# KHAOS201: The group of events needs three words
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Events         |
-| Severity | Error          |
-| Where    | Your game code |
+**Error**, when `[CustomEvents]` is on something else than a `readonly partial struct`.
 
-## Cause
+Khaos completes this type for you, with the code that lets `OnEvent` read your events. These three words let it do so.
 
-`[CustomEvents]` is on a type that is not a `readonly partial struct` at the top level of a namespace: a class, a
-record, a struct without `partial` or `readonly`, a generic struct, a struct nested in another type, or a `file`
-struct.
+## Fix it
+
+Put the cursor on the name, press <kbd>Ctrl</kbd>+<kbd>.</kbd>, and your editor writes the words that are missing.
+
+```csharp
+public readonly record struct LanternLit(int Number);
+
+[CustomEvents(typeof(LanternLit))]
+public readonly partial struct PondEvents;
+```
+
+If the message is still there, look at where it is. The group cannot be inside another type, have a `<T>`, or start with `file`.
+
+## What you see
+
+```csharp
+public readonly record struct LanternLit(int Number);
+
+[CustomEvents(typeof(LanternLit))]
+public readonly struct PondEvents;
+```
+
+```text
+error KHAOS201: 'PondEvents' is marked [CustomEvents]; declare it as a readonly partial struct, not generic and not nested in another type
+```
 
 ## Why
 
-A group lets `OnEvent` match your own events by name. Khaos writes the code that does it inside your struct, which
-is why it has to be `partial`, and reads the struct like any event, which is why it has to be `readonly`. That code
-lives in a file of its own, out of reach of a `file` struct.
+- **`partial`** lets Khaos write the rest of the type in a file of its own.
+- **`readonly`** and **`struct`** make it a small value that never changes, like every event.
 
-## Reported
-
-```csharp
-public readonly record struct LevelFinished(int Level);
-
-[CustomEvents(typeof(LevelFinished))]
-public readonly struct LevelEvents;
-//                     ~~~~~~~~~~~ KHAOS201: 'LevelEvents' is marked [CustomEvents]; declare it as a
-//                                 readonly partial struct, not generic and not nested in another type
-```
-
-## Fix
-
-A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) writes the words that are missing:
-
-```csharp
-public readonly record struct LevelFinished(int Level);
-
-[CustomEvents(typeof(LevelFinished))]
-public readonly partial struct LevelEvents;
-```
-
-## Suppressing
-
-Not possible: fix the declaration.
+[Send your own event](../guides/events.md#send-your-own-event) shows how the group and its events work together.

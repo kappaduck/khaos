@@ -1,33 +1,12 @@
-# KHAOS412: two loaders read the same extension
+# KHAOS412: Two loaders read the same files
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Assets         |
-| Severity | Error          |
-| Where    | Your game code |
+**Error**, when two classes have the same extension in `[AssetLoader]`.
 
-## Cause
+Khaos cannot know which one to use.
 
-Two classes marked `[AssetLoader]` have the same extension. Its upper and lower case do not count.
+## Fix it
 
-## Why
-
-The extension of a file says which loader reads it, and what the file gives.
-
-## Reported
-
-```csharp
-[AssetLoader(".json")]
-internal sealed class LevelLoader() : JsonAssetLoader<Level>(GameJson.Default.Level);
-
-[AssetLoader(".json")]
-//~~~~~~~~~~~~~~~~~~~ KHAOS412: 'StoryLoader' reads '.json', as 'LevelLoader' does; keep one of the two
-internal sealed class StoryLoader() : JsonAssetLoader<Story>(GameJson.Default.Story);
-```
-
-## Fix
-
-Give each kind of file a longer extension. The longest one wins, so `harbor.level.json` is a level and `intro.story.json` a story:
+Give each kind of file a longer extension.
 
 ```csharp
 [AssetLoader(".level.json")]
@@ -37,6 +16,23 @@ internal sealed class LevelLoader() : JsonAssetLoader<Level>(GameJson.Default.Le
 internal sealed class StoryLoader() : JsonAssetLoader<Story>(GameJson.Default.Story);
 ```
 
-## Suppressing
+Then rename your files, such as `harbor.level.json` and `intro.story.json`.
 
-Not possible: Khaos could not tell which loader to use.
+## What you see
+
+```csharp
+[AssetLoader(".json")]
+internal sealed class LevelLoader() : JsonAssetLoader<Level>(GameJson.Default.Level);
+
+[AssetLoader(".json")]
+internal sealed class StoryLoader() : JsonAssetLoader<Story>(GameJson.Default.Story);
+```
+
+```text
+error KHAOS412: 'StoryLoader' reads '.json', as 'LevelLoader' does; keep one of the two
+```
+
+## Why
+
+The end of its name is all that Khaos knows about a file before it opens it. When two extensions fit, the longest one wins. So you can keep `.json` for one
+loader, and take `.level.json` for another. Capital letters do not count.

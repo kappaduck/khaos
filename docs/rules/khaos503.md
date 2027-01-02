@@ -1,48 +1,40 @@
-# KHAOS503: one part of a value is set alone
+# KHAOS503: Change the whole value
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Mathematics    |
-| Severity | Error          |
-| Where    | Your game code |
+**Error**, when you change only one part of a place, a size or a color, such as `_kosmos.Position.X`.
 
-## Cause
+C# adds `CS1612` or `CS8852` on the same line, and both go away together.
 
-The code sets `X`, `Y`, `Width`, `R` or another part of a value, and the value cannot change in place. The compiler reports CS8852 or CS1612
-at the same place.
+## Fix it
+
+To move something, add a `Vector2`.
+
+```csharp
+_kosmos.Position += new Vector2(5f, 0f);
+```
+
+To change one part and keep the others, use [`with`](https://learn.microsoft.com/dotnet/csharp/language-reference/operators/with-expression).
+
+```csharp
+_kosmos.Position = _kosmos.Position with { X = 5f };
+```
+
+Put the cursor on the line, press <kbd>Ctrl</kbd>+<kbd>.</kbd>, and your editor writes the right one.
+
+## What you see
+
+```csharp
+_kosmos.Position.X += 5f;
+```
+
+```text
+error KHAOS503: '_kosmos.Position.X' cannot be set alone; give '_kosmos.Position' a whole new value
+```
 
 ## Why
 
-`Point`, `Size`, `Rect` and `Color` never change. And a property such as `Scale` gives a copy of its value, so changing that copy would
-change nothing. Give the property a whole new value.
+`_kosmos.Position` gives you a copy of the place. If C# let you change the `X` of that copy, Kosmos would stay where it is, and you would look for a long
+time.
 
-## Reported
+A `Vector2` of your own, in a field or a variable, can change one part at a time. So `_speed.X += 5f` is fine.
 
-```csharp
-_duck.Position.X += 5f;
-//~~~~~~~~~~~~~~ KHAOS503: '_duck.Position.X' cannot be set alone; give '_duck.Position' a whole new value
-```
-
-## Fix
-
-To move something, add a `Vector2`:
-
-```csharp
-_duck.Position += new Vector2(5f, 0f);
-```
-
-To set one part and keep the others, use `with`:
-
-```csharp
-_duck.Position = _duck.Position with { X = 5f };
-```
-
-A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) writes the right one.
-
-## Not reported
-
-A `Vector2` that you keep in a field or a variable. It can change in place, so `_speed.X += 5f` is fine.
-
-## Suppressing
-
-Not possible: the code does not compile.
+[A place and a move](../guides/maths.md#a-place-and-a-move) explains `Point` and `Vector2`.

@@ -1,21 +1,26 @@
-# KHAOS305: two input actions only differ by their case
+# KHAOS305: Two actions have almost the same name
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Input          |
-| Severity | Warning        |
-| Where    | Your game code |
+**Warning**, when two actions only differ by a capital letter, such as `Jump` and `jump`.
 
-## Cause
+C# sees two names, and the settings of your game see only one. So the player could never change the keys of the second.
 
-Two values of the enum marked `[InputActions]` have the same name with other upper and lower cases, such as `Jump` and `jump`.
+## Fix it
 
-## Why
+Name each one after what it does.
 
-C# tells them apart, and the settings of your game do not. `input:actions:jump` always changes the first one, so a player can never change
-the keys of the second.
+```csharp
+[InputActions]
+internal enum Controls
+{
+    [Button(Scancode.Space)]
+    Jump,
 
-## Reported
+    [Button(Scancode.J)]
+    DoubleJump
+}
+```
+
+## What you see
 
 ```csharp
 [InputActions]
@@ -26,15 +31,15 @@ internal enum Controls
 
     [Button(Scancode.J)]
     jump
-//  ~~~~ KHAOS305: 'jump' in 'Controls' only differs from 'Jump' by its case, so the settings always change 'Jump'; rename
-//       one of them
 }
 ```
 
-## Fix
+```text
+warning KHAOS305: 'jump' in 'Controls' only differs from 'Jump' by its case, so the settings always change 'Jump'; rename one of them
+```
 
-Give each action the name of what the player does, such as `Jump` and `DoubleJump`.
+## Why
 
-## Suppressing
+The settings of .NET do not look at capital letters. Both actions are `input:actions:jump` there, and the first one always answers.
 
-Only when your game never reads its actions from the settings.
+[Let the player change a key](../guides/actions.md#let-the-player-change-a-key) shows these settings.

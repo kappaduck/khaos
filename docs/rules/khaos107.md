@@ -1,48 +1,33 @@
-# KHAOS107: a member that Initialize gives has a null!
+# KHAOS107: This null! can go
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Hosting        |
-| Severity | Warning        |
-| Where    | Your game code |
+**Warning**, when a field of your game starts with `= null!` and `Initialize` gives it its value.
 
-## Cause
+You do not need it with Khaos, and it could hide a mistake one day.
 
-A field or a property of the game starts with `= null!`, and `Initialize` gives it its value.
+## Fix it
+
+Remove it. Put the cursor on it, press <kbd>Ctrl</kbd>+<kbd>.</kbd>, and your editor does it for you, for one field or for all of them.
+
+```csharp
+private Sprite _kosmos;
+```
+
+## What you see
+
+```csharp
+private Sprite _kosmos = null!;
+
+protected override void Initialize() => _kosmos = new Sprite(Assets.Load(Assets.Kosmos));
+```
+
+```text
+warning KHAOS107: '_kosmos' needs no 'null!', since Initialize gives it its value; remove it
+```
 
 ## Why
 
-`null!` tells C# to trust you about a value that is not there yet. A game does not need it. Khaos calls `Initialize` before everything else,
-so it takes the warning of C# away by itself ([KHS101](khs101.md)).
+`null!` says to C# "trust me, the value comes later". Khaos already says it for you, since it calls `Initialize` before everything else.
+[KHS101](khs101.md) explains how.
 
-The `null!` even hides a mistake. The day `Initialize` forgets the member, C# says nothing, and the game stops with a
-`NullReferenceException` while someone plays. Without it, the warning comes back at once.
-
-## Reported
-
-```csharp
-internal sealed class PondGame() : Game2D(640, 360)
-{
-    private Sprite _duck = null!;
-    //                   ~~~~~~~ KHAOS107: '_duck' needs no 'null!', since Initialize gives it its value; remove it
-
-    protected override void Initialize() => _duck = new Sprite(Assets.Load(Assets.Duck));
-}
-```
-
-## Fix
-
-Remove it. A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) does it for you, for one member or for the whole project:
-
-```csharp
-private Sprite _duck;
-```
-
-## Not reported
-
-A member that `Initialize` may miss, or that something reads before. C# would report it without its `null!`, so give it its value on every
-path first. [KHS101](khs101.md) lists them.
-
-## Suppressing
-
-There is no reason to, removing it changes nothing in the game.
+Now imagine that you remove the line of `Initialize` by accident. With `null!`, C# trusts you, and the game stops while someone plays. Without it, C# warns
+you right away.

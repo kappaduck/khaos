@@ -1,56 +1,39 @@
-# KHAOS402: no file gives this name
+# KHAOS402: No file has this name
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Assets         |
-| Severity | Error          |
-| Where    | Your game code |
+**Error**, when your code uses a name such as `Assets.Birds.Heron`, and the file is not in the `assets` folder.
 
-## Cause
+The file has another name, it is somewhere else, or it does not exist yet. C# often adds `CS0117` or `CS1061` on the same line, and both go away together.
 
-The code uses a name of a class marked `[AssetFolder]`, and no file of its folder gives that name. Or a game reads a name from its property
-`Assets`, and it has no class marked `[AssetFolder]`. The compiler reports CS0117 or CS1061 at the same place.
+## Fix it
+
+Type the name again up to the last dot. Your editor shows the names that exist.
+
+- **You renamed the file.** Put the cursor on the old name and press <kbd>Ctrl</kbd>+<kbd>.</kbd>. Your editor proposes the new one, and changes it everywhere.
+- **The file is not in the folder.** Put it there. The message says which folder.
+- **The image is not drawn yet.** Add this line with its size. Your game shows a magenta checker until you draw it.
+
+```csharp
+[AssetFolder("assets")]
+[PlaceholderImage("assets/birds/heron.png", 64, 64)]
+internal static partial class Assets;
+```
+
+- **The message says that no class names the files.** The file `Assets.cs` is missing. Press <kbd>Ctrl</kbd>+<kbd>.</kbd>, and your editor adds the class.
+- **The message says that no loader reads it.** Khaos does not know this kind of file. [Files of your own](../guides/assets.md#files-of-your-own) shows how
+  to teach it.
+
+## What you see
+
+```csharp
+_heron = new Sprite(Assets.Load(Assets.Birds.Heron));
+```
+
+```text
+error KHAOS402: no file gives 'Assets.Birds.Heron'; add it in 'assets/birds', or put [PlaceholderImage] on 'Assets' until it is drawn
+```
 
 ## Why
 
-Each name comes from a file, so a file that is missing is found while your game builds, not when a player gets there. The file was
-renamed or deleted, the name has a typo, or the image is not drawn yet.
+Each name comes from a file. When the file goes away, its name goes too, and your game does not build. You find out now, and not when someone plays.
 
-## Reported
-
-```csharp
-_boss = new Sprite(Assets.Load(Assets.Sprites.Boss));
-//                                            ~~~~ KHAOS402: no file gives 'Assets.Sprites.Boss'; add it in 'assets/sprites',
-//                                                 or put [PlaceholderImage] on 'Assets' until it is drawn
-```
-
-## Fix
-
-When the message says that no class names the files, your game does not have the class that Khaos completes. Add it once, in a file
-`Assets.cs`. A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) does it for you:
-
-```csharp
-[AssetFolder("assets")]
-internal static partial class Assets;
-```
-
-Otherwise, add the file, or correct the name. The editor lists the names that exist after the dot.
-
-When you renamed the file, open the quick actions of your editor on the name (<kbd>Ctrl</kbd>+<kbd>.</kbd>). It proposes the names of the folder that your code does
-not use yet, and replaces the old one in the whole project.
-
-For an image that is not drawn yet, say that it is on its way, with the size it will have. A quick action adds the line for you, and you only
-change the size. Your game shows a magenta checker until the file is there:
-
-```csharp
-[AssetFolder("assets")]
-[PlaceholderImage("assets/sprites/boss.png", 64, 64)]
-internal static partial class Assets;
-```
-
-When the message says that no loader reads an extension, the file is there and Khaos does not know what to make of it. Write a loader for it
-(see [Files of your own](../guides/assets.md#files-of-your-own)).
-
-## Suppressing
-
-Not possible: the name does not exist.
+[Each file has a name](../guides/assets.md#each-file-has-a-name) shows how the names are made.
