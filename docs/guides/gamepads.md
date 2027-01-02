@@ -137,8 +137,8 @@ protected override void OnEvent(Event e)
 
 ## The whole fight
 
-Swim with the left stick, rush with the bottom button, and press the right trigger to be stronger. It uses the image of
-[Kosmos](sprites.md#put-an-image-in-your-game).
+Swim with the left stick, rush with the bottom button, and press the right trigger to be stronger. It uses
+`kosmos.png`, which comes with a new game.
 
 <details>
 <summary>The whole <code>Duck.cs</code></summary>
@@ -228,13 +228,10 @@ public sealed class Game() : Game2D(960, 540)
     {
         Background = Color.SteelBlue;
 
-        Texture sheet = Assets.Load(Assets.KosmosSwim);
-        sheet.PixelArt = true;
-
-        Sprite kosmos = new(sheet, Point.Zero, new RectI(0, 0, 16, 16))
+        Sprite kosmos = new(Assets.Load(Assets.Kosmos))
         {
-            Origin = new Point(8f, 8f),
-            Scale = new Vector2(4f, 4f)
+            Origin = new Point(48f, 48f),
+            Scale = new Vector2(0.5f, 0.5f)
         };
 
         for (int seat = 0; seat < Gamepads.Count; seat++)

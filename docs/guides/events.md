@@ -155,7 +155,7 @@ C# say more about [records](https://learn.microsoft.com/dotnet/csharp/fundamenta
 
 ## The whole show
 
-Click in the sky, and press <kbd>Space</kbd> to pause. It uses the image of [Kosmos](sprites.md#put-an-image-in-your-game).
+Click in the sky, and press <kbd>Space</kbd> to pause. It uses `kosmos.png`, which comes with a new game.
 
 <details>
 <summary>The whole <code>ShowEvents.cs</code></summary>
@@ -253,14 +253,8 @@ public sealed class Game() : Game2D(960, 540)
     {
         Background = Color.MidnightBlue;
 
-        Texture sheet = Assets.Load(Assets.KosmosSwim);
-        sheet.PixelArt = true;
-
-        _kosmos = new Sprite(sheet, new Point(480f, 440f), new RectI(0, 0, 16, 16))
-        {
-            Origin = new Point(8f, 8f),
-            Scale = new Vector2(5f, 5f)
-        };
+        Texture image = Assets.Load(Assets.Kosmos);
+        _kosmos = new Sprite(image, new Point(480f, 418f)) { Origin = new Point(48f, 48f) };
     }
 
     protected override void OnEvent(Event e)
@@ -302,7 +296,7 @@ public sealed class Game() : Game2D(960, 540)
         _sparks.RemoveAll(sparks => sparks.Done);
 
         _hop = MathF.Max(0f, _hop - (2f * time.Delta));
-        _kosmos.Position = new Point(480f, 440f - (50f * MathF.Sin(_hop * MathF.PI)));
+        _kosmos.Position = new Point(480f, 418f - (50f * MathF.Sin(_hop * MathF.PI)));
         Background = Color.Lerp(Color.MidnightBlue, _light, _hop * 0.3f);
     }
 

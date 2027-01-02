@@ -128,7 +128,7 @@ keys that it had, and the logs say why.
 ## The whole fight
 
 Swim with the letters or the arrows, rush with <kbd>Space</kbd>, and hold <kbd>Shift</kbd> to be stronger. A gamepad uses its left stick, its bottom
-button and its right trigger. It uses the image of [Kosmos](sprites.md#put-an-image-in-your-game).
+button and its right trigger. It uses `kosmos.png`, which comes with a new game.
 
 <details>
 <summary>The whole <code>Controls.cs</code></summary>
@@ -246,13 +246,10 @@ public sealed class Game() : Game2D(960, 540)
     {
         Background = Color.SteelBlue;
 
-        Texture sheet = Assets.Load(Assets.KosmosSwim);
-        sheet.PixelArt = true;
-
-        Sprite kosmos = new(sheet, Point.Zero, new RectI(0, 0, 16, 16))
+        Sprite kosmos = new(Assets.Load(Assets.Kosmos))
         {
-            Origin = new Point(8f, 8f),
-            Scale = new Vector2(4f, 4f)
+            Origin = new Point(48f, 48f),
+            Scale = new Vector2(0.5f, 0.5f)
         };
 
         Players[3].TakeKeyboard();
