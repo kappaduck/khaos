@@ -40,6 +40,8 @@
       href: input.md
     - name: When two things touch
       href: touching.md
+    - name: Play with a finger
+      href: finger.md
     - name: Gamepads
       href: gamepads.md
     - name: One name for every key
@@ -74,6 +76,8 @@
       href: logs.md
     - name: Keep your game smooth
       href: smooth.md
+    - name: Let everyone play
+      href: everyone.md
 - name: Advanced
   items:
     - name: Test your game

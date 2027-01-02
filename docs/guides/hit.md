@@ -168,7 +168,7 @@ private void Stretch()
 | Once in a game, such as the end of the boss | All five, twice as strong, and [slow motion](time.md#slow-motion) |
 
 When everything shakes, nothing is strong anymore. Play for ten minutes, not for ten seconds, and take away what tires you. Some players feel sick when the
-picture shakes, so let them turn it off.
+picture shakes, so [let them turn it off](everyone.md#let-them-stop-the-shaking).
 
 With a gamepad, add one more line to `React`, and [the hands feel it too](gamepads.md#make-it-shake). [Brickfall](../../demo/Brickfall/readme.md) has all of this
 in a finished game.

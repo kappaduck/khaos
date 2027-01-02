@@ -123,7 +123,7 @@ It lasts half a second, and moves the view by 25 units at most to each side. Nea
 never shows what is past it.
 
 > [!TIP]
-> Some players feel sick when the screen shakes. Keep it short, and let them turn it off.
+> Some players feel sick when the screen shakes. Keep it short, and [let them turn it off](everyone.md#let-them-stop-the-shaking).
 
 ### Step back
 
