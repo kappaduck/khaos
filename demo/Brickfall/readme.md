@@ -37,7 +37,7 @@ Then there is the paddle that flattens when it is hit, the trail of the ball, an
 one is a few lines, or a class of less than a hundred.
 
 To see what each one brings, open [`BrickfallGame.cs`](https://github.com/kappaduck/khaos/blob/main/demo/Brickfall/Brickfall/BrickfallGame.cs), put `//` in front of a line of `React`, and play again. Without all of them, it
-is the same game, and nobody wants to play it.
+is the same game, and nobody wants to play it. [Make a hit feel good](https://khaos.kappaduck.com/guides/hit.html) adds them one at a time to a smaller game.
 
 ## How it is cut
 

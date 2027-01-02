@@ -83,7 +83,7 @@ Clock.Freeze(TimeSpan.FromSeconds(0.08));
 ```
 
 The game stops for 0.08 seconds, then goes on by itself. Nobody sees that it stopped, and everybody feels that it hit hard. Try 0.05 for a small hit and
-0.15 for a huge one.
+0.15 for a huge one. [Make a hit feel good](hit.md) adds four other effects to it.
 
 ## Pause
 

@@ -46,6 +46,8 @@
       href: actions.md
     - name: Enemies that think
       href: enemies.md
+    - name: Make a hit feel good
+      href: hit.md
     - name: When your game grows
       href: growing.md
     - name: Keep the high score
