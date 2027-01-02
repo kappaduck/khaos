@@ -78,7 +78,7 @@ public sealed class Round(Texture image) : IDrawable
 
     public int Lives { get; private set; } = 3;
 
-    public bool Over => Lives == 0;
+    public bool Over => Lives <= 0;
 
     public void Draw(Canvas canvas)
     {
@@ -348,6 +348,8 @@ Cut when it hurts, and not before. A class with one method that is called once o
 It says nothing of what is inside, so everything ends up there, and you have your large file again.
 
 [Brickfall](../../demo/Brickfall/readme.md) is cut the same way, in a finished game.
+
+A small class is also one that the computer can check for you. [Test your game](testing.md) goes on from here, with a shield for Kosmos.
 
 ## The whole game
 
