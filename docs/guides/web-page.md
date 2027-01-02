@@ -278,6 +278,8 @@ button.addEventListener('click', () => {
 | `game.Pond.WebPage.Jump()` | The namespace, the class, then the method |
 | `focus()` | Gives the keyboard back to the game. Otherwise, <kbd>Space</kbd> presses the button again |
 
+The game can also call what the browser already has, without any script of yours. [Keep the high score](high-score.md#in-the-browser) keeps a number that way.
+
 The docs of .NET say [what can go from one side to the other](https://learn.microsoft.com/aspnet/core/client-side/dotnet-interop/), such as numbers, texts and
 dates.
 
@@ -332,68 +334,6 @@ public sealed class Game() : Game2D(960, 540)
 ```
 
 </details>
-
-## Keep something in the browser
-
-A browser has a small place where a website keeps texts, its *local storage*. Your game can call it, without any script of yours. Write this class in your game.
-
-```csharp
-using System.Runtime.InteropServices.JavaScript;
-using System.Runtime.Versioning;
-
-[SupportedOSPlatform("browser")]
-internal static partial class LocalStorage
-{
-    public static string Read(string name)
-    {
-        try
-        {
-            return GetItem(name) ?? "";
-        }
-        catch (JSException)
-        {
-            return "";
-        }
-    }
-
-    public static void Write(string name, string value)
-    {
-        try
-        {
-            SetItem(name, value);
-        }
-        catch (JSException)
-        {
-            // This website does not keep anything
-        }
-    }
-
-    [JSImport("globalThis.localStorage.getItem")]
-    private static partial string? GetItem(string name);
-
-    [JSImport("globalThis.localStorage.setItem")]
-    private static partial void SetItem(string name, string value);
-}
-```
-
-It needs the same `AllowUnsafeBlocks` as above.
-
-Ask where the game runs before you use it, since it exists only in a browser.
-
-```csharp
-if (OperatingSystem.IsBrowser())
-    _ = int.TryParse(LocalStorage.Read("high-score"), out _highScore);
-```
-
-```csharp
-if (OperatingSystem.IsBrowser())
-    LocalStorage.Write("high-score", $"{_highScore}");
-```
-
-The player can erase it at any time. Some websites also block it, and the two `catch` keep your game alive there, without a high score. The docs of .NET say
-[what else you can call](https://learn.microsoft.com/aspnet/core/client-side/dotnet-interop/).
-
-When your game also runs on a computer, [give each place its own way to keep the high score](startup.md#keep-the-high-score-everywhere), without an `if`.
 
 ## Advanced
 

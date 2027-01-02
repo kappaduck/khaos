@@ -77,7 +77,7 @@ public sealed class Game(IOptions<PondSettings> options) : Game2D(1280, 720)
 ```
 
 Every .NET app reads its settings this way, and it is called the [options pattern](https://learn.microsoft.com/dotnet/core/extensions/options). Any class that
-your game gets [from `Program.cs`](startup.md#keep-the-high-score-everywhere) can ask for them too.
+your game gets [from `Program.cs`](startup.md#give-something-to-your-game) can ask for them too.
 
 For another number, add a line in the file and one in the class. Khaos reads the file when the game starts, so start it again after a change.
 

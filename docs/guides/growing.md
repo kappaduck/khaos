@@ -349,6 +349,8 @@ It says nothing of what is inside, so everything ends up there, and you have you
 
 [Brickfall](../../demo/Brickfall/readme.md) is cut the same way, in a finished game.
 
+[Keep the high score](high-score.md) goes on with this game, and remembers the best round of the player.
+
 A small class is also one that the computer can check for you. [Test your game](testing.md) goes on from here, with a shield for Kosmos.
 
 ## The whole game

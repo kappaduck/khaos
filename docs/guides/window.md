@@ -154,7 +154,7 @@ the same model have the same name. This is why `Key` exists. Each screen has its
 
 ![Two screens of the same model. Both are named U28E590. The key of the left one is U28E590, and the key of the right one is U28E590 #2](../images/guides/display-key.svg)
 
-Keep the key when the game closes, in [the place where you keep the high score](startup.md#keep-the-high-score-everywhere) for example. Then look for it when the
+Keep the key when the game closes, in [the place where you keep the high score](high-score.md) for example. Then look for it when the
 game starts.
 
 ```csharp
