@@ -44,8 +44,12 @@
       href: gamepads.md
     - name: One name for every key
       href: actions.md
+    - name: Enemies that think
+      href: enemies.md
     - name: When your game grows
       href: growing.md
+    - name: Keep the high score
+      href: high-score.md
 - name: Share your game
   items:
     - name: Publish your game

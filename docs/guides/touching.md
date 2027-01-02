@@ -110,7 +110,7 @@ if (Point.Distance(_frog.Position, _kosmos.Position) < 280f)
 ```
 
 `MoveTowards` takes one step in the right direction, and stops on the target. The frog makes 140 units per second and Kosmos 300, so the
-duck can escape.
+duck can escape. For an enemy that looks for the player and gives up, see [Enemies that think](enemies.md).
 
 A few more questions have a short answer.
 
