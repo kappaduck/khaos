@@ -117,8 +117,6 @@ public static partial class TemplateCheck
             foreach (UsageSample sample in samples)
                 await File.WriteAllTextAsync(Path.Combine(game, sample.Path), sample.Code);
 
-            AddBall(Path.Combine(game, name, "assets"));
-
             exitCode = await Processes.RunAsync(packages, "dotnet", "build", Path.Combine(game, $"{name}.Desktop"));
 
             if (exitCode != 0)
@@ -130,14 +128,6 @@ public static partial class TemplateCheck
 
         Console.WriteLine($"The template {template.Version} creates and builds: {string.Join(", ", platforms)}, and the samples of {string.Join(", ", Readmes)}.");
         return 0;
-    }
-
-    private static void AddBall(string assets)
-    {
-        string sprites = Path.Combine(assets, "sprites");
-
-        _ = Directory.CreateDirectory(sprites);
-        File.Copy(Path.Combine(assets, "kosmos.png"), Path.Combine(sprites, "ball.png"));
     }
 
     private static async Task<int> CreateGameAsync(string name, string game, string platform, string version, string hive, string feed, params string[] options)
