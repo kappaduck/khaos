@@ -42,36 +42,42 @@ public sealed class PondSettings
 }
 ```
 
-Read it in `Program.cs`, and hand it to the game. There are two of these files, in `Pond.Desktop` and in `Pond.Web`.
+Say in `Program.cs` which part of the file fills it. There are two of these files, in `Pond.Desktop` and in `Pond.Web`.
 
 ```csharp
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Pond;
 
 KhaosApplicationBuilder builder = KhaosApplication.CreateBuilder(args);
 
-PondSettings? settings = builder.Configuration.GetSection("pond")
-                                              .Get<PondSettings>(options => options.ErrorOnUnknownConfiguration = true);
-
-builder.Services.AddSingleton(settings ?? new PondSettings());
+builder.Services.Configure<PondSettings>(
+    builder.Configuration.GetSection("pond"),
+    binder => binder.ErrorOnUnknownConfiguration = true);
 
 return builder.Build<Game>().Run();
 ```
 
 `ErrorOnUnknownConfiguration` is long, and worth it. If you write `"duck"` in place of `"ducks"`, the game stops and tells you.
 
-Now your game can ask for it, between the parentheses of its class.
+Now your game can ask for it, between the parentheses of its class. It comes in an `IOptions`, and its `Value` is your settings.
 
 ```csharp
-public sealed class Game(PondSettings settings) : Game2D(1280, 720)
+using Microsoft.Extensions.Options;
+
+public sealed class Game(IOptions<PondSettings> options) : Game2D(1280, 720)
 {
+    private readonly PondSettings _settings = options.Value;
+
     protected override void Initialize()
     {
-        for (int i = 0; i < settings.Ducks; i++)
+        for (int i = 0; i < _settings.Ducks; i++)
             AddDuck();
     }
 }
 ```
+
+Every .NET app reads its settings this way, and it is called the [options pattern](https://learn.microsoft.com/dotnet/core/extensions/options). Any class that
+your game gets [from `Program.cs`](startup.md#keep-the-high-score-everywhere) can ask for them too.
 
 For another number, add a line in the file and one in the class. Khaos reads the file when the game starts, so start it again after a change.
 
@@ -110,7 +116,7 @@ Khaos has its own, in the same file. Write only those that you want to change. U
 | `loop:pauseWhenMinimized` | [Stops when nobody is watching](game-loop.md#when-nobody-is-watching) | `true` |
 | `input:actions` | [The keys of each action](actions.md#let-the-player-change-a-key) | Those of your code |
 | `input:gamepads` | [The dead zone and the rumble](gamepads.md#change-it-for-every-gamepad) | 0.15, and full strength |
-| `engine:videoDriver`, `engine:native` | [Talks to the system](engine.md). You can forget them | `auto` |
+| `engine:videoDriver`, `engine:native` | [Talks to the engine](engine.md). You can forget them | `auto` |
 | `logging:logLevel:default` | [How much the game writes in the logs](logs.md#choose-what-you-see) | `Information` |
 
 In the file, `window:width` is `width` inside `window`.
@@ -157,6 +163,53 @@ Two mistakes are harder to see.
 ## Advanced
 
 You can make a whole game without this part. Come back when you need it.
+
+### Refuse a wrong value
+
+What if someone writes 9000 ducks? Say what is allowed on each number, and let .NET write the code that checks it.
+
+```csharp
+using Microsoft.Extensions.Options;
+using System.ComponentModel.DataAnnotations;
+
+public sealed partial class PondSettings
+{
+    [Range(1, 500)]
+    public int Ducks { get; set; } = 1;
+
+    [Range(0.1, 10)]
+    public float Size { get; set; } = 1f;
+
+    public float Speed { get; set; } = 300f;
+
+    [OptionsValidator]
+    public sealed partial class Validator : IValidateOptions<PondSettings>;
+}
+```
+
+Add it in `Program.cs`, after `Configure`.
+
+```csharp
+builder.Services.AddSingleton<IValidateOptions<PondSettings>, PondSettings.Validator>();
+```
+
+The game then stops before it starts.
+
+```text
+OptionsValidationException: Ducks: The field Ducks must be between 1 and 500.
+```
+
+The docs of .NET have [the other checks](https://learn.microsoft.com/dotnet/core/extensions/options-validation-generator), such as a text that cannot be empty.
+
+### Ask for the settings alone
+
+When many classes ask for the settings, `IOptions` and `Value` come back everywhere. This line in `Program.cs` takes them out once.
+
+```csharp
+builder.Services.AddSingleton(services => services.GetRequiredService<IOptions<PondSettings>>().Value);
+```
+
+Each class then asks for `PondSettings`, as in `Game(PondSettings settings)`.
 
 ### Which one wins
 
