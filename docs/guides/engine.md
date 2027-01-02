@@ -1,4 +1,4 @@
-# Talk to the system
+# Talk to the engine
 
 You can ship many games and never open this page. Khaos already chooses well for each computer. It is for the day when one computer does not do what you
 want, and nothing else in these guides helps.
@@ -77,15 +77,8 @@ Linux has two ways to open a window, Wayland and X11. When one of them gives tro
 
 ### A computer without a screen
 
-The one that [builds your game](https://docs.github.com/actions) for you, on GitHub, has no screen, so no window can open. With `offscreen`, the game runs
-and shows nothing.
-
-```bash
-dotnet run --project Pond.Desktop -- --engine:videoDriver offscreen
-```
-
-If an image is missing or a setting is wrong, it stops with an error there, before a player sees it. Close the game yourself after a few seconds, with
-[`Exit`](game-loop.md#close-the-game), or it runs forever.
+The ones of GitHub have no screen, so no window can open. With `offscreen`, the game runs and shows nothing.
+[Test your game](testing.md#start-the-whole-game-without-a-window) uses it to check that your game starts, each time that you send your code.
 
 ## Hear what it says
 
