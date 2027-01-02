@@ -623,10 +623,22 @@ article .table > tbody > tr:hover > * {
 }
 
 article p > img:only-child,
-article p > a:only-child > img:only-child {
+article p > a:only-child:has(> img) {
   display: block;
+  width: fit-content;
+  max-width: 100%;
   margin: 1.25rem auto;
+}
+
+article p > img:only-child,
+article p > a:only-child > img {
   border-radius: var(--quack-radius-lg);
+}
+
+/* Every type of .NET is an object, so the API says only what comes after it. */
+.typelist.inheritance dd > div:has(> a[href$="/system.object"]),
+.typelist.inheritance:not(:has(dd > div:nth-child(3))) {
+  display: none;
 }
 
 article details {

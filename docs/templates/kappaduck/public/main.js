@@ -11,6 +11,7 @@ export default {
       title: 'NuGet'
     }
   ],
+  showLightbox: image => image.naturalWidth > image.clientWidth * 1.5,
   configureHljs: hljs => colorCSharp(hljs.getLanguage('csharp')),
   start: () => {
     for (const year of document.querySelectorAll('.copyright-year'))
