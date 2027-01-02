@@ -132,19 +132,53 @@ if (Keyboard.WasPressed(Scancode.F10))
 }
 ```
 
-A `Display` is a screen, with its `Name`, its `Size` and its `RefreshRate`. To open the game on the same one each time, give its `Key` to
-`display`, under `window`.
+A `Display` is a screen, and it tells you about itself.
+
+| Member | What it says | For example |
+| :--- | :--- | :--- |
+| `Name` | The model of the screen | `U28E590` |
+| `Key` | The same, but never twice | `U28E590 #2` |
+| `Size` | How large it is, in the units of the window | 1707 × 960 |
+| `SizeInPixels` | How many pixels it has | 2560 × 1440 |
+| `RefreshRate` | How many pictures per second | 144 |
+| `UsableArea` | What the taskbar leaves free | |
+
+`Window.Display` is the one where the game is now, and `Display.Primary` is the main one.
+
+### Come back to the same screen
+
+Someone who has two screens always plays on the same one. Next time, open the game there.
+
+You cannot keep the number of the screen in the list, since the order changes when a screen is unplugged. `Name` is not enough either, because two screens of
+the same model have the same name. This is why `Key` exists. Each screen has its own, and it is the same every day.
+
+![Two screens of the same model. Both are named U28E590. The key of the left one is U28E590, and the key of the right one is U28E590 #2](../images/guides/display-key.svg)
+
+Keep the key when the game closes, in [the place where you keep the high score](startup.md#keep-the-high-score-everywhere) for example. Then look for it when the
+game starts.
+
+```csharp
+protected override void Initialize() => Window.Display = Display.Find(storage.ReadScreen()) ?? Display.Primary;
+
+protected override void Shutdown() => storage.WriteScreen(Window.Display.Key);
+```
+
+Here, `storage` is a class of your own, which reads and writes a text. When that screen is not there today, `Display.Find` gives nothing, and
+[`??`](https://learn.microsoft.com/dotnet/csharp/language-reference/operators/null-coalescing-operator) takes the main one in its place.
+
+A player can also choose it in `appsettings.json`, without any code. The game then opens there at once, and does not move after.
 
 ```json
 {
   "window": {
-    "display": "U28E590"
+    "display": "U28E590 #2"
   }
 }
 ```
 
-If that screen is not there, the game opens on the main one. In the browser, and on Linux with Wayland, a game cannot move its own window, and
-`Window.CanMove` is `false`.
+> [!NOTE]
+> In the browser, and on Linux with Wayland, a game cannot move its own window, and `Window.CanMove` is `false`. On Wayland, a fullscreen game still opens on the
+> screen that you ask for.
 
 ### Sharp screens
 
