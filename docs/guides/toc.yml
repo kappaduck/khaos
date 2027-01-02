@@ -52,6 +52,8 @@
       href: publishing.md
     - name: Your game on a web page
       href: browser.md
+    - name: Make the page yours
+      href: page-style.md
     - name: Make a game in a weekend
       href: game-jam.md
 - name: Go further
@@ -64,11 +66,15 @@
       href: logs.md
     - name: Keep your game smooth
       href: smooth.md
-    - name: Bend an image, light the night
-      href: triangles.md
 - name: Advanced
   items:
-    - name: Talk to the system
+    - name: Test your game
+      href: testing.md
+    - name: Bend an image, light the night
+      href: triangles.md
+    - name: The page around your game
+      href: web-page.md
+    - name: Talk to the engine
       href: engine.md
 - name: Help
   items:
