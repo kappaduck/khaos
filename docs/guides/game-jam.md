@@ -1,4 +1,4 @@
-# Make a game in a weekend
+# Join a game jam
 
 A game jam gives you a theme and a few days to make a game, with hundreds of other people. It is the best way to finish your first one. This page is
 the list to follow, from the week before to the last hour.
@@ -19,7 +19,7 @@ Each of these takes a few minutes now, and can cost you an hour during the jam.
    dotnet publish JamTest -c Release
    ```
 
-3. Put `JamTest.zip` on a [draft page of itch.io](publishing.md#in-the-browser), and play it there. If it works today, it will work on the last evening.
+3. Put `JamTest.zip` on a [draft page of itch.io](browser.md#put-it-on-itchio), and play it there. If it works today, it will work on the last evening.
 4. Read the rules of your jam. They say whether you can work with others, and use images or code that you already have.
 5. Open your paint program, and check that you can save a PNG.
 

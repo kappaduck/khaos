@@ -50,11 +50,13 @@
   items:
     - name: Publish your game
       href: publishing.md
-    - name: Your game on a web page
+    - name: Publish for the browser
       href: browser.md
     - name: Make the page yours
       href: page-style.md
-    - name: Make a game in a weekend
+    - name: Publish for Windows and Linux
+      href: desktop.md
+    - name: Join a game jam
       href: game-jam.md
 - name: Go further
   items:
