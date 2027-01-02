@@ -6,7 +6,7 @@ page how many times.
 ![A click on a button under the game makes Kosmos jump, and the text beside the button counts the jumps](../images/guides/web-page.webp)
 
 To change only the colors and the words, [Make the page yours](page-style.md) is enough. To put the page inside your website, see
-[Your game on a web page](browser.md#in-your-own-website).
+[Publish for the browser](browser.md#in-your-own-website).
 
 ## What is in the folder
 

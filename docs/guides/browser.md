@@ -1,17 +1,37 @@
-# Your game on a web page
+# Publish for the browser
 
-In the browser, your game lives in a page, with nothing to install for the player. Here is what they see, how it plays on a phone, and how to put it in your own
-website.
+Your friends click on a link and play, with nothing to install. Here is how to put your game online, what they see, and how it plays on a phone.
 
 ![A page in the colors of a game. Fireworks and Kosmos are behind the title, with a yellow button that says Start the show](../images/guides/browser-mine.webp)
 
-Run it on your computer with this line, and open the address that it prints.
+The samples use a game with the name `Pond`. Replace it with yours. [Publish your game](publishing.md) shows how to give it a name first.
+
+## Make the zip
 
 ```bash
-dotnet run --project Pond.Web
+dotnet publish Pond.Web -c Release
 ```
 
-[Publish your game](publishing.md#in-the-browser) shows how to put it online.
+Your game is `Pond.zip`, in `Pond.Web/bin/Release/net11.0/publish/`. It is a small website, with a page that waits for the player.
+
+> [!NOTE]
+> A double click on `index.html`, on your computer, does not start the game. A browser refuses to load a game from a folder, so try it on a draft
+> page, or with `dotnet run --project Pond.Web`.
+
+Use the command, even if you work in Visual Studio. Its **Publish** button says that `Pond.Web` is published, and makes no file. Choose **View**, then
+**Terminal**, to write the command there.
+
+## Put it on itch.io
+
+[itch.io](https://itch.io) is free, and gives your game a page where people play it.
+
+1. Create a project, and choose **HTML** as its kind.
+2. Upload `Pond.zip`, and check **This file will be played in the browser**.
+3. Give the size of your game, such as 1280 by 720.
+4. Save it as a **draft**, open its page and play.
+5. When all is well, make it public and send the link.
+
+Your [version for Windows and Linux](desktop.md) can go on the same page, for those who would rather download it.
 
 ## The screens of the page
 
@@ -42,11 +62,11 @@ The page already fits. What matters is how people play.
 - **A finger hides what is under it**, and is much larger than a mouse. Make the buttons large, near the bottom corners.
 - **Your game is wide, and a phone is tall.** Ask the player to turn it, or make a tall game, such as `Game2D(720, 1280)`.
 
-Try it on a real phone, with a draft page on [itch.io](publishing.md#in-the-browser).
+Try it on a real phone, with a draft page on [itch.io](#put-it-on-itchio).
 
 ## In your own website
 
-[Publish the game](publishing.md#in-the-browser), unzip it in a folder of your website, such as `pond`, and show it in any page with an `<iframe>`.
+[Make the zip](#make-the-zip), open it in a folder of your website, such as `pond`, and show it in any page with an `<iframe>`.
 
 ```html
 <iframe src="/pond/" title="Duck Pond" width="854" height="480" allow="fullscreen; gamepad; autoplay"></iframe>

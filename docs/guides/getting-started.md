@@ -266,7 +266,7 @@ dotnet publish Pond.Web -c Release
 Your game is the file `Pond.zip`, in `Pond.Web/bin/Release/net11.0/publish/`. On [itch.io](https://itch.io), create a project, choose
 **HTML Game** as its kind, and upload the zip. Your friend opens the page and plays, on any computer.
 
-[Publish your game](publishing.md) goes further, with Windows, Linux, a name and an icon.
+[Publish your game](publishing.md) goes further, with a name, an icon, and a version to [download on Windows and Linux](desktop.md).
 
 ## Make it yours
 

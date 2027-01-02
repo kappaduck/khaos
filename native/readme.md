@@ -90,7 +90,7 @@ On a system that is too old, the game stops with a `DllNotFoundException`, and `
 Do it in one pull request.
 
 1. In `native.yml`, change the container of `build-linux`, the list of `smoke-test-linux`, and `GLIBC_MAX`.
-2. Update the table above, the one of `packages/readme.md`, and the guide `docs/guides/publishing.md`.
+2. Update the table above, the one of `packages/readme.md`, and the guide `docs/guides/desktop.md`.
 3. When you go newer, raise the major version of the package, since some players lose the game.
 4. In the log of the first build, read the summary of SDL. When a package is missing from the container, the build succeeds without
    Wayland or without sound. Add it to `scripts/dependencies.sh`.

@@ -58,7 +58,7 @@ This is an almost empty one, with a single image. Your images come on top of it.
 | :--- | ---: |
 | The browser | 4 MB |
 | Windows or Linux | 15 MB |
-| Windows or Linux, as [one native program](publishing.md#make-it-one-native-program) | 6 MB |
+| Windows or Linux, as [one native program](desktop.md#make-it-one-native-program) | 6 MB |
 
 The player has nothing else to install.
 
@@ -68,7 +68,7 @@ Yes, as in any .NET program. In the browser, some of them do not work, such as t
 
 ### Can somebody read the code of my game?
 
-Yes, with the right tool, as for nearly every game made in C#. [One native program](publishing.md#make-it-one-native-program) is much harder to read. Whatever
+Yes, with the right tool, as for nearly every game made in C#. [One native program](desktop.md#make-it-one-native-program) is much harder to read. Whatever
 you choose, never leave a password in it.
 
 ## About Khaos

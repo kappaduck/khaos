@@ -11,7 +11,7 @@ It is measured again at each version, so an update that makes your game slower s
 | `Method` | What is measured |
 | `Events`, `Shapes` and others | How many of them there are |
 | `.NET 11.0` | How long it takes in the usual game, on average |
-| `NativeAOT 11.0` | The same for a game published as [one native program](../guides/publishing.md#make-it-one-native-program) |
+| `NativeAOT 11.0` | The same for a game published as [one native program](../guides/desktop.md#make-it-one-native-program) |
 | `Allocated` | How much memory it asks for. A `-` means none |
 
 The times are very short, and each unit is a thousand times smaller than the one before. 1 ms is 1,000 μs, and 1 μs is 1,000 ns. So you can do something

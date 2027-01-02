@@ -87,7 +87,7 @@ command accepts.
 | `--platform both`, `desktop` or `browser` | Where people play your game. It is `both` when you say nothing |
 | `--title "Duck Pond"` | The name that players see |
 | `--empty` | Starts without the ducks |
-| `--aot` | Publishes the Windows or Linux game as [a native program](publishing.md#make-it-one-native-program). It needs the C++ tools of your system |
+| `--aot` | Publishes the Windows or Linux game as [a native program](desktop.md#make-it-one-native-program). It needs the C++ tools of your system |
 | `--khaos-version 0.1.0` | Takes another version of Khaos |
 
 ## No `using` for Khaos

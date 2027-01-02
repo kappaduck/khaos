@@ -142,8 +142,8 @@ If it still does not start, [ask for its logs](logs.md#when-a-friend-says-that-i
 
 ### The computer refuses the game
 
-- **"Windows protected your PC"** is normal for a new game. [They can go on](publishing.md#windows-protected-your-pc).
-- **"Permission denied"**, on Linux, asks for [one command](publishing.md#on-linux).
+- **"Windows protected your PC"** is normal for a new game. [They can go on](desktop.md#windows-protected-your-pc).
+- **"Permission denied"**, on Linux, asks for [one command](desktop.md#for-linux).
 - **"GLIBC not found"**, on Linux, means that the system is too old. Send them the version for the browser.
 
 ## Still stuck
