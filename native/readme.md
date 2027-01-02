@@ -61,34 +61,36 @@ The scripts do not use the default options of SDL. Each of these had a reason, s
 ## Which Linux can run a game
 
 Every Linux system has a library named glibc. A program runs only when the glibc of the player is **the same version or newer** than
-the one it was built with. So we build on an old system, and its age decides who can play.
+the newest one that it uses. So we build on a system that is not too recent, and check what comes out.
 
-Today, it is the Steam Runtime 4, with glibc 2.41.
+We build on the Steam Runtime 4, which has glibc 2.41. The libraries use nothing newer than 2.38, so they also run on Ubuntu 24.04.
+`GLIBC_MAX`, in `native.yml`, keeps this promise. When a new version of SDL needs more than 2.39, the build fails.
 
 | Distribution | glibc | Runs a game |
 | :--- | :--- | :--- |
+| Ubuntu 24.04 LTS and later | 2.39 | Yes |
+| Fedora 41 and later | 2.40 | Yes |
 | Debian 13 | 2.41 | Yes |
-| Ubuntu 25.04 and later | 2.41 | Yes |
-| Fedora 42 and later | 2.41 | Yes |
 | Arch Linux | The newest | Yes |
-| Ubuntu 24.04 LTS | 2.39 | No |
 | Debian 12 | 2.36 | No |
-| Fedora 41 | 2.40 | No |
+| Ubuntu 22.04 LTS | 2.35 | No |
 
 On a system that is too old, the game stops with a `DllNotFoundException`, and `ldd` on the library says
-`version 'GLIBC_2.41' not found`.
+`version 'GLIBC_2.38' not found`.
 
 ### Change it
 
-**Go older** when players see this error, or when a jam has many people on Ubuntu 24.04. The next one down is the Steam Runtime 3
-(`steamrt/sniper/sdk`), with glibc 2.31.
+**When the build fails on `GLIBC_MAX`**, build on an older system first. The next one down is the Steam Runtime 3
+(`steamrt/sniper/sdk`), with glibc 2.31. Raise the number only when you accept to lose Ubuntu 24.04.
+
+**Go older** when many players have Debian 12 or Ubuntu 22.04.
 
 **Go newer** when SDL needs it, or when Valve has a new Steam Runtime and SDL has moved to it.
 
 Do it in one pull request.
 
 1. In `native.yml`, change the container of `build-linux`, the list of `smoke-test-linux`, and `GLIBC_MAX`.
-2. Update the table above, and the one of `packages/readme.md`.
+2. Update the table above, the one of `packages/readme.md`, and the guide `docs/guides/desktop.md`.
 3. When you go newer, raise the major version of the package, since some players lose the game.
 4. In the log of the first build, read the summary of SDL. When a package is missing from the container, the build succeeds without
    Wayland or without sound. Add it to `scripts/dependencies.sh`.

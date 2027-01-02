@@ -7,7 +7,7 @@
 
   <PropertyGroup Label="Package">
     <Title>Khaos</Title>
-    <Description>A .NET game engine in plain C#, on SDL3, for Windows, Linux and the browser. Make chaos. Khaos keeps the order.</Description>
+    <Description>A .NET game engine, on SDL3, for Windows, Linux and the browser. Make chaos. Khaos keeps the order.</Description>
     <PackageTags>$(PackageTags);desktop;windows;linux;browser;wasm</PackageTags>
   </PropertyGroup>
 
@@ -33,6 +33,7 @@
     <_KhaosCompiledScript Include="web/_khaos/khaos.js;web/_khaos/khaos.js.map;web/_khaos/khaos.d.ts" />
     <_KhaosCompiledScript Include="web/_khaos/khaos.min.js;web/_khaos/khaos.min.js.map;web/_khaos/khaos.min.css;web/_khaos/khaos.min.css.map" />
     <None Include="buildTransitive/**" Pack="true" PackagePath="buildTransitive/" />
+    <None Include="../../license.txt" Pack="true" PackagePath="licenses/LICENSE.txt" />
     <None Include="web/**" Exclude="web/_khaos/*.js;web/_khaos/*.map;web/_khaos/*.d.ts;web/_khaos/*.min.css" Pack="true" PackagePath="web/" />
     <None Include="@(_KhaosCompiledScript)" Pack="true" PackagePath="web/_khaos/" />
   </ItemGroup>

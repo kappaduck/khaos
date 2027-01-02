@@ -13,7 +13,7 @@ you publish your game, it takes only what its platform needs.
 | Platform | What it needs |
 | :--- | :--- |
 | Windows | 64 bits |
-| Linux | 64 bits, with glibc 2.41 or later, such as Debian 13, Ubuntu 25.04, Fedora 42 or Arch Linux |
+| Linux | 64 bits, with glibc 2.39 or later, such as Ubuntu 24.04, Debian 13, Fedora 41 or Arch Linux |
 | The browser | A game on .NET 11. The libraries are compiled with Emscripten `6.0.3` |
 
 ## The files it opens

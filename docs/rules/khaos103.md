@@ -1,44 +1,32 @@
-# KHAOS103: a method looks like the one of the game and is not its override
+# KHAOS103: Khaos never calls this method
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Hosting        |
-| Severity | Warning        |
-| Where    | Your game code |
+**Warning**, when a method of your game looks like `Update`, `Draw` or another one of Khaos, and is not the same.
 
-## Cause
+So nothing calls it. Your game runs, nothing moves, and nothing else tells you why.
 
-Your game has a private method named like one that Khaos calls, such as `Update`, `Draw` or `Initialize`, but with other parameters. And
-nothing in your game calls it.
+## Fix it
+
+Write the whole line as Khaos knows it, with `override`. Put the cursor on the name, press <kbd>Ctrl</kbd>+<kbd>.</kbd>, and your editor does it for you.
+
+```csharp
+protected override void Update(GameTime time) => _kosmos.Position += new Vector2(60f * time.Delta, 0f);
+```
+
+If you do not need the method anymore, remove it.
+
+## What you see
+
+```csharp
+private void Update() => _kosmos.Position += new Vector2(1f, 0f);
+```
+
+```text
+warning KHAOS103: nothing calls 'Update', since it is not the one of Game2D; write 'protected override void Update(GameTime time)'
+```
 
 ## Why
 
-Khaos calls the methods of `Game2D` that your game overrides. In another engine, `private void Update()` may be enough. In Khaos it is one
-more method, which nothing calls, so nothing moves and nothing says why.
+In some engines, a method named `Update` is enough. In C#, `override` is what says "this one replaces the one of `Game2D`". Without it, you have one more
+method with the same name, and Khaos does not know about it.
 
-## Reported
-
-```csharp
-internal sealed class PondGame() : Game2D(640, 360)
-{
-    private void Update() => _duck.Position += _speed;
-    //           ~~~~~~ KHAOS103: nothing calls 'Update', since it is not the one of Game2D; write 'protected override void
-    //                  Update(GameTime time)'
-}
-```
-
-## Fix
-
-Override the one of the game. A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) writes it for you:
-
-```csharp
-protected override void Update(GameTime time) => _duck.Position += _speed;
-```
-
-## Not reported
-
-A method that your game calls, such as a `Draw(Layer layer)` of your own. A public one, which another class may call.
-
-## Suppressing
-
-There is no reason to: remove the method if you no longer need it.
+The docs of C# say more about [`override`](https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/override).

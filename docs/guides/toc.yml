@@ -1,4 +1,102 @@
+- name: Start
+  items:
+    - name: What is Khaos?
+      href: introduction.md
+    - name: Install
+      href: installation.md
+    - name: Your first game
+      href: getting-started.md
+    - name: What is in the project
+      href: project-structure.md
+    - name: Coming from another engine
+      href: coming-from.md
+- name: Make your game
+  items:
+    - name: How a game runs
+      href: game-loop.md
+    - name: Play with time
+      href: time.md
+    - name: Draw
+      href: drawing.md
+    - name: Show an image
+      href: sprites.md
+    - name: Make your own shapes
+      href: shapes.md
+    - name: The maths of a game
+      href: maths.md
+    - name: Your files
+      href: assets.md
+    - name: Move several parts as one
+      href: transforms.md
+    - name: Follow the player
+      href: camera.md
+    - name: Your game and its window
+      href: window.md
+    - name: Fit every window
+      href: scaling.md
+    - name: React to events
+      href: events.md
+    - name: Keyboard and mouse
+      href: input.md
+    - name: When two things touch
+      href: touching.md
+    - name: Play with a finger
+      href: finger.md
+    - name: Gamepads
+      href: gamepads.md
+    - name: One name for every key
+      href: actions.md
+    - name: Enemies that think
+      href: enemies.md
+    - name: Make a hit feel good
+      href: hit.md
+    - name: When your game grows
+      href: growing.md
+    - name: Keep the high score
+      href: high-score.md
+- name: Share your game
+  items:
+    - name: Publish your game
+      href: publishing.md
+    - name: Publish for the browser
+      href: browser.md
+    - name: Make the page yours
+      href: page-style.md
+    - name: Publish for Windows and Linux
+      href: desktop.md
+    - name: Join a game jam
+      href: game-jam.md
+- name: Go further
+  items:
+    - name: Settings
+      href: settings.md
+    - name: What starts your game
+      href: startup.md
+    - name: Logs
+      href: logs.md
+    - name: Keep your game smooth
+      href: smooth.md
+    - name: Let everyone play
+      href: everyone.md
+- name: Advanced
+  items:
+    - name: Test your game
+      href: testing.md
+    - name: Bend an image, light the night
+      href: triangles.md
+    - name: The page around your game
+      href: web-page.md
+    - name: Talk to the engine
+      href: engine.md
+- name: Help
+  items:
+    - name: Questions
+      href: questions.md
+    - name: When something goes wrong
+      href: troubleshooting.md
 - name: The project
   items:
     - name: Roadmap
       href: roadmap.md
+    - name: About Khaos
+      href: about.md

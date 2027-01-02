@@ -30,7 +30,8 @@ number of a rule does not match its topic.
 2. Add its line to `AnalyzerReleases.Unshipped.md`. The build fails without it.
 3. Write the analyzer, in the folder of its topic.
 4. Write its tests. Test the code as it is once the generators have run, since a test does not run them.
-5. Write its page in `docs/rules/`, from one that exists. Say what is wrong, why, and how to fix it.
+5. Write its page in `docs/rules/`, from one that exists. Somebody is stuck when they open it, so it says what happened in two
+   sentences, then **Fix it**, **What you see** with the real message, and **Why**. End with when to turn it off, if it can be.
 6. For a `KHAOS` rule, add the page to `docs/rules/toc.yml` and `docs/rules/readme.md`.
 
 A `KHS` goes in `Suppressions.cs` instead, and skips step 2.

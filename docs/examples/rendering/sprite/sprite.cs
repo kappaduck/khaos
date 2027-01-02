@@ -4,38 +4,41 @@
 #:property Product="A sprite"
 
 return KhaosApplication.CreateBuilder(args)
-                       .Build<RockingDuck>()
+                       .Build<Game>()
                        .Run();
 
-internal sealed class RockingDuck() : Game2D(960, 540)
+// <game>
+public sealed class Game() : Game2D(960, 540)
 {
-    private Sprite _duck;
+    private Sprite _kosmos;
 
+    // <load>
     protected override void Initialize()
     {
-        Background = Color.MidnightBlue;
+        Background = new Color(24, 62, 104);
 
-        Texture texture = Assets.Load(Assets.Duck);
-        texture.PixelArt = true;
+        Texture image = Assets.Load(Assets.Kosmos);
+        image.PixelArt = true;
 
-        _duck = new Sprite(texture)
+        _kosmos = new Sprite(image, Bounds.Center)
         {
-            Position = Bounds.Center,
-            Origin = new Point(texture.Size.Width / 2f, texture.Size.Height / 2f),
+            Origin = new Point(48f, 48f),
             Scale = new Vector2(3f, 3f)
         };
     }
+    // </load>
 
     protected override void Update(GameTime time)
     {
-        float wave = (float)Math.Sin(time.Total * Math.PI);
+        float wave = MathF.Sin((float)time.Total * 3f);
 
-        _duck.Rotation = Angle.FromDegrees(15f * wave);
-        _duck.Color = Color.Lerp(Color.White, Color.Gold, (wave + 1f) / 2f);
+        _kosmos.Rotation = Angle.FromDegrees(15f * wave);
+        _kosmos.Color = Color.Lerp(Color.White, Color.Gold, (wave + 1f) / 2f);
     }
 
-    protected override void Draw(Canvas canvas, Frame frame) => canvas.Draw(_duck);
+    protected override void Draw(Canvas canvas, Frame frame) => canvas.Draw(_kosmos);
 }
+// </game>
 
 [AssetFolder("assets")]
 internal static partial class Assets;

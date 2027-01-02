@@ -1,52 +1,43 @@
-# KHAOS203: event in a [CustomEvents] group has the wrong shape
+# KHAOS203: This type cannot be an event
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Events         |
-| Severity | Error          |
-| Where    | Your game code |
+**Error**, when a type in the list of `[CustomEvents]` is not a small value that never changes.
 
-## Cause
+The end of the message says what is wrong with it.
 
-A type listed in `[CustomEvents]` is not a valid event:
+## Fix it
 
-- it is not a `readonly record struct`, or it is generic;
-- it is less accessible than the group, such as an `internal` event in a `public` group;
-- it is declared `file`, or inside a `file` type, out of reach of the code Khaos writes for the group;
-- it holds an object other than a `string`, such as a list or a class;
-- it is named `Cases`, a name the group uses for its own members.
+| The message says | What to do |
+| :--- | :--- |
+| `is not a non-generic readonly record struct` | Write these three words. <kbd>Ctrl</kbd>+<kbd>.</kbd> does it for you |
+| `holds 'Scores' of type …` | Carry numbers, texts and small values only, as below |
+| `is less accessible than the group` | Make both `public`, or both `internal` |
+| `has a name that the group uses` | Choose another name than `Cases` |
+
+An event cannot carry a list. Send one event for each thing in it, and put them together where you receive them.
+
+```csharp
+public readonly record struct ScoreAdded(int Rank, int Score);
+
+[CustomEvents(typeof(ScoreAdded))]
+public readonly partial struct PondEvents;
+```
+
+## What you see
+
+```csharp
+public readonly record struct ScoresChanged(List<int> Scores);
+
+[CustomEvents(typeof(ScoresChanged))]
+public readonly partial struct PondEvents;
+```
+
+```text
+error KHAOS203: 'ScoresChanged' in 'PondEvents' holds 'Scores' of type System.Collections.Generic.List<int>; an event holds only values and strings
+```
 
 ## Why
 
-An event is copied when you send it with `EventQueue.TryPush` and again when `OnEvent` reads it, so it has to be a
-small value that nothing can change on the way. The group takes and returns the event in its public members, so the
-event has to be visible wherever the group is. An object inside an event would be shared between the code that sent
-it and the code that reads it.
+An event waits a little between the moment you send it and the moment `OnEvent` reads it. If it carried a list, your game could change that list in between,
+and the event would no longer say what happened. A small value is copied, so nobody can change it on the way.
 
-## Reported
-
-```csharp
-public readonly record struct HighScores(List<int> Scores);
-
-[CustomEvents(typeof(HighScores))]
-//            ~~~~~~~~~~~~~~~~~~ KHAOS203: 'HighScores' in 'ScoreEvents' holds 'Scores' of type
-//                               System.Collections.Generic.List<int>; an event holds only values and strings
-public readonly partial struct ScoreEvents;
-```
-
-## Fix
-
-For a record that is only missing `readonly` or `struct`, a quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) writes it.
-
-For an event that holds a list, send one event per value, and collect them where you handle them:
-
-```csharp
-public readonly record struct HighScore(int Rank, int Score);
-
-[CustomEvents(typeof(HighScore))]
-public readonly partial struct ScoreEvents;
-```
-
-## Suppressing
-
-Not possible: fix the event.
+[Why these three words](../guides/events.md#why-these-three-words) says what each one brings.

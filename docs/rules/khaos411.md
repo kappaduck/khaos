@@ -1,44 +1,55 @@
-# KHAOS411: [AssetLoader] cannot be used
+# KHAOS411: Khaos cannot use this loader
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Assets         |
-| Severity | Error          |
-| Where    | Your game code |
+**Error**, when something is wrong in a class with `[AssetLoader]`.
 
-## Cause
+A loader reads a kind of file that Khaos does not know. The end of the message says what is missing.
 
-A class marked `[AssetLoader]` does not implement one `IAssetLoader<T>`, has no public constructor without a parameter, is `static`,
-`abstract` or generic, or cannot be reached by the code that Khaos writes. Or its extension is not one.
+## Fix it
 
-## Why
-
-Khaos makes the loader itself, once, and uses it for every file with its extension. The code it writes names the loader and the type that a
-file gives, so it has to reach both.
-
-## Reported
-
-```csharp
-[AssetLoader("pond")]
-//~~~~~~~~~~~~~~~~~~ KHAOS411: 'PondLoader' reads 'pond'; write an extension with its dot, such as '.pond'
-internal sealed class PondLoader : IAssetLoader<Pond>
-{
-    public Pond Load(Stream file) => new(file);
-}
-```
-
-## Fix
-
-Write the extension with its dot, which a quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) adds, on a class that Khaos can make:
+Most of the time, it is the dot of the extension. Put the cursor on the line, press <kbd>Ctrl</kbd>+<kbd>.</kbd>, and your editor adds it.
 
 ```csharp
 [AssetLoader(".pond")]
-internal sealed class PondLoader : IAssetLoader<Pond>
+internal sealed class PondLoader : IAssetLoader<Level>
 {
-    public Pond Load(Stream file) => new(file);
+    public Level Load(Stream file)
+    {
+        using StreamReader reader = new(file);
+        return new Level(reader.ReadToEnd());
+    }
 }
 ```
 
-## Suppressing
+| The message says | What to do |
+| :--- | :--- |
+| `write an extension with its dot` | Press <kbd>Ctrl</kbd>+<kbd>.</kbd> |
+| `does not implement one IAssetLoader<T>` | Add `IAssetLoader<Level>` after the name of the class, with what a file gives |
+| `has no public constructor without a parameter` | Remove what the constructor asks for |
+| `cannot be created` | Remove `static` or `abstract` |
+| `is generic` | Remove its `<T>` |
+| `cannot be reached`, or `cannot reach` | Write `internal` in place of `private` or `file` |
 
-Not possible: the files would have no name.
+## What you see
+
+```csharp
+[AssetLoader("pond")]
+internal sealed class PondLoader : IAssetLoader<Level>
+{
+    public Level Load(Stream file)
+    {
+        using StreamReader reader = new(file);
+        return new Level(reader.ReadToEnd());
+    }
+}
+```
+
+```text
+error KHAOS411: 'PondLoader' reads 'pond'; write an extension with its dot, such as '.pond'
+```
+
+## Why
+
+Khaos creates the loader by itself, once, and uses it for each file with this extension. So it must be able to create it with nothing, and to know what it
+gives.
+
+[Files of your own](../guides/assets.md#files-of-your-own) shows a loader from the start.

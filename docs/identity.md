@@ -98,6 +98,7 @@ Kosmos welcomes you, then helps when something goes wrong. It appears nowhere el
 | Kosmos | Where |
 | :--- | :--- |
 | Happy, the logo itself | The game that `dotnet new khaos` creates, where it bounces around its pond |
+| Happy, on the water | The place of a game that is not on the site yet, `play/coming-soon.html` |
 | Worried, `kosmos-worried.svg` | The page a browser shows when the game stops on an error, and the one the site shows for an address that does not exist |
 
 Kosmos never speaks. It is a picture beside the text, and the text explains.

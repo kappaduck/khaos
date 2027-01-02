@@ -1,0 +1,8 @@
+# What the site leaves out of the API. Every type of .NET has these members, and they hide the ones of Khaos.
+apiRules:
+  - exclude:
+      uidRegex: ^System\.Object\.
+  - exclude:
+      uidRegex: ^KappaDuck\.Khaos\..*\.(Equals|GetHashCode|op_Equality|op_Inequality)(\(|$)
+  - exclude:
+      uidRegex: ^KappaDuck\.Khaos\.Events\..*\.(Deconstruct|ToString)(\(|$)

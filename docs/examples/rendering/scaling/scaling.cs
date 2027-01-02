@@ -1,38 +1,33 @@
 // Copyright (c) KappaDuck.
 // Licensed under the MIT license.
 
-#:property Product="Scaling"
+#:property Product="Fit the window"
 
-KhaosApplicationBuilder builder = KhaosApplication.CreateBuilder(args);
+return KhaosApplication.CreateBuilder(args)
+                       .Build<Game>()
+                       .Run();
 
-builder.ConfigureWindow(static window =>
+// <game>
+public sealed class Game() : Game2D(320, 180)
 {
-    window.Width = 960;
-    window.Height = 540;
-    window.Resizable = true;
-});
-
-return builder.Build<Harbor>().Run();
-
-internal sealed class Harbor() : Game2D(320, 180)
-{
-    private float _swell;
+    private float _deck;
 
     protected override void Initialize() => Background = Color.MidnightBlue;
 
-    protected override void Update(GameTime time) => _swell = 3f * (float)Math.Sin(time.Total * 2.0);
+    protected override void Update(GameTime time) => _deck = 120f + (3f * MathF.Sin((float)time.Total * 2f));
 
+    // <harbor>
     protected override void Draw(Canvas canvas, Frame frame)
     {
         canvas.Fill(new Circle(new Point(262f, 38f), 14f), Color.Khaki);
         canvas.Fill(new Rect(0f, 128f, 320f, 52f), Color.Teal);
 
-        float deck = 120f + _swell;
-
-        canvas.DrawLine(new Point(160f, deck), new Point(160f, deck - 36f), Color.White, 2f);
-        canvas.Fill(new Rect(162f, deck - 34f, 16f, 12f), Color.Tomato);
-        canvas.Fill(new Rect(136f, deck, 48f, 10f), Color.SaddleBrown);
+        canvas.DrawLine(new Point(160f, _deck), new Point(160f, _deck - 36f), Color.White, 2f);
+        canvas.Fill(new Rect(162f, _deck - 34f, 16f, 12f), Color.Tomato);
+        canvas.Fill(new Rect(136f, _deck, 48f, 10f), Color.SaddleBrown);
 
         canvas.Draw(Bounds, Color.Gold, 2f);
     }
+    // </harbor>
 }
+// </game>

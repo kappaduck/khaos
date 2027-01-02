@@ -1,44 +1,31 @@
-# KHAOS003: The wasm-tools workload is not installed
+# KHAOS003: The browser tools are not installed
 
-| Item     | Value                    |
-| :------- | :----------------------- |
-| Category | Build                    |
-| Severity | Error                    |
-| Where    | Building the browser app |
+**Error**, when you build for the browser.
 
-## Cause
+.NET needs the `wasm-tools` to make a game for the browser, and they are not on your computer. It also happens after an update of .NET, since a new one comes
+without them.
 
-You build a browser app, and the `wasm-tools` workload is not installed on your computer, or not for the .NET
-version your game targets.
-
-## Why
-
-The browser version of your game is one WebAssembly file with your game, .NET and Khaos's native libraries inside,
-and only the `wasm-tools` workload can put those libraries in it. Without the workload, .NET would still build the app,
-without them, and only
-mention it in an easy-to-miss warning: the page would load, then fail as soon as the game starts. Khaos stops the
-build instead, with the command that fixes it.
-
-## Reported
-
-```text
-error KHAOS003: The wasm-tools workload for net11.0 is not installed, so SDL cannot be linked into dotnet.native.wasm. Run 'dotnet workload install wasm-tools'. (https://khaos.kappaduck.com/rules/khaos003.html)
-```
-
-## Fix
+## Fix it
 
 ```bash
 dotnet workload install wasm-tools
 ```
 
-Updating the .NET SDK does not install workloads, so this can come back after an SDK update: run
-`dotnet workload update` then. If your project sets `WasmNativeWorkload` to `false`, remove that line.
+On Linux, add `sudo` in front of it when .NET is in a folder of the system, such as `/usr`. Then build again.
 
-## Not reported
+If the message is still there, look for `WasmNativeWorkload` in your project. When it is `false`, remove that line.
 
-- Desktop builds, which do not need the workload.
-- When .NET reports the missing workload first, as `NETSDK1147`: the fix is the same.
+## What you see
 
-## Suppressing
+```text
+error KHAOS003: The browser tools for net11.0 are not installed. Run 'dotnet workload install wasm-tools', then build again.
+```
 
-Not possible: without the workload, the game cannot run in the browser.
+Sometimes .NET speaks before Khaos, with `NETSDK1147`. The fix is the same.
+
+## Why
+
+In the browser, .NET, your game and the libraries under Khaos become a single file, and only these tools can make it. Without them, .NET would still build a page.
+It would load, then stop as soon as the game starts. So Khaos stops the build, with the command to run.
+
+To make a game for Windows and Linux only, you do not need them.

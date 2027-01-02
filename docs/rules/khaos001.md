@@ -1,40 +1,32 @@
-# KHAOS001: No browser version of Khaos for this .NET version
+# KHAOS001: No browser version for this .NET
 
-| Item     | Value                    |
-| :------- | :----------------------- |
-| Category | Build                    |
-| Severity | Error                    |
-| Where    | Building the browser app |
+**Error**, when you build for the browser.
 
-## Cause
+Your game asks for a version of .NET that your Khaos does not know yet. It usually happens when a new .NET is out, and your Khaos is older than it.
 
-Your browser app targets a .NET version that your version of Khaos does not support in the browser yet, for
-example `net12.0` with a Khaos made for .NET 11.
+## Fix it
+
+Update Khaos, in `Directory.Packages.props`. [NuGet](https://www.nuget.org/packages/KappaDuck.Khaos) has the number of the last one.
+
+```xml
+<KhaosVersion>0.1.0</KhaosVersion>
+```
+
+If the last one does not know this .NET either, go back to the one before, in `Directory.Build.props`.
+
+```xml
+<TargetFramework>net11.0</TargetFramework>
+```
+
+## What you see
+
+```text
+error KHAOS001: This version of Khaos has no browser version for net12.0. Update Khaos, or target an older .NET.
+```
 
 ## Why
 
-In the browser, Khaos's native libraries are built into the game itself, and Khaos ships a separate copy of them for
-each .NET version, made with that version's browser tools. A Khaos release supports the .NET versions that existed when it came out. Without
-a matching copy, the game cannot be built.
+Under Khaos, a library named SDL opens the window and draws. In the browser, it becomes a single file with .NET and your game. They must be prepared with the same tools, so Khaos brings one SDL for each version of .NET, and
+cannot have one for a .NET that came after it.
 
-## Reported
-
-```text
-error KHAOS001: KappaDuck.Khaos.Native has no SDL for net12.0 (looked in …/wasm/net12.0/). Target a .NET version it supports, or update KappaDuck.Khaos. (https://khaos.kappaduck.com/rules/khaos001.html)
-```
-
-## Fix
-
-Either:
-
-- target a .NET version Khaos supports: `<TargetFramework>net11.0</TargetFramework>`, in `Directory.Build.props` for a
-  game made with the template;
-- or update Khaos to a version that supports your .NET version: change `KhaosVersion` in `Directory.Packages.props`.
-
-## Not reported
-
-- Desktop builds: Windows and Linux use the same libraries whatever the .NET version.
-
-## Suppressing
-
-Not possible: without these libraries, the browser version cannot be built.
+On Windows and Linux, SDL is a file of its own, and any version of .NET can use it. Your game may build there, and not for the browser.

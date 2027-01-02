@@ -18,8 +18,7 @@ Claude is a design copilot. The people who build Khaos write its code; Claude he
 1. **No code in the repository.** No C#, no tests, no build scripts, no CI. Code appears only as samples, in a design
    or a doc.
 2. **What Claude edits**: `docs/` (designs included), the `///` comments of public members in `src/`, and the
-   readmes. Anything else only when asked, for that change. Say which files changed, so the commit that takes them
-   carries a `Co-Authored-By: Claude` line.
+   readmes. Anything else only when asked, for that change. Say which files changed.
 3. **Never commit, push, open a pull request or publish a package.** The maintainer does that.
 4. **Everything written in a file is in English**: docs, comments, file names.
 5. **Show the source** of every fact about C#, .NET, SDL, a library or an engine, and of every design choice: where

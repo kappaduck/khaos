@@ -11,6 +11,7 @@ export default {
       title: 'NuGet'
     }
   ],
+  showLightbox: image => image.naturalWidth > image.clientWidth * 1.5,
   configureHljs: hljs => colorCSharp(hljs.getLanguage('csharp')),
   start: () => {
     for (const year of document.querySelectorAll('.copyright-year'))
@@ -18,7 +19,9 @@ export default {
 
     openIconLinksInNewTab()
     joinTypeSuffixes()
+    keepNamesWhole()
     searchFromPage()
+    replaceMissingGames()
   }
 }
 
@@ -73,6 +76,17 @@ function openIconLinksInNewTab() {
   new MutationObserver(mark).observe(navbar, { childList: true, subtree: true })
 }
 
+function replaceMissingGames() {
+  for (const frame of document.querySelectorAll('article iframe[src*="/play/"]')) {
+    fetch(frame.src, { method: 'HEAD' })
+      .then(response => {
+        if (response.status === 404)
+          frame.src = '/play/coming-soon.html'
+      })
+      .catch(() => { })
+  }
+}
+
 function searchFromPage() {
   const form = document.querySelector('.khaos-search')
   const query = document.getElementById('search-query')
@@ -84,6 +98,17 @@ function searchFromPage() {
     query.value = form.querySelector('input').value
     query.dispatchEvent(new Event('input'))
   })
+}
+
+function keepNamesWhole() {
+  for (const title of document.querySelectorAll('article h1[data-uid]')) {
+    const text = title.textContent.trim()
+    if (!text.startsWith('Namespace '))
+      continue
+
+    const parts = text.split(/(?<=\.)/)
+    title.replaceChildren(...parts.flatMap(part => [part, document.createElement('wbr')]))
+  }
 }
 
 function joinTypeSuffixes() {

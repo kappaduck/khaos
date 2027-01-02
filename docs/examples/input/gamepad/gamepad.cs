@@ -4,63 +4,61 @@
 #:property Product="Gamepad"
 
 return KhaosApplication.CreateBuilder(args)
-                       .Build<Comet>()
+                       .Build<Game>()
                        .Run();
 
-internal sealed class Comet() : Game2D(960, 540)
+// <game>
+public sealed class Game() : Game2D(960, 540)
 {
-    private const float Radius = 20f;
-    private const float Speed = 360f;
-
-    private static readonly RumbleEffect _engine = RumbleEffect.Fade(0.8f, 0f, TimeSpan.FromSeconds(2));
-    private static readonly RumbleEffect _knocks = RumbleEffect.Pulse(1f, TimeSpan.FromMilliseconds(80), 3);
-
-    private Point _comet;
-    private float _flash;
-
-    private Gamepad Pad => Gamepads.FirstConnected;
+    private Sprite _kosmos;
+    private float _ripple = 1f;
+    private Point _ripplePlace;
 
     protected override void Initialize()
     {
-        _comet = Bounds.Center;
-        Background = Color.DimGray;
+        Background = new Color(24, 62, 104);
+
+        Texture image = Assets.Load(Assets.Kosmos);
+        image.PixelArt = true;
+
+        _kosmos = new Sprite(image, Bounds.Center) { Origin = new Point(48f, 48f) };
     }
 
-    protected override void OnEvent(Event e)
-    {
-        if (e is GamepadConnected or GamepadDisconnected)
-            Background = Gamepads.ConnectedCount > 0 ? Color.MidnightBlue : Color.DimGray;
-    }
-
+    // <gamepad>
     protected override void FixedUpdate(GameTime time)
     {
-        Point moved = _comet + (Pad.LeftStick * Speed * time.Delta);
-        _comet = moved.Clamp(Bounds.Grow(-Radius));
+        Gamepad pad = Gamepads.FirstConnected;
+        Point place = _kosmos.Position + (pad.LeftStick * 400f * time.Delta);
 
-        if (Pad.WasPressed(GamepadButton.South))
+        _kosmos.Position = place.Clamp(Bounds.Grow(-48f));
+        _ripple = MathF.Min(_ripple + time.Delta, 1f);
+
+        if (pad.WasPressed(GamepadButton.South))
         {
-            _flash = 1f;
-            Pad.Rumble(_knocks);
+            _ripple = 0f;
+            _ripplePlace = _kosmos.Position;
+
+            pad.Rumble(0.6f, 0.3f, TimeSpan.FromSeconds(0.2));
         }
-
-        if (Pad.WasPressed(GamepadButton.East))
-            Pad.Rumble(_engine);
-
-        _flash = MathF.Max(0f, _flash - (3f * time.Delta));
     }
+    // </gamepad>
 
     protected override void Update(GameTime time)
     {
-        if (Keyboard.WasPressed(Scancode.Escape))
-            Exit();
+        Gamepad pad = Gamepads.FirstConnected;
+        float size = 1f + pad.RightTrigger;
+
+        _kosmos.Scale = new Vector2(pad.LeftStick.X < 0f ? -size : size, size);
+        _kosmos.Color = Color.White.WithOpacity(pad.Connected ? 1f : 0.3f);
     }
 
     protected override void Draw(Canvas canvas, Frame frame)
     {
-        float radius = Radius * (1f + (2f * Pad.RightTrigger));
-
-        canvas.Fill(new Circle(_comet, radius + (60f * _flash)), Color.SteelBlue);
-        canvas.Fill(new Circle(_comet, radius), Pad.IsDown(GamepadButton.West) ? Color.Orange : Color.Gold);
-        canvas.Fill(new Circle(_comet + (Pad.RightStick * (radius + 30f)), 6f), Color.White);
+        canvas.Draw(new Circle(_ripplePlace, 50f + (_ripple * 250f)), Color.LightCyan.WithOpacity(1f - _ripple), 6f);
+        canvas.Draw(_kosmos);
     }
 }
+// </game>
+
+[AssetFolder("assets")]
+internal static partial class Assets;

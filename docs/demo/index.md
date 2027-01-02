@@ -1,9 +1,17 @@
 # Demos
 
-Complete games made with Khaos. Play them on their page, in your browser, then read how they are made.
+Whole games made with Khaos. Play them first, then see how they are made.
 
-| Demo | The game | Made with |
-| :--- | :--- | :--- |
-| [Brickfall](../../demo/Brickfall/readme.md) | A brick breaker where the wall comes down on you | Shapes, input actions, a clock that freezes and slows down, a camera that shakes, rumble |
+## Brickfall
 
-To see one feature at a time instead, look at the [examples](../examples/readme.md).
+[![A ball breaks a wall of colored bricks, and the pieces fly](../../assets/github/brickfall.webp)](../../demo/Brickfall/readme.md)
+
+The wall comes down on you, one row at a time. There is no image in it, only shapes, and a lot of work on how a hit feels.
+
+**[Play Brickfall](../../demo/Brickfall/readme.md)** with a mouse, a finger, a keyboard or a gamepad.
+
+## Smaller than a game
+
+The [examples](../examples/readme.md) show one thing at a time, in less than a hundred lines each.
+
+Have you made something with Khaos? [Show it to us](https://github.com/kappaduck/khaos/discussions). We would love to play it.

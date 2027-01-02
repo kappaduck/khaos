@@ -1,36 +1,30 @@
-# KHAOS105: an application is built and never run
+# KHAOS105: The game never starts
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Hosting        |
-| Severity | Warning        |
-| Where    | Your game code |
+**Warning**, when `Program.cs` builds your game and does not run it.
 
-## Cause
+The program ends at once, with no window and no error.
 
-`Build` is called, and nothing keeps or runs the application that it gives.
+## Fix it
 
-## Why
-
-`Build` prepares your game. `Run` opens the window and plays it until it ends. Without `Run`, the program ends at once, with no window and no
-error.
-
-## Reported
-
-```csharp
-KhaosApplication.CreateBuilder(args).Build<PondGame>();
-//                                   ~~~~~~~~~~~~~~~ KHAOS105: 'Build' only prepares the game, and nothing runs it; add '.Run()'
-```
-
-## Fix
-
-Run it, and return what it gives, the exit code of your program. A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) does it for
-you:
+Add `.Run()` at the end, and `return` at the start. Put the cursor on the line, press <kbd>Ctrl</kbd>+<kbd>.</kbd>, and your editor does it for you.
 
 ```csharp
 return KhaosApplication.CreateBuilder(args).Build<PondGame>().Run();
 ```
 
-## Suppressing
+## What you see
 
-There is no reason to. When a test only builds the game, keep the application in a variable.
+```csharp
+KhaosApplication.CreateBuilder(args).Build<PondGame>();
+```
+
+```text
+warning KHAOS105: 'Build' only prepares the game, and nothing runs it; add '.Run()'
+```
+
+## Why
+
+`Build` prepares your game. `Run` opens the window and plays it until the end, then gives a number that says whether all went well. `return` passes it on
+to your computer.
+
+[What starts your game](../guides/startup.md) goes through the whole file.

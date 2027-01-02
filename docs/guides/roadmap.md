@@ -11,7 +11,7 @@ it, and works on Windows, on Linux and in the browser.
 | [0.2.0](#020-sound-and-text) | Early February 2027 | A small complete game, with a score and music |
 | [0.3.0](#030-scenes) | Late February 2027 | A title, levels, a pause and an ending |
 | [0.4.0](#040-the-world) | Mid March 2027 | A level larger than the screen, with walls and animated characters |
-| [0.5.0](#050-the-finish) | March 31, 2027 | A game that looks finished |
+| [0.5.0](#050-the-finish) | March 30, 2027 | A game that looks finished |
 
 Dates can move, and so can a feature. The jam comes first.
 
@@ -57,7 +57,7 @@ These come too if there is time. Otherwise, they wait until after the jam.
 - One image for the icon of the game on every platform
 - Levels drawn in [LDtk](https://ldtk.io/)
 
-From March 31 to the end of the jam, Khaos only gets fixes, so nothing changes under your game.
+From March 30 to the end of the jam, Khaos only gets fixes, so nothing changes under your game.
 
 ## After the jam
 

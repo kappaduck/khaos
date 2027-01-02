@@ -30,5 +30,7 @@ dotnet build demo/demo.slnx
 A demo joins the others when it has a genre and features that none of them shows. Otherwise, improve one that exists.
 
 1. Create it under `demo/<Name>/`, in the shape above, and add its projects to `demo/demo.slnx`.
-2. Write its `readme.md`, with the iframe on `/demo/<Name>/play/`.
-3. Add its line to `docs/demo/index.md` and to `docs/demo/toc.yml`.
+2. Write its `readme.md`, with the iframe on `/demo/<Name>/play/`. A player reads it first, so the game and how to play it come
+   before the code. Then say what makes this game feel good, how it is cut, and three things to change. `Brickfall` is the model.
+3. Use the whole address of a page or a file, since GitHub shows this readme too.
+4. Add it to `docs/demo/index.md`, with a clip, and to `docs/demo/toc.yml`.

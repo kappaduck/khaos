@@ -11,6 +11,7 @@
         }
       ],
       "output": "api",
+      "filter": "api-filter.yml",
       "namespaceLayout": "nested",
       "memberLayout": "samePage",
       "enumSortOrder": "declaringOrder"
@@ -26,6 +27,8 @@
           "_site/**",
           "readme.md",
           "identity.md",
+          "namespaces.md",
+          "api-filter.yml",
           "api/**",
           "design/**",
           "explorations/**",
@@ -51,7 +54,8 @@
     "resource": [
       {
         "files": [
-          "images/**"
+          "images/**",
+          "play/**"
         ]
       },
       {
@@ -64,11 +68,13 @@
           "logo/kosmos-worried-light.svg",
           "logo/favicon.ico",
           "logo/apple-touch-icon.png",
+          "github/brickfall.webp",
           "github/khaos-lockup-dark.svg",
           "github/khaos-lockup-light.svg"
         ]
       }
     ],
+    "overwrite": "namespaces.md",
     "output": "_site",
     "template": [
       "default",
@@ -82,7 +88,7 @@
     "globalMetadata": {
       "_appName": "Khaos",
       "_appTitle": "Khaos",
-      "_description": "Make chaos. Khaos keeps the order. A .NET game framework in plain C# for Windows, Linux and the browser.",
+      "_description": "Make chaos. Khaos keeps the order. A .NET game engine. Write your whole game in C#, and play it on Windows, on Linux and in the browser.",
       "_lang": "en",
       "_appLogoPath": "images/github/khaos-lockup-dark.svg",
       "_appFaviconPath": "images/logo/favicon.ico",

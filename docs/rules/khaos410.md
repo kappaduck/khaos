@@ -1,36 +1,32 @@
-# KHAOS410: placeholder image has its file
+# KHAOS410: The placeholder can go
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Assets         |
-| Severity | Warning        |
-| Where    | Your game code |
+**Warning**, when an image is in its folder, and its `[PlaceholderImage]` is still there.
 
-## Cause
+You drew it, and your game already shows it.
 
-The image of a `[PlaceholderImage]` is in its folder. It can be of another kind, such as `boss.webp` for `assets/boss.png`, since both give the
-name `Boss`.
+## Fix it
 
-## Why
-
-Your game already shows the file, so the placeholder does nothing anymore. If the file went away one day, the placeholder would hide
-it.
-
-## Reported
+Remove the line of the image. Put the cursor on it, press <kbd>Ctrl</kbd>+<kbd>.</kbd>, and your editor does it for you, for one image or for all those that are there.
 
 ```csharp
-// assets/boss.png is there
-
 [AssetFolder("assets")]
-[PlaceholderImage("assets/boss.png", 64, 64)]
-//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ KHAOS410: 'assets/boss.png' is there now; remove its [PlaceholderImage]
 internal static partial class Assets;
 ```
 
-## Fix
+## What you see
 
-Remove the attribute. A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) does it, for this image or for every one that is there.
+```csharp
+[AssetFolder("assets")]
+[PlaceholderImage("assets/boss.png", 64, 64)]
+internal static partial class Assets;
+```
 
-## Suppressing
+```text
+warning KHAOS410: 'assets/boss.png' is there now; remove its [PlaceholderImage]
+```
 
-Never useful.
+## Why
+
+The line does nothing anymore. If the image went away one day, it would even hide it. You would see a checker, and no error.
+
+An image of another kind counts too. With `boss.webp` in the folder, the name `Boss` is there.

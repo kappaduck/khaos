@@ -1,55 +1,44 @@
-# KHAOS407: the property of the game hides this name
+# KHAOS407: There is no game yet to read this name
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Assets         |
-| Severity | Error          |
-| Where    | Your game code |
+**Error**, when a field of your game uses a name such as `Assets.Birds.Heron` where it is declared.
 
-## Cause
+At that moment, your game does not exist yet. C# adds `CS0236` or `CS0120` on the same line, and both go away together.
 
-The class of your game reads a name such as `Assets.Sprites.Duck` where there is no game yet, in a field with a value, a `static` member or a
-`static` lambda.
+## Fix it
+
+Move it to `Initialize`.
+
+```csharp
+internal sealed class PondGame() : Game2D(640, 360)
+{
+    private Sprite _heron;
+
+    protected override void Initialize() => _heron = new Sprite(Assets.Load(Assets.Birds.Heron));
+}
+```
+
+If you want a list of names that never changes, write the namespace first. Put the cursor on the name, press <kbd>Ctrl</kbd>+<kbd>.</kbd>, and your editor does it for you.
+
+```csharp
+private static readonly Asset<Texture>[] _birds = [Pond.Assets.Birds.Heron, Pond.Assets.Birds.Swan];
+```
+
+## What you see
+
+```csharp
+internal sealed class PondGame() : Game2D(640, 360)
+{
+    private readonly Asset<Texture> _heron = Assets.Birds.Heron;
+}
+```
+
+```text
+error KHAOS407: 'Assets.Birds.Heron' has no game to read 'Assets' from here; read it from Initialize on, or write 'Pond.Assets.Birds.Heron'
+```
 
 ## Why
 
-In the class of your game, `Assets` is the property that loads, and it also has the names of your files. A property needs a game to read it
-from. A field gets its value before the game is ready, and a `static` member belongs to no game, so C# stops there with CS0236 or CS0120.
+In your game, two things are called `Assets`. One is the class with the names of your files. The other belongs to the game, and loads them. C# takes the one
+of the game, and there is no game yet.
 
-The other classes do not have that property, so they read the names anywhere.
-
-## Reported
-
-```csharp
-internal sealed class PondGame() : Game2D(640, 360)
-{
-    private readonly Asset<Texture> _duck = Assets.Sprites.Duck;
-    //                                      ~~~~~~~~~~~~~~~~~~~ KHAOS407: 'Assets.Sprites.Duck' has no game to read 'Assets' from
-    //                                                          here; read it from Initialize on, or write 'Pond.Assets.Sprites.Duck'
-}
-```
-
-## Fix
-
-Read the name in `Initialize`, where your game loads its files:
-
-```csharp
-internal sealed class PondGame() : Game2D(640, 360)
-{
-    private Sprite _duck;
-
-    protected override void Initialize() => _duck = new Sprite(Assets.Load(Assets.Sprites.Duck));
-}
-```
-
-For a list of names that never changes, write the namespace of your class before it, or keep the list in a class of its own:
-
-```csharp
-private static readonly Asset<Texture>[] Frames = [Pond.Assets.Sprites.Duck, Pond.Assets.Sprites.Frog];
-```
-
-A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) writes the namespace for you.
-
-## Suppressing
-
-Not possible: the code does not compile.
+Your other classes have only the first one, so they can use the names anywhere.

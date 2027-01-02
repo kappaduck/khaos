@@ -1,38 +1,34 @@
-# KHAOS205: [CustomEvents] group is named like a member of CustomEvent
+# KHAOS205: The name of the group is taken
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Events         |
-| Severity | Warning        |
-| Where    | Your game code |
+**Warning**, when a group of events has the name of something that `CustomEvent` already has, such as `TryGet` or `Equals`.
 
-## Cause
+Your game builds, and `OnEvent` never finds the events of this group.
 
-A `[CustomEvents]` group has the name of a public member of `CustomEvent`, such as `Is`, `TryGet`, `Equals` or
-`ToString`.
+## Fix it
+
+Give the group a name that says what its events are about.
+
+```csharp
+public readonly record struct LanternLit(int Number);
+
+[CustomEvents(typeof(LanternLit))]
+public readonly partial struct PondEvents;
+```
+
+## What you see
+
+```csharp
+public readonly record struct LanternLit(int Number);
+
+[CustomEvents(typeof(LanternLit))]
+public readonly partial struct TryGet;
+```
+
+```text
+warning KHAOS205: 'TryGet' has the name of a member of CustomEvent, so 'CustomEvent { TryGet: … }' reads that member instead of the group; rename the group
+```
 
 ## Why
 
-`OnEvent` reads a group through a property of `CustomEvent` named after the group:
-`case CustomEvent { LevelEvents: LevelFinished done }`. When `CustomEvent` already has a member with that name, C#
-picks that member, and the events of the group never match.
-
-## Reported
-
-```csharp
-public readonly record struct LevelFinished(int Level);
-
-[CustomEvents(typeof(LevelFinished))]
-public readonly partial struct TryGet;
-//                             ~~~~~~ KHAOS205: 'TryGet' has the name of a member of CustomEvent, so
-//                                    'CustomEvent { TryGet: … }' reads that member instead of the group;
-//                                    rename the group
-```
-
-## Fix
-
-Give the group a name that says what its events are about, such as `LevelEvents`.
-
-## Suppressing
-
-Only if you never match the group in a pattern and read it with `LevelEvents.From(custom)` instead.
+In `OnEvent`, you read a group by its name, as in `CustomEvent { PondEvents: LanternLit lit }`. When two things have that name, C# takes the one that was
+there first, and it is not yours.

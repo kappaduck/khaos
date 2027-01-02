@@ -1,42 +1,14 @@
-# KHAOS414: assets that nothing uses
+# KHAOS414: Nothing uses these files
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Assets         |
-| Severity | Warning        |
-| Where    | Your game code |
+**Warning**, when files are in the `assets` folder and your code never uses them.
 
-## Cause
+Your game carries them, so it is larger for nothing. In a browser, the player waits for them.
 
-Files of a class marked `[AssetFolder]` have a name, and no code of the project uses it. Khaos says it once for each folder, when your game
-builds.
+## Fix it
 
-## Why
+Remove the files, or move them out of `assets`.
 
-Your game carries every file of its assets, so a drawing that you replaced or a pack that you only tried makes it larger for nothing. In the
-browser, the player waits for it.
-
-Khaos sees the names, such as `Assets.Sprites.Duck`, and the paths written in the code, such as `Asset.Image("assets/duck.png")`. A path that your
-code puts together, such as `$"assets/levels/{number}.txt"`, uses its whole folder, since Khaos cannot know which files it will open.
-
-A `public` class is left out, since another project can use its names.
-
-## Reported
-
-```csharp
-// assets/sprites/duck.png is used, assets/sprites/old-duck.png is not
-
-[AssetFolder("assets")]
-internal static partial class Assets;
-//                            ~~~~~~ KHAOS414: nothing uses these files of 'assets/sprites': 'old-duck.png'; remove them, or
-//                                   keep them with [KeepAsset]
-```
-
-## Fix
-
-Remove the files, or move them out of `assets/`.
-
-To keep a file or a whole folder whose path is not in your code, such as levels that a file of yours names, say it on the class:
+If your game does need them, and your code cannot show it, keep them with `[KeepAsset]`. It takes a file or a whole folder.
 
 ```csharp
 [AssetFolder("assets")]
@@ -44,8 +16,27 @@ To keep a file or a whole folder whose path is not in your code, such as levels 
 internal static partial class Assets;
 ```
 
-A quick action writes the line when your editor analyzes the whole solution. Otherwise, only the build shows this warning.
+## What you see
 
-## Suppressing
+Your code uses `kosmos.png`, and `old-kosmos.png` is still beside it.
 
-At the start of a game, when most of a pack still waits for its code. Turn it on again before you publish.
+```text
+warning KHAOS414: nothing uses these files of 'assets': 'old-kosmos.png'; remove them, or keep them with [KeepAsset]
+```
+
+You see it when you build, once for each folder. Some editors show it while you type too, and then <kbd>Ctrl</kbd>+<kbd>.</kbd> adds the `[KeepAsset]` for you.
+
+## Why
+
+Khaos looks for each name, such as `Assets.Kosmos`, and for each path in your code. A path that your code puts together, such as
+`$"assets/levels/{_number}.txt"`, counts for its whole folder.
+
+It cannot see a name that is written in a file, such as a level that says which image to load. That is when `[KeepAsset]` helps.
+
+If the class is `public`, this warning never comes, since another project could use the names.
+
+## When to turn it off
+
+At the start of a game, when you have a whole pack of images and use three of them. Turn it on again before you share your game.
+
+[Turn one off](readme.md#turn-one-off) shows how.

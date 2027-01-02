@@ -1,39 +1,35 @@
-# KHAOS406: path of a file that is not there
+# KHAOS406: There is no file at this path
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Assets         |
-| Severity | Warning        |
-| Where    | Your game code |
+**Warning**, when you write a path in `assets`, and nothing is there.
 
-## Cause
+Your game builds, and would stop when it loads the file.
 
-`Asset.Image`, `Asset.Text` or `Asset.Custom` is given a path in `assets/`, and your project has no file there.
+## Fix it
+
+Look at the path, letter by letter. Capital letters count too. Better, use the name of the file, and it is always right.
+
+```csharp
+_kosmos = new Sprite(Assets.Load(Assets.Kosmos));
+```
+
+If the image is not drawn yet, [give it a placeholder](../guides/assets.md#use-an-image-before-it-is-drawn).
+
+## What you see
+
+```csharp
+_kosmos = new Sprite(Assets.Load(Asset.Image("assets/kosmo.png")));
+```
+
+```text
+warning KHAOS406: there is no file 'assets/kosmo.png'; add it, or correct its path
+```
 
 ## Why
 
-Your game builds, then throws an `AssetLoadException` when it loads the file. The path has a typo, the file was renamed or deleted, or its
-upper and lower case differ, which Linux and the browser do not accept.
+Khaos looks in your `assets` folder while you type. Here, the file is `kosmos.png`, with an *s* at the end.
 
-## Reported
+## When to turn it off
 
-```csharp
-// assets/duck.png
+When the file arrives later, for example because your game writes it itself, or because another project brings it.
 
-_duck = new Sprite(Assets.Load(Asset.Image("assets/duk.png")));
-//                                         ~~~~~~~~~~~~~~~~ KHAOS406: there is no file 'assets/duk.png'; add it, or correct its path
-```
-
-## Fix
-
-Correct the path, or better, use the name of the file, which the compiler checks:
-
-```csharp
-_duck = new Sprite(Assets.Load(Assets.Duck));
-```
-
-For an image that is not drawn yet, name it with a `[PlaceholderImage]` (see [KHAOS402](khaos402.md)).
-
-## Suppressing
-
-When the file comes from elsewhere, such as another project, or your game writes it in `assets/` before it loads it.
+[Turn one off](readme.md#turn-one-off) shows how.

@@ -1,40 +1,30 @@
-# KHAOS502: result of a value is dropped
+# KHAOS502: This line does nothing
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Mathematics    |
-| Severity | Warning        |
-| Where    | Your game code |
+**Warning**, when you call a method that gives a new value, and you do not keep it.
 
-## Cause
+You think that something moved or changed color, and it did not.
 
-A method of a `Point`, a `Rect`, an `Angle`, a `Color` or another value of Khaos is called, and nothing keeps what it gives. The methods
-that Khaos adds to `Vector2` are the same.
+## Fix it
 
-## Why
-
-These values never change. `Offset` does not move the rectangle, it gives a new one that is moved. A call whose result goes nowhere does
-nothing at all.
-
-## Reported
-
-```csharp
-_area.Offset(new Vector2(5f, 0f));
-//    ~~~~~~ KHAOS502: 'Offset' changes nothing by itself, it gives a new Rect; keep what it gives
-```
-
-## Fix
-
-Keep the result. A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) writes it when it can go back where the value was:
+Put the result somewhere, often where the value was. Put the cursor on the line, press <kbd>Ctrl</kbd>+<kbd>.</kbd>, and your editor does it for you when it can.
 
 ```csharp
 _area = _area.Offset(new Vector2(5f, 0f));
 ```
 
-## Not reported
+If you do not need the line, remove it.
 
-A method that gives its result with `out`, such as `Color.TryFromHex`. A result that you drop on purpose with `_ =`.
+## What you see
 
-## Suppressing
+```csharp
+_area.Offset(new Vector2(5f, 0f));
+```
 
-There is no reason to: remove the line instead.
+```text
+warning KHAOS502: 'Offset' changes nothing by itself, it gives a new Rect; keep what it gives
+```
+
+## Why
+
+A `Rect`, a `Point`, a `Color` or an `Angle` never changes, like a number. When you write `5 + 1`, the 5 is still a 5. In the same way, `Offset` leaves the
+rectangle where it is, and gives you another one.

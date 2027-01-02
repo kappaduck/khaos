@@ -114,6 +114,29 @@
     </ItemGroup>
   </Target>
 
+  <!--
+    A published game carries the license of Khaos, and the one of .NET when it carries .NET too, beside those of SDL that
+    KappaDuck.Khaos.Native brings. The text of .NET comes from its runtime pack, so it always fits the version of the game.
+
+      KhaosPublishLicenses   Set it to false when the game takes care of it. Default: true.
+  -->
+  <PropertyGroup Label="Licenses">
+    <KhaosPublishLicenses Condition="'$(KhaosPublishLicenses)' == ''">true</KhaosPublishLicenses>
+  </PropertyGroup>
+
+  <Target Name="KhaosPublishLicenseFiles" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(_KhaosIsApp)' == 'true' and '$(KhaosPublishLicenses)' == 'true'">
+    <ItemGroup>
+      <_KhaosRuntimePack Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'" />
+
+      <_KhaosLicense Include="$(MSBuildThisFileDirectory)../licenses/LICENSE.txt" RelativePath="licenses/khaos/LICENSE.txt" />
+      <_KhaosLicense Include="@(_KhaosRuntimePack->'%(PackageDirectory)/LICENSE.TXT')" RelativePath="licenses/dotnet/LICENSE.txt" />
+      <_KhaosLicense Include="@(_KhaosRuntimePack->'%(PackageDirectory)/THIRD-PARTY-NOTICES.TXT')" RelativePath="licenses/dotnet/THIRD-PARTY-NOTICES.txt" />
+      <_KhaosLicense Remove="@(_KhaosLicense)" Condition="!Exists('%(_KhaosLicense.FullPath)')" />
+
+      <ResolvedFileToPublish Include="@(_KhaosLicense)" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    </ItemGroup>
+  </Target>
+
   <Target Name="GetKhaosPageFiles" Returns="@(KhaosAsset);@(KhaosSettingsFile)" />
 
   <PropertyGroup Label="Game name" Condition="'$(_KhaosIsApp)' == 'true'">

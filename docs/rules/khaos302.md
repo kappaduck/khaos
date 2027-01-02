@@ -1,39 +1,35 @@
-# KHAOS302: [InputActions] enum has more than 64 actions
+# KHAOS302: There are more than 64 actions
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Input          |
-| Severity | Error          |
-| Where    | Your game code |
+**Error**, when the enum with `[InputActions]` has more than 64 values.
 
-## Cause
+It usually means that several of them do the same thing.
 
-The enum marked `[InputActions]` has more than 64 values.
+## Fix it
 
-## Why
-
-Khaos keeps what every action of a player is doing in one 64-bit number, so reading an action costs a single test.
-A game has at most 64 actions.
-
-## Reported
+Put together those that go together. Four actions to move become one `[Stick]`, and an action can have several keys.
 
 ```csharp
 [InputActions]
 internal enum Controls
-//            ~~~~~~~~ KHAOS302: 'Controls' holds 65 input actions; a game has at most 64
 {
-    [Button(Scancode.A)]
-    Action0,
+    [Stick(Scancode.A, Scancode.D, Scancode.W, Scancode.S)]
+    Move,
 
-    // ... 64 more
+    [Button(Scancode.Space)]
+    [Button(GamepadButton.South)]
+    Jump
 }
 ```
 
-## Fix
+## What you see
 
-Merge actions that do the same thing. One action can have several keys and buttons, so `MoveLeft` and `MoveRight`
-become one `[Axis]`, and four directions become one `[Stick]`.
+```text
+error KHAOS302: 'Controls' holds 65 input actions; a game has at most 64
+```
 
-## Suppressing
+## Why
 
-Not possible: Khaos would refuse the actions when the game starts.
+Khaos keeps what the player does in a single number of 64 digits, each one a 0 or a 1, with one for each action. Reading an action then costs almost nothing,
+however often you do it.
+
+[Three kinds of actions](../guides/actions.md#three-kinds-of-actions) helps you choose between `[Button]`, `[Axis]` and `[Stick]`.

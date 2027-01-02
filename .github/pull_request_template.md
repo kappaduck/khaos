@@ -22,7 +22,7 @@ Closes #
 - [ ] Example in `docs/examples/` added or updated, or not applicable
 - [ ] For windowing or input changes: tested against a real video driver, not only headless
 - [ ] For interop changes: new bindings are in the partial class matching their SDL header
-- [ ] The code in this pull request was written by hand, and commits with AI-written changes carry a `Co-Authored-By` line
+- [ ] The code in this pull request was written by hand
 
 ## Anything reviewers should know?
 

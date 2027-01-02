@@ -1,41 +1,36 @@
-# KHAOS404: Load is given a path
+# KHAOS404: Load wants a name, not a path
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Assets         |
-| Severity | Error          |
-| Where    | Your game code |
+**Error**, when you give a text to `Assets.Load`, such as `"assets/ball.png"`.
 
-## Cause
+C# adds `CS0411` on the same line, and both go away together.
 
-`Assets.Load` is given a text, the path of a file. The compiler reports CS0411 at the same place.
+## Fix it
 
-## Why
-
-`Load` takes the name of a file. The compiler checks a name, and knows from it what the file gives. A path is only checked when your game
-runs.
-
-## Reported
-
-```csharp
-_ball = new Sprite(Assets.Load("assets/ball.png"));
-//                             ~~~~~~~~~~~~~~~~~ KHAOS404: Load takes the name of a file, not its path; write 'Assets.Ball'
-```
-
-## Fix
-
-Use the name of the file. A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) writes it for you:
+Write the name of the file. Put the cursor on the path, press <kbd>Ctrl</kbd>+<kbd>.</kbd>, and your editor does it for you.
 
 ```csharp
 _ball = new Sprite(Assets.Load(Assets.Ball));
 ```
 
-For a file that your game finds while it runs, such as a sticker of the player, make a name from its path:
+If the path depends on the game, say what the file is with `Asset`.
 
 ```csharp
-Texture sticker = Assets.Load(Asset.Image("stickers/cat.png"));
+Texture card = Assets.Load(Asset.Image($"assets/cards/{_number}.png"));
 ```
 
-## Suppressing
+## What you see
 
-Not possible: the code does not compile.
+```csharp
+_ball = new Sprite(Assets.Load("assets/ball.png"));
+```
+
+```text
+error KHAOS404: Load takes the name of a file, not its path; write 'Assets.Ball'
+```
+
+## Why
+
+A name says two things that a path does not. The file is there, and it gives an image, or a text, or something else. So a mistake shows while you type, and
+not when someone plays.
+
+[Choose a file while the game runs](../guides/assets.md#choose-a-file-while-the-game-runs) has more about `Asset`.

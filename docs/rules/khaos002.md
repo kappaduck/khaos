@@ -1,52 +1,40 @@
-# KHAOS002: The browser workload and Khaos do not match
+# KHAOS002: The browser tools and Khaos do not match
 
-| Item     | Value                    |
-| :------- | :----------------------- |
-| Category | Build                    |
-| Severity | Error                    |
-| Where    | Building the browser app |
+**Error**, when you build for the browser.
 
-## Cause
+The tools on your computer and your Khaos come from two different releases. It usually happens after an update of only one of them.
 
-The `wasm-tools` workload installed on your computer and your version of Khaos were made for different releases of
-.NET 11. It usually happens after you update one and not the other.
+## Fix it
+
+Update the tools first. It is the most common reason.
+
+```bash
+dotnet workload update
+```
+
+If the message is still there, update Khaos too, in `Directory.Packages.props`. [NuGet](https://www.nuget.org/packages/KappaDuck.Khaos) has the number of the
+last one.
+
+```xml
+<KhaosVersion>0.1.0</KhaosVersion>
+```
+
+## What you see
+
+```text
+error KHAOS002: The browser tools of this computer and Khaos come from two different releases (Emscripten 6.0.3 and 6.0.1). Run 'dotnet workload update', or update Khaos.
+```
+
+Emscripten is the tool that prepares a game for the browser. Here, your computer has 6.0.3, and Khaos used 6.0.1.
 
 ## Why
 
-To build the browser version, the workload combines your game, .NET and Khaos's native libraries into one file. Those libraries
-are shipped by Khaos,
-already prepared with the tools of one .NET release; the workload brings the tools of the release you have installed.
-When the two differ, the result would fail to build with a long, cryptic error. Khaos checks before that happens and
-tells you what to update.
+Under Khaos, a library named SDL opens the window and draws. In the browser, it becomes a single file with .NET and your game. All of it must be prepared with the same Emscripten. Otherwise, the build stops much later,
+with a long message that says nothing about the reason. So Khaos looks first.
 
-## Reported
+## Try anyway
 
-```text
-error KHAOS002: SDL for net11.0 was compiled with Emscripten 6.0.3, but the wasm-tools workload links with Emscripten 6.0.4. Update
-KappaDuck.Khaos or run 'dotnet workload update'. Set KhaosSkipEmscriptenCheck to true to try anyway.
-(https://khaos.kappaduck.com/rules/khaos002.html)
-```
-
-Emscripten is the tool that turns Khaos's native libraries, written in C, into WebAssembly. "SDL" in the message is
-the main one.
-
-## Fix
-
-Update the side that is behind:
-
-- **Your workload is older**: run `dotnet workload update`.
-- **Your Khaos is older**: update `KhaosVersion` in `Directory.Packages.props` to the latest version.
-
-If you are not sure, do both.
-
-## Not reported
-
-- When the workload's tools cannot be found at all: .NET reports that itself.
-
-## Suppressing
-
-To try the build anyway, for example when only the last digit of the two versions differs, add to the browser app's
-project:
+When only the last number differs, it may work. Add this to `Pond.Web.csproj`.
 
 ```xml
 <PropertyGroup>
@@ -54,4 +42,4 @@ project:
 </PropertyGroup>
 ```
 
-If the build then fails or the game misbehaves in the browser, remove it and update instead.
+If the build fails, or if the game does something strange in the browser, remove it and update.

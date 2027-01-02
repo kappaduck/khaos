@@ -26,5 +26,10 @@
   <ItemGroup>
     <PackageReference Include="KappaDuck.Khaos" />
   </ItemGroup>
+
+  <!-- Warns about the code that does not run in a browser -->
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
 </Project>
 <!--#endif -->

@@ -1,21 +1,26 @@
-# KHAOS301: [InputActions] is on more than one enum
+# KHAOS301: There are two lists of actions
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Input          |
-| Severity | Error          |
-| Where    | Your game code |
+**Error**, when two enums of your game have `[InputActions]`.
 
-## Cause
+A game has one list, with everything that the player can do.
 
-Two enums of the same project are marked `[InputActions]`.
+## Fix it
 
-## Why
+Put all the actions in the same enum, and remove the other one. Those of the menu and those of the game can live side by side.
 
-A game has one set of input actions, read through `Actions` and `Players`. Each marked enum puts its set on the
-assembly of the game, and with two sets Khaos cannot tell which one the game reads.
+```csharp
+[InputActions]
+internal enum Controls
+{
+    [Button(Scancode.Space)]
+    Jump,
 
-## Reported
+    [Button(Scancode.Enter)]
+    Confirm
+}
+```
+
+## What you see
 
 ```csharp
 [InputActions]
@@ -27,19 +32,18 @@ internal enum Controls
 
 [InputActions]
 internal enum MenuControls
-//            ~~~~~~~~~~~~ KHAOS301: 'MenuControls' is marked [InputActions], and so is 'Controls'; a game declares
-//                         its input actions on one enum
 {
     [Button(Scancode.Enter)]
     Confirm
 }
 ```
 
-## Fix
+```text
+error KHAOS301: 'MenuControls' is marked [InputActions], and so is 'Controls'; a game declares its input actions on one enum
+```
 
-Move the values of the second enum into the first one. The actions of a menu and the actions of the game live side by
-side, and the game reads the ones it needs where it needs them.
+## Why
 
-## Suppressing
+You read an action with `Actions.Jump`. With two lists, Khaos could not know which one `Actions` is.
 
-Not possible: the game would stop when it starts.
+[Name what the player does](../guides/actions.md#name-what-the-player-does) shows how to start the list.

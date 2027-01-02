@@ -1,19 +1,33 @@
-# Custom events
+# Send your own event
 
-The screen pulses gray while the levels load. After two seconds it turns teal, and each press of Space finishes the
-level and moves to the next color. Escape closes the game.
+Rain falls on the pond. Each drop says where it fell, and the game answers with a ripple. Kosmos hops when one is near.
 
-<iframe src="/examples/events/custom-events/play/?click" title="Custom events, running in the browser" width="960" height="540" style="width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0;" allow="fullscreen; gamepad; autoplay"></iframe>
+<iframe src="/examples/events/custom-events/play/" title="Send your own event, running in the browser" width="960" height="540" style="width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0;" allow="fullscreen; gamepad; autoplay"></iframe>
 
-What to look at: the game declares its own events, `LoadingFinished` and `LevelFinished`, as `readonly record struct`
-types, and lists them in `[CustomEvents]` on `GameEvents`. Any code sends one with `EventQueue.TryPush`, even from
-another thread, such as the task started in `Initialize` that pretends to load the levels. Khaos hands each of them to
-`OnEvent` as a `CustomEvent`, on the game's thread, and `CustomEvent { GameEvents: LevelFinished finished }` matches
-it by name.
+## The lines to remember
 
-In a real game, the code that notices the end of a level (the player reaching the exit) is far from the code that
-reacts to it (the score, the screen, the next level). An event connects the two without either one knowing about
-the other. See [Events](../../../guides/events.md) for why an event is a `readonly record struct`, how long it lives and
-what it can hold.
+One part says what happened.
 
-[!code-csharp[](custom-events.cs)]
+[!code-csharp[](custom-events.cs#fall)]
+
+Another one answers.
+
+[!code-csharp[](custom-events.cs#event)]
+
+- **`DropFell`** is the event, with what it carries. `PondEvents` is the list of all those of your game.
+- **The drop only says what happened.** It knows nothing of the ripples, of Kosmos, or of the sound that you add tomorrow.
+- **The game decides**, in one place, what the player sees.
+
+## Try this
+
+- Count the drops, and show the number in the title of the window.
+- Add the color of the drop to the event, and give it to the ripple.
+- Add a second event for a big drop, with its `typeof` after a comma.
+
+## The whole game
+
+Create a game with `dotnet new khaos -o Pond`. In its `Game.cs`, keep the first line, `namespace Pond;`, and put this below.
+
+[!code-csharp[](custom-events.cs#game)]
+
+[React to events](../../../guides/events.md#send-your-own-event) explains all of it.

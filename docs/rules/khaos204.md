@@ -1,39 +1,32 @@
-# KHAOS204: event in a [CustomEvents] group is listed twice or shares a name
+# KHAOS204: Two events have the same name
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Events         |
-| Severity | Error          |
-| Where    | Your game code |
+**Error**, when the same event is twice in the list of `[CustomEvents]`, or when two events have the same name.
 
-## Cause
+`OnEvent` could not tell which one you mean.
 
-The same event is listed twice in `[CustomEvents]`, or two events of the group have the same name in two
-namespaces, such as `Menu.Started` and `Game.Started`.
+## Fix it
+
+- **The same event is there twice.** Remove one. <kbd>Ctrl</kbd>+<kbd>.</kbd> does it for you.
+- **Two events have the same name.** Give each one its own, such as `MenuOpened` and `GateOpened`.
+
+```csharp
+[CustomEvents(typeof(MenuOpened), typeof(GateOpened))]
+public readonly partial struct PondEvents;
+```
+
+If both must keep their name, put them in two groups.
+
+## What you see
+
+```csharp
+[CustomEvents(typeof(Menu.Opened), typeof(Gate.Opened))]
+public readonly partial struct PondEvents;
+```
+
+```text
+error KHAOS204: 'Pond.Gate.Opened' in 'PondEvents' has the same name as 'Pond.Menu.Opened'; rename one of them
+```
 
 ## Why
 
-The group holds each event under the name of the event, with one constructor per event. Two entries for one event,
-or two events with one name, would give the group two members with the same name.
-
-## Reported
-
-```csharp
-namespace Arcade
-{
-    [CustomEvents(typeof(Menu.Started), typeof(Game.Started))]
-    //                                  ~~~~~~~~~~~~~~~~~~~~ KHAOS204: 'Arcade.Game.Started' in 'ArcadeEvents'
-    //                                                       has the same name as 'Arcade.Menu.Started';
-    //                                                       rename one of them
-    public readonly partial struct ArcadeEvents;
-}
-```
-
-## Fix
-
-List each event once, which a quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) does for you, and give each event of a group its own name, such as `MenuStarted` and `GameStarted`. Two
-events that must keep their name can go in two groups.
-
-## Suppressing
-
-Not possible: fix the list.
+The group keeps each event under its short name. Here, `Menu.Opened` and `Gate.Opened` would both be `Opened`.

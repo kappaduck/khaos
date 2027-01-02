@@ -1,53 +1,38 @@
-# KHAOS101: a game takes in its constructor what Game2D already gives it
+# KHAOS101: Your game already has it
 
-| Item     | Value          |
-| :------- | :------------- |
-| Category | Hosting        |
-| Severity | Warning        |
-| Where    | Your game code |
+**Warning**, when the constructor of your game asks for the window, the keyboard or another part of Khaos.
 
-## Cause
+`Game2D` already gives them to your game, so you never have to ask. In the constructor, they are not even ready yet.
 
-The constructor of your game, a class that derives from `Game2D`, has a parameter of the same type as one of the
-properties of `Game2D`: `Actions`, `Assets`, `Clock`, `Gamepads`, `Keyboard`, `Mouse`, `Players` or `Window`.
+## Fix it
+
+Remove the parameter, and use the property of the game. Put the cursor on the line, press <kbd>Ctrl</kbd>+<kbd>.</kbd>, and your editor does it for you.
+
+```csharp
+internal sealed class PondGame() : Game2D(640, 360)
+{
+    protected override void Initialize() => Window.Title = "Pond";
+}
+```
+
+Every game has these eight: `Actions`, `Assets`, `Clock`, `Gamepads`, `Keyboard`, `Mouse`, `Players` and `Window`.
+
+## What you see
+
+```csharp
+internal sealed class PondGame(Window window) : Game2D(640, 360)
+{
+    protected override void Initialize() => window.Title = "Pond";
+}
+```
+
+```text
+warning KHAOS101: 'PondGame' takes 'window' in its constructor, but Game2D already gives it as Window; use Window from Initialize on
+```
 
 ## Why
 
-Your game already has them. The parameter receives the same object, so it is a second way to reach it. It is also a trap,
-because your game is created before they are ready. The window opens later, for instance, so using it in the constructor
-throws, and works only from `Initialize` on.
+Khaos creates your game first, and opens the window after. Both `window` and `Window` are the same object, so the parameter only gives you a chance to
+use it too early, and the game would stop.
 
-A service that needs one of them, such as a camera with the window, can still take it in its constructor. Only a game is
-reported.
-
-## Reported
-
-```csharp
-public sealed class PinballGame(Window window) : Game2D(800, 600)
-//                                     ~~~~~~ KHAOS101: 'PinballGame' takes 'window' in its constructor, but Game2D
-//                                            already gives it as Window; use Window from Initialize on
-{
-    protected override void Initialize() => window.Title = "Pinball";
-}
-```
-
-## Fix
-
-Remove the parameter and use the property. A quick action of your editor (<kbd>Ctrl</kbd>+<kbd>.</kbd>) does it, with the field that only kept
-the parameter:
-
-```csharp
-public sealed class PinballGame() : Game2D(800, 600)
-{
-    protected override void Initialize() => Window.Title = "Pinball";
-}
-```
-
-## Not reported
-
-A value such as a `Color` or a `string`, even if `Game2D` has a property of that type. `Background` is a color of your
-game, and the one you receive is another.
-
-## Suppressing
-
-There is no reason to: the property always holds the same object as the parameter.
+Another class can still ask for it in its constructor, such as a camera that needs the window. Only your game gets this warning.
