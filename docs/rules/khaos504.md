@@ -39,4 +39,4 @@ warning KHAOS504: what 'Push' gives is not disposed, so what it pushed never end
 
 While you make your game, Khaos stops it at the end of the picture to tell you. Once you share it, the game goes on and looks wrong.
 
-[Draw through it](../guides/transforms.md#draw-through-it) shows a push at work.
+[How to think of a push](../guides/transforms.md#how-to-think-of-a-push) shows a push at work.
